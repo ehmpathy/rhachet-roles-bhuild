@@ -1,0 +1,5 @@
+# rule.always.place-each-cure-by-role-context-and-depth
+
+> **each cure names where it lands before it lands: the role, the bounded context, the depth, why that role owns it, and the role it must not land in.** one line per cure: `placement: <role> · <bounded context> · <foundation|application> · <why> · not <role>`.
+
+a foundation (the law with no word of today's domain) lands in a general role (any, achiever, learner, pioneer); an application lands in its domain role and cites the foundation. the three misses: a wrong role · a domain case written into a general role · a general law written only as a case. a seat with no craft role cures only a few lines, clamped red then green; larger goes as a task to the tool's owner. enforcement: no placement line · a miss above = **blocker**. full: the `.md`

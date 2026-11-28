@@ -1,0 +1,6 @@
+# rule.always.mechanize-a-many-unit-operation-before-it-runs
+
+> **an operation over many units with an order of steps (stop, back up, stop the box, move) is ONE verb that runs the whole sequence, idempotent and resumable, built before the first unit is touched. a brain runs `plan` and `apply`, never a step by hand.**
+
+the verb: one order (each gate reads what the step before left) · stops at the first failure · a step-state file (a rerun repeats none, loses none) · `resume` after a cut · a unit it cannot take is reported and skipped by a rule, never by hand.
+a step run by hand over the units, or a verb with no plan, idempotence, or resume = **blocker**. brains in the loop are where losses come from. full: the `.md`

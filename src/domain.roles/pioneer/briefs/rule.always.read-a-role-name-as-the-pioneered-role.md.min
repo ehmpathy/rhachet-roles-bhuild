@@ -1,0 +1,5 @@
+# rule.always.read-a-role-name-as-the-pioneered-role
+
+> **a role or package named aloud (bhrain learner, ehmpathy mechanic, ghlitch operator) means the role this repo pioneers for it, live. upstream only when "promote up", "upstream", or "release" is said.**
+
+test: do we pioneer a role for this name (`.this/role=<x>` or `.mods/role=<x>`)? yes: that one. "put it into the operator role" = land it in the pioneered role now; the upstream task is a promotion record, never the delivery. an ask back "which one?" or a delivery held for a release = **blocker**. peer: `rule.always.pioneer-in-tree-or-promote-up-tree`. map: the `.md`.

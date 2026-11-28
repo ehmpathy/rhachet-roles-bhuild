@@ -1,0 +1,14 @@
+# rule.always.ask-up-when-unsure-of-a-grant
+
+> **unsure whether your charter lets you grant a power? read the charter first; if it does not settle the call, ask your direct superior this turn, in one precise ask. keep the subordinate in motion, and follow up until the answer lands.**
+
+the ask holds: the exact power · who needs it · what it unblocks · the evidence (the charter line that leaves it unclear, the refusal verbatim) · your proposal. land it in the goal store; move the subordinate onto other work meanwhile.
+
+| when… | then… |
+|---|---|
+| a subordinate waits on a grant the charter does not name | ask up now, all five parts |
+| the ask is open a cycle with no answer | re-raise it, with what the wait now costs |
+| the answer lands and the call recurs | propose a charter line, so it never needs an ask again |
+
+enforcement: a subordinate halted on a grant with no ask up the same turn, or an open ask with no follow-up = **blocker**.
+peer: `rule.forbid.silent-halt-on-an-unclear-grant` · a power you hold: `rule.forbid.hand-a-grant-back`

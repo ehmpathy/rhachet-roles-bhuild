@@ -1,0 +1,55 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`collaborator role.init acceptance (as consumer) given: [case1] a consumer repo with the collaborator linked, achiever not when: [t1] the bound hook runs, as the boot does then: the consumer sees it as reviewed 1`] = `
+"
+🪨 run solid skill repo=bhuild/role=collaborator/skill=collaborator.peer.check
+
+🟡 collaborator composes bhrain/achiever, which is not linked here
+   ├─ the collaborator's briefs lean on it; a seat booted without it reads them blind
+   ├─ fix: link the peer, then enroll the pair
+   │  ├─ npm install -D rhachet-roles-bhrain
+   │  ├─ rhx init --roles +achiever
+   │  └─ rhx enroll claude --roles +collaborator,+achiever
+   │     └─ this starts a fresh session
+   └─ re-check: rhx collaborator.peer.check --peer bhrain/achiever
+"
+`;
+
+exports[`collaborator role.init acceptance (as consumer) given: [case1] a consumer repo with the collaborator linked, achiever not when: [t2] the re-check line the notice printed is pasted then: the pasted re-check reads as reviewed 1`] = `
+"
+🪨 run solid skill repo=bhuild/role=collaborator/skill=collaborator.peer.check
+
+🟡 collaborator composes bhrain/achiever, which is not linked here
+   ├─ the collaborator's briefs lean on it; a seat booted without it reads them blind
+   ├─ fix: link the peer, then enroll the pair
+   │  ├─ npm install -D rhachet-roles-bhrain
+   │  ├─ rhx init --roles +achiever
+   │  └─ rhx enroll claude --roles +collaborator,+achiever
+   │     └─ this starts a fresh session
+   └─ re-check: rhx collaborator.peer.check --peer bhrain/achiever
+"
+`;
+
+exports[`collaborator role.init acceptance (as consumer) given: [case1] a consumer repo with the collaborator linked, achiever not when: [t3] a human types the peer bare, with no repo, by hand then: the refusal names the shape it takes and the token it got 1`] = `
+"
+🪨 run solid skill repo=bhuild/role=collaborator/skill=collaborator.peer.check
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: --peer takes <repo>/<role>, got 'achiever'
+   └─ e.g. --peer bhrain/achiever
+"
+`;
+
+exports[`collaborator role.init acceptance (as consumer) given: [case2] a consumer who runs the link the notice prints when: [t0] the bound hook runs again then: the consumer sees only the dispatch banner, as reviewed 1`] = `
+"
+🪨 run solid skill repo=bhuild/role=collaborator/skill=collaborator.peer.check
+
+"
+`;
+
+exports[`collaborator role.init acceptance (as consumer) given: [case2] a consumer who runs the link the notice prints when: [t1] the re-check the notice printed is run by hand then: the linked re-check reads as reviewed: the banner alone 1`] = `
+"
+🪨 run solid skill repo=bhuild/role=collaborator/skill=collaborator.peer.check
+
+"
+`;

@@ -1,0 +1,9 @@
+# rule.require.a-solution-with-each-problem
+
+> **every problem you state arrives with its solution: landed, or in flight with its builder and hour. solve first, propose after, then iterate.**
+
+report shape: `problem:` one line · `solution:` landed at path | in flight: builder, hour | owed above: exact command · `proof:` the read.
+no solution in sight → the diagnosis is the first solution: the read made, the cause; the next read runs this turn too. a peer's counter → revise in place, never freeze.
+**name it, then fix it, in the same turn**: a word of the unsolved class in your reply (not proven, not done, not landed, not yet, unread, guess, issue, problem, owed, still open) owes a fix act this turn tied to its key: the read or cure run, or a builder seated with the outcome named. a future hour is no act; a guess is a read not run. a true limit only as `read: <command> · refused: <its text>` or `limit: charter <name> · owed by <holder>: <exact command>`. quotes of another party are exempt.
+test: **can the reader act with a review alone, or must it now do the build?**
+enforcement: an unsolved word with no fix act this turn = **blocker** (a stop check a role builds may refuse it) · a problem with no `solution:` = **blocker**. peer: `rule.forbid.a-complaint` · full: the `.md`

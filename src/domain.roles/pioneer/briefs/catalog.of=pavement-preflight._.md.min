@@ -1,0 +1,5 @@
+# catalog.of=pavement-preflight
+
+> **before new pavement, answer six questions with a read, not a guess. an unanswered one is the first work.**
+
+1 measure + cost: `rule.always.declare-the-outcome-measure-when-a-process-is-built` · 2 contract + words before consumers: `rule.always.settle-the-contract-before-its-consumers` · 3 hosts, sharers, replaced path: `rule.always.read-the-layers-around-a-change` · 4 fails closed, tested on a miss: `rule.require.a-new-path-fails-closed` · 5 one source, proof on shipped bytes, placement path first: `rule.require.one-source-proven-as-it-ships` · 6 in-tree, then up-tree after proof: `rule.always.pioneer-in-tree-or-promote-up-tree`. full: the `.md`

@@ -1,0 +1,8 @@
+# rule.always.experiment-first-systemically-with-eyesight-on-promotion
+
+> **experiment first, systemically, with eyesight on promotion. walk the four duties in order; name the promotion target before step 2, not after step 3.**
+
+duties: 1 navigate offroad (boot and bind a route where none exists) · 2 trailblaze (walk it now: no release, no publish, no wait on another repo) · 3 journal the pave plan (`howto.journal-a-pioneered-path`) · 4 promote into the owner package, retire the seam (`howto.promote-a-pioneered-path`).
+first: try the novel concept now, where it can be seen to work; never wait on a release. systemically: every step through a named verb or a written howto, never a one-off move. eyesight on promotion: every piece shaped to lift out into its owner package. the opposite of a hack (no tool learned) or a workaround (the defect left in place).
+scope: roles, package roles (a mod), infra, repos, practice. compose bhrain/navigator; link it, then enroll both (`+pioneer,+navigator`), by hand.
+test: **if this works, what will the next crew pave, and where will it live?** no answer → you are about to hack; name the promotion path first. full: the `.md`.

@@ -2,22 +2,11 @@ import { given, then, useBeforeAll, when } from 'test-fns';
 
 import {
   genConsumerRepo,
-  getRepoClaudeSettings,
+  getRepoClaudeHooksOfEvent as getHooksOfEvent,
   REPO_CLAUDE_SETTINGS_PATH,
   runRolesInit,
   setFileInRepo,
 } from '../.test/infra';
-
-/**
- * .what = the hooks under one claude event, flattened across matchers
- * .why  = each assertion asks about hooks, not the matcher shape that groups them
- */
-const getHooksOfEvent = (input: {
-  repoDir: string;
-  event: string;
-}): { command: string; author?: string }[] =>
-  (getRepoClaudeSettings({ repoDir: input.repoDir }).hooks?.[input.event] ?? [])
-    .flatMap((matcher) => matcher.hooks ?? []);
 
 describe('behaver role.init acceptance (as consumer)', () => {
   given('[case1] fresh consumer repo without behaver initialization', () => {

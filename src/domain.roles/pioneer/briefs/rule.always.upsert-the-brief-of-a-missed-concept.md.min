@@ -1,0 +1,8 @@
+# rule.always.upsert-the-brief-of-a-missed-concept
+
+> **a concept the human had to explain is a brief that was absent or wrong. name the role that owns the concept, and upsert that role's brief (define., rule., or a case file) the same turn, through pavement, so a role-fitness read grades the role and depth.**
+
+test: did the human say what a term means, or that two words are two concepts? yes → term + owner, then the brief before the stop.
+wired: a composer's correction gate may hold the stop until an owner brief says the term, or its pavement is open.
+peers: `rule.always.place-each-cure-by-role-context-and-depth` (the where), `rule.always.grow-a-role-by-incident` (a brief per incident, a law per five).
+enforcement: a missed concept closed with no brief of its owner = **blocker**. full: the `.md`

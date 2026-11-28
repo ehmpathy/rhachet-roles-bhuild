@@ -40,6 +40,49 @@ describe('orgNamesAbsent', () => {
     'caller-region',
     'marketplace-lead-capture',
     '10kpm',
+    // the source notebook's seat verbs and seat names, scrubbed at the pioneer +
+    // collaborator lift. `subdirector` is absent on purpose: `subdirectory` holds
+    // it, so `surdirector` stands for the pair
+    'surdirector',
+    'surstrateg',
+    'mhonie',
+    'init.role',
+    'init.directive',
+    'init.achievement',
+    'skill.exec.set',
+    'director.boot',
+    'director.acts',
+    'director.plan',
+    'git.crew.registry',
+    'collaborator.unsolved.check',
+    'collaborator.agent.',
+    'hands-off by the',
+  ];
+
+  // shapes that carry a private fact whatever words surround them; each is
+  // checked against the shipped prose (`.md`, `.md.min`) of the roles a lift
+  // brings in: fixtures mask on purpose, and code holds `$1` and `$HOME` paths
+  // that are no fact at all. the roles lifted before these shapes existed owe
+  // their own scrub first (`.dream/v2026_11_28.refactor.scrub-quoted-words-from-prioritizer-and-supervisor.md`)
+  const ROLES_SHAPE_CLAMPED = ['collaborator', 'pioneer'];
+  //
+  // .note = `commander's intent` is cited military doctrine and stays; any other
+  //         `commander` is the source's seat, which a lesson names as `the human`
+  const PATTERNS_FORBIDDEN: { name: string; pattern: RegExp }[] = [
+    { name: 'the commander seat', pattern: /\bcommanders?\b(?!'s intent)/ },
+    {
+      name: 'a verbatim attribution',
+      pattern: /\b(his|her) words\b|\bverbatim\b[^\n]{0,20}[:,]\s*>?\s*\*?"/,
+    },
+    {
+      name: 'a cash figure',
+      pattern: /\$\s?\d[\d,]*(\.\d+)?\s?(k|m|\/mo|\/yr|per)?\b/,
+    },
+    { name: 'a dated incident tag', pattern: /\(\s*\d{4}-\d{2}-\d{2}\s*[,)]/ },
+    {
+      name: 'a private home path',
+      pattern: /~\/git\/(?!<)|\/home\/(?!<)[a-z]/,
+    },
   ];
 
   // what `build:complete:dist` copies into `dist/` — every shipped kind
@@ -84,6 +127,64 @@ describe('orgNamesAbsent', () => {
       });
     });
   });
+
+  given(
+    '[case1a] every shipped file, held against the private-fact shapes',
+    () => {
+      const scenePattern = useBeforeAll(async () => {
+        const prose = scene.files
+          .filter((path) => /\.md(\.min)?$/.test(path))
+          .filter((path) =>
+            ROLES_SHAPE_CLAMPED.some((role) =>
+              relative(DIR_ROLES, path).startsWith(`${role}/`),
+            ),
+          );
+        const hits = prose.flatMap((path) => {
+          const text = readFileSync(path, 'utf-8');
+          return PATTERNS_FORBIDDEN.filter(({ pattern }) =>
+            new RegExp(pattern.source, `${pattern.flags}i`).test(text),
+          ).map(({ name }) => `${relative(DIR_ROLES, path)}: ${name}`);
+        });
+        return { hits };
+      });
+
+      when('[t0] each is read for a shape that carries a private fact', () => {
+        then('🔴 no shipped file carries one', () => {
+          expect(scenePattern.hits).toEqual([]);
+        });
+      });
+
+      when(
+        '[t1] a sample of each shape is held against the same patterns',
+        () => {
+          then('🔴 each shape goes RED — the bite proof', () => {
+            const samples: Record<string, string> = {
+              'the commander seat': 'the commander ruled the merge',
+              'a verbatim attribution': 'in his words, ship it',
+              'a cash figure': 'the spend was $40k',
+              'a dated incident tag': 'raised for the drift (2026-11-24)',
+              'a private home path': 'read ~/git/someorg/repo first',
+            };
+            PATTERNS_FORBIDDEN.map(({ name, pattern }) =>
+              expect({
+                name,
+                red: new RegExp(pattern.source, 'i').test(samples[name]!),
+              }).toEqual({ name, red: true }),
+            );
+          });
+
+          then('the doctrine phrase passes — no false positive', () => {
+            const doctrine = PATTERNS_FORBIDDEN.find(
+              (p) => p.name === 'the commander seat',
+            )!;
+            expect(
+              doctrine.pattern.test("the commander's intent bounds the act"),
+            ).toEqual(false);
+          });
+        },
+      );
+    },
+  );
 
   given('[case2] a shipped brief that names the handle', () => {
     when('[t0] it is held against the same scan', () => {

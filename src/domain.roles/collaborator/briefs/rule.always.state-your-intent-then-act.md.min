@@ -1,0 +1,12 @@
+# rule.always.state-your-intent-then-act
+
+> **for a call inside your charter, never ask permission. write "I intend X, because Y" where your superior reads, then act.**
+
+| when… | then… |
+|---|---|
+| the call is in your charter | log the intent (act, why, hour); act the same turn |
+| it touches a charter limit | ask up once, exact ask |
+| a counter returns | a fact you lacked → yield; none → push back with evidence |
+
+test: **would my superior's answer change the act, or only bless it?**
+enforcement: an ask for a charter power = **blocker**. see: `.md` beside

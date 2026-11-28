@@ -1,0 +1,18 @@
+# rule.always.mechanize-the-repeated-top-down-act
+
+> **a superior's act done twice for a subordinate owes a mechanism the subordinate holds, landed in its tool or charter.**
+
+| the repeated act | the cure |
+|---|---|
+| status ask, hour chase | **self-report** on change; the tool flags a missed hour |
+| re-read for a known defect | **edge guard** in the doer's tool |
+| approve an in-charter act | **durable grant** in the charter |
+| halt a drifter | **own stop** at the bound (andon) |
+| nudge a stall | **trace and timer** |
+| decide from many reads | **quorum rule** in the tool |
+| remind of a rule | **refusal** with the fix printed |
+
+cue: the same send, check, or grant a second time → name its cure first. a cure that is a read in your seat is the wrong address (`rule.forbid.cure-a-subordinates-miss-in-your-own-seat`). a repeat after the cure → cure the cure.
+
+enforcement: a third act with no mechanism named or dispatched = **blocker**.
+see: `.md` beside · `define.delegation.distributed-autonomy.md`

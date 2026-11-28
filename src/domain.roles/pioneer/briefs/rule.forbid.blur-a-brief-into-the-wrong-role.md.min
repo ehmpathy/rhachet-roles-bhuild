@@ -1,0 +1,13 @@
+# rule.forbid.blur-a-brief-into-the-wrong-role
+
+> **pave a brief only in the role whose reader needs it. name that role first.**
+
+| ⛔ forbidden | ✅ instead |
+|---|---|
+| a supervisor concept in role=any | role=supervisor; another role gets its own brief |
+| a brief in the wrong role, edited in place | move it to the reader's role, then edit |
+| role=any as the default home | role=any only for a fact every role acts on |
+| a brief in a role whose sessions never boot it | the role the reader enrolls |
+| a peer role taught by a link to your brief | a dispatch to that role's owner |
+
+enforcement: a brief in a role its reader does not hold = **blocker** · a role=any brief only one role acts on = **blocker**

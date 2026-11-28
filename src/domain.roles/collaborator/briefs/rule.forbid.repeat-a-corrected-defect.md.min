@@ -1,0 +1,13 @@
+# rule.forbid.repeat-a-corrected-defect
+
+> **never repeat a defect the party above already corrected once.**
+
+| ⛔ forbidden | ✅ instead |
+|---|---|
+| an apology with no artifact | a brief, skill, tool fix, or charter proposal, this turn |
+| a cure held only in context | the cure on disk, where the next session boots it |
+| a correction keyed by the seat's name for the act; a second one as another brief | key it by the act, read from the act; the second owes a mechanism |
+| the same correction twice | 🔴 the first cure failed. find why, cure the cure |
+
+enforcement: a corrected defect repeated = **blocker**.
+peer: `rule.always.learn-from-each-correction`

@@ -1,0 +1,15 @@
+# rule.forbid.poll-a-peer-for-what-it-should-say
+
+> **never ask a seat for state it should publish. a poll is the symptom of a mute producer; cure the channel at the producer.**
+
+| ⛔ forbidden | ✅ instead |
+|---|---|
+| "status?" sent to a seat | read its trace (route, goal log, pr, board) |
+| a timer that re-reads seats | subscribe: a change fires a signal |
+| an hour chase | the producer's tool flags its own miss |
+| a drill into a seat before its report lands | check on arrival; one status ask per report window, after silence; a subagent reads, you read the verdict |
+| a chase of a row unchanged, or held at your own gate | one chase per state of the row; never chase your own gate |
+
+a read of a published artifact is no poll.
+test: **did the seat speak when its state changed? if I had to ask, the channel is the defect.**
+enforcement: a status send where a trace holds the state = **blocker**. see: `.md` beside

@@ -1,0 +1,5 @@
+# rule.forbid.a-pioneer-path-with-no-promotion-path
+
+> **never trailblaze a path whose owner, seam, and switch are unnamed.** name the home-org owner repo first, then try; write how consumers move off the seam, and when. a pioneer copy of an upstream tool carries a header that names the upstream change and says retire once it ships.
+
+enforcement: a pioneer path with no named promotion path = **blocker**. full: the `.md`

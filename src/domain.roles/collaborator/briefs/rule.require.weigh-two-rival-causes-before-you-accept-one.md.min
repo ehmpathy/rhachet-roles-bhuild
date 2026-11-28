@@ -1,0 +1,8 @@
+# rule.require.weigh-two-rival-causes-before-you-accept-one
+
+> **before a root cause is accepted (yours, a builder's, a peer's), name at least two rival causes, the cure each implies, and why the chosen one wins.**
+
+the move: the offered cause and its cure · two rivals, each with its cure · the read that splits them · run the cheapest · state why the chosen one wins and each rival loses. a builder may do the search; the seat does not accept a cause whose search was not done.
+test: **which two rivals did I weigh, what cure would each imply, and which read chose?** none → not yet accepted.
+mechanism: a role may build a stop check that refuses a settled cause (root cause is, caused by, ...) unless the reply holds `rival1: <cause> · cure: <cure>`, `rival2: ...`, `chosen: <why>`, or the line is marked `(unverified)`.
+enforcement: a root cause accepted or relayed with no rival named = **blocker**. full: the `.md`

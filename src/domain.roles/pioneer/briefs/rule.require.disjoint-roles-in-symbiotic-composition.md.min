@@ -1,0 +1,7 @@
+# rule.require.disjoint-roles-in-symbiotic-composition
+
+> **each role owns one disjoint job and names each peer it composes with and what passes between them.** evolution grows by merger of distinct parts, never one part that does all. a brief lands only in the role whose reader acts on it (`rule.forbid.blur-a-brief-into-the-wrong-role`).
+
+test, per brief: whose job is this, and which role hands or receives it? two roles → each half in its own role, each a peer of the other (worked pair: the navigator walks offroad, the pioneer paves the trail).
+
+enforcement: a brief that directs two roles · a counterpart with no named handoff = **blocker**. full: the `.md`.
