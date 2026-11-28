@@ -39,7 +39,7 @@ rhx init --roles +achiever
 rhx enroll claude --roles +collaborator,+achiever
 ```
 
-🟡 the cost: achiever boots its own ~7,500-token brief set, and binds three hooks of its own — a triage at boot, a goal guard before each tool call, and a triage on each turn. the pair boots at ~19,000 tokens, against the collaborator's ~11,500 alone.
+🟡 the cost: achiever boots its own ~7,500-token brief set, and binds three hooks of its own — a triage at boot, a goal guard before each tool call, and a triage on each turn. the pair boots at ~19,100 tokens, against the collaborator's ~11,600 alone.
 
 ### .neighbours it names, unchecked
 
@@ -56,3 +56,7 @@ the briefs name these by role, never by a verb a `+collaborator` seat lacks. enr
 #### collaborator.peer.check
 
 runs at boot. the check prints naught when bhrain/achiever is linked (rhachet's own run banner still prints); when it is not, the check prints the commands that link it and enroll the pair. a seat that keeps another goal store sees that notice on each boot: the check reads the link, and no other store is one it can probe. to re-check by hand: `rhx collaborator.peer.check` (bare, it reads the collaborator's own peers).
+
+#### collaborator.decision.hold.check
+
+runs at each stop. it refuses (exit 2) a reply, or a wake reason of the turn, that holds work for a pick from above with no charter limit by line and no human-only gate named, and prints each held item and the fix. the law: `rule.forbid.hold-work-for-a-call-your-charter-holds`. by hand: `printf '%s' '<reply>' | rhx collaborator.decision.hold.check`.

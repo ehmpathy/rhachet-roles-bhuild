@@ -36,7 +36,14 @@ export const ROLE_COLLABORATOR: Role = Role.build({
         asPeerCheckHook({ role: 'collaborator', peers: PEERS_OF_COLLABORATOR }),
       ],
       onTool: [],
-      onStop: [],
+      onStop: [
+        // refuse a reply that holds work for a pick from above with no charter limit or human-only gate named
+        {
+          command:
+            './node_modules/.bin/rhachet run --repo bhuild --role collaborator --skill collaborator.decision.hold.check',
+          timeout: 'PT10S',
+        },
+      ],
     },
   },
 });

@@ -15,7 +15,7 @@
 #   moment the boot outgrows it.
 #   measure: `npx rhachet roles cost --what src/domain.roles/collaborator/boot.yml`
 budget:
-  tokens: 11_700
+  tokens: 11_900
 
 always:
   briefs:

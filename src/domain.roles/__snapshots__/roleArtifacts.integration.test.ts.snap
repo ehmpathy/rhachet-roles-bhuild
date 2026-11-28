@@ -285,7 +285,7 @@ rhx init --roles +achiever
 rhx enroll claude --roles +collaborator,+achiever
 \`\`\`
 
-🟡 the cost: achiever boots its own ~7,500-token brief set, and binds three hooks of its own — a triage at boot, a goal guard before each tool call, and a triage on each turn. the pair boots at ~18,500 tokens, against the collaborator's ~11,000 alone.
+🟡 the cost: achiever boots its own ~7,500-token brief set, and binds three hooks of its own — a triage at boot, a goal guard before each tool call, and a triage on each turn. the pair boots at ~19,100 tokens, against the collaborator's ~11,600 alone.
 
 ### .neighbours it names, unchecked
 
@@ -302,6 +302,10 @@ the briefs name these by role, never by a verb a \`+collaborator\` seat lacks. e
 #### collaborator.peer.check
 
 runs at boot. the check prints naught when bhrain/achiever is linked (rhachet's own run banner still prints); when it is not, the check prints the commands that link it and enroll the pair. a seat that keeps another goal store sees that notice on each boot: the check reads the link, and no other store is one it can probe. to re-check by hand: \`rhx collaborator.peer.check\` (bare, it reads the collaborator's own peers).
+
+#### collaborator.decision.hold.check
+
+runs at each stop. it refuses (exit 2) a reply, or a wake reason of the turn, that holds work for a pick from above with no charter limit by line and no human-only gate named, and prints each held item and the fix. the law: \`rule.forbid.hold-work-for-a-call-your-charter-holds\`. by hand: \`printf '%s' '<reply>' | rhx collaborator.decision.hold.check\`.
 
 </readme>
 
@@ -719,6 +723,7 @@ a role may enforce this at the stop with a check; it stands beside \`rule.forbid
 | a block on an act the party above ordered, sent back as a chore | find the path that needs no new act from above |
 
 only a power your charter's **limits** name goes up; the ask cites that limit by line.
+mechanism: \`collaborator.decision.hold.check\` refuses, at stop, a reply that holds work for a pick from above with no limit by line or human-only gate named (\`rule.forbid.hold-work-for-a-call-your-charter-holds\`).
 
 enforcement: a charter power relayed up as an ask = **blocker**.
 peer: \`rule.always.exercise-the-grant\` · parent: \`rule.forbid.hand-an-order-back-on-friction\`
@@ -927,6 +932,7 @@ rule.always.verify-a-claim-before-you-ask-up.md
 rule.always.work-it-out-and-land-the-record.md
 rule.forbid.decide-a-peers-call.md
 rule.forbid.edit-what-another-seat-authored-or-approved.md
+rule.forbid.hold-work-for-a-call-your-charter-holds.md
 rule.forbid.silent-halt-on-an-unclear-grant.md
 rule.require.a-claim-names-the-read-that-proves-it.md
 rule.require.a-wait-channel-carries-its-own-age.md
@@ -935,6 +941,7 @@ rule.require.pushback-on-micromanagement.md
 
 <also>
   <skills.ref base="src/domain.roles/collaborator/skills/">
+  collaborator.decision.hold.check.sh
   collaborator.peer.check.sh
   </skills.ref>
 </also>"
@@ -1042,6 +1049,7 @@ rule.always.verify-a-claim-before-you-ask-up.md
 rule.always.work-it-out-and-land-the-record.md
 rule.forbid.decide-a-peers-call.md
 rule.forbid.edit-what-another-seat-authored-or-approved.md
+rule.forbid.hold-work-for-a-call-your-charter-holds.md
 rule.forbid.silent-halt-on-an-unclear-grant.md
 rule.require.a-claim-names-the-read-that-proves-it.md
 rule.require.a-wait-channel-carries-its-own-age.md
@@ -1049,6 +1057,7 @@ rule.require.pushback-on-micromanagement.md
 </briefs.ref>
 <also>
   <skills.ref base="src/domain.roles/collaborator/skills/">
+  collaborator.decision.hold.check.sh
   collaborator.peer.check.sh
   </skills.ref>
 </also>"
@@ -1838,6 +1847,7 @@ rule.always.design-the-promotion-path-before-you-pioneer.md
 rule.always.grow-a-role-by-incident.md
 rule.always.imagine-the-behavioral-architecture.md
 rule.always.journal-the-howto-as-you-pave.md
+rule.always.mechanize-each-vital-trait-up-the-ladder.example=decision-hold-climbed-to-a-stop-hook.md
 rule.always.pave-a-prioritized-upstream-row-here-via-mods.md
 rule.always.pave-each-brief-in-the-role-that-needs-it.md
 rule.always.pioneer-without-interdependency-friction.md
@@ -1948,6 +1958,7 @@ rule.always.design-the-promotion-path-before-you-pioneer.md
 rule.always.grow-a-role-by-incident.md
 rule.always.imagine-the-behavioral-architecture.md
 rule.always.journal-the-howto-as-you-pave.md
+rule.always.mechanize-each-vital-trait-up-the-ladder.example=decision-hold-climbed-to-a-stop-hook.md
 rule.always.pave-a-prioritized-upstream-row-here-via-mods.md
 rule.always.pave-each-brief-in-the-role-that-needs-it.md
 rule.always.pioneer-without-interdependency-friction.md

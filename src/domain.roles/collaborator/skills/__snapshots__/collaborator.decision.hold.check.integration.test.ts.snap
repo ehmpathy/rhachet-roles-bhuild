@@ -1,0 +1,18 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`collaborator.decision.hold.check given: [case1] the replies of a quiet hold then: the refusal snapshot holds its shape 1`] = `
+"✋ ConstraintError: this reply holds work for a pick from above, with no charter limit or human-only gate named
+   ├─ rule decision-hold: "**The lesson reminder bug has a root cause, and the cure is yours to choose.**"
+   ├─ rule decision-hold: "- **(a)** Send each reminder from the lesson reservation itself."
+   ├─ rule decision-hold: "- **(b)** Keep the nightly batch, but retry a failed send."
+   ├─ rule decision-hold: "1. Plain delete of the three stale wetsuit rows, or a change to the inventory rule."
+   ├─ rule decision-hold: "2. A write path for the instructor schedule, so its slots can be repriced."
+   ├─ ... and 1 more
+   └─ fix: each item is yours to settle. pick your own option now, act on it, and report the act and its why.
+      only an item behind a charter limit goes up, and it names that limit by line ("charter line 133"),
+      or an item behind a human-only gate (--as approved, a commit quota, a release, radio.uses, keyrack set,
+      a credential), named with the exact command the human runs. keep work on every other thread in the
+      same turn: a quiet hold of all threads is never a valid tick
+      see: rule.forbid.hold-work-for-a-call-your-charter-holds
+"
+`;

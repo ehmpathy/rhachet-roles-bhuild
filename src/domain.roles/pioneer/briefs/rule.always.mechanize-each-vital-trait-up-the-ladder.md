@@ -58,6 +58,8 @@ no → the climb is owed: name the next rung and its owner.
 
 see: `rule.always.imagine-the-behavioral-architecture` · `rule.require.choose-the-cheapest-rung-that-holds-the-cure`
 
+example: `rule.always.mechanize-each-vital-trait-up-the-ladder.example=decision-hold-climbed-to-a-stop-hook.md` — a trait walked from brief, through phrase checks, to a stop hook keyed on the class
+
 ---
 
 written by human + beaver 🦫
