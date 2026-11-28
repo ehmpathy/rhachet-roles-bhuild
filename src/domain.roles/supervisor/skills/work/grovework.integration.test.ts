@@ -22,16 +22,27 @@ const PATH_GROVEWORK = join(__dirname, 'grovework.sh');
  * .what = run a bash body with grovework.sh sourced, against one forest dir
  * .note = HOME is a temp dir, so the alias read sees only `sshcfg` (never the
  *         ~/.ssh/config of the box that runs the suite)
+ * .note = no `sshcfg` and no `userDefault` → no config file at all, the fresh
+ *         machine. `userDefault` ends the config in a catch-all `User <x>`, for a
+ *         case whose claim turns on a non-camper login: else, on a box whose login
+ *         is camper, a host-only alias reads converged and the case depends on who runs it
  */
 const runGrovework = (input: {
   forest: string;
   body: string;
   sshcfg?: string;
+  userDefault?: string;
 }) => {
   const home = tempDirs.genOne({ slug: 'grovework-home' });
   mkdirSync(join(home, '.ssh'), { recursive: true });
-  if (input.sshcfg !== undefined)
-    writeFileSync(join(home, '.ssh', 'config'), input.sshcfg);
+  const catchAll = input.userDefault
+    ? ['Host *', `  User ${input.userDefault}`, '']
+    : [];
+  if (input.sshcfg !== undefined || input.userDefault !== undefined)
+    writeFileSync(
+      join(home, '.ssh', 'config'),
+      [input.sshcfg ?? '', ...catchAll].join('\n'),
+    );
   const run = spawnSync(
     'bash',
     ['-c', `set -euo pipefail\nsource '${PATH_GROVEWORK}'\n${input.body}`],
@@ -330,6 +341,21 @@ describe('grovework', () => {
       });
     });
 
+    when('[t3] no row holds the alias', () => {
+      const run = useBeforeAll(async () =>
+        runGrovework({
+          forest: scene.forest,
+          body: '__grove_unreached_cure grove-sandpine-absent',
+        }),
+      );
+
+      then('the cure is the wake, which names the absent row itself', () => {
+        expect(run.stdout.trim()).toEqual(
+          'wake it — rhx git.grove.wake grove-sandpine-absent',
+        );
+      });
+    });
+
     when(
       '[t4] its row has no power lever, and this machine never woke it (no alias)',
       () => {
@@ -358,6 +384,7 @@ describe('grovework', () => {
           runGrovework({
             forest: scene.forest,
             body: '__grove_unreached_cure grove-sandpine-hetzner-v20261023',
+            userDefault: 'human',
           }),
         );
 
@@ -380,6 +407,7 @@ describe('grovework', () => {
             forest: scene.forest,
             body: '__grove_unreached_cure grove-sandpine-hetzner-v20261022',
             sshcfg: SSHCFG_HETZNER_HOSTNAME_ONLY,
+            userDefault: 'human',
           }),
         );
 
@@ -393,21 +421,6 @@ describe('grovework', () => {
         );
       },
     );
-
-    when('[t3] no row holds the alias', () => {
-      const run = useBeforeAll(async () =>
-        runGrovework({
-          forest: scene.forest,
-          body: '__grove_unreached_cure grove-sandpine-absent',
-        }),
-      );
-
-      then('the cure is the wake, which names the absent row itself', () => {
-        expect(run.stdout.trim()).toEqual(
-          'wake it — rhx git.grove.wake grove-sandpine-absent',
-        );
-      });
-    });
   });
 
   given('[case4] a row that is not json', () => {
