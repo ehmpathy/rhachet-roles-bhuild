@@ -16,6 +16,25 @@ const PATH_SETTINGS = join(
 );
 
 /**
+ * .what = the committed hook manifest beside the settings
+ * .why = rhachet binds each role hook here; the settings keep only one dispatcher line per event
+ */
+const PATH_MANIFEST = join(
+  __dirname,
+  '../../../.agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest',
+);
+
+/**
+ * .what = every command the manifest binds, read from its `# <event> · <matcher> · <timeout> · <author> · <command>` header lines
+ */
+const getAllManifestCommands = (input: { manifest: string }): string[] =>
+  input.manifest
+    .split('\n')
+    .filter((line) => line.startsWith('# ') && line.includes(' · '))
+    .map((line) => line.slice(2).split(' · ').slice(4).join(' · '))
+    .filter((command) => command.length > 0);
+
+/**
  * .what = the package specifiers a hook may import, as package.json `exports` declares them
  */
 const SPECIFIERS_EXPORTED = [
@@ -47,7 +66,12 @@ describe('cliOfRepoSettingsHooks', () => {
         const settings: unknown = JSON.parse(
           readFileSync(PATH_SETTINGS, 'utf8'),
         );
-        const calls = getAllHookCommands({ settings }).flatMap((command) =>
+        const manifest = readFileSync(PATH_MANIFEST, 'utf8');
+        const commands = [
+          ...getAllHookCommands({ settings }),
+          ...getAllManifestCommands({ manifest }),
+        ];
+        const calls = commands.flatMap((command) =>
           [
             ...command.matchAll(
               /import\('([^']+)'\)\.then\(m => m\.cli\.(\w+)\(\)\)/g,

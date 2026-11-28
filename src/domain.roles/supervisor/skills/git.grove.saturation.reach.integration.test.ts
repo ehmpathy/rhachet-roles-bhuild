@@ -205,8 +205,9 @@ describe('git.grove.saturation.reach', () => {
 
         then('the folded render reads as a snapshot', () => {
           // a whole-forest sweep reads this box too (`🌳 local`); its live load
-          // never holds twice, so the snapshot keeps only the folded grove
-          const folded = run.stdout.split(/\n\s*🌳 local /)[0] ?? '';
+          // never holds twice, so the snapshot keeps only the folded grove. the cut keys
+          // on the word, never a space after it: a timed-out local probe prints `🌳 local` bare
+          const folded = run.stdout.split(/\n\s*🌳 local\b/)[0] ?? '';
           expect(folded).toContain('🌳 grove-sandpine-v20260901.ground');
           expect(asSnap(folded)).toMatchSnapshot();
         });
