@@ -14,6 +14,7 @@
 | a fast path is added | it closes its durable half in the same act |
 | two consumers read one fact (a refusal, a report) | both bind on one detector: one measure, every consumer |
 | a clamp is run for the first time | read it red where the defect lives once; a clamp green in the world it forbids is no clamp |
+| a new suite lands red, ahead of the code it tests | it names the goal it waits on, or the land is refused. a red that lands unnamed becomes a red every later land excuses as "red before" |
 
 ## .the test
 
