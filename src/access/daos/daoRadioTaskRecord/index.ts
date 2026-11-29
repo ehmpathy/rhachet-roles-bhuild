@@ -5,9 +5,11 @@ import {
   readFileSync,
   renameSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from 'fs';
 import { ConstraintError, MalfunctionError } from 'helpful-errors';
+import { asIsoTimeStamp, now as getNowIso, type IsoTimeStamp } from 'iso-time';
 import { basename, join } from 'path';
 import { z } from 'zod';
 
@@ -17,6 +19,7 @@ import { RadioTaskRecord } from '../../../domain.objects/RadioTaskRecord';
 import { RADIO_TASK_RECORD_KEY_PATTERN } from '../../../domain.objects/RadioTaskRecordKeyGrammar';
 import { RadioTaskRecordStatus } from '../../../domain.objects/RadioTaskRecordStatus';
 import { RadioTaskStatus } from '../../../domain.objects/RadioTaskStatus';
+import { genDirSelfIgnored } from '../../../infra/fs/genDirSelfIgnored';
 import { asExecErrorMessage } from '../../../infra/shell/asExecErrorMessage';
 
 /**
@@ -126,6 +129,10 @@ const schemaOfRecordFile = z.object({
   reason: z.string().nullable(),
   heldSeq: z.number(),
   deliveredExid: z.string().nullable(),
+  // optional: a record a prior version wrote lacks them, and still reads byte for byte
+  ownerSeat: z.string().nullable().optional(),
+  awaitingHuman: z.string().nullable().optional(),
+  askRef: z.string().nullable().optional(),
 });
 
 /**
@@ -150,7 +157,7 @@ const asRecordFromFileJson = (input: { json: unknown }): RadioTaskRecord => {
     typeof input.json === 'object' && input.json !== null
       ? (input.json as { heldSeq?: unknown }).heldSeq // note: parsed json is untyped; read the one field the line rests on before the whole-shape parse
       : undefined;
-  if (!Number.isInteger(heldSeq) || (heldSeq as number) < 1)
+  if (typeof heldSeq !== 'number' || !Number.isInteger(heldSeq) || heldSeq < 1)
     throw new MalfunctionError(
       `the record lacks a positive integer heldSeq, its place in line (found: ${JSON.stringify(heldSeq) ?? 'absent'})`,
     ); // note: no metadata object; helpful-errors would print it as a json block inside the wrapper's `why:` line, a repeat of the value named here
@@ -404,15 +411,263 @@ const upsertOrMalfunction = withRecordMalfunction(_upsert, {
 });
 
 /**
- * .what = write a record whole, once its key is proven path-safe
- * .why = a bad key is the caller's fault (ConstraintError), never an io malfunction
+ * .what = the seat this process runs in: ROUTE_OWNER_SEAT, else ROUTEWORK_SEAT, else the first
+ *         segment of RHACHET_CLONE_SERIAL; null when none is set (a human at a terminal)
+ * .why = the owner of a queued record is the clone that queued it, so a reminder can name whose
+ *        stop waits on it
+ *
+ * .note = in this fleet a clone serial is a uuid, so its first segment is the clone's short serial:
+ *         it names a clone, not a seat
  */
-const upsert = (input: {
+const asOwnerSeatFromEnv = (input: {
+  env: Record<string, string | undefined>;
+}): string | null =>
+  input.env.ROUTE_OWNER_SEAT ||
+  input.env.ROUTEWORK_SEAT ||
+  (input.env.RHACHET_CLONE_SERIAL ?? '').split('-')[0] ||
+  null;
+
+/**
+ * .what = the value a write keeps for one field: the record's own if it names one, else the prior
+ *         file's, else the fallback
+ * .why = a re-push builds a fresh record that names no owner or ask; the first queue's must survive it
+ *
+ * .note = a fallback of undefined leaves the field off the file: a settled record a prior version
+ *         wrote is rewritten with no new keys, so its bytes do not churn
+ */
+const asFieldKept = <
+  TKey extends 'ownerSeat' | 'awaitingHuman' | 'askRef',
+>(input: {
+  field: TKey;
+  record: RadioTaskRecord;
+  prior: RadioTaskRecord | null;
+  fallback: string | null | undefined;
+}): string | null | undefined => {
+  if (input.record[input.field] !== undefined)
+    return input.record[input.field] ?? null;
+  if (input.prior && input.prior[input.field] !== undefined)
+    return input.prior[input.field] ?? null;
+  return input.fallback;
+};
+
+/**
+ * .what = the record as it is written: its owner and ask fields kept across rewrites; a record
+ *         queued anew is stamped with the seat that queued it
+ * .why = every write passes here, so no op can queue a record with no owner on it, and no settle
+ *        drops the owner the queued file named
+ *
+ * .note = a settle keeps the fields from any prior file; a queue keeps them only from a prior queued
+ *         file, so a record queued again after it settled names the seat that queued it this time
+ */
+const asRecordStamped = (input: {
+  record: RadioTaskRecord;
+  prior: RadioTaskRecord | null;
+  env: Record<string, string | undefined>;
+}): RadioTaskRecord => {
+  const isQueued = input.record.recordStatus === RadioTaskRecordStatus.QUEUED;
+  const prior =
+    !isQueued || input.prior?.recordStatus === RadioTaskRecordStatus.QUEUED
+      ? input.prior
+      : null;
+
+  // a queued record always names all three; a settled one keeps only what it already named
+  const fallbackOfAsk = isQueued ? null : undefined;
+  return new RadioTaskRecord({
+    ...input.record,
+    ownerSeat: asFieldKept({
+      field: 'ownerSeat',
+      record: input.record,
+      prior,
+      fallback: isQueued ? asOwnerSeatFromEnv({ env: input.env }) : undefined,
+    }),
+    awaitingHuman: asFieldKept({
+      field: 'awaitingHuman',
+      record: input.record,
+      prior,
+      fallback: fallbackOfAsk,
+    }),
+    askRef: asFieldKept({
+      field: 'askRef',
+      record: input.record,
+      prior,
+      fallback: fallbackOfAsk,
+    }),
+  });
+};
+
+/**
+ * .what = the dir beside a record dir that keeps each queued record's age
+ * .why = the age is a clock; it lives in a dir that ignores itself, so a consumer that tracks its
+ *        `.radio/` dirs never commits it (rule.forbid.timestamps-in-tracked-files)
+ */
+const asHeldDir = (input: { dir: string }): string => join(input.dir, '.held');
+
+/**
+ * .what = the path of one queued record's age file: `<dir>/.held/<key>.json`
+ * .why = named `<key>.json`, never `record.<key>.json`, so no record glob can read it as a record
+ */
+const asHeldPath = (input: { dir: string; key: string }): string => {
+  asRecordFileName({ key: input.key }); // the same key grammar: no path climb
+  return join(asHeldDir(input), `${input.key}.json`);
+};
+
+/**
+ * .what = findsert the age dir and its self-ignore
+ * .why = git should never see an age file, whether or not the consumer tracks `.radio/`
+ */
+const genHeldDirIgnore = (input: { dir: string }): void =>
+  genDirSelfIgnored({ dir: asHeldDir(input) });
+
+/**
+ * .what = set the age file to match the record just written: findsert it while queued, drop it once settled
+ * .why = the age reads the first queue, so a re-push or an amend never restarts it; a record queued
+ *        again after it settled starts a fresh age
+ * .note = a record queued before with no readable age file (a prior version queued it, or its age
+ *         file tore) takes the prior record file's last write as its age, the instant the stop read
+ *         it by: the age may read late, never early, and a rewrite never restarts it
+ * .note = no lock spans the prior read, the record write, and this write: two writers that race can
+ *         each seed the age from a later instant, which only delays a block, never hastens it
+ */
+const _setHeldAge = (input: {
   dir: string;
   record: RadioTaskRecord;
-}): RadioTaskRecord => {
+  priorQueuedWrittenAt: string | null; // null = the prior record was absent or settled
+  now: () => string;
+}): void => {
+  const path = asHeldPath({ dir: input.dir, key: input.record.key });
+
+  // settled: the age is over
+  if (input.record.recordStatus !== RadioTaskRecordStatus.QUEUED)
+    return void rmSync(path, { force: true });
+
+  // queued, and queued before with a readable age on file: keep it
+  if (
+    input.priorQueuedWrittenAt !== null &&
+    asHeldAtFromFile({ path }) !== null
+  )
+    return;
+
+  // queued anew → now; queued before with no readable age → the prior file's last write
+  genHeldDirIgnore({ dir: input.dir });
+  const heldAt = input.priorQueuedWrittenAt ?? input.now();
+  const pathTemp = `${path}.tmp.${process.pid}`;
+  try {
+    writeFileSync(pathTemp, JSON.stringify({ heldAt }, null, 2) + '\n');
+    renameSync(pathTemp, path);
+  } finally {
+    rmSync(pathTemp, { force: true });
+  }
+};
+const setHeldAge = withRecordMalfunction(_setHeldAge, {
+  message: 'radio task record age could not be written',
+  context: (input) => ({
+    where: asHeldPath({ dir: input.dir, key: input.record.key }),
+    fix: `make ${asHeldDir(input)} a writable directory; the record itself was written`,
+  }),
+});
+
+/**
+ * .what = the json a text parses to, or null when it does not parse
+ */
+const asJsonOrNull = (input: { text: string }): unknown => {
+  try {
+    return JSON.parse(input.text);
+  } catch (error) {
+    // only a parse fault means "not json"; any other error is a defect, and fails loud
+    if (error instanceof SyntaxError) return null;
+    throw error;
+  }
+};
+
+/**
+ * .what = the heldAt an age file has, or null when the file is absent or torn
+ * .why = a torn age file (a crash mid-write, a hand edit) must cost one record its age source,
+ *        never the whole stop reminder; the next write of a queued record repairs it
+ */
+const asHeldAtFromFile = (input: { path: string }): string | null => {
+  if (!existsSync(input.path)) return null;
+  const text = readFileSync(input.path, 'utf-8');
+  const parsed = z
+    .object({ heldAt: z.string() })
+    .safeParse(asJsonOrNull({ text }));
+  return parsed.success ? parsed.data.heldAt : null;
+};
+
+/**
+ * .what = the age a queued record has on file: the iso stamp of its first queue, or null when none
+ *         is readable
+ * .why = the stop reminder reads it to judge the record's age; null → the reader falls back to the
+ *        record file's mtime, which can read late, never early, and says so (`by file mtime`)
+ */
+const _getHeldAt = (input: { dir: string; key: string }): string | null =>
+  asHeldAtFromFile({ path: asHeldPath(input) });
+const getHeldAt = withRecordMalfunction(_getHeldAt, {
+  message: 'radio task record age could not be read',
+  context: (input) => ({
+    where: asHeldPath(input),
+    fix: `make ${asHeldDir(input)} a readable directory; the age then reads as it was written`,
+  }),
+});
+
+/**
+ * .what = the instant a record file was last written: its mtime
+ * .why = the age fallback for a record a prior version queued, with no age file; the dao owns
+ *        every read of the record file, its mtime among them
+ */
+const _getWrittenAt = (input: { dir: string; key: string }): IsoTimeStamp =>
+  asIsoTimeStamp(
+    // the iso string, never the Date: a Date from fs fails a cross-realm instanceof check
+    statSync(
+      join(input.dir, asRecordFileName({ key: input.key })),
+    ).mtime.toISOString(),
+  );
+const getWrittenAt: typeof _getWrittenAt = withRecordMalfunction(
+  _getWrittenAt,
+  {
+    message: 'radio task record write time could not be read',
+    context: (input) => ({
+      where: join(input.dir, asRecordFileName({ key: input.key })),
+      fix: null,
+    }),
+  },
+);
+
+/**
+ * .what = write a record whole, once its key is proven path-safe; stamp its owner and age
+ * .why = a bad key is the caller's fault (ConstraintError), never an io malfunction
+ */
+const upsert = (
+  input: {
+    dir: string;
+    record: RadioTaskRecord;
+  },
+  context: {
+    env: Record<string, string | undefined>;
+    now: () => string;
+  } = { env: process.env, now: getNowIso },
+): RadioTaskRecord => {
   asRecordFileName({ key: input.record.key });
-  return upsertOrMalfunction(input);
+  const prior = getOneByUnique({ dir: input.dir, key: input.record.key });
+  const record = asRecordStamped({
+    record: input.record,
+    prior,
+    env: context.env,
+  });
+
+  // the prior queued file's last write, read before this write replaces it: the age seed when none is on file
+  const priorQueuedWrittenAt =
+    prior?.recordStatus === RadioTaskRecordStatus.QUEUED
+      ? getWrittenAt({ dir: input.dir, key: input.record.key })
+      : null;
+
+  const written = upsertOrMalfunction({ dir: input.dir, record });
+  setHeldAge({
+    dir: input.dir,
+    record: written,
+    priorQueuedWrittenAt,
+    now: context.now,
+  });
+  return written;
 };
 
 export const daoRadioTaskRecord = {
@@ -424,6 +679,8 @@ export const daoRadioTaskRecord = {
     dirs: getAllDirs,
     path: (input: { dir: string; key: string }): string =>
       join(input.dir, asRecordFileName({ key: input.key })),
+    heldAt: getHeldAt,
+    writtenAt: getWrittenAt,
   },
   set: { upsert },
 };

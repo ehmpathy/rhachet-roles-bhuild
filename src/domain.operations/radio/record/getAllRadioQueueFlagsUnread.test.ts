@@ -13,15 +13,35 @@ const TEST_CASES = [
   },
   {
     description: 'set with every flag it reads',
-    given: { verb: 'set' as const, flags: ['uuid', 'auth', 'description'] },
-    expect: { unread: [], accepted: ['uuid', 'auth', 'description', 'title'] },
+    given: {
+      verb: 'set' as const,
+      flags: ['uuid', 'auth', 'description', 'awaiting-human', 'ask'],
+    },
+    expect: {
+      unread: [],
+      accepted: [
+        'uuid',
+        'auth',
+        'description',
+        'title',
+        'awaiting-human',
+        'ask',
+      ],
+    },
   },
   {
     description: 'set with the old --key name, which it no longer reads',
     given: { verb: 'set' as const, flags: ['key', 'auth'] },
     expect: {
       unread: ['key'],
-      accepted: ['uuid', 'auth', 'description', 'title'],
+      accepted: [
+        'uuid',
+        'auth',
+        'description',
+        'title',
+        'awaiting-human',
+        'ask',
+      ],
     },
   },
   {

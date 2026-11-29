@@ -7,8 +7,8 @@ import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 import { getTimestampFound } from '../../src/.test/utils/getTimestampFound';
 import {
   genConsumerRepo,
-  getRepoClaudeSettings,
-  REPO_CLAUDE_SETTINGS_PATH,
+  getRepoClaudeHooks,
+  REPO_CLAUDE_HOOKS_MANIFEST_PATH,
   runRhachetSkill,
   runRolesInit,
   sanitizeOutput,
@@ -107,25 +107,24 @@ const genConsumerRepoWithDispatcher = (input: {
 };
 
 /**
- * .what = the dispatcher's onStop hook command, as written into the consumer's settings
- * .why = the hook is a contract claude runs from the repo-level claude settings; the test
- *        reads it there rather than from the role's source, so a wire defect in init
- *        surfaces here
+ * .what = the dispatcher's onStop hook command, as init bound it in the consumer repo
+ * .why = the hook is a contract claude runs from the repo's hook binds; the test reads it
+ *        there rather than from the role's source, so a wire defect in init surfaces here
  */
 const getOnStopHookCommandFromSettings = (input: {
   repoDir: string;
 }): string => {
-  const settings = getRepoClaudeSettings({ repoDir: input.repoDir });
-  const command = (settings.hooks?.Stop ?? [])
-    .flatMap((entry) => entry.hooks ?? [])
+  const hooks = getRepoClaudeHooks({ repoDir: input.repoDir, event: 'Stop' });
+  const command = hooks
+    .filter((hook) => hook.author === 'repo=bhuild/role=dispatcher')
     .map((hook) => hook.command)
-    .find((cmd) => cmd.includes('radioTaskQueue'));
+    .find((cmd) => cmd.includes('stop.radio-held-reminder'));
   if (!command)
     throw new MalfunctionError(
-      `dispatcher onStop hook absent from ${REPO_CLAUDE_SETTINGS_PATH}`,
+      `dispatcher onStop hook absent from ${REPO_CLAUDE_HOOKS_MANIFEST_PATH}`,
       {
-        hint: 'rhachet roles init --role dispatcher must bind onBrain.onStop for radio.task.queue get',
-        hooks: settings.hooks,
+        hint: 'rhachet roles init --role dispatcher must bind onBrain.onStop for the stop reminder',
+        hooks,
       },
     );
   return command;
@@ -145,6 +144,24 @@ const asStableOutput = (input: { output: string }): string =>
     .replace(/\d{4}-\d{2}-\d{2}/g, '<date>');
 
 describe('radio.task.push — the radio.recorder', () => {
+  // the dao stamps a queued record's owner from the seat env; a run from a clone would pin its own
+  // serial into the record bytes, so this suite runs as no seat, the way ci does
+  const seatEnvBefore = {
+    ROUTE_OWNER_SEAT: process.env.ROUTE_OWNER_SEAT,
+    ROUTEWORK_SEAT: process.env.ROUTEWORK_SEAT,
+    RHACHET_CLONE_SERIAL: process.env.RHACHET_CLONE_SERIAL,
+  };
+  beforeAll(() => {
+    Object.keys(seatEnvBefore).forEach((name) => delete process.env[name]);
+  });
+  afterAll(() => {
+    Object.entries(seatEnvBefore)
+      .filter(([, value]) => value !== undefined)
+      .forEach(([name, value]) => {
+        process.env[name] = value;
+      });
+  });
+
   given('[case1] a clone on a branch bound to a route; the radio is shut', () => {
     const target = `recorder-acpt/repo-${Date.now()}`;
     const routeRel = '.behavior/v2026_09_29.demo';
@@ -229,7 +246,7 @@ describe('radio.task.push — the radio.recorder', () => {
         });
         expect(result.stdout).not.toContain('deprecated');
         expect(getOnStopHookCommandFromSettings({ repoDir: scene.consumer.repoDir })).toContain(
-          'cli.radioTaskQueue()',
+          'inits/claude.hooks/stop.radio-held-reminder.sh',
         );
         expect(result.stdout).toMatchSnapshot();
       });

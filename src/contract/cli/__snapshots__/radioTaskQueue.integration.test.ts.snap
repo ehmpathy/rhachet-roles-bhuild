@@ -29,6 +29,9 @@ exports[`radio.task.queue.integration — CLI contract given: [case1] --help whe
       │  ├─ set:   amends the one record --uuid names
       │  └─ drain: sends every held record under this auth, this drain only
       ├─ --description  the new body (set; supports @stdin)
+      ├─ --awaiting-human <who> --ask <ref>
+      │  └─ set: the human the record waits on and the ask sent to them; both or neither.
+      │     a record past the 30 min stop bound with both on file lets the stop pass
       ├─ --why          why the record is dropped (del, required)
       ├─ --when         hook.onStop (get)
       └─ --help, -h     show this help"
@@ -36,7 +39,7 @@ exports[`radio.task.queue.integration — CLI contract given: [case1] --help whe
 
 exports[`radio.task.queue.integration — CLI contract given: [case3] an unknown verb when: [t0] the queue skill runs then: fails with a constraint that names the four verbs 1`] = `"✋ ConstraintError: "flush" is not a queue verb; use get, set, del, or drain (see --help)"`;
 
-exports[`radio.task.queue.integration — CLI contract given: [case4] set with no field to amend when: [t0] the queue skill runs then: fails with a constraint that names the two fields 1`] = `"✋ ConstraintError: naught to amend; pass --auth and/or --description"`;
+exports[`radio.task.queue.integration — CLI contract given: [case4] set with no field to amend when: [t0] the queue skill runs then: fails with a constraint that names the fields it may amend 1`] = `"✋ ConstraintError: naught to amend; pass --auth, --description, and/or --awaiting-human with --ask"`;
 
 exports[`radio.task.queue.integration — CLI contract given: [case5] set with no --uuid when: [t0] the queue skill runs then: fails with a constraint that names how to list uuids 1`] = `"✋ ConstraintError: --uuid is required; run \`rhx radio.task.queue get\` to list the uuids"`;
 

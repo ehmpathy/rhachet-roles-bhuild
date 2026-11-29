@@ -19,7 +19,10 @@ exports[`setRadioTaskRecordsDrainedByPush given: [case11] the same pushes, rerun
   "heldSeq": 1,
   "recordStatus": "QUEUED",
   "reason": "radio.uses:blocked — org",
-  "deliveredExid": null
+  "deliveredExid": null,
+  "ownerSeat": null,
+  "awaitingHuman": null,
+  "askRef": null
 }
 ",
   "{
@@ -39,7 +42,10 @@ exports[`setRadioTaskRecordsDrainedByPush given: [case11] the same pushes, rerun
   "heldSeq": 2,
   "recordStatus": "QUEUED",
   "reason": "radio.uses:blocked — org",
-  "deliveredExid": null
+  "deliveredExid": null,
+  "ownerSeat": null,
+  "awaitingHuman": null,
+  "askRef": null
 }
 ",
   "{
@@ -59,7 +65,10 @@ exports[`setRadioTaskRecordsDrainedByPush given: [case11] the same pushes, rerun
   "heldSeq": 3,
   "recordStatus": "REFUSED",
   "reason": "BadRequestError: task not found",
-  "deliveredExid": null
+  "deliveredExid": null,
+  "ownerSeat": null,
+  "awaitingHuman": null,
+  "askRef": null
 }
 ",
   "{
@@ -79,7 +88,10 @@ exports[`setRadioTaskRecordsDrainedByPush given: [case11] the same pushes, rerun
   "heldSeq": 4,
   "recordStatus": "DELIVERED",
   "reason": null,
-  "deliveredExid": "<exid>"
+  "deliveredExid": "<exid>",
+  "ownerSeat": null,
+  "awaitingHuman": null,
+  "askRef": null
 }
 ",
 ]

@@ -49,7 +49,13 @@ describe('setRadioTaskRecordAmended', () => {
       const result = useThen('it is refused', async () => {
         const error = await getError(() =>
           setRadioTaskRecordAmended(
-            { key: scene.record.key, auth: null, description: '' },
+            {
+              key: scene.record.key,
+              auth: null,
+              description: '',
+              awaitingHuman: null,
+              askRef: null,
+            },
             { cwd: scene.cwd },
           ),
         );
@@ -82,7 +88,13 @@ describe('setRadioTaskRecordAmended', () => {
         const result = useThen('it is refused', async () => {
           const error = await getError(() =>
             setRadioTaskRecordAmended(
-              { key: scene.record.key, auth: null, description: '\n' },
+              {
+                key: scene.record.key,
+                auth: null,
+                description: '\n',
+                awaitingHuman: null,
+                askRef: null,
+              },
               { cwd: scene.cwd },
             ),
           );
@@ -102,6 +114,8 @@ describe('setRadioTaskRecordAmended', () => {
             key: scene.record.key,
             auth: null,
             description: 'remind each surfer to pack a wetsuit',
+            awaitingHuman: null,
+            askRef: null,
           },
           { cwd: scene.cwd },
         ),

@@ -132,11 +132,14 @@ describe('radio.uses acceptance', () => {
 
         then('the push is held, not lost', () => {
           expect(result.stdout).toContain('held for the radio');
+          // one record, plus the self-ignored age dir beside it
+          const entries = fs.readdirSync(
+            path.join(scene.consumer.repoDir, '.behavior', '.radio'),
+          );
           expect(
-            fs.readdirSync(
-              path.join(scene.consumer.repoDir, '.behavior', '.radio'),
-            ),
+            entries.filter((name) => /^record\..+\.json$/.test(name)),
           ).toHaveLength(1);
+          expect(entries).toContain('.held');
         });
       });
     });

@@ -25,9 +25,11 @@ export const ROLE_DISPATCHER: Role = Role.build({
       onBoot: [],
       onTool: [],
       onStop: [
-        // remind the human of held radio tasks in one line; direct cli call, no rhachet header in the hook json
+        // remind the human of queued radio tasks in one line, and block the stop on a record this seat
+        // can move that is past 30 min; a bash front that starts no node when no record is queued
         {
-          command: `node -e "import('rhachet-roles-bhuild/cli').then(m => m.cli.radioTaskQueue())" -- get --when hook.onStop`,
+          command:
+            'bash .agent/repo=bhuild/role=dispatcher/inits/claude.hooks/stop.radio-held-reminder.sh',
           timeout: 'PT10S',
         },
         // tell the clone of each text held for it, in case its tree's phone daemon has failed;

@@ -35,6 +35,15 @@ const record = new RadioTaskRecord({
   deliveredExid: null,
 });
 
+// a queued write with no seat env: the dao stamps the owner and the ask fields, each null
+const contextNoSeat = { env: {}, now: () => new Date().toISOString() };
+const recordStamped = new RadioTaskRecord({
+  ...record,
+  ownerSeat: null,
+  awaitingHuman: null,
+  askRef: null,
+});
+
 /**
  * .what = a fresh record dir, with one raw file written into it under the given name
  * .why = each scene below is a dir that holds a file a human or a merge could leave there
@@ -74,16 +83,22 @@ describe('daoRadioTaskRecord', () => {
 
     when('[t0] a record is upserted, then read back', () => {
       const found = useThen('it round-trips', async () => {
-        daoRadioTaskRecord.set.upsert({ dir: scene.dir, record });
+        daoRadioTaskRecord.set.upsert(
+          { dir: scene.dir, record },
+          contextNoSeat,
+        );
         return daoRadioTaskRecord.get.one.byUnique({
           dir: scene.dir,
           key: 'k1',
         });
       });
 
-      then('the record reads back whole', () => {
-        expect(found).toEqual(record);
-      });
+      then(
+        'the record reads back whole, with its owner and ask stamped',
+        () => {
+          expect(found).toEqual(recordStamped);
+        },
+      );
     });
   });
 
@@ -168,7 +183,7 @@ describe('daoRadioTaskRecord', () => {
           name: 'record.bad.json',
           content: '{ not json',
         });
-        daoRadioTaskRecord.set.upsert({ dir: made.dir, record });
+        daoRadioTaskRecord.set.upsert({ dir: made.dir, record }, contextNoSeat);
         return made;
       });
 
@@ -181,7 +196,7 @@ describe('daoRadioTaskRecord', () => {
 
         then('it returns the good record and drops the unreadable one', () => {
           // the mint reads this way, so a bad record elsewhere never stops a push before it is saved
-          expect(found.records).toEqual([record]);
+          expect(found.records).toEqual([recordStamped]);
         });
       });
     },
@@ -235,11 +250,296 @@ describe('daoRadioTaskRecord', () => {
         return { names: fs.readdirSync(scene.dir) };
       });
 
-      then('the dir holds the record file alone, no temp', () => {
-        expect(result.names).toEqual(['record.k1.json']);
+      then('the dir holds the record file and its age dir, no temp', () => {
+        expect(result.names.sort()).toEqual(['.held', 'record.k1.json']);
       });
     });
   });
+
+  given(
+    '[case5.1] a queued record, written from a seat, then rewritten, then settled',
+    () => {
+      const scene = useBeforeAll(async () => ({
+        dir: path.join(genTempDir({ slug: 'dao-record-case5-1' }), '.radio'),
+      }));
+
+      when(
+        '[t0] the record is queued from seat1, then rewritten from seat2',
+        () => {
+          const result = useThen('both writes land', async () => {
+            daoRadioTaskRecord.set.upsert(
+              { dir: scene.dir, record },
+              {
+                env: { ROUTEWORK_SEAT: 'seat1' },
+                now: () => '2026-11-28T09:00:00Z',
+              },
+            );
+            const atFirst = daoRadioTaskRecord.get.heldAt({
+              dir: scene.dir,
+              key: 'k1',
+            });
+            daoRadioTaskRecord.set.upsert(
+              { dir: scene.dir, record },
+              {
+                env: { ROUTEWORK_SEAT: 'seat2' },
+                now: () => '2026-11-28T09:45:00Z',
+              },
+            );
+            return {
+              atFirst,
+              atAfter: daoRadioTaskRecord.get.heldAt({
+                dir: scene.dir,
+                key: 'k1',
+              }),
+              found: daoRadioTaskRecord.get.one.byUnique({
+                dir: scene.dir,
+                key: 'k1',
+              }),
+              ignore: fs.readFileSync(
+                path.join(scene.dir, '.held', '.gitignore'),
+                'utf-8',
+              ),
+            };
+          });
+
+          then(
+            'the owner is the first seat, and the age reads from the first queue',
+            () => {
+              expect(result.found?.ownerSeat).toEqual('seat1');
+              expect(result.atFirst).toEqual('2026-11-28T09:00:00Z');
+              expect(result.atAfter).toEqual('2026-11-28T09:00:00Z');
+            },
+          );
+
+          then(
+            'the record file carries no clock; the age dir ignores itself',
+            () => {
+              const raw = fs.readFileSync(
+                path.join(scene.dir, 'record.k1.json'),
+                'utf-8',
+              );
+              expect(raw).not.toContain('2026-11-28T09');
+              expect(result.ignore).toEqual('*\n');
+            },
+          );
+        },
+      );
+
+      when('[t1] the record is settled as delivered', () => {
+        const result = useThen('the settle lands', async () => {
+          daoRadioTaskRecord.set.upsert(
+            {
+              dir: scene.dir,
+              record: new RadioTaskRecord({
+                ...record,
+                recordStatus: RadioTaskRecordStatus.DELIVERED,
+                deliveredExid: '42',
+              }),
+            },
+            {
+              env: { ROUTEWORK_SEAT: 'seat3' },
+              now: () => '2026-11-28T10:00:00Z',
+            },
+          );
+          return {
+            at: daoRadioTaskRecord.get.heldAt({ dir: scene.dir, key: 'k1' }),
+            found: daoRadioTaskRecord.get.one.byUnique({
+              dir: scene.dir,
+              key: 'k1',
+            }),
+          };
+        });
+
+        then(
+          'the age is dropped, and the owner the queued file named is kept',
+          () => {
+            expect(result.at).toBeNull();
+            expect(result.found?.recordStatus).toEqual(
+              RadioTaskRecordStatus.DELIVERED,
+            );
+            expect(result.found?.ownerSeat).toEqual('seat1');
+          },
+        );
+      });
+
+      when('[t2] the settled record is queued again, from seat4', () => {
+        const result = useThen('the re-queue lands', async () => {
+          daoRadioTaskRecord.set.upsert(
+            { dir: scene.dir, record },
+            {
+              env: { ROUTEWORK_SEAT: 'seat4' },
+              now: () => '2026-11-28T11:00:00Z',
+            },
+          );
+          return {
+            at: daoRadioTaskRecord.get.heldAt({ dir: scene.dir, key: 'k1' }),
+            found: daoRadioTaskRecord.get.one.byUnique({
+              dir: scene.dir,
+              key: 'k1',
+            }),
+          };
+        });
+
+        then(
+          'the owner is the seat that queued it this time, and the age starts fresh',
+          () => {
+            expect(result.found?.recordStatus).toEqual(
+              RadioTaskRecordStatus.QUEUED,
+            );
+            expect(result.found?.ownerSeat).toEqual('seat4');
+            expect(result.at).toEqual('2026-11-28T11:00:00Z');
+          },
+        );
+      });
+    },
+  );
+
+  given(
+    '[case5.3] a settled record a prior version wrote (no owner, no ask keys)',
+    () => {
+      const recordDelivered = new RadioTaskRecord({
+        ...record,
+        recordStatus: RadioTaskRecordStatus.DELIVERED,
+        deliveredExid: '42',
+      });
+      const scene = useBeforeAll(async () =>
+        genDirWithFile({
+          slug: 'dao-record-case5-3',
+          name: 'record.k1.json',
+          content: JSON.stringify(recordDelivered, null, 2) + '\n',
+        }),
+      );
+
+      when('[t0] the record is rewritten as settled, from a seat', () => {
+        const raw = useThen('the write lands', async () => {
+          daoRadioTaskRecord.set.upsert(
+            { dir: scene.dir, record: recordDelivered },
+            {
+              env: { ROUTEWORK_SEAT: 'seat1' },
+              now: () => '2026-11-28T12:00:00Z',
+            },
+          );
+          const json: unknown = JSON.parse(
+            fs.readFileSync(scene.pathFile, 'utf-8'),
+          );
+          return { json };
+        });
+
+        then('the file gains no owner or ask keys, and no age', () => {
+          expect(raw.json).not.toHaveProperty('ownerSeat');
+          expect(raw.json).not.toHaveProperty('awaitingHuman');
+          expect(raw.json).not.toHaveProperty('askRef');
+          expect(
+            daoRadioTaskRecord.get.heldAt({ dir: scene.dir, key: 'k1' }),
+          ).toBeNull();
+        });
+      });
+    },
+  );
+
+  given('[case5.2] a queued record whose age file is torn', () => {
+    const scene = useBeforeAll(async () => ({
+      dir: path.join(genTempDir({ slug: 'dao-record-case5-2' }), '.radio'),
+    }));
+    const ageFile = (): string => path.join(scene.dir, '.held', 'k1.json');
+
+    when('[t0] the age file holds half a write, then its age is read', () => {
+      const result = useThen('the read returns', async () => {
+        daoRadioTaskRecord.set.upsert(
+          { dir: scene.dir, record },
+          { env: {}, now: () => '2026-11-28T09:00:00Z' },
+        );
+        fs.writeFileSync(ageFile(), '{ "heldA');
+        const torn = daoRadioTaskRecord.get.heldAt({
+          dir: scene.dir,
+          key: 'k1',
+        });
+        fs.writeFileSync(ageFile(), '{ "heldAt": 7 }');
+        const shapeless = daoRadioTaskRecord.get.heldAt({
+          dir: scene.dir,
+          key: 'k1',
+        });
+        return { torn, shapeless };
+      });
+
+      then(
+        'it reads null, never throws: the age falls back to the record file mtime',
+        () => {
+          expect(result.torn).toEqual(null);
+          expect(result.shapeless).toEqual(null);
+        },
+      );
+    });
+
+    when('[t1] the queued record is written again', () => {
+      const result = useThen('the write lands', async () => {
+        fs.writeFileSync(ageFile(), '{ "heldA');
+        // the instant the stop read the record by, while its age file was torn
+        const mtimeRecord = new Date('2026-11-28T08:15:00Z');
+        fs.utimesSync(
+          path.join(scene.dir, 'record.k1.json'),
+          mtimeRecord,
+          mtimeRecord,
+        );
+        daoRadioTaskRecord.set.upsert(
+          { dir: scene.dir, record },
+          { env: {}, now: () => '2026-11-28T09:30:00Z' },
+        );
+        return {
+          at: daoRadioTaskRecord.get.heldAt({ dir: scene.dir, key: 'k1' }),
+          files: fs.readdirSync(path.join(scene.dir, '.held')).sort(),
+        };
+      });
+
+      then(
+        'the torn age file is repaired, whole, from the prior file mtime: the age never restarts',
+        () => {
+          expect(result.at).toEqual('2026-11-28T08:15:00Z');
+        },
+      );
+      then('no temp file is left beside it', () => {
+        expect(result.files).toEqual(['.gitignore', 'k1.json']);
+      });
+    });
+  });
+
+  given(
+    '[case5.4] a queued record a prior version wrote, with no age file',
+    () => {
+      const scene = useBeforeAll(async () =>
+        genDirWithFile({
+          slug: 'dao-record-case5-4',
+          name: 'record.k1.json',
+          content: JSON.stringify(record, null, 2) + '\n',
+        }),
+      );
+
+      when('[t0] it is rewritten, still queued, twice', () => {
+        const result = useThen('the writes land', async () => {
+          const mtimeRecord = new Date('2026-11-28T07:00:00Z');
+          fs.utimesSync(scene.pathFile, mtimeRecord, mtimeRecord);
+          daoRadioTaskRecord.set.upsert(
+            { dir: scene.dir, record },
+            { env: {}, now: () => '2026-11-28T07:29:00Z' },
+          );
+          daoRadioTaskRecord.set.upsert(
+            { dir: scene.dir, record },
+            { env: {}, now: () => '2026-11-28T07:58:00Z' },
+          );
+          return {
+            at: daoRadioTaskRecord.get.heldAt({ dir: scene.dir, key: 'k1' }),
+          };
+        });
+
+        then(
+          'its age counts from the old file mtime, never from a rewrite, so a rewrite every 29 min cannot dodge the bound',
+          () => {
+            expect(result.at).toEqual('2026-11-28T07:00:00Z');
+          },
+        );
+      });
+    },
+  );
 
   given('[case6] a legacy record file that holds clock fields', () => {
     const scene = useBeforeAll(async () =>

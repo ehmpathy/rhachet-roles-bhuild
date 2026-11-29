@@ -86,6 +86,30 @@ interface RadioTaskRecord {
    * external id upstream assigned on delivery (null until delivered)
    */
   deliveredExid: string | null;
+
+  /**
+   * the clone that first queued the record: ROUTE_OWNER_SEAT, else ROUTEWORK_SEAT, else the
+   * first segment of RHACHET_CLONE_SERIAL; null when the push named none (a human at a terminal)
+   *
+   * .note = absent (undefined) only on a record a prior version wrote; the next queued write stamps it
+   * .note = the age of a queued record lives beside it, in `.held/<key>.json`, never here: a clock
+   *         in a tracked record would churn its diff (rule.forbid.timestamps-in-tracked-files)
+   */
+  ownerSeat?: string | null;
+
+  /**
+   * the human whose act the queued record waits on (set via `radio.task.queue set --awaiting-human`)
+   *
+   * .note = absent only on a record a prior version wrote; always set with askRef, or neither
+   */
+  awaitingHuman?: string | null;
+
+  /**
+   * the ref of the ask sent to that human: a bulletin, an issue url, a message id (set via `--ask`)
+   *
+   * .note = absent only on a record a prior version wrote
+   */
+  askRef?: string | null;
 }
 
 class RadioTaskRecord
@@ -101,6 +125,8 @@ class RadioTaskRecord
     'recordStatus',
     'reason',
     'deliveredExid',
+    'awaitingHuman',
+    'askRef',
   ] as const;
   public static nested = { repo: RadioTaskRepo };
 }

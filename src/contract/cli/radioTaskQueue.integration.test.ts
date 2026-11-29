@@ -105,14 +105,19 @@ describe('radio.task.queue.integration — CLI contract', () => {
 
   given('[case4] set with no field to amend', () => {
     when('[t0] the queue skill runs', () => {
-      then('fails with a constraint that names the two fields', async () => {
-        const result = await runQueue({
-          argvTail: ['set', '--uuid', 'a1b2c3d4e5f60718'],
-        });
-        expect(result.error).toBeInstanceOf(ConstraintError);
-        expect(result.error?.message).toContain('--auth and/or --description');
-        expect(result.error?.message).toMatchSnapshot();
-      });
+      then(
+        'fails with a constraint that names the fields it may amend',
+        async () => {
+          const result = await runQueue({
+            argvTail: ['set', '--uuid', 'a1b2c3d4e5f60718'],
+          });
+          expect(result.error).toBeInstanceOf(ConstraintError);
+          expect(result.error?.message).toContain(
+            'pass --auth, --description, and/or --awaiting-human with --ask',
+          );
+          expect(result.error?.message).toMatchSnapshot();
+        },
+      );
     });
   });
 
@@ -507,10 +512,13 @@ describe('radio.task.queue.integration — a journey across faults, via a stub g
         lines.push(args.map((a) => String(a)).join(' '));
       });
     const envNext: NodeJS.ProcessEnv = {
-      ...envBefore,
+      ...Object.fromEntries(
+        Object.entries(envBefore).filter(
+          ([name]) => !(input.envOmit ?? []).includes(name),
+        ),
+      ),
       HOME: input.scene.homeDir,
     };
-    (input.envOmit ?? []).forEach((name) => delete envNext[name]);
     process.argv = ['node', ...input.argvTail];
     process.env = envNext;
     process.exitCode = 0;

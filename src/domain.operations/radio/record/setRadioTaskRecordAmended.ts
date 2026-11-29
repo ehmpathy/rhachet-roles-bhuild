@@ -4,13 +4,15 @@ import { relative } from 'path';
 import { daoRadioTaskRecord } from '@src/access/daos/daoRadioTaskRecord';
 import { RadioTaskRecord } from '@src/domain.objects/RadioTaskRecord';
 
+import { asRadioAskWhole } from './asRadioAskWhole';
 import { getOneRadioTaskRecordHeldByKey } from './getOneRadioTaskRecordHeldByKey';
+import { isRadioAmendNaught } from './isRadioAmendNaught';
 import { isRadioRecordAuthReplayable } from './isRadioRecordAuthReplayable';
 import { withRadioDrainLock } from './withRadioDrainLock';
 
 /**
- * .what = amend the auth or the body of one held record; its place in line, target, and
- *         identity stay as they were, and naught is sent
+ * .what = amend the auth, the body, or the human ask of one queued record; its place in line,
+ *         target, identity, owner, and age stay as they were, and naught is sent
  * .why = a record set aside on an access fault can land under another auth (#603) without a
  *        drop and a re-push; the next drain sends it on its new terms
  *
@@ -20,7 +22,13 @@ import { withRadioDrainLock } from './withRadioDrainLock';
  *         then acts on what the drain left (a record the drain delivered is refused as settled)
  */
 const _setRadioTaskRecordAmended = async (
-  input: { key: string; auth: string | null; description: string | null },
+  input: {
+    key: string;
+    auth: string | null;
+    description: string | null;
+    awaitingHuman: string | null;
+    askRef: string | null;
+  },
   context: { cwd: string },
 ): Promise<{
   before: RadioTaskRecord;
@@ -29,10 +37,14 @@ const _setRadioTaskRecordAmended = async (
   path: string;
 }> => {
   // an amend must name at least one field
-  if (input.auth === null && input.description === null)
+  if (isRadioAmendNaught(input))
     throw new ConstraintError(
-      'naught to amend; pass --auth and/or --description',
+      'naught to amend; pass --auth, --description, and/or --awaiting-human with --ask',
     );
+
+  // the ask is a pair, each half named: a human with no ask, or an ask with no human, tells the
+  // stop reminder naught it can trust, and a blank half is a slip
+  const ask = asRadioAskWhole(input);
 
   // a body may be replaced, never blanked: an empty arg or an empty @stdin is a slip, and a
   // create sent with no body reaches upstream as an empty task
@@ -65,6 +77,8 @@ const _setRadioTaskRecordAmended = async (
       auth: input.auth ?? record.auth,
       description: input.description ?? record.description,
       reason: input.auth === null ? record.reason : null,
+      awaitingHuman: ask.awaitingHuman ?? record.awaitingHuman ?? null,
+      askRef: ask.askRef ?? record.askRef ?? null,
     }),
   });
 

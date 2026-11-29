@@ -139,6 +139,9 @@ exports[`radio.task.push — the radio.recorder given: [case2] a record file on 
       │  ├─ set:   amends the one record --uuid names
       │  └─ drain: sends every held record under this auth, this drain only
       ├─ --description  the new body (set; supports @stdin)
+      ├─ --awaiting-human <who> --ask <ref>
+      │  └─ set: the human the record waits on and the ask sent to them; both or neither.
+      │     a record past the 30 min stop bound with both on file lets the stop pass
       ├─ --why          why the record is dropped (del, required)
       ├─ --when         hook.onStop (get)
       └─ --help, -h     show this help"
@@ -236,7 +239,10 @@ exports[`radio.task.push — the radio.recorder given: [case5] two clones run on
   "heldSeq": 2,
   "recordStatus": "DELIVERED",
   "reason": null,
-  "deliveredExid": "<exid>"
+  "deliveredExid": "<exid>",
+  "ownerSeat": null,
+  "awaitingHuman": null,
+  "askRef": null
 }
 
 # .behavior/v2026_10_07.rerun/.radio/record.<key>.json
@@ -257,7 +263,10 @@ exports[`radio.task.push — the radio.recorder given: [case5] two clones run on
   "heldSeq": 3,
   "recordStatus": "DELIVERED",
   "reason": null,
-  "deliveredExid": "<exid>"
+  "deliveredExid": "<exid>",
+  "ownerSeat": null,
+  "awaitingHuman": null,
+  "askRef": null
 }
 
 # .behavior/v2026_10_07.rerun/.radio/record.<key>.json
@@ -278,7 +287,10 @@ exports[`radio.task.push — the radio.recorder given: [case5] two clones run on
   "heldSeq": 4,
   "recordStatus": "DELIVERED",
   "reason": null,
-  "deliveredExid": "<exid>"
+  "deliveredExid": "<exid>",
+  "ownerSeat": null,
+  "awaitingHuman": null,
+  "askRef": null
 }
 "
 `;

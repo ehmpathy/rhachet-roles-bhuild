@@ -123,10 +123,10 @@ const holdPush = (input: {
  * .why = useThen hands back its result through a proxy that reads plain fields; an Error's
  *        message must be lifted onto one to be read there
  */
-const getErrorMessage = async (
-  promise: Promise<unknown>,
-): Promise<{ message: string }> => ({
-  message: (await getError(promise)).message,
+const getErrorMessage = async (input: {
+  promise: Promise<unknown>;
+}): Promise<{ message: string }> => ({
+  message: (await getError(input.promise)).message,
 });
 
 /**
@@ -253,7 +253,13 @@ describe('radio.task.queue — drain, set, del', () => {
         const result = useThen('set then drain run', async () => {
           const key = getAllRadioTaskRecordsHeld({}, scene)[0]!.record.key;
           const amendedBody = await setRadioTaskRecordAmended(
-            { key, auth: null, description: 'details, reworded' },
+            {
+              key,
+              auth: null,
+              description: 'details, reworded',
+              awaitingHuman: null,
+              askRef: null,
+            },
             scene,
           );
           const amended = await setRadioTaskRecordAmended(
@@ -261,6 +267,8 @@ describe('radio.task.queue — drain, set, del', () => {
               key,
               auth: 'as-robot:env(RADIO_QUEUE_TEST_TOKEN_HUMAN)',
               description: null,
+              awaitingHuman: null,
+              askRef: null,
             },
             scene,
           );
@@ -321,12 +329,18 @@ describe('radio.task.queue — drain, set, del', () => {
           const found = getAllRecords(scene).find(
             ({ record }) => record.repo.name === repoGh.name,
           );
-          return getErrorMessage(
-            setRadioTaskRecordAmended(
-              { key: found!.record.key, auth: 'as-human', description: null },
+          return getErrorMessage({
+            promise: setRadioTaskRecordAmended(
+              {
+                key: found!.record.key,
+                auth: 'as-human',
+                description: null,
+                awaitingHuman: null,
+                askRef: null,
+              },
               scene,
             ),
-          );
+          });
         });
 
         then('it fails loud: the record is DELIVERED, not held', () => {
@@ -504,9 +518,12 @@ describe('radio.task.queue — drain, set, del', () => {
 
     when('[t0] del runs with no --why', () => {
       const error = useThen('it is refused', async () =>
-        getErrorMessage(
-          setRadioTaskRecordDropped({ key: pushed.key, why: '' }, scene),
-        ),
+        getErrorMessage({
+          promise: setRadioTaskRecordDropped(
+            { key: pushed.key, why: '' },
+            scene,
+          ),
+        }),
       );
 
       then('it fails loud and names --why', () => {
@@ -560,12 +577,12 @@ describe('radio.task.queue — drain, set, del', () => {
 
     when('[t3] del names a key the worktree does not hold', () => {
       const error = useThen('it is refused', async () =>
-        getErrorMessage(
-          setRadioTaskRecordDropped(
+        getErrorMessage({
+          promise: setRadioTaskRecordDropped(
             { key: '0000000000000000', why: 'x' },
             scene,
           ),
-        ),
+        }),
       );
 
       then('it fails loud and names `queue get`', () => {

@@ -1,18 +1,25 @@
 import type { RadioTaskRecord } from '@src/domain.objects/RadioTaskRecord';
 
 /**
- * .what = the fields that are no part of a push's request: the drain's fate fields, plus heldSeq
+ * .what = the fields that are no part of a push's request: the drain's fate fields, heldSeq, and
+ *         the queue's own notes (who queued it, the human it waits on, the ask sent to them)
  * .why = enumerate the few, so a request field added later is guarded by default
  *
  * .note = heldSeq is minted once at the first push and kept on every later one (see
  *         asRadioTaskRecordFromPush), so no re-push can change it; it is left out of the compare
  *         because it is fixed, not because the drain owns it
+ * .note = ownerSeat, awaitingHuman, and askRef are never sent upstream. the dao stamps them on each
+ *         queued write, so a push's in-memory copy (which names none) and the file (which does)
+ *         differ on them with no change to the request
  */
-const FIELDS_OF_FATE = new Set<string>([
+const FIELDS_OUTSIDE_REQUEST = new Set<string>([
   'recordStatus',
   'reason',
   'deliveredExid',
   'heldSeq',
+  'ownerSeat',
+  'awaitingHuman',
+  'askRef',
 ]);
 
 /**
@@ -24,7 +31,7 @@ const asRadioTaskRecordRequestText = (input: {
 }): string =>
   JSON.stringify(
     Object.entries(input.record)
-      .filter(([name]) => !FIELDS_OF_FATE.has(name))
+      .filter(([name]) => !FIELDS_OUTSIDE_REQUEST.has(name))
       .sort(([a], [b]) => a.localeCompare(b)),
   );
 

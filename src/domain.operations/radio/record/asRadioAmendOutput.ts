@@ -4,6 +4,7 @@ import { asRadioAuthShown } from './asRadioAuthShown';
 import { asRadioTaskRecordLabel } from './asRadioTaskRecordLabel';
 import { asRadioTaskRepoSlug } from './asRadioTaskRepoSlug';
 import { asRadioTreeLines } from './asRadioTreeLines';
+import { isRadioAskWhole } from './isRadioAskWhole';
 
 /**
  * .what = the stdout of `radio.task.queue set`: which fields changed, before → after
@@ -26,6 +27,14 @@ export const asRadioAmendOutput = (input: {
     ...(before.description !== after.description
       ? ['description: amended']
       : []),
+    ...((before.awaitingHuman ?? null) !== (after.awaitingHuman ?? null)
+      ? [
+          `awaiting: ${before.awaitingHuman ?? 'none'} → ${after.awaitingHuman ?? 'none'}`,
+        ]
+      : []),
+    ...((before.askRef ?? null) !== (after.askRef ?? null)
+      ? [`ask: ${before.askRef ?? 'none'} → ${after.askRef ?? 'none'}`]
+      : []),
   ];
   return [
     '🦫 amended the held record',
@@ -43,7 +52,9 @@ export const asRadioAmendOutput = (input: {
         // the amended body is not echoed; the path is where to read it whole
         { line: `kept at = ${input.path}`, children: [] },
         {
-          line: 'naught sent; its place in line is kept, and the next push, or `rhx radio.task.queue drain`, sends it',
+          line: isRadioAskWhole(after)
+            ? `naught sent; it waits on ${after.awaitingHuman} (ask ${after.askRef}), so the stop lets it pass; once they act, \`rhx radio.task.queue drain\` sends it`
+            : 'naught sent; its place in line is kept, and the next push, or `rhx radio.task.queue drain`, sends it',
           children: [],
         },
       ],
