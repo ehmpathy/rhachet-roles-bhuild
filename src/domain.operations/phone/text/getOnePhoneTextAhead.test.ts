@@ -136,7 +136,7 @@ const TEST_CASES = [
   },
   {
     description:
-      'a head the daemon has not waited yet (no reason) names none: the line one up must carry the why',
+      'a head the daemon has not waited yet (no reason) names none: the head a tag names must carry the why',
     given: {
       record: genRecord({
         uuid: '0c5e8f1a-41c6-4b0e-9d2a-0c5e8f1a3b77',

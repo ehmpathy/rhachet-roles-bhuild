@@ -9,8 +9,8 @@ import type { PhoneTextRecord } from '@src/domain.objects/phone/PhoneTextRecord'
  *        the rest are not tried that tick and keep no reason. the thread names which text each
  *        one waits behind, read from the records, never written
  * .note = a head with no reason has not been waited yet (before the first tick, or with no daemon
- *         up), so the daemon still tries the texts behind it; no tag is shown, and the line one
- *         up always carries the why
+ *         up), so the daemon still tries the texts behind it; no tag is shown, and the head a tag
+ *         names, by its alias, always carries the why
  * .note = the thread is in write order (the mailbox sorts by ordinal), which is the order the
  *         daemon walks. a text absent from the thread waits behind none
  */

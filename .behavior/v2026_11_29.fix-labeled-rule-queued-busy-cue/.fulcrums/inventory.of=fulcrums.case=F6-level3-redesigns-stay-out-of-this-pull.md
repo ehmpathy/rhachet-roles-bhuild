@@ -13,7 +13,15 @@
 - a reason kind or a new status changes the record contract for every reader of the mailbox. that is a design for its own wish
 - a cause apart from its advice changes the stored reason for every withheld text, not just this one
 - `REASON_OF_WITHHELD` and its open default predate this pull. an unknown reason renders as `peer withheld it (<reason>)`, which names the raw reason, so it does not hide
-- the full-thread read on `get --text` is what the tag needs; the code says why where it happens
+- the full-thread read on `get --text` is what the tag needs; the code says why where it happens. it is now one read, and the single text resolves from it
+- the follow-ups level 3 named in round i003, each clean, each in its own pull:
+  - a parity test of the daemon's skip set against the render's tags, and a shared `asPhoneTextLine` key with an `isPhoneTextWaited` predicate beside the daemon's write
+  - `waits behind <alias>` in place of `behind <alias>`, to match `radio.task.queue`
+  - a render input that cannot drop a subset (`{ thread, only }`)
+  - a notice and a time bound for a long unread wait
+  - a log-once assertion on the daemon for the new reason
+  - a receiver-side acceptance read, and a receiver's voice for an `in` copy
+- the director's bound puts the rhachet bump in this pull (seed S2); the pull body lists each suite it turns red
 
 ## .rework: clean
 
