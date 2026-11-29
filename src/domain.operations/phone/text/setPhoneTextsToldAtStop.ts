@@ -5,6 +5,7 @@ import {
 import type { PhoneSelf } from '@src/domain.objects/phone/PhoneSelf';
 
 import type { PhoneContext } from '../PhoneContext';
+import { asPhoneWakeOfRecord } from '../wake/asPhoneWakeOfRecord';
 import { isPhoneTextQueuedIn } from './isPhoneTextQueuedIn';
 import { setPhoneTextFaultedIfSayStale } from './setPhoneTextFaultedIfSayStale';
 import { setPhoneTextStatus } from './setPhoneTextStatus';
@@ -36,9 +37,15 @@ export const setPhoneTextsToldAtStop = async (
     clone: input.self.address.clone,
   });
 
+  // a wake is left to the daemon: it owns the moot read, and the seat's next prompt shows the post
+  const textsToTell = entries.filter(
+    (one) =>
+      isPhoneTextQueuedIn(one) && !asPhoneWakeOfRecord({ record: one.record }),
+  );
+
   // .note = deliberate mutation: one at a time, so the told list follows the mailbox order
   const told: PhoneMailboxEntry[] = [];
-  for (const entry of entries.filter((one) => isPhoneTextQueuedIn(one))) {
+  for (const entry of textsToTell) {
     const { isClaimed, actStale } = await daoPhoneMailbox.genClaim({
       path: entry.path,
       act: 'prep',

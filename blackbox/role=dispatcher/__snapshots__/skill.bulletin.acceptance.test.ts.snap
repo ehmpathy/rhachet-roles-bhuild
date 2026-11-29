@@ -1,0 +1,362 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`bulletin skill given: [case1] a director parked at its prompt, on a stub rhachet when: [t0] a bare shell posts for @all, then the director prompts then: the post and the prompt match their snapshot 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+
+🦫 posted
+
+📢 bulletin set --slug swell-alert --for @all
+   ├─ author: a fake author
+   ├─ expires-at: YYYY-MM-DDTHH:MM:SSZ (now + 3h)
+   ├─ expires-if: none
+   ├─ file: <root>/.agent/.bulletins/swell-alert.md (new)
+   ├─ woke: 1 seat queued (a parked seat reads it at once; a busy one at its next prompt)
+   └─ a subscriber sees it once, at its next prompt
+      └─ rhx bulletin get --for @all --when hook.onTalk
+---
+📢 bulletins for @all — 1 new (shown once per post; retire one with 'rhx bulletin del --slug <slug>' once its expires-if has happened)
+   └─ swell-alert — a fake author, YYYY-MM-DD
+      ├─ expires-at: YYYY-MM-DDTHH:MM:SSZ
+      └─ say
+         ├─
+         │
+         │  a big swell at the point; lessons move to the bay.
+         │
+         └─"
+`;
+
+exports[`bulletin skill given: [case1] a director parked at its prompt, on a stub rhachet when: [t0] a bare shell posts for @all, then the director prompts then: the wake the daemon says matches its snapshot 1`] = `
+"{
+  "to": "director",
+  "what": "📢 a bulletin was posted for you: swell-alert (by a fake author). it shows above; if not, read it with \`rhx bulletin get\` (absent there = retired). then carry on.",
+  "cwd": "<tree>"
+}"
+`;
+
+exports[`bulletin skill given: [case1] a director parked at its prompt, on a stub rhachet when: [t1] the board is read, booted, audited, refused, mistyped, and retired then: each answer matches its snapshot 1`] = `
+"## json (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+
+[{"slug":"swell-alert","for":"@all","author":"a fake author","saidAt":"YYYY-MM-DDTHH:MM:SSZ","expiresAt":"YYYY-MM-DDTHH:MM:SSZ","answersAsks":null,"body":"a big swell at the point; lessons move to the bay."}]
+
+## boot (exit 0)
+📢 bulletins for @all — 1 active (the whole board, shown at every session start; each binds you now)
+   └─ swell-alert — a fake author, YYYY-MM-DD
+      ├─ expires-at: YYYY-MM-DDTHH:MM:SSZ
+      └─ say
+         ├─
+         │
+         │  a big swell at the point; lessons move to the bay.
+         │
+         └─
+
+## tree (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+
+🦫 on the board
+
+📢 bulletin get --for @all
+   └─ swell-alert
+      ├─ for: @all
+      ├─ author: a fake author
+      ├─ said-at: YYYY-MM-DDTHH:MM:SSZ
+      ├─ expires-at: YYYY-MM-DDTHH:MM:SSZ
+      ├─ expires-if: none
+      └─ say
+         ├─
+         │
+         │  a big swell at the point; lessons move to the bay.
+         │
+         └─
+
+## check (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+
+🦫 on the board
+
+📢 bulletin check
+   └─ 0 of the active bulletins would be refused today; naught is owed
+
+## law (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: a law in a bulletin: the body declares a law (never / always / a director must). bulletins = temporary information; roles = permanent information (rule.forbid.broadcast-what-a-brief-owns). pave it as a rule brief at say in the role's boot.yml, then announce it: rhx bulletin set --slug <slug> --for <tag> --author <you> --ttl 3h --say 'new brief unlocked: <path>'
+
+## relay (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: this post relays another seat's ask or claim, so it owes --evidence-read <path>: the path you read that settles it (a route artifact, a radio task, a pr, a transcript). an unread relay reaches every seat of the tag (rule.forbid.broadcast-what-a-brief-owns)
+
+## cure (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: this post claims a cure works, so it owes --proof <path | command>: the clamp log or the command that showed it work. an unproven cure reaches every seat of the tag (rule.forbid.broadcast-what-a-brief-owns)
+
+## noSeat (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: --for 'director' reaches no seat: seats subscribe as role=<slug> (e.g. --for role=director) or read @all
+
+## absentBrief (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: --brief 'briefs/no-such-brief.md' is not a file in this tree — a seat cannot re-read what does not exist
+
+## reposted (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+
+🦫 posted
+
+📢 bulletin set --slug swell-alert --for @all
+   ├─ author: a fake author
+   ├─ expires-at: YYYY-MM-DDTHH:MM:SSZ (now + 3h)
+   ├─ expires-if: none
+   ├─ file: <root>/.agent/.bulletins/swell-alert.md (replaced)
+   ├─ woke: 1 seat queued (a parked seat reads it at once; a busy one at its next prompt)
+   └─ a subscriber sees it once, at its next prompt
+      └─ rhx bulletin get --for @all --when hook.onTalk
+
+## checkFor (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+
+🦫 on the board
+
+📢 bulletin check --for role=director
+   └─ 0 of the active bulletins would be refused today; naught is owed
+
+## help (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+
+.what = a durable notice board: post a bulletin once, and every
+        clone that subscribes to its tag is shown it once at its
+        next prompt (and again whenever it is reposted). a clone
+        parked at its prompt is woken to read it
+
+.why  = an order sent to a clone is not durable: a text lands in one
+        session, is read once, and is gone with that session's
+        context. a temporary fact (an outage, a stopgap, a pointer to
+        a new brief) must outlive the message that carried it, and
+        reach the clones that were not in the room.
+
+        a bulletin is that fact, on disk, with an author (who is
+        accountable), an expiry (so it cannot rot into a lie), and a
+        tag (so the clones who need it get it, and the rest do not).
+        a law is no bulletin: it belongs in a role brief
+        (rule.forbid.broadcast-what-a-brief-owns).
+
+usage:
+  rhx bulletin set --slug <s> --for <tag> --author <who> --say @stdin \\
+                   [--ttl <N>m|<N>h|<N>d | --expires-at <YYYY-MM-DD | YYYY-MM-DDTHH:MM:SSZ>] \\
+                   [--expires-if '<the events that retire it sooner>'] \\
+                   [--brief <repo-relative path>]...
+                                     --brief (repeatable) names a brief a live
+                                     seat must re-read in full: the onTalk form
+                                     inlines its whole body, since a seat whose
+                                     session predates a role link has only
+                                     what its boot loaded. the reload path.
+                                     post (or replace) one bulletin. the
+                                     body comes from stdin with --say @stdin,
+                                     or inline with --say '<text>'. a repeat
+                                     with the same slug replaces it (upsert),
+                                     and counts as a new post to every seat.
+                                     after the write, each seat the tag
+                                     reaches gets one wake in its phone
+                                     inbox; the phone daemon says it once the
+                                     seat is idle, so a parked seat reads it.
+                                     --ttl 3h sets expires-at = now + 3 hours
+                                     (UTC timestamp). --ttl and --expires-at
+                                     are mutually exclusive (exit 2).
+  rhx bulletin set ... --answers-asks '<pattern>'
+                                     the bulletin answers a class of asks: an ERE (case-blind) over
+                                     an ask's text. while the bulletin is active, an ask filer that
+                                     reads answers-asks refuses any ask whose text matches it, and
+                                     names this bulletin with its body. a repeat set replaces the whole
+                                     bulletin, so a repost restates the pattern
+  rhx bulletin set ... --evidence-read <path> [--proof <path | command>]
+                                     a bulletin reaches every seat of its tag, so two kinds of post owe a record:
+                                     --evidence-read <path>  required on a post that relays another seat's ask or
+                                         claim: the path you read that settles
+                                         it (a route artifact, a radio task, a pr, a transcript). the trigger is the
+                                         body: a relay phrase (per / from / asked by / reported by / told by) before a
+                                         seat (director, foreman, driver, mechanic, crew, clone, seat), or a seat
+                                         followed by asks / says / reports / claims / requests / wants / needs
+                                     --proof <path | command>  required on a post that claims a cure works:
+                                         the clamp log or the command that showed it. the trigger is the body: cure / fix / patch / repair near works /
+                                         verified / proven / confirmed / passes / holds / green (either order), or
+                                         "now works", "is cured", "cured at source". a path (one token) must exist
+                                         in this tree; a command (has a space) is taken as given
+                                     a "new brief unlocked: <path>" pointer owes neither (the path is the record).
+                                     both are kept in the file, as evidence-read: and proof: lines
+  rhx bulletin check [--for <tag>]   every active bulletin the two triggers above would refuse to post today
+                                     (a relay with no evidence-read: line, a cure claim with no proof: line), by the
+                                     same patterns \`set\` uses. exits 0; a repost with the flags clears each
+  rhx bulletin get [--for <tag>]     every active bulletin, newest first.
+                                     a plain get never reads or writes the
+                                     seen mark.
+  rhx bulletin get --only answers-asks
+                                     only the bulletins that declare answers-asks
+  rhx bulletin get --output json     a json array, one object per bulletin:
+                                     {slug, for, author, saidAt, expiresAt, answersAsks, body}.
+                                     composes with --for, --only, --include. not with --when
+  rhx bulletin get --include expired also the bulletins past expires-at
+  rhx bulletin get --for <tag> --when hook.onTalk
+                                     the subscriber form (alias: hook.onStop; it
+                                     rides each prompt, never Stop, since Stop
+                                     stdout at exit 0 never reaches the brain):
+                                     every active bulletin for the tag that this
+                                     seat has not yet been shown, compact, then
+                                     records them as seen. prints naught when
+                                     there is naught new. never exits 2.
+  rhx bulletin get --for <tag> --when hook.onBoot
+                                     the session-start form (SessionStart hook:
+                                     startup, resume, clear, compact): every
+                                     active bulletin for the tag (+ @all), seen
+                                     or not, compact; a --brief shows as a path
+                                     (a session that starts now boots its roles).
+                                     records them as seen. never exits 2.
+  rhx bulletin del --slug <s>        retire one. an absent slug is a no-op.
+
+.tag  = \`role=<slug>\` or \`@all\`. a tag is matched exactly: a bulletin
+        for \`role=director\` is shown to \`--for role=director\` and to no
+        other tag. one exception: \`--for @all\` is global — every
+        subscriber, whatever its tag, is shown it. a hook reads one fixed
+        tag; a role that wants its own wires its own hook.
+
+.seen = the highwater mark. a seat is a clone: its mark is
+        <toplevel>/.agent/.bulletin/seen.<RHACHET_CLONE_SERIAL>, so each
+        clone of a crew sees each post once, through any hook of any tag.
+        with no serial (a bare shell) the mark is seen.<tag>, per tree.
+        one line per bulletin it has been shown, keyed \`slug|said-at\`
+        (slug alone would hide a repost; said-at alone would collide when
+        two posts share a second). a seat with no mark is shown every
+        active bulletin once. the dir carries its own \`*\` .gitignore.
+        toplevel = the git toplevel of the cwd, else the cwd.
+
+.expiry = two independent clocks:
+          expires-at  a date or a timestamp. past it, the bulletin is hidden
+                      by default. a bare date is live through that day (UTC).
+                      null = no clock.
+          expires-if  prose: the events that must happen to retire it sooner.
+                      the board cannot test a prose condition, so it shows it
+                      to a subscriber, and a subscriber who sees the condition
+                      has been met retires it with \`bulletin del\`.
+
+.board  = one plaintext file per bulletin: <dir>/<slug>.md
+          dir = $BULLETIN_DIR, else <main checkout>/.agent/.bulletins.
+          from a worktree the dir is under the main checkout (the parent
+          of the shared git-common-dir), so a post reaches every worktree of
+          the repo at once, with no merge between. untracked: the dir
+          carries its own \`*\` .gitignore, since each post's said-at is a
+          time of day, which no tracked file may carry.
+          $BULLETIN_NOW overrides the clock (tests).
+          $BULLETIN_WAKE=off skips the wake (tests, or a quiet post).
+
+.file   = key: value lines, then '---', then the body:
+            slug: <slug>
+            for: <tag>
+            author: <who>
+            said-at: <timestamp>
+            expires-at: <date | timestamp | null>
+            expires-if: <prose | null>
+            answers-asks: <ERE>          (optional)
+            evidence-read: <path>        (optional; required on a post that relays another seat)
+            proof: <path | command>      (optional; required on a post that claims a cure works)
+            brief: <repo-relative path>  (optional, repeatable)
+            ---
+            <body>
+
+guarantee:
+  - set is an upsert; a repeat with the same slug and fields rewrites one file
+  - --ttl computes expires-at from the clock; it never coexists with --expires-at
+  - del is idempotent
+  - a plain get never writes
+  - hook.onTalk shows a bulletin once per seat per post, never exits 2, and
+    prints naught when none is new
+  - set wakes each idle seat the tag reaches; a wake fault never fails the post
+  - hook.onBoot (SessionStart: startup, resume, clear, compact) shows every
+    active bulletin for the tag (+ @all), seen or not, never exits 2. a new or
+    compacted session has no context while the seen mark survives it, so a
+    post with no expiry must be re-shown at every session start
+  - exit 0 = ok, 1 = malfunction, 2 = constraint
+
+## pointer (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+
+🦫 posted
+
+📢 bulletin set --slug wax-brief --for @all
+   ├─ author: a fake author
+   ├─ expires-at: YYYY-MM-DDTHH:MM:SSZ (now + 3h)
+   ├─ expires-if: none
+   ├─ file: <root>/.agent/.bulletins/wax-brief.md (new)
+   ├─ woke: 1 seat queued (a parked seat reads it at once; a busy one at its next prompt)
+   └─ a subscriber sees it once, at its next prompt
+      └─ rhx bulletin get --for @all --when hook.onTalk
+
+## pointerPrompt (exit 0)
+📢 bulletins for @all — 2 new (shown once per post; retire one with 'rhx bulletin del --slug <slug>' once its expires-if has happened)
+   ├─ wax-brief — a fake author, YYYY-MM-DD
+   │  ├─ expires-at: YYYY-MM-DDTHH:MM:SSZ
+   │  └─ say
+   │     ├─
+   │     │
+   │     │  new brief unlocked: briefs/rule.require.wax-before-dawn.md
+   │     │  🔁 re-read in full — your session may predate it: briefs/rule.require.wax-before-dawn.md
+   │     │  │ # rule.require.wax-before-dawn
+   │     │  │
+   │     │  │ wax each board before the dawn lesson.
+   │     │
+   │     └─
+   └─ swell-alert — a fake author, YYYY-MM-DD
+      ├─ expires-at: YYYY-MM-DDTHH:MM:SSZ
+      └─ say
+         ├─
+         │
+         │  the swell eased; lessons stay at the point.
+         │
+         └─
+
+## mistyped (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: unknown verb 'sned' — this skill takes set, get, del, or check. run 'rhx bulletin --help' for the whole contract.
+
+## retired (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+
+🦫 retire
+
+📢 bulletin del --slug swell-alert
+   └─ retired
+
+## retiredAgain (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+
+🦫 retire
+
+📢 bulletin del --slug swell-alert
+   └─ naught to retire: no bulletin 'swell-alert'
+
+## after (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=bulletin
+
+[{"slug":"wax-brief","for":"@all","author":"a fake author","saidAt":"YYYY-MM-DDTHH:MM:SSZ","expiresAt":"YYYY-MM-DDTHH:MM:SSZ","answersAsks":null,"body":"new brief unlocked: briefs/rule.require.wax-before-dawn.md"}]"
+`;

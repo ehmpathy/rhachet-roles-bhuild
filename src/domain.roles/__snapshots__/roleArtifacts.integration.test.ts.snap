@@ -294,8 +294,8 @@ exports[`roleArtifacts given: [case5] each declared boot, against the budget it 
 "<readme path="src/domain.roles/dispatcher/readme.md">
 # dispatcher
 
-the dispatcher role dispatches work two ways: tasks via radio channels, and plain directed text
-between clones via the phone.
+the dispatcher role dispatches work three ways: tasks via radio channels, plain directed text
+between clones via the phone, and temporary notices to every clone via the bulletin board.
 
 ## skills
 
@@ -313,12 +313,213 @@ between clones via the phone.
 - \`phone.daemon\` - check, start, or stop the tree's daemon, which says each text held for its clones over \`rhx clone say\`
 - the onStop hook tells a clone of each text held for it, so a text reaches its clone even when the daemon has failed
 
+### bulletin — post a temporary notice to every clone
+
+- \`bulletin\` - \`set | get | del | check\` one notice board per repo, read by every worktree of it; each post names its author, a tag (\`@all\` or \`role=<slug>\`), and an expiry (\`--ttl\`, \`--expires-at\`, \`--expires-if\`)
+- the onTalk hook shows each clone every post it has not yet seen, once; the onBoot hook shows the whole active board at each session start
+- \`set\` wakes each idle clone the tag reaches through the phone daemon, so a clone parked at its prompt reads the post at once
+- \`set\` refuses a law: a post that declares never / always / a director must, or an expiry that waits on a rule change. a law goes in a role brief (\`rule.forbid.a-law-in-a-bulletin\`, \`rule.forbid.broadcast-what-a-brief-owns\`)
+- the dispatcher's hooks read \`@all\`. a role that wants its own tag wires its own onTalk + onBoot hooks: \`bash ./node_modules/rhachet-roles-bhuild/dist/domain.roles/dispatcher/skills/bulletin.sh get --for role=<slug> --when hook.onTalk\`
+- cutover from a repo-local copy of the board, inside the main checkout, before the first new post: \`rhx cpsafe --from '.agent/bulletins/*.md' --into .agent/.bulletins/\`, unwire the local hooks, then post one \`@all\` notice that names the move. remove the prior dir once each seat has read the new board
+
 ## purpose
 
 enables distributed coordination between humans and clones: tasks via broadcast channels, and
 direct text between a director and its crews, both ways, with no pane keystroke.
 
 </readme>
+
+<brief.say path="src/domain.roles/dispatcher/briefs/rule.forbid.a-law-in-a-bulletin.md.min">
+# rule.forbid.a-law-in-a-bulletin
+
+> bulletins = temporary information. roles = permanent information for the role.
+
+a bulletin carries only a temporary fact (an outage, a stopgap until a release, a freeze until a date); its \`expires-if\` names a world event that will happen. an order, a rule, a "never" or "always" goes in a \`rule.*\` brief at say in the role's boot.yml, then a pointer bulletin (\`new brief unlocked: <path>\`, \`--ttl 3h\`).
+
+test: **will this still be true if the event in expires-if never comes?** yes → a law; write the brief.
+
+enforcement: a durable law in a bulletin = blocker. \`bulletin set\` refuses a body that declares a law and an expires-if that names a rule change. peer: \`rule.forbid.broadcast-what-a-brief-owns\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/dispatcher/briefs/rule.forbid.broadcast-what-a-brief-owns.md.min">
+# rule.forbid.broadcast-what-a-brief-owns
+
+> never broadcast by per-seat sends, and never restate in a broadcast a standard a role brief owns. the broadcast is one bulletin, with its full body.
+
+| ⛔ forbidden | ✅ instead |
+|---|---|
+| a \`phone.text set\` per seat with one message | one \`rhx bulletin set\`; each seat's onTalk shows it once, and a parked seat is woken |
+| a standard restated in a bulletin | enbrief it in the role; the bulletin body is \`new brief unlocked: <path>\` |
+| a pointer posted before its brief is enrolled | write the brief first |
+| a new-brief bulletin with no ttl | \`--ttl 3h\` |
+| a radio task that only points | a task carries its whole ask: what, why, evidence, acceptance |
+
+a time-bound notice (stopgap, outage, freeze) carries the notice, its why, and its \`--expires-if\`. a stopgap is a notice, never a role rule.
+
+enforcement: per-seat broadcast · a standard restated or announced before its brief · a radio task with no standalone body · a stopgap written as a role rule = blocker. peer: \`rule.forbid.a-law-in-a-bulletin\`
+
+</brief.say>
+
+<skill.say path="src/domain.roles/dispatcher/skills/bulletin.sh">
+#!/usr/bin/env bash
+######################################################################
+# .what = a durable notice board: post a bulletin once, and every
+#         clone that subscribes to its tag is shown it once at its
+#         next prompt (and again whenever it is reposted). a clone
+#         parked at its prompt is woken to read it
+#
+# .why  = an order sent to a clone is not durable: a text lands in one
+#         session, is read once, and is gone with that session's
+#         context. a temporary fact (an outage, a stopgap, a pointer to
+#         a new brief) must outlive the message that carried it, and
+#         reach the clones that were not in the room.
+#
+#         a bulletin is that fact, on disk, with an author (who is
+#         accountable), an expiry (so it cannot rot into a lie), and a
+#         tag (so the clones who need it get it, and the rest do not).
+#         a law is no bulletin: it belongs in a role brief
+#         (rule.forbid.broadcast-what-a-brief-owns).
+#
+# usage:
+#   rhx bulletin set --slug <s> --for <tag> --author <who> --say @stdin \\
+#                    [--ttl <N>m|<N>h|<N>d | --expires-at <YYYY-MM-DD | YYYY-MM-DDTHH:MM:SSZ>] \\
+#                    [--expires-if '<the events that retire it sooner>'] \\
+#                    [--brief <repo-relative path>]...
+#                                      --brief (repeatable) names a brief a live
+#                                      seat must re-read in full: the onTalk form
+#                                      inlines its whole body, since a seat whose
+#                                      session predates a role link has only
+#                                      what its boot loaded. the reload path.
+#                                      post (or replace) one bulletin. the
+#                                      body comes from stdin with --say @stdin,
+#                                      or inline with --say '<text>'. a repeat
+#                                      with the same slug replaces it (upsert),
+#                                      and counts as a new post to every seat.
+#                                      after the write, each seat the tag
+#                                      reaches gets one wake in its phone
+#                                      inbox; the phone daemon says it once the
+#                                      seat is idle, so a parked seat reads it.
+#                                      --ttl 3h sets expires-at = now + 3 hours
+#                                      (UTC timestamp). --ttl and --expires-at
+#                                      are mutually exclusive (exit 2).
+#   rhx bulletin set ... --answers-asks '<pattern>'
+#                                      the bulletin answers a class of asks: an ERE (case-blind) over
+#                                      an ask's text. while the bulletin is active, an ask filer that
+#                                      reads answers-asks refuses any ask whose text matches it, and
+#                                      names this bulletin with its body. a repeat set replaces the whole
+#                                      bulletin, so a repost restates the pattern
+#   rhx bulletin set ... --evidence-read <path> [--proof <path | command>]
+#                                      a bulletin reaches every seat of its tag, so two kinds of post owe a record:
+#                                      --evidence-read <path>  required on a post that relays another seat's ask or
+#                                          claim: the path you read that settles
+#                                          it (a route artifact, a radio task, a pr, a transcript). the trigger is the
+#                                          body: a relay phrase (per / from / asked by / reported by / told by) before a
+#                                          seat (director, foreman, driver, mechanic, crew, clone, seat), or a seat
+#                                          followed by asks / says / reports / claims / requests / wants / needs
+#                                      --proof <path | command>  required on a post that claims a cure works:
+#                                          the clamp log or the command that showed it. the trigger is the body: cure / fix / patch / repair near works /
+#                                          verified / proven / confirmed / passes / holds / green (either order), or
+#                                          "now works", "is cured", "cured at source". a path (one token) must exist
+#                                          in this tree; a command (has a space) is taken as given
+#                                      a "new brief unlocked: <path>" pointer owes neither (the path is the record).
+#                                      both are kept in the file, as evidence-read: and proof: lines
+#   rhx bulletin check [--for <tag>]   every active bulletin the two triggers above would refuse to post today
+#                                      (a relay with no evidence-read: line, a cure claim with no proof: line), by the
+#                                      same patterns \`set\` uses. exits 0; a repost with the flags clears each
+#   rhx bulletin get [--for <tag>]     every active bulletin, newest first.
+#                                      a plain get never reads or writes the
+#                                      seen mark.
+#   rhx bulletin get --only answers-asks
+#                                      only the bulletins that declare answers-asks
+#   rhx bulletin get --output json     a json array, one object per bulletin:
+#                                      {slug, for, author, saidAt, expiresAt, answersAsks, body}.
+#                                      composes with --for, --only, --include. not with --when
+#   rhx bulletin get --include expired also the bulletins past expires-at
+#   rhx bulletin get --for <tag> --when hook.onTalk
+#                                      the subscriber form (alias: hook.onStop; it
+#                                      rides each prompt, never Stop, since Stop
+#                                      stdout at exit 0 never reaches the brain):
+#                                      every active bulletin for the tag that this
+#                                      seat has not yet been shown, compact, then
+#                                      records them as seen. prints naught when
+#                                      there is naught new. never exits 2.
+#   rhx bulletin get --for <tag> --when hook.onBoot
+#                                      the session-start form (SessionStart hook:
+#                                      startup, resume, clear, compact): every
+#                                      active bulletin for the tag (+ @all), seen
+#                                      or not, compact; a --brief shows as a path
+#                                      (a session that starts now boots its roles).
+#                                      records them as seen. never exits 2.
+#   rhx bulletin del --slug <s>        retire one. an absent slug is a no-op.
+#
+# .tag  = \`role=<slug>\` or \`@all\`. a tag is matched exactly: a bulletin
+#         for \`role=director\` is shown to \`--for role=director\` and to no
+#         other tag. one exception: \`--for @all\` is global — every
+#         subscriber, whatever its tag, is shown it. a hook reads one fixed
+#         tag; a role that wants its own wires its own hook.
+#
+# .seen = the highwater mark. a seat is a clone: its mark is
+#         <toplevel>/.agent/.bulletin/seen.<RHACHET_CLONE_SERIAL>, so each
+#         clone of a crew sees each post once, through any hook of any tag.
+#         with no serial (a bare shell) the mark is seen.<tag>, per tree.
+#         one line per bulletin it has been shown, keyed \`slug|said-at\`
+#         (slug alone would hide a repost; said-at alone would collide when
+#         two posts share a second). a seat with no mark is shown every
+#         active bulletin once. the dir carries its own \`*\` .gitignore.
+#         toplevel = the git toplevel of the cwd, else the cwd.
+#
+# .expiry = two independent clocks:
+#           expires-at  a date or a timestamp. past it, the bulletin is hidden
+#                       by default. a bare date is live through that day (UTC).
+#                       null = no clock.
+#           expires-if  prose: the events that must happen to retire it sooner.
+#                       the board cannot test a prose condition, so it shows it
+#                       to a subscriber, and a subscriber who sees the condition
+#                       has been met retires it with \`bulletin del\`.
+#
+# .board  = one plaintext file per bulletin: <dir>/<slug>.md
+#           dir = $BULLETIN_DIR, else <main checkout>/.agent/.bulletins.
+#           from a worktree the dir is under the main checkout (the parent
+#           of the shared git-common-dir), so a post reaches every worktree of
+#           the repo at once, with no merge between. untracked: the dir
+#           carries its own \`*\` .gitignore, since each post's said-at is a
+#           time of day, which no tracked file may carry.
+#           $BULLETIN_NOW overrides the clock (tests).
+#           $BULLETIN_WAKE=off skips the wake (tests, or a quiet post).
+#
+# .file   = key: value lines, then '---', then the body:
+#             slug: <slug>
+#             for: <tag>
+#             author: <who>
+#             said-at: <timestamp>
+#             expires-at: <date | timestamp | null>
+#             expires-if: <prose | null>
+#             answers-asks: <ERE>          (optional)
+#             evidence-read: <path>        (optional; required on a post that relays another seat)
+#             proof: <path | command>      (optional; required on a post that claims a cure works)
+#             brief: <repo-relative path>  (optional, repeatable)
+#             ---
+#             <body>
+#
+# guarantee:
+#   - set is an upsert; a repeat with the same slug and fields rewrites one file
+#   - --ttl computes expires-at from the clock; it never coexists with --expires-at
+#   - del is idempotent
+#   - a plain get never writes
+#   - hook.onTalk shows a bulletin once per seat per post, never exits 2, and
+#     prints naught when none is new
+#   - set wakes each idle seat the tag reaches; a wake fault never fails the post
+#   - hook.onBoot (SessionStart: startup, resume, clear, compact) shows every
+#     active bulletin for the tag (+ @all), seen or not, never exits 2. a new or
+#     compacted session has no context while the seen mark survives it, so a
+#     post with no expiry must be re-shown at every session start
+#   - exit 0 = ok, 1 = malfunction, 2 = constraint
+######################################################################
+
+
+# [implementation hidden - use skill to execute]
+</skill.say>
 
 <skill.say path="src/domain.roles/dispatcher/skills/phone.contacts.sh">
 #!/usr/bin/env bash
@@ -645,6 +846,12 @@ direct text between a director and its crews, both ways, with no pane keystroke.
 exports[`roleArtifacts given: [case5] each declared boot, against the budget it declares when: [t1] each declared boot is booted at the src layout then: the dispatcher manifest reads as reviewed 1`] = `
 "<readme path="src/domain.roles/dispatcher/readme.md">
 </readme>
+<brief.say path="src/domain.roles/dispatcher/briefs/rule.forbid.a-law-in-a-bulletin.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/dispatcher/briefs/rule.forbid.broadcast-what-a-brief-owns.md.min">
+</brief.say>
+<skill.say path="src/domain.roles/dispatcher/skills/bulletin.sh">
+</skill.say>
 <skill.say path="src/domain.roles/dispatcher/skills/phone.contacts.sh">
 </skill.say>
 <skill.say path="src/domain.roles/dispatcher/skills/phone.contacts.uses.sh">
