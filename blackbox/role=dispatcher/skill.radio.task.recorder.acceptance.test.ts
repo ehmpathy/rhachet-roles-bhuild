@@ -8,6 +8,7 @@ import { getTimestampFound } from '../../src/.test/utils/getTimestampFound';
 import {
   genConsumerRepo,
   getRepoClaudeHooks,
+  getRepoClaudeSettings,
   REPO_CLAUDE_HOOKS_MANIFEST_PATH,
   runRhachetSkill,
   runRolesInit,
@@ -249,6 +250,16 @@ describe('radio.task.push — the radio.recorder', () => {
           'inits/claude.hooks/stop.radio-held-reminder.sh',
         );
         expect(result.stdout).toMatchSnapshot();
+      });
+
+      then('the repo-level settings run the Stop dispatcher that reads that bind', () => {
+        // the bind above is a manifest entry; claude runs it only via this one dispatcher
+        const dispatchers = (
+          getRepoClaudeSettings({ repoDir: scene.consumer.repoDir }).hooks?.Stop ?? []
+        )
+          .flatMap((matcher) => matcher.hooks ?? [])
+          .filter((hook) => hook.author === 'rhachet/hooks.dispatch');
+        expect(dispatchers).toHaveLength(1);
       });
     });
 

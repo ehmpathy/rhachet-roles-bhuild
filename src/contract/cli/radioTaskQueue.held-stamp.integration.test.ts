@@ -163,6 +163,18 @@ describe('radio.task.queue — a queued record names who queued it and how long 
           },
         );
 
+        then(
+          'the record and its age file read as a reviewer sees them in a diff',
+          () => {
+            const [record] = scene.records();
+            const at = scene.heldAt({ key: String(record!.key) });
+            expect({
+              record,
+              ageFile: { heldAt: at?.replace(ISO, '<iso instant>') },
+            }).toMatchSnapshot();
+          },
+        );
+
         then('git sees no sidecar: the age dir ignores itself', () => {
           const status = execFileSync(
             'git',

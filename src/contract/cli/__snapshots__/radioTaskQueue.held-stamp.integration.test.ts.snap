@@ -1,5 +1,35 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`radio.task.queue — a queued record names who queued it and how long it has waited given: [case1] a push queued at the shut gate, from a seat that names itself (ROUTEWORK_SEAT) when: [t0] the push runs then: the record and its age file read as a reviewer sees them in a diff 1`] = `
+{
+  "ageFile": {
+    "heldAt": "<iso instant>",
+  },
+  "record": {
+    "askRef": null,
+    "auth": null,
+    "awaitingHuman": null,
+    "deliveredExid": null,
+    "description": "a fixture task: book-a-lesson reminder",
+    "exid": null,
+    "heldSeq": 1,
+    "idem": null,
+    "key": "654b51ef17f3b850",
+    "kind": "create",
+    "ownerSeat": "seat1",
+    "reason": "radio.uses:blocked — default",
+    "recordStatus": "QUEUED",
+    "repo": {
+      "name": "svc-lessons",
+      "owner": "sandpine",
+    },
+    "status": null,
+    "title": "book-a-lesson reminder",
+    "via": "gh.issues",
+  },
+}
+`;
+
 exports[`radio.task.queue — a queued record names who queued it and how long it has waited given: [case5] a queued record whose next act is a human when: [t0] queue set names --awaiting-human with no --ask then: it is refused as a constraint whose fix names --ask 1`] = `
 "✋ ConstraintError: --awaiting-human commander needs --ask <ref>
    ├─ why: a human named with no ask tells the stop reminder naught it can trust
