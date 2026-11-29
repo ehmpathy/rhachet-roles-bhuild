@@ -383,5 +383,17 @@ describe('asRadioHeldReminderVerdict', () => {
         expect(verdict.stderr).toMatchSnapshot();
       });
     });
+    when('[t1] judged, where the record has no reason', () => {
+      const verdict = judge({
+        aged: [
+          genAged({ key: 'k1', ageMin: 31, ownerSeat: 'seat1', reason: null }),
+        ],
+      });
+      then('the label says none recorded', () => {
+        expect(verdict.stderr).toContain(
+          'k1 → sandpine/svc-lessons · held 31m (by push stamp) · owner seat1 · why queued: none recorded',
+        );
+      });
+    });
   });
 });

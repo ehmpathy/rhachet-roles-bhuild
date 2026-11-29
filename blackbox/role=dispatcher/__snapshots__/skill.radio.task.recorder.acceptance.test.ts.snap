@@ -443,7 +443,7 @@ exports[`radio.task.push — the radio.recorder given: [case7] a drain crosses a
    └─ naught sent; its place in line is kept, and the next push, or \`rhx radio.task.queue drain\`, sends it"
 `;
 
-exports[`radio.task.push — the radio.recorder given: [case8] a push sits queued past the 30 min bound, then its human ask is recorded (J1, case=5, case=6, case=8, case=10) when: [t2] 40 min pass, and the clone stops then: the block reads as the seat sees it 1`] = `
+exports[`radio.task.push — the radio.recorder given: [case8] a push sits queued past the 30m bound, then its human ask is recorded (J1, case=5, case=6, case=8, case=10) when: [t2] 40 min pass, and the clone stops then: the block reads as the seat sees it 1`] = `
 "✋ ConstraintError: 1 held radio record is past the 30m bound, and you can move it; the stop waits until you do
    ├─ <uuid> → recorder-acpt/repo-<run> · held 40m (by push stamp) · owner seat1 · why queued: radio.uses:blocked — default
    │  ├─ its gate is shut; lift it (a human's act): rhx radio.uses allow
@@ -455,7 +455,7 @@ exports[`radio.task.push — the radio.recorder given: [case8] a push sits queue
 "
 `;
 
-exports[`radio.task.push — the radio.recorder given: [case8] a push sits queued past the 30 min bound, then its human ask is recorded (J1, case=5, case=6, case=8, case=10) when: [t3] the seat names the human with no ask (case=8) then: the refusal reads as the seat sees it 1`] = `
+exports[`radio.task.push — the radio.recorder given: [case8] a push sits queued past the 30m bound, then its human ask is recorded (J1, case=5, case=6, case=8, case=10) when: [t3] the seat names the human with no ask (case=8) then: the refusal reads as the seat sees it 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
    └─ ✋ blocked by constraints
@@ -466,7 +466,7 @@ exports[`radio.task.push — the radio.recorder given: [case8] a push sits queue
       rhx radio.task.queue set --uuid <uuid> --awaiting-human commander --ask <ref>"
 `;
 
-exports[`radio.task.push — the radio.recorder given: [case8] a push sits queued past the 30 min bound, then its human ask is recorded (J1, case=5, case=6, case=8, case=10) when: [t4] the seat asks a human, and records the ask via rhx then: the output reads as the seat sees it 1`] = `
+exports[`radio.task.push — the radio.recorder given: [case8] a push sits queued past the 30m bound, then its human ask is recorded (J1, case=5, case=6, case=8, case=10) when: [t4] the seat asks a human, and records the ask via rhx then: the output reads as the seat sees it 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
 
 🦫 amended the held record
@@ -479,4 +479,4 @@ exports[`radio.task.push — the radio.recorder given: [case8] a push sits queue
    └─ naught sent; it waits on commander (ask bulletin:grant-issues-write), so the stop lets it pass; once they act, \`rhx radio.task.queue drain\` sends it"
 `;
 
-exports[`radio.task.push — the radio.recorder given: [case8] a push sits queued past the 30 min bound, then its human ask is recorded (J1, case=5, case=6, case=8, case=10) when: [t5] the clone stops again, the ask on file then: the stop line names the wait, its age, owner, and ask 1`] = `"{"systemMessage":"🦫 1 task held for the radio · 1 at a gate · lift: rhx radio.uses allow · next push delivers it · of these, waits on commander: uuid <uuid> · held 40m · owner seat1 · ask bulletin:grant-issues-write"}"`;
+exports[`radio.task.push — the radio.recorder given: [case8] a push sits queued past the 30m bound, then its human ask is recorded (J1, case=5, case=6, case=8, case=10) when: [t5] the clone stops again, the ask on file then: the stop line names the wait, its age, owner, and ask 1`] = `"{"systemMessage":"🦫 1 task held for the radio · 1 at a gate · lift: rhx radio.uses allow · next push delivers it · of these, waits on commander: uuid <uuid> · held 40m · owner seat1 · ask bulletin:grant-issues-write"}"`;

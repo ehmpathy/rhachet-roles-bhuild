@@ -1429,7 +1429,7 @@ describe('radio.task.push — the radio.recorder', () => {
     });
   });
 
-  given('[case8] a push sits queued past the 30 min bound, then its human ask is recorded (J1, case=5, case=6, case=8, case=10)', () => {
+  given('[case8] a push sits queued past the 30m bound, then its human ask is recorded (J1, case=5, case=6, case=8, case=10)', () => {
     const target = `recorder-acpt/repo-${Date.now()}`;
     const routeRel = '.behavior/v2026_11_29.demo';
     const scene = useBeforeAll(async () => {
