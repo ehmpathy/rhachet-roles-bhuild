@@ -455,6 +455,17 @@ exports[`radio.task.push — the radio.recorder given: [case8] a push sits queue
 "
 `;
 
+exports[`radio.task.push — the radio.recorder given: [case8] a push sits queued past the 30 min bound, then its human ask is recorded (J1, case=5, case=6, case=8, case=10) when: [t3] the seat names the human with no ask (case=8) then: the refusal reads as the seat sees it 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: --awaiting-human commander needs --ask <ref>
+   ├─ why: a human named with no ask tells the stop reminder naught it can trust
+   └─ fix: add the ref of the ask sent to commander (a bulletin, an issue url, a message id)
+      rhx radio.task.queue set --uuid <uuid> --awaiting-human commander --ask <ref>"
+`;
+
 exports[`radio.task.push — the radio.recorder given: [case8] a push sits queued past the 30 min bound, then its human ask is recorded (J1, case=5, case=6, case=8, case=10) when: [t4] the seat asks a human, and records the ask via rhx then: the output reads as the seat sees it 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
 

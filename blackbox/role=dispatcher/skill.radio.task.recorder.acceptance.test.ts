@@ -1527,6 +1527,12 @@ describe('radio.task.push — the radio.recorder', () => {
         );
       });
 
+      then('the refusal reads as the seat sees it', () => {
+        expect(
+          asStableOutput({ output: `${result.stdout}${result.stderr}` }),
+        ).toMatchSnapshot();
+      });
+
       then('the stop still blocks: a half ask is no ask', () => {
         expect(runStopHook().exitCode).toEqual(2);
       });
