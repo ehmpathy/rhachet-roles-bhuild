@@ -75,10 +75,10 @@ const asRadioStopBlockText = (input: { blocks: AgedRecord[] }): string => {
   const count = input.blocks.length;
   const header =
     count === 1
-      ? `✋ ConstraintError: 1 held radio record is past the ${RADIO_HELD_BOUND_TEXT} bound; a seat in this worktree can run its next act, so the stop waits until it moves`
-      : `✋ ConstraintError: ${count} held radio records are past the ${RADIO_HELD_BOUND_TEXT} bound; a seat in this worktree can run their next act, so the stop waits until each moves`;
+      ? `✋ ConstraintError: 1 held radio record is past the ${RADIO_HELD_BOUND_TEXT} bound, and you can move it; the stop waits until you do`
+      : `✋ ConstraintError: ${count} held radio records are past the ${RADIO_HELD_BOUND_TEXT} bound, and you can move them; the stop waits until each moves`;
   const branches = input.blocks.flatMap((aged) => [
-    `   ├─ ${aged.record.key} → ${asRadioTaskRepoSlug({ repo: aged.record.repo })} · ${asRadioAgeOwnerText({ aged })} · ${aged.record.reason ?? 'no fault on record'}`,
+    `   ├─ ${aged.record.key} → ${asRadioTaskRepoSlug({ repo: aged.record.repo })} · ${asRadioAgeOwnerText({ aged })} · why queued: ${aged.record.reason ?? 'none recorded'}`,
     ...asRadioStopBlockActs({ aged }),
   ]);
   return [
@@ -101,14 +101,15 @@ const asRadioReminderMessage = (input: {
   // none waits on a human: the stock line alone
   if (!input.waits.length) return input.stockLine;
 
-  // else the stock line, then each record that waits: the human once, each fact behind its label
+  // else the stock line, then which of its records wait on a human: the human once, each fact
+  // behind its label. "of these" marks the waits as a subset of the stock count, not a second set
   const waitText = input.waits
     .map(
       (aged) =>
         `waits on ${aged.record.awaitingHuman}: uuid ${aged.record.key} · held ${asRadioAgeText({ age: aged.age })} · owner ${aged.record.ownerSeat ?? 'none recorded'} · ask ${aged.record.askRef}`,
     )
     .join(' · ');
-  return `${input.stockLine} · ${waitText}`;
+  return `${input.stockLine} · of these, ${waitText}`;
 };
 
 /**

@@ -29,7 +29,7 @@ export const asRadioAmendOutput = (input: {
       : []),
     ...((before.awaitingHuman ?? null) !== (after.awaitingHuman ?? null)
       ? [
-          `awaiting: ${before.awaitingHuman ?? 'none'} → ${after.awaitingHuman ?? 'none'}`,
+          `waits on: ${before.awaitingHuman ?? 'none'} → ${after.awaitingHuman ?? 'none'}`,
         ]
       : []),
     ...((before.askRef ?? null) !== (after.askRef ?? null)

@@ -434,7 +434,7 @@ describe('radio.task.queue — a queued record names who queued it and how long 
         then('it exits 0 and the output names both changes', () => {
           expect(result.error).toBeNull();
           expect(result.exitCode).toEqual(0);
-          expect(result.stdout).toContain('awaiting: none → commander');
+          expect(result.stdout).toContain('waits on: none → commander');
           expect(result.stdout).toContain(
             'ask: none → bulletin:grant-issues-write',
           );

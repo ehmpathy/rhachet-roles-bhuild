@@ -63,7 +63,7 @@ exports[`radio.task.queue — a queued record names who queued it and how long i
    ├─ uuid    = <key>
    ├─ task    = waits on a human → sandpine/svc-lessons
    ├─ changed
-   │  ├─ awaiting: none → commander
+   │  ├─ waits on: none → commander
    │  └─ ask: none → bulletin:grant-issues-write
    ├─ kept at = .behavior/.radio/record.<key>.json
    └─ naught sent; it waits on commander (ask bulletin:grant-issues-write), so the stop lets it pass; once they act, \`rhx radio.task.queue drain\` sends it"

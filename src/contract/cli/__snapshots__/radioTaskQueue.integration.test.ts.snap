@@ -9,7 +9,7 @@ exports[`radio.task.queue.integration — CLI contract given: [case1] --help whe
    │  ├─ rhx radio.task.queue get --when hook.onStop                one-line stop reminder (naught when none)
    │  ├─ rhx radio.task.queue set   --uuid <uuid> --auth as-human   amend one held record (or --description)
    │  ├─ rhx radio.task.queue set   --uuid <uuid> --awaiting-human <who> --ask <ref>
-   │  │  └─ record the ask a human must answer; the 30 min stop bound then lets it pass
+   │  │  └─ record the ask a human must answer; the 30m stop bound then lets it pass
    │  ├─ rhx radio.task.queue del   --uuid <uuid> --why "<why>"     drop one, its body and why kept
    │  └─ rhx radio.task.queue drain [--auth as-human]               deliver now; a fault sets one record aside
    │
@@ -33,7 +33,7 @@ exports[`radio.task.queue.integration — CLI contract given: [case1] --help whe
       ├─ --description  the new body (set; supports @stdin)
       ├─ --awaiting-human <who> --ask <ref>
       │  └─ set: the human the record waits on and the ask sent to them; both or neither;
-      │     a record past the 30 min stop bound with both on file lets the stop pass
+      │     a record past the 30m stop bound with both on file lets the stop pass
       ├─ --why          why the record is dropped (del, required)
       ├─ --when         hook.onStop (get)
       └─ --help, -h     show this help"

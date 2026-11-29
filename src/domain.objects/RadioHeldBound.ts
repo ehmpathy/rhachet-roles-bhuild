@@ -8,5 +8,7 @@ export const RADIO_HELD_BOUND: IsoDurationShape = { minutes: 30 };
 
 /**
  * .what = the bound as a human reads it, derived from RADIO_HELD_BOUND so no surface restates it
+ * .note = whole minutes with an `m`, the same form as each record's age (`held 40m`), so the two
+ *         read side by side
  */
-export const RADIO_HELD_BOUND_TEXT = `${toMilliseconds(RADIO_HELD_BOUND) / 60_000} min`;
+export const RADIO_HELD_BOUND_TEXT = `${toMilliseconds(RADIO_HELD_BOUND) / 60_000}m`;

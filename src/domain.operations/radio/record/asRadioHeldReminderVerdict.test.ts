@@ -171,7 +171,7 @@ describe('asRadioHeldReminderVerdict', () => {
           () => {
             expect(verdict.stdout).toEqual(
               JSON.stringify({
-                systemMessage: `${asStock({ aged })} · waits on commander: uuid k1 · held 31m · owner seat1 · ask bulletin:grant-issues-write`,
+                systemMessage: `${asStock({ aged })} · of these, waits on commander: uuid k1 · held 31m · owner seat1 · ask bulletin:grant-issues-write`,
               }),
             );
             expect(verdict.stdout).toMatchSnapshot();
@@ -270,7 +270,7 @@ describe('asRadioHeldReminderVerdict', () => {
           () => {
             expect(verdict.stdout).toEqual(
               JSON.stringify({
-                systemMessage: `${asStock({ aged })} · waits on commander: uuid k1 · held 5m · owner seat1 · ask bulletin:grant-issues-write`,
+                systemMessage: `${asStock({ aged })} · of these, waits on commander: uuid k1 · held 5m · owner seat1 · ask bulletin:grant-issues-write`,
               }),
             );
             expect(verdict.stdout).toMatchSnapshot();
@@ -374,9 +374,9 @@ describe('asRadioHeldReminderVerdict', () => {
           }),
         ],
       });
-      then('the block names the fault, where a clean record says none', () => {
+      then('the block names why it was queued, behind its label', () => {
         expect(verdict.stderr).toContain(
-          'k1 → sandpine/svc-lessons · held 31m (by push stamp) · owner seat1 · upstream:access',
+          'k1 → sandpine/svc-lessons · held 31m (by push stamp) · owner seat1 · why queued: upstream:access',
         );
       });
       then('the block renders as the seat reads it', () => {

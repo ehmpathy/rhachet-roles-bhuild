@@ -1498,7 +1498,7 @@ describe('radio.task.push — the radio.recorder', () => {
       });
 
       then('the block names the record, its age, its owner, and every next act', () => {
-        expect(result.stderr).toContain('✋ ConstraintError: 1 held radio record is past the 30 min bound');
+        expect(result.stderr).toContain('✋ ConstraintError: 1 held radio record is past the 30m bound, and you can move it');
         expect(result.stderr).toContain(`${result.key} → ${target} · held 40m (by push stamp) · owner seat1`);
         expect(result.stderr).toContain(
           `rhx radio.task.queue set --uuid ${result.key} --awaiting-human <who> --ask <ref>`,
@@ -1544,7 +1544,7 @@ describe('radio.task.push — the radio.recorder', () => {
 
       then('it exits 0, names the change, and says naught was sent', () => {
         expect(result.exitCode).toEqual(0);
-        expect(result.stdout).toContain('awaiting: none → commander');
+        expect(result.stdout).toContain('waits on: none → commander');
         expect(result.stdout).toContain('ask: none → bulletin:grant-issues-write');
         expect(result.stdout).toContain('naught sent');
       });
@@ -1564,7 +1564,7 @@ describe('radio.task.push — the radio.recorder', () => {
 
       then('the stop line names the wait, its age, owner, and ask', () => {
         expect(JSON.parse(result.stdout).systemMessage).toContain(
-          `waits on commander: uuid ${getOneKey()} · held 40m · owner seat1 · ask bulletin:grant-issues-write`,
+          `of these, waits on commander: uuid ${getOneKey()} · held 40m · owner seat1 · ask bulletin:grant-issues-write`,
         );
         expect(asStableOutput({ output: result.stdout })).toMatchSnapshot();
       });

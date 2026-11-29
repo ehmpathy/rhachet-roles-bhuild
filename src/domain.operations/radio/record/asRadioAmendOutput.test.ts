@@ -150,7 +150,7 @@ describe('asRadioAmendOutput', () => {
         });
 
         then('it names only the human that changed', () => {
-          expect(output).toContain('awaiting: commander → bert');
+          expect(output).toContain('waits on: commander → bert');
           expect(output).not.toContain('ask: ');
           expect(output).toContain('it waits on bert');
           expect(output).toMatchSnapshot();

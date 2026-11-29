@@ -449,7 +449,7 @@ describe('stop.radio-held-reminder: the stock stop reminder, from the local reco
 
 describe('stop.radio-held-reminder: the 30 min bound blocks the stop where this worktree can move the record', () => {
   given(
-    '[case7] a record queued 31 min, no fault on record, at a shut gate, owned by seat1',
+    '[case7] a record queued 31 min, no reason recorded, at a shut gate, owned by seat1',
     () => {
       when('[t0] the hook runs at Stop', () => {
         then(
