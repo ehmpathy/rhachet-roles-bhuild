@@ -125,7 +125,9 @@ describe('asRadioHeldReminderVerdict', () => {
         expect(verdict.stderr).toContain(
           '✋ ConstraintError: 1 held radio record',
         );
-        expect(verdict.stderr).toContain('held 31m (by heldAt) · owner seat1');
+        expect(verdict.stderr).toContain(
+          'held 31m (by push stamp) · owner seat1',
+        );
         expect(verdict.stderr).toContain('rhx radio.task.queue drain');
         expect(verdict.stderr).toContain(
           'rhx radio.task.queue set --uuid k1 --awaiting-human <who> --ask <ref>',
@@ -169,7 +171,7 @@ describe('asRadioHeldReminderVerdict', () => {
           () => {
             expect(verdict.stdout).toEqual(
               JSON.stringify({
-                systemMessage: `${asStock({ aged })} · awaits a human: k1 held 31m · owner seat1 · awaits commander · ask bulletin:grant-issues-write`,
+                systemMessage: `${asStock({ aged })} · waits on commander: uuid k1 · held 31m · owner seat1 · ask bulletin:grant-issues-write`,
               }),
             );
             expect(verdict.stdout).toMatchSnapshot();
@@ -268,7 +270,7 @@ describe('asRadioHeldReminderVerdict', () => {
           () => {
             expect(verdict.stdout).toEqual(
               JSON.stringify({
-                systemMessage: `${asStock({ aged })} · awaits a human: k1 held 5m · owner seat1 · awaits commander · ask bulletin:grant-issues-write`,
+                systemMessage: `${asStock({ aged })} · waits on commander: uuid k1 · held 5m · owner seat1 · ask bulletin:grant-issues-write`,
               }),
             );
             expect(verdict.stdout).toMatchSnapshot();
@@ -307,7 +309,7 @@ describe('asRadioHeldReminderVerdict', () => {
         });
         then('stdout still names the record that awaits a human', () => {
           expect(verdict.stdout).toContain(
-            'awaits a human: k1 held 50m · owner seat1 · awaits commander',
+            'waits on commander: uuid k1 · held 50m · owner seat1',
           );
         });
         then('both outputs render as the seat reads them', () => {
@@ -374,7 +376,7 @@ describe('asRadioHeldReminderVerdict', () => {
       });
       then('the block names the fault, where a clean record says none', () => {
         expect(verdict.stderr).toContain(
-          'k1 → sandpine/svc-lessons · held 31m (by heldAt) · owner seat1 · upstream:access',
+          'k1 → sandpine/svc-lessons · held 31m (by push stamp) · owner seat1 · upstream:access',
         );
       });
       then('the block renders as the seat reads it', () => {

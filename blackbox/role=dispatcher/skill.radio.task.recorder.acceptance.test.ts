@@ -1488,7 +1488,7 @@ describe('radio.task.push — the radio.recorder', () => {
 
       then('the block names the record, its age, its owner, and every next act', () => {
         expect(result.stderr).toContain('✋ ConstraintError: 1 held radio record is past the 30 min bound');
-        expect(result.stderr).toContain(`${result.key} → ${target} · held 40m (by heldAt) · owner seat1`);
+        expect(result.stderr).toContain(`${result.key} → ${target} · held 40m (by push stamp) · owner seat1`);
         expect(result.stderr).toContain(
           `rhx radio.task.queue set --uuid ${result.key} --awaiting-human <who> --ask <ref>`,
         );
@@ -1499,7 +1499,29 @@ describe('radio.task.push — the radio.recorder', () => {
       });
     });
 
-    when('[t3] the seat asks a human, and records the ask via rhx', () => {
+    when('[t3] the seat names the human with no ask (case=8)', () => {
+      const result = useThen('the set runs', () =>
+        runDispatcherSkill({
+          ...scene,
+          repoDir: scene.consumer.repoDir,
+          skill: 'radio.task.queue',
+          args: `set --uuid ${getOneKey()} --awaiting-human commander`,
+        }),
+      );
+
+      then('it is refused as a constraint, and its fix names --ask', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(`${result.stdout}${result.stderr}`).toContain(
+          '--awaiting-human commander needs --ask <ref>',
+        );
+      });
+
+      then('the stop still blocks: a half ask is no ask', () => {
+        expect(runStopHook().exitCode).toEqual(2);
+      });
+    });
+
+    when('[t4] the seat asks a human, and records the ask via rhx', () => {
       const result = useThen('the set runs', () =>
         runDispatcherSkill({
           ...scene,
@@ -1521,7 +1543,7 @@ describe('radio.task.push — the radio.recorder', () => {
       });
     });
 
-    when('[t4] the clone stops again, the ask on file', () => {
+    when('[t5] the clone stops again, the ask on file', () => {
       const result = useThen('the stop hook runs', () => runStopHook());
 
       then('it lets the stop pass: exit 0, naught on stderr', () => {
@@ -1531,7 +1553,7 @@ describe('radio.task.push — the radio.recorder', () => {
 
       then('the stop line names the wait, its age, owner, and ask', () => {
         expect(JSON.parse(result.stdout).systemMessage).toContain(
-          'held 40m · owner seat1 · awaits commander · ask bulletin:grant-issues-write',
+          `waits on commander: uuid ${getOneKey()} · held 40m · owner seat1 · ask bulletin:grant-issues-write`,
         );
         expect(asStableOutput({ output: result.stdout })).toMatchSnapshot();
       });

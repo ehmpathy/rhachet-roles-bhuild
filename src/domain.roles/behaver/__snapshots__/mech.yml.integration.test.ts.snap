@@ -1,0 +1,33 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`behaver mech.yml given: [case2] the boot-behavior line when: [t0] the line is read then: the line reads as a reviewer sees it in a diff 1`] = `
+"# .what = the budget of each tool this role ships, beside boot.yml
+# .note = the sections hook:, cron:, daemon:, skill: are the registries; a tool over a bound \`runs\`
+#         times in \`window\` is quarantined. inert until rhachet ships the parser and the
+#         quarantine (ehmpathy/rhachet#858); until then no caller reads this file
+# .spawns = the processes ONE call of the hook starts beyond its own interpreter (its \`bash <hook>\`
+#           start is not counted; an \`exec\` it runs is), on its costliest path
+# .measured = grove run, 2026-11-27, BASH_ENV and ENV stripped, an unbound git fixture, 20 guarded and
+#             8 node calls:
+#               guarded: median 5.5 ms, p95 6.2 ms wall; 3 ms cpu per call; 1 start (bash), 0 forks
+#               node   : median 87 ms, p95 106-117 ms wall; 100-112 ms cpu per call; 4 starts
+# .headroom = cpu 6 is 2.0x the measured cpu per call; wall 12 is 1.9x the measured p95
+# .bound = a repo with any \`.behavior/*/.bind/*.flag\` pays the node read on top (once per session)
+breach: { runs: 3, window: 1h }
+max.hooks: 1
+max.hooks.why: the hooks this role ships (boot-behavior)
+hook:
+  behaver.boot-behavior:
+    on: SessionStart
+    run: bash .agent/repo=bhuild/role=behaver/inits/claude.hooks/sessionstart.boot-behavior.sh
+    cost:
+      pute:
+        cpu: 6
+        spawns: 0   # an unbound start forks naught; a bound repo starts the node read
+      time:
+        wall: 12
+    cost.toke: 0
+    status: built
+    why: an unbound repo's start globs for a bind flag (a builtin) and returns, so the common start costs 3 ms cpu in place of 100 ms; a bound repo still gets the node read's context byte for byte
+"
+`;

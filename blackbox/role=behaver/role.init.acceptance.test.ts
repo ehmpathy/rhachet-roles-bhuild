@@ -1,3 +1,7 @@
+import { spawnSync } from 'child_process';
+import fs from 'fs';
+import { MalfunctionError } from 'helpful-errors';
+import path from 'path';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import {
@@ -115,6 +119,94 @@ describe('behaver role.init acceptance (as consumer)', () => {
     });
   });
 
+  given(
+    '[case3] a consumer repo after roles init --role behaver, on branch main (S1: every session start)',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const { repoDir } = genConsumerRepo({
+          prefix: 'roles-init-behaver-boot-walk',
+          withClaudeDir: true,
+          branchName: 'main',
+        });
+        const init = runRolesInit({
+          repo: 'bhuild',
+          role: 'behaver',
+          repoDir,
+        });
+        if (init.exitCode !== 0)
+          throw new MalfunctionError('roles init --role behaver failed', {
+            init,
+          });
+        return { repoDir };
+      });
+
+      // run the bound SessionStart command as claude runs it: from the bind, in the repo, payload on stdin
+      const runBootHook = () => {
+        const command = getHooksOfEvent({
+          repoDir: scene.repoDir,
+          event: 'SessionStart',
+        }).find(
+          (hook) => hook.author === 'repo=bhuild/role=behaver',
+        )?.command;
+        if (!command)
+          throw new MalfunctionError('behaver SessionStart bind absent', {
+            repoDir: scene.repoDir,
+          });
+        const run = spawnSync(command, {
+          cwd: scene.repoDir,
+          input: JSON.stringify({
+            session_id: 's1',
+            hook_event_name: 'SessionStart',
+            source: 'startup',
+          }),
+          shell: true,
+          encoding: 'utf-8',
+        });
+        return {
+          exitCode: run.status,
+          stdout: run.stdout ?? '',
+          stderr: run.stderr ?? '',
+        };
+      };
+
+      when('[t0] the bound boot hook runs, with no route bound', () => {
+        const result = useBeforeAll(async () => runBootHook());
+
+        then('it exits 0 and prints naught', () => {
+          expect(result.exitCode).toEqual(0);
+          expect(result.stdout).toEqual('');
+          expect(result.stderr).toEqual('');
+          expect(result).toMatchSnapshot();
+        });
+      });
+
+      when('[t1] a route is bound to main, then the boot hook runs', () => {
+        const result = useBeforeAll(async () => {
+          const behaviorDir = path.join(
+            scene.repoDir,
+            '.behavior',
+            'v1.boot-walk',
+          );
+          fs.mkdirSync(path.join(behaviorDir, '.bind'), { recursive: true });
+          fs.writeFileSync(path.join(behaviorDir, '.bind', 'main.flag'), '');
+          fs.writeFileSync(
+            path.join(behaviorDir, '0.wish.md'),
+            'wish = book a surf lesson\n',
+          );
+          return runBootHook();
+        });
+
+        then('it exits 0 and prints the bound route as context', () => {
+          expect(result.exitCode).toEqual(0);
+          expect(result.stdout).toContain('BOUND BEHAVIOR: v1.boot-walk');
+          expect(result.stdout).toContain('wish = book a surf lesson');
+          expect(result.stderr).toEqual('');
+          expect(result).toMatchSnapshot();
+        });
+      });
+    },
+  );
+
   given('[case2] consumer repo with stale hook from prior version', () => {
     when('[t0] roles init --role behaver is executed', () => {
       const scene = useBeforeAll(async () => {
@@ -184,6 +276,11 @@ describe('behaver role.init acceptance (as consumer)', () => {
             hook.command.includes('sessionstart.boot-behavior.sh'),
           ),
         ).toBeDefined();
+
+        // and it is the only behaver hook left, so a stale entry under any name fails here
+        expect(
+          hooks.filter((hook) => hook.author === 'repo=bhuild/role=behaver'),
+        ).toHaveLength(1);
       });
     });
   });

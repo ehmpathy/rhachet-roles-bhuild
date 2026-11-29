@@ -1,8 +1,8 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this worktree can move the record given: [case7] a record queued 31 min, drainable (no fault on record), owned by seat1 when: [t0] the hook runs at Stop then: it exits 2: its age, owner, and the drain command on stderr; the repeat blocks from the kept verdict 1`] = `
+exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this worktree can move the record given: [case7] a record queued 31 min, no fault on record, at a shut gate, owned by seat1 when: [t0] the hook runs at Stop then: it exits 2: its age, owner, and the drain command on stderr; the repeat blocks from the kept verdict 1`] = `
 "✋ ConstraintError: 1 held radio record is past the 30 min bound; a seat in this worktree can run its next act, so the stop waits until it moves
-   ├─ b1b2c3d4e5f60001 → sandpine/svc-lessons · held 31m (by heldAt) · owner seat1 · no fault on record
+   ├─ b1b2c3d4e5f60001 → sandpine/svc-lessons · held 31m (by push stamp) · owner seat1 · no fault on record
    │  ├─ its gate is shut; lift it (a human's act): rhx radio.uses allow
    │  ├─ then deliver it: rhx radio.task.queue drain
    │  ├─ or drop it: rhx radio.task.queue del --uuid b1b2c3d4e5f60001 --why "<why>"
@@ -12,13 +12,13 @@ exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this w
 `;
 
 exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this worktree can move the record given: [case8] a record queued 31 min, upstream:access, that awaits the commander with an ask on file when: [t0] the hook runs at Stop then: it exits 0: the stop is free; its age, owner, and ask are printed 1`] = `
-"{"systemMessage":"🦫 1 task held for the radio · 1 at a gate · lift: rhx radio.uses allow · next push delivers it · awaits a human: b1b2c3d4e5f60002 held 31m · owner seat1 · awaits commander · ask bulletin:grant-issues-write"}
+"{"systemMessage":"🦫 1 task held for the radio · 1 at a gate · lift: rhx radio.uses allow · next push delivers it · waits on commander: uuid b1b2c3d4e5f60002 · held 31m · owner seat1 · ask bulletin:grant-issues-write"}
 "
 `;
 
 exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this worktree can move the record given: [case9] the same record, with the human named and no ask on file when: [t0] the hook runs at Stop then: it exits 2 until the ask is recorded; the fix names how to record it 1`] = `
 "✋ ConstraintError: 1 held radio record is past the 30 min bound; a seat in this worktree can run its next act, so the stop waits until it moves
-   ├─ b1b2c3d4e5f60003 → sandpine/svc-lessons · held 31m (by heldAt) · owner seat1 · upstream:access
+   ├─ b1b2c3d4e5f60003 → sandpine/svc-lessons · held 31m (by push stamp) · owner seat1 · upstream:access
    │  ├─ its gate is shut; lift it (a human's act): rhx radio.uses allow
    │  ├─ then deliver it: rhx radio.task.queue drain
    │  ├─ or drop it: rhx radio.task.queue del --uuid b1b2c3d4e5f60003 --why "<why>"
@@ -55,6 +55,17 @@ exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this w
    └─ a record that waits on a human, with its ask recorded, never blocks the stop"
 `;
 
+exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this worktree can move the record given: [case15] a queued record 50 min old whose age file is torn (a crash mid-write) when: [t0] the hook runs at Stop then: the block reads as the seat sees it 1`] = `
+"✋ ConstraintError: 1 held radio record is past the 30 min bound; a seat in this worktree can run its next act, so the stop waits until it moves
+   ├─ b1b2c3d4e5f6000b → sandpine/svc-lessons · held 50m (by file mtime) · owner seat1 · no fault on record
+   │  ├─ its gate is shut; lift it (a human's act): rhx radio.uses allow
+   │  ├─ then deliver it: rhx radio.task.queue drain
+   │  ├─ or drop it: rhx radio.task.queue del --uuid b1b2c3d4e5f6000b --why "<why>"
+   │  └─ if its next act is a human's, ask them, then record the ask:
+   │     rhx radio.task.queue set --uuid b1b2c3d4e5f6000b --awaiting-human <who> --ask <ref>
+   └─ a record that waits on a human, with its ask recorded, never blocks the stop"
+`;
+
 exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this worktree can move the record given: [case16] a record file that is not valid json, beside no other when: [t0] the hook runs at Stop then: it reads as the stock read does: the same exit and stdout, the fault named on stderr 1`] = `
 "💥 MalfunctionError: radio task record could not be read
    ├─ where: <proj>/.behavior/.radio/record.b1b2c3d4e5f6000d.json
@@ -64,19 +75,23 @@ exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this w
 
 exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this worktree can move the record given: [case17] a record past the bound, and a cache dir the hook cannot write when: [t0] the hook runs at Stop then: the block and the fault read as the seat sees them 1`] = `
 "✋ ConstraintError: 1 held radio record is past the 30 min bound; a seat in this worktree can run its next act, so the stop waits until it moves
-   ├─ b1b2c3d4e5f6000e → sandpine/svc-lessons · held 45m (by heldAt) · owner seat1 · no fault on record
+   ├─ b1b2c3d4e5f6000e → sandpine/svc-lessons · held 45m (by push stamp) · owner seat1 · no fault on record
    │  ├─ its gate is shut; lift it (a human's act): rhx radio.uses allow
    │  ├─ then deliver it: rhx radio.task.queue drain
    │  ├─ or drop it: rhx radio.task.queue del --uuid b1b2c3d4e5f6000e --why "<why>"
    │  └─ if its next act is a human's, ask them, then record the ask:
    │     rhx radio.task.queue set --uuid b1b2c3d4e5f6000e --awaiting-human <who> --ask <ref>
    └─ a record that waits on a human, with its ask recorded, never blocks the stop
-💥 MalfunctionError: the stop reminder kept no verdict (ENOTDIR); the next stop reads cold"
+
+💥 MalfunctionError: the stop reminder kept no verdict; the next stop reads cold
+   ├─ where: <cache dir>/meta.stale.tmp.<pid>
+   ├─ why:   ENOTDIR
+   └─ fix:   make <cache dir> a dir this user can write (a file or a read-only dir stands there). no record is lost; each stop reads cold until then"
 `;
 
 exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this worktree can move the record given: [case18] a record past the bound behind a shut gate (no radio.uses set, so the gate is shut) when: [t0] the hook runs at Stop then: the block renders as the seat reads it 1`] = `
 "✋ ConstraintError: 1 held radio record is past the 30 min bound; a seat in this worktree can run its next act, so the stop waits until it moves
-   ├─ b1b2c3d4e5f60012 → sandpine/svc-lessons · held 31m (by heldAt) · owner seat1 · no fault on record
+   ├─ b1b2c3d4e5f60012 → sandpine/svc-lessons · held 31m (by push stamp) · owner seat1 · no fault on record
    │  ├─ its gate is shut; lift it (a human's act): rhx radio.uses allow
    │  ├─ then deliver it: rhx radio.task.queue drain
    │  ├─ or drop it: rhx radio.task.queue del --uuid b1b2c3d4e5f60012 --why "<why>"
@@ -86,8 +101,19 @@ exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this w
 `;
 
 exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this worktree can move the record given: [case20] the incident journey: a record past the bound, the ask recorded by the real set verb, then settled when: [t1] the seat records the ask via the set verb, then stops then: the stop is free, and the line names the human and the ask 1`] = `
-"{"systemMessage":"🦫 1 task held for the radio · 1 at a gate · lift: rhx radio.uses allow · next push delivers it · awaits a human: b1b2c3d4e5f60014 held 31m · owner seat1 · awaits commander · ask bulletin:grant-issues-write"}
+"{"systemMessage":"🦫 1 task held for the radio · 1 at a gate · lift: rhx radio.uses allow · next push delivers it · waits on commander: uuid b1b2c3d4e5f60014 · held 31m · owner seat1 · ask bulletin:grant-issues-write"}
 "
+`;
+
+exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this worktree can move the record given: [case21] a queued record past the bound, in a route dir whose name starts with a dot when: [t0] the hook and the stock read run at Stop then: the block reads as the seat sees it 1`] = `
+"✋ ConstraintError: 1 held radio record is past the 30 min bound; a seat in this worktree can run its next act, so the stop waits until it moves
+   ├─ b1b2c3d4e5f60015 → sandpine/svc-lessons · held 31m (by push stamp) · owner seat1 · no fault on record
+   │  ├─ its gate is shut; lift it (a human's act): rhx radio.uses allow
+   │  ├─ then deliver it: rhx radio.task.queue drain
+   │  ├─ or drop it: rhx radio.task.queue del --uuid b1b2c3d4e5f60015 --why "<why>"
+   │  └─ if its next act is a human's, ask them, then record the ask:
+   │     rhx radio.task.queue set --uuid b1b2c3d4e5f60015 --awaiting-human <who> --ask <ref>
+   └─ a record that waits on a human, with its ask recorded, never blocks the stop"
 `;
 
 exports[`stop.radio-held-reminder: the stock stop reminder, from the local records alone given: [case1] a project with no record when: [t0] the hook runs at Stop then: it prints naught, exits 0, and starts no node (as the stock prints naught) 1`] = `

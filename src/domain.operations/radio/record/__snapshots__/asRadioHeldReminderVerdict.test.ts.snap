@@ -2,7 +2,7 @@
 
 exports[`asRadioHeldReminderVerdict given: [case4] one record past the bound that this worktree can move when: [t0] judged then: the block reads as the gallery shows 1`] = `
 "✋ ConstraintError: 1 held radio record is past the 30 min bound; a seat in this worktree can run its next act, so the stop waits until it moves
-   ├─ k1 → sandpine/svc-lessons · held 31m (by heldAt) · owner seat1 · no fault on record
+   ├─ k1 → sandpine/svc-lessons · held 31m (by push stamp) · owner seat1 · no fault on record
    │  ├─ deliver it: rhx radio.task.queue drain
    │  ├─ or drop it: rhx radio.task.queue del --uuid k1 --why "<why>"
    │  └─ if its next act is a human's, ask them, then record the ask:
@@ -10,16 +10,16 @@ exports[`asRadioHeldReminderVerdict given: [case4] one record past the bound tha
    └─ a record that waits on a human, with its ask recorded, never blocks the stop"
 `;
 
-exports[`asRadioHeldReminderVerdict given: [case5] a record past the bound that awaits a human, with its ask on file when: [t0] judged then: stdout names its age, owner, and ask beside the stock line 1`] = `"{"systemMessage":"🦫 1 task held for the radio · 1 set aside (upstream:access) · see each fix: rhx radio.task.queue get · awaits a human: k1 held 31m · owner seat1 · awaits commander · ask bulletin:grant-issues-write"}"`;
+exports[`asRadioHeldReminderVerdict given: [case5] a record past the bound that awaits a human, with its ask on file when: [t0] judged then: stdout names its age, owner, and ask beside the stock line 1`] = `"{"systemMessage":"🦫 1 task held for the radio · 1 set aside (upstream:access) · see each fix: rhx radio.task.queue get · waits on commander: uuid k1 · held 31m · owner seat1 · ask bulletin:grant-issues-write"}"`;
 
 exports[`asRadioHeldReminderVerdict given: [case8] two records past the bound and one under it when: [t0] judged then: the plural block renders as the seat reads it 1`] = `
 "✋ ConstraintError: 2 held radio records are past the 30 min bound; a seat in this worktree can run their next act, so the stop waits until each moves
-   ├─ k1 → sandpine/svc-lessons · held 45m (by heldAt) · owner none recorded · no fault on record
+   ├─ k1 → sandpine/svc-lessons · held 45m (by push stamp) · owner none recorded · no fault on record
    │  ├─ deliver it: rhx radio.task.queue drain
    │  ├─ or drop it: rhx radio.task.queue del --uuid k1 --why "<why>"
    │  └─ if its next act is a human's, ask them, then record the ask:
    │     rhx radio.task.queue set --uuid k1 --awaiting-human <who> --ask <ref>
-   ├─ k2 → sandpine/svc-lessons · held 2h00m (by heldAt) · owner none recorded · no fault on record
+   ├─ k2 → sandpine/svc-lessons · held 2h00m (by push stamp) · owner none recorded · no fault on record
    │  ├─ deliver it: rhx radio.task.queue drain
    │  ├─ or drop it: rhx radio.task.queue del --uuid k2 --why "<why>"
    │  └─ if its next act is a human's, ask them, then record the ask:
@@ -27,25 +27,25 @@ exports[`asRadioHeldReminderVerdict given: [case8] two records past the bound an
    └─ a record that waits on a human, with its ask recorded, never blocks the stop"
 `;
 
-exports[`asRadioHeldReminderVerdict given: [case9] a record under the bound that awaits a human, with its ask on file when: [t0] judged then: stdout is the stock line plus the await note, as under the bound as past it 1`] = `"{"systemMessage":"🦫 1 task held, the radio is open · next push delivers it · awaits a human: k1 held 5m · owner seat1 · awaits commander · ask bulletin:grant-issues-write"}"`;
+exports[`asRadioHeldReminderVerdict given: [case9] a record under the bound that awaits a human, with its ask on file when: [t0] judged then: stdout is the stock line plus the await note, as under the bound as past it 1`] = `"{"systemMessage":"🦫 1 task held, the radio is open · next push delivers it · waits on commander: uuid k1 · held 5m · owner seat1 · ask bulletin:grant-issues-write"}"`;
 
 exports[`asRadioHeldReminderVerdict given: [case10] one record awaits a human, and another this worktree can move is past the bound when: [t0] judged then: both outputs render as the seat reads them 1`] = `
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: 1 held radio record is past the 30 min bound; a seat in this worktree can run its next act, so the stop waits until it moves
-   ├─ k2 → sandpine/svc-lessons · held 45m (by heldAt) · owner seat1 · no fault on record
+   ├─ k2 → sandpine/svc-lessons · held 45m (by push stamp) · owner seat1 · no fault on record
    │  ├─ deliver it: rhx radio.task.queue drain
    │  ├─ or drop it: rhx radio.task.queue del --uuid k2 --why "<why>"
    │  └─ if its next act is a human's, ask them, then record the ask:
    │     rhx radio.task.queue set --uuid k2 --awaiting-human <who> --ask <ref>
    └─ a record that waits on a human, with its ask recorded, never blocks the stop",
-  "stdout": "{"systemMessage":"🦫 2 tasks held, the radio is open · next push delivers them · awaits a human: k1 held 50m · owner seat1 · awaits commander · ask bulletin:grant-issues-write"}",
+  "stdout": "{"systemMessage":"🦫 2 tasks held, the radio is open · next push delivers them · waits on commander: uuid k1 · held 50m · owner seat1 · ask bulletin:grant-issues-write"}",
 }
 `;
 
 exports[`asRadioHeldReminderVerdict given: [case11] a record past the bound at a shut gate when: [t0] judged then: the block renders as the seat reads it 1`] = `
 "✋ ConstraintError: 1 held radio record is past the 30 min bound; a seat in this worktree can run its next act, so the stop waits until it moves
-   ├─ k1 → sandpine/svc-lessons · held 31m (by heldAt) · owner seat1 · no fault on record
+   ├─ k1 → sandpine/svc-lessons · held 31m (by push stamp) · owner seat1 · no fault on record
    │  ├─ its gate is shut; lift it (a human's act): rhx radio.uses --org sandpine allow
    │  ├─ then deliver it: rhx radio.task.queue drain
    │  ├─ or drop it: rhx radio.task.queue del --uuid k1 --why "<why>"
@@ -56,7 +56,7 @@ exports[`asRadioHeldReminderVerdict given: [case11] a record past the bound at a
 
 exports[`asRadioHeldReminderVerdict given: [case12] a record past the bound, set aside on a fault when: [t0] judged then: the block renders as the seat reads it 1`] = `
 "✋ ConstraintError: 1 held radio record is past the 30 min bound; a seat in this worktree can run its next act, so the stop waits until it moves
-   ├─ k1 → sandpine/svc-lessons · held 31m (by heldAt) · owner seat1 · upstream:access
+   ├─ k1 → sandpine/svc-lessons · held 31m (by push stamp) · owner seat1 · upstream:access
    │  ├─ deliver it: rhx radio.task.queue drain
    │  ├─ or drop it: rhx radio.task.queue del --uuid k1 --why "<why>"
    │  └─ if its next act is a human's, ask them, then record the ask:

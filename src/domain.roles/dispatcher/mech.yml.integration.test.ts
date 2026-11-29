@@ -71,6 +71,9 @@ describe('dispatcher mech.yml', () => {
           breach: '{ runs: 3, window: 1h }',
         });
       });
+      then('the line reads as a reviewer sees it in a diff', () => {
+        expect(text).toMatchSnapshot();
+      });
       then('it is the role own hook, so it names no replaces', () => {
         expect(getOneValue({ text, key: 'replaces' })).toBeNull();
       });

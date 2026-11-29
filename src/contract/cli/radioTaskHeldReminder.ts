@@ -19,6 +19,7 @@
  */
 import { withEmojiSpaceShim } from 'emoji-space-shim';
 import { asIsoTimeStamp, type IsoTimeStamp, now } from 'iso-time';
+import path from 'path';
 
 import { asRadioHeldOutput } from '@src/domain.operations/radio/record/asRadioHeldOutput';
 import {
@@ -43,6 +44,26 @@ const getNowFromEnv = (input: { env: NodeJS.ProcessEnv }): IsoTimeStamp => {
 };
 
 /**
+ * .what = the cache fault as a seat reads it: what failed, where, why, and the fix
+ * .why = a bare errno names no move; the fix says what to clear and that no record is lost. the lead
+ *        blank line sets this tree apart from the verdict tree above it
+ */
+const asStaleAtFaultText = (input: {
+  staleFile: string;
+  why: string;
+}): string => {
+  // the bash front passes a path through its own dir's `..` segments; a seat reads it clean
+  const where = path.normalize(input.staleFile);
+  return [
+    '',
+    '💥 MalfunctionError: the stop reminder kept no verdict; the next stop reads cold',
+    `   ├─ where: ${where}`,
+    `   ├─ why:   ${input.why}`,
+    `   └─ fix:   make ${path.dirname(where)} a dir this user can write (a file or a read-only dir stands there). no record is lost; each stop reads cold until then`,
+  ].join('\n');
+};
+
+/**
  * .what = keep the verdict's stale-at for the bash front, and say so when it could not
  * .why = the verdict is already reported and its exit code set; this write only lets the next stop
  *        skip node, so no fault here, a defect included, may throw past the reported verdict
@@ -58,12 +79,15 @@ const setStaleAtBestEffort = (input: {
     });
     if (!kept.kept)
       console.error(
-        `💥 MalfunctionError: the stop reminder kept no verdict (${kept.fault}); the next stop reads cold`,
+        asStaleAtFaultText({ staleFile: input.staleFile, why: kept.fault }),
       );
   } catch (error) {
     // a defect on the cache path: named loud, never allowed to soften the verdict above it
     console.error(
-      `💥 MalfunctionError: the stop reminder kept no verdict (${error instanceof Error ? error.message : String(error)}); the next stop reads cold`,
+      asStaleAtFaultText({
+        staleFile: input.staleFile,
+        why: error instanceof Error ? error.message : String(error),
+      }),
     );
   }
 };

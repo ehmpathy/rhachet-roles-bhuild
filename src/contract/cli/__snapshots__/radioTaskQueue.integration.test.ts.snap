@@ -32,7 +32,7 @@ exports[`radio.task.queue.integration — CLI contract given: [case1] --help whe
       │  └─ drain: sends every held record under this auth, this drain only
       ├─ --description  the new body (set; supports @stdin)
       ├─ --awaiting-human <who> --ask <ref>
-      │  └─ set: the human the record waits on and the ask sent to them; both or neither.
+      │  └─ set: the human the record waits on and the ask sent to them; both or neither;
       │     a record past the 30 min stop bound with both on file lets the stop pass
       ├─ --why          why the record is dropped (del, required)
       ├─ --when         hook.onStop (get)

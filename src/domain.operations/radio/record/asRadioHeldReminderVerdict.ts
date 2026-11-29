@@ -7,7 +7,10 @@ import {
 import type { RadioTaskRecord } from '@src/domain.objects/RadioTaskRecord';
 
 import { asRadioAgeText } from './asRadioAgeText';
-import type { RadioTaskRecordAge } from './asRadioTaskRecordAge';
+import type {
+  RadioTaskRecordAge,
+  RadioTaskRecordAgeBy,
+} from './asRadioTaskRecordAge';
 import { asRadioTaskRepoSlug } from './asRadioTaskRepoSlug';
 import { isRadioAskWhole } from './isRadioAskWhole';
 
@@ -28,10 +31,20 @@ const isRadioAgePastBound = (input: { aged: AgedRecord }): boolean =>
   toMilliseconds(input.aged.age) > toMilliseconds(RADIO_HELD_BOUND);
 
 /**
+ * .what = the age source in the words a seat reads: the stamp the first push wrote, or the file's
+ *         last write
+ * .why = `heldAt` names a field of the age file, which no seat has seen; the label names the fact
+ */
+const AGE_BY_TEXT: Record<RadioTaskRecordAgeBy, string> = {
+  heldAt: 'push stamp',
+  'file mtime': 'file mtime',
+};
+
+/**
  * .what = one record's facts on one line: its age, its age source, and its owner
  */
 const asRadioAgeOwnerText = (input: { aged: AgedRecord }): string =>
-  `held ${asRadioAgeText({ age: input.aged.age })} (by ${input.aged.ageBy}) · owner ${input.aged.record.ownerSeat ?? 'none recorded'}`;
+  `held ${asRadioAgeText({ age: input.aged.age })} (by ${AGE_BY_TEXT[input.aged.ageBy]}) · owner ${input.aged.record.ownerSeat ?? 'none recorded'}`;
 
 /**
  * .what = the acts one blocked record offers, in the order they unblock it
@@ -88,14 +101,14 @@ const asRadioReminderMessage = (input: {
   // none waits on a human: the stock line alone
   if (!input.waits.length) return input.stockLine;
 
-  // else the stock line, then each record that waits
+  // else the stock line, then each record that waits: the human once, each fact behind its label
   const waitText = input.waits
     .map(
       (aged) =>
-        `${aged.record.key} held ${asRadioAgeText({ age: aged.age })} · owner ${aged.record.ownerSeat ?? 'none recorded'} · awaits ${aged.record.awaitingHuman} · ask ${aged.record.askRef}`,
+        `waits on ${aged.record.awaitingHuman}: uuid ${aged.record.key} · held ${asRadioAgeText({ age: aged.age })} · owner ${aged.record.ownerSeat ?? 'none recorded'} · ask ${aged.record.askRef}`,
     )
     .join(' · ');
-  return `${input.stockLine} · awaits a human: ${waitText}`;
+  return `${input.stockLine} · ${waitText}`;
 };
 
 /**

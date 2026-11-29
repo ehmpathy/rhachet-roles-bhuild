@@ -7,7 +7,8 @@
  *   radio.task.queue get                                  what waits: uuid · task · reason · fix
  *   radio.task.queue get --when hook.onStop               one-line stop reminder (naught when none)
  *   radio.task.queue set   --uuid <uuid> --auth as-human  amend one held record (or --description)
- *   radio.task.queue set   --uuid <uuid> --awaiting-human <who> --ask <ref>  record the ask a human must answer
+ *   radio.task.queue set   --uuid <uuid> --awaiting-human <who> --ask <ref>
+ *                                                         record the ask a human must answer
  *   radio.task.queue del   --uuid <uuid> --why "<why>"    drop one, its body and why kept
  *   radio.task.queue drain [--auth as-human]              deliver now; a fault sets one record aside
  *
@@ -117,7 +118,7 @@ const HELP_TEXT = `
       │  └─ drain: sends every held record under this auth, this drain only
       ├─ --description  the new body (set; supports @stdin)
       ├─ --awaiting-human <who> --ask <ref>
-      │  └─ set: the human the record waits on and the ask sent to them; both or neither.
+      │  └─ set: the human the record waits on and the ask sent to them; both or neither;
       │     a record past the ${RADIO_HELD_BOUND_TEXT} stop bound with both on file lets the stop pass
       ├─ --why          why the record is dropped (del, required)
       ├─ --when         hook.onStop (get)

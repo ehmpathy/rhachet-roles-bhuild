@@ -449,7 +449,7 @@ describe('stop.radio-held-reminder: the stock stop reminder, from the local reco
 
 describe('stop.radio-held-reminder: the 30 min bound blocks the stop where this worktree can move the record', () => {
   given(
-    '[case7] a record queued 31 min, drainable (no fault on record), owned by seat1',
+    '[case7] a record queued 31 min, no fault on record, at a shut gate, owned by seat1',
     () => {
       when('[t0] the hook runs at Stop', () => {
         then(
@@ -466,7 +466,7 @@ describe('stop.radio-held-reminder: the 30 min bound blocks the stop where this 
             const hook = scene.runHook();
             expect(hook.status).toEqual(2);
             expect(hook.stderr).toContain('b1b2c3d4e5f60001');
-            expect(hook.stderr).toContain('held 31m (by heldAt)');
+            expect(hook.stderr).toContain('held 31m (by push stamp)');
             expect(hook.stderr).toContain('owner seat1');
             expect(hook.stderr).toContain('rhx radio.task.queue drain');
             expect(hook.stderr).toMatchSnapshot(); // the clean block, as the seat reads it
@@ -504,7 +504,7 @@ describe('stop.radio-held-reminder: the 30 min bound blocks the stop where this 
             expect(hook.stdout).toContain('"systemMessage"');
             expect(hook.stdout).toContain('held 31m');
             expect(hook.stdout).toContain('owner seat1');
-            expect(hook.stdout).toContain('awaits commander');
+            expect(hook.stdout).toContain('waits on commander: uuid ');
             expect(hook.stdout).toContain('ask bulletin:grant-issues-write');
             // the whole line, as the seat reads it; the record key is fixed, so no mask
             expect(hook.stdout).toMatchSnapshot();
@@ -792,6 +792,9 @@ describe('stop.radio-held-reminder: the 30 min bound blocks the stop where this 
             expect(hook.stderr).toContain('held 50m (by file mtime)');
           },
         );
+        then('the block reads as the seat sees it', () => {
+          expect(hook.stderr).toMatchSnapshot();
+        });
       });
     },
   );
@@ -859,6 +862,7 @@ describe('stop.radio-held-reminder: the 30 min bound blocks the stop where this 
             const hook = scene.runHook();
             return {
               hook,
+              cdir,
               cdirIsFile: fs.statSync(cdir).isFile(),
               proj: scene.proj,
             };
@@ -877,17 +881,31 @@ describe('stop.radio-held-reminder: the 30 min bound blocks the stop where this 
             expect(result.hook.stderr).toContain('b1b2c3d4e5f6000e');
           },
         );
-        then('it names the fault, and that the next stop reads cold', () => {
-          expect(result.hook.stderr).toContain(
-            '💥 MalfunctionError: the stop reminder kept no verdict (ENOTDIR); the next stop reads cold',
-          );
-        });
+        then(
+          'it names the fault, where, why, and the fix, and that the next stop reads cold',
+          () => {
+            expect(result.hook.stderr).toContain(
+              '\n\n💥 MalfunctionError: the stop reminder kept no verdict; the next stop reads cold\n',
+            );
+            expect(result.hook.stderr).toContain(`├─ where: ${result.cdir}/`);
+            expect(result.hook.stderr).toContain('├─ why:   ENOTDIR');
+            expect(result.hook.stderr).toContain(
+              `└─ fix:   make ${result.cdir} a dir this user can write`,
+            );
+          },
+        );
         then('it keeps no verdict: the cache path is left as it was', () => {
           expect(result.cdirIsFile).toEqual(true);
         });
         then('the block and the fault read as the seat sees them', () => {
+          // the cache path carries the repo root and the proj, and the temp file a pid: each is masked
           expect(
-            result.hook.stderr.split(result.proj).join('<proj>'),
+            result.hook.stderr
+              .split(path.normalize(result.cdir))
+              .join('<cache dir>')
+              .split(result.proj)
+              .join('<proj>')
+              .replace(/(\.tmp\.)\d+/g, '$1<pid>'),
           ).toMatchSnapshot();
         });
       });
@@ -1021,7 +1039,7 @@ describe('stop.radio-held-reminder: the 30 min bound blocks the stop where this 
           'the stop is free, and the line names the human and the ask',
           () => {
             expect(result.hook.status).toEqual(0);
-            expect(result.hook.stdout).toContain('awaits commander');
+            expect(result.hook.stdout).toContain('waits on commander: uuid ');
             expect(result.hook.stdout).toContain(
               'ask bulletin:grant-issues-write',
             );
@@ -1074,6 +1092,9 @@ describe('stop.radio-held-reminder: the 30 min bound blocks the stop where this 
             expect(result.hook.stderr).toContain('b1b2c3d4e5f60015');
           },
         );
+        then('the block reads as the seat sees it', () => {
+          expect(result.hook.stderr).toMatchSnapshot();
+        });
       });
     },
   );

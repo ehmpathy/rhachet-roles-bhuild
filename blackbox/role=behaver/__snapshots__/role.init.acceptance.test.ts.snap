@@ -1,0 +1,27 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`behaver role.init acceptance (as consumer) given: [case3] a consumer repo after roles init --role behaver, on branch main (S1: every session start) when: [t0] the bound boot hook runs, with no route bound then: it exits 0 and prints naught 1`] = `
+{
+  "exitCode": 0,
+  "stderr": "",
+  "stdout": "",
+}
+`;
+
+exports[`behaver role.init acceptance (as consumer) given: [case3] a consumer repo after roles init --role behaver, on branch main (S1: every session start) when: [t1] a route is bound to main, then the boot hook runs then: it exits 0 and prints the bound route as context 1`] = `
+{
+  "exitCode": 0,
+  "stderr": "",
+  "stdout": "==================================================
+BOUND BEHAVIOR: v1.boot-walk
+==================================================
+
+<behavior scope="wish" path=".behavior/v1.boot-walk/0.wish.md">
+wish = book a surf lesson
+
+</behavior>
+
+==================================================
+",
+}
+`;
