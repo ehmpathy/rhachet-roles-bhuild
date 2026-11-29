@@ -106,7 +106,8 @@ const TEST_CASES = [
     },
     expect: {
       status: 'QUEUED',
-      reason: 'peer not at its prompt (mid-turn, or an unrecognized screen)',
+      reason:
+        'peer not at its prompt (mid-turn, or an unrecognized screen) · see phone.text --help',
     },
   },
   {

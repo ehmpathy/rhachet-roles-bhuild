@@ -1,0 +1,214 @@
+/**
+ * .what = clamps on rhachet's clone screen classifier, the read `clone say` gates each phone
+ *         text on: it never reads a clear box at focus over a human's typed text, and it reads a
+ *         bare box as it always has
+ *
+ * .why  = a false clear pastes a phone text over a human's half-typed turn; a lost bare read
+ *         makes every seat deaf. both cross the rhachet seam this package rides
+ *
+ * .note = each case feeds the installed classifier one rendered screen; no pty, no clone. each
+ *         given cites its entry in the route's experience inventory (`case=_`)
+ * .note = the clamp asserts what the phone needs, never one cure's grammar. the labeled-box read
+ *         (entries 6, 9) is clamped with the bump that brings rhachet#735, since its fix lands then
+ */
+import { MalfunctionError } from 'helpful-errors';
+import { dirname, join } from 'node:path';
+import { given, then, useThen, when } from 'test-fns';
+
+import { asErrorCode } from '@src/infra/errors/asErrorCode';
+
+/**
+ * .what = the shape of rhachet's screen classifier, as this suite calls it
+ * .why = rhachet exports no classifier, so the suite declares the one call it makes
+ * .note = an intentional mirror of a foreign contract, the sdk-boundary case of
+ *         rule.forbid.io-as-interfaces: it names the one call into rhachet's untyped dist, and is
+ *         dropped once rhachet#878 exports a typed classifier. `rows` and `computeCloneInputState`
+ *         are rhachet's own names, kept verbatim
+ */
+type ComputeCloneInputState = (input: {
+  screen: { lines: string[]; linesBright: string[]; rows: number };
+  message: string;
+}) => { focus: string; input: string };
+
+/**
+ * .what = the path of the rhachet entry this package finds
+ * .why = an absent package is an install fault, named apart from a moved file
+ */
+const getPathOfRhachet = (): string => {
+  try {
+    return require.resolve('rhachet');
+  } catch (error) {
+    if (asErrorCode({ error }) !== 'MODULE_NOT_FOUND') throw error;
+    throw new MalfunctionError('rhachet is not installed', {
+      hint: 'run pnpm install; rhachet is a devDependency of this package',
+    });
+  }
+};
+
+/**
+ * .what = the classifier from rhachet's package exports, or null while none exists
+ * .why = once rhachet#878 adds the export, it wins, and getClassifierFromDist is deleted
+ * .note = require caches the entry, so the probe loads rhachet once per suite
+ */
+const getClassifierFromExport = (input: {
+  pathOfRhachet: string;
+}): ComputeCloneInputState | null => {
+  const pkg: { computeCloneInputState?: unknown } = require(input.pathOfRhachet);
+  if (typeof pkg.computeCloneInputState !== 'function') return null;
+
+  // note: rhachet's entry is untyped here, so the shape is asserted above, then cast
+  return pkg.computeCloneInputState as ComputeCloneInputState;
+};
+
+/**
+ * .what = the classifier from its file in rhachet's dist, the same file the host loads
+ * .why = no package export reaches it today
+ * .note = each break (file moved, export renamed) fails loud with a MalfunctionError that names
+ *         the path and the fix
+ */
+const getClassifierFromDist = (input: {
+  pathOfRhachet: string;
+}): ComputeCloneInputState => {
+  const pathOfClassifier = join(
+    dirname(input.pathOfRhachet),
+    'domain.operations/clone/screen/computeCloneInputState.js',
+  );
+
+  // load the classifier file; a moved file names the fix, any other error is rethrown as is
+  const mod: { computeCloneInputState?: unknown } = (() => {
+    try {
+      return require(pathOfClassifier);
+    } catch (error) {
+      if (asErrorCode({ error }) !== 'MODULE_NOT_FOUND') throw error;
+      throw new MalfunctionError('rhachet classifier not found at its known path', {
+        pathOfClassifier,
+        hint: 'rhachet moved computeCloneInputState; repoint this clamp, or load it via a package export if rhachet#878 added one',
+      });
+    }
+  })();
+
+  // a renamed export fails as loud as a moved file
+  const classifier = mod.computeCloneInputState;
+  if (typeof classifier !== 'function')
+    throw new MalfunctionError('rhachet classifier file lacks its export', {
+      pathOfClassifier,
+      exportExpected: 'computeCloneInputState',
+      hint: 'rhachet renamed the export; repoint this clamp to the new name',
+    });
+
+  // note: rhachet's dist is untyped here, so the shape is asserted above, then cast;
+  //       drop the cast once rhachet#878 exports a typed classifier
+  return classifier as ComputeCloneInputState;
+};
+
+/**
+ * .what = loads the screen classifier of the rhachet this package depends on
+ * .why = the phone delivers only when the receiver's host reads its box; that read is rhachet's
+ *        classifier
+ */
+const getClassifier = (): ComputeCloneInputState => {
+  const pathOfRhachet = getPathOfRhachet();
+  return (
+    getClassifierFromExport({ pathOfRhachet }) ??
+    getClassifierFromDist({ pathOfRhachet })
+  );
+};
+
+// rule lengths match rhachet#735's measured fixture; each clears the cure's floor of 20 `─`
+const RULE_BARE = '─'.repeat(40);
+const RULE_LABELED = `${'─'.repeat(30)} mechanic ─`;
+const RULE_STATUS = `${'─'.repeat(30)} 87% of weekly limit ─`;
+
+// the one read that lets a say paste; `input` alone is not the guard, since an unrecognized
+// screen reports `clear` too and the say is withheld by focus
+const SAY_PERMITTED = { focus: 'input', input: 'clear' };
+
+/**
+ * .what = a rendered screen: a prior turn, the input box, any lines beneath it
+ * .why = the classifier reads the box as the band between rules at the viewport foot
+ */
+const genScreen = (input: {
+  top: string;
+  box: string;
+  boxBright: string;
+  beneath: string[];
+}): { lines: string[]; linesBright: string[]; rows: number } => {
+  const linesHead = ['● the lesson reservation tests pass', ''];
+  const lines = [
+    ...linesHead,
+    input.top,
+    input.box === '' ? '❯' : `❯ ${input.box}`,
+    RULE_BARE,
+    ...input.beneath,
+  ];
+  const linesBright = [
+    ...linesHead,
+    input.top,
+    input.boxBright === '' ? '❯' : `❯ ${input.boxBright}`,
+    RULE_BARE,
+    ...input.beneath,
+  ];
+  return { lines, linesBright, rows: lines.length };
+};
+
+describe('rhachet: clone screen classifier never pastes over a human, and reads a bare box as before', () => {
+  const message = 'pause the board rental migration';
+
+  given('[case2] entry 7: an idle box with bare rules', () => {
+    when('[t0] the screen is classified', () => {
+      const classified = useThen('the classifier reads the screen', async () => getClassifier()({
+        screen: genScreen({
+          top: RULE_BARE,
+          box: 'Try "edit the forecast widget"',
+          boxBright: '',
+          beneath: [],
+        }),
+        message,
+      }));
+
+      then('focus reads input, as before the cure', () => {
+        expect(classified.focus).toEqual('input');
+      });
+
+      then('the region reads clear', () => {
+        expect(classified.input).toEqual('clear');
+      });
+    });
+  });
+
+  given('[case4] entry 14: a labeled box with typed text and a labeled line beneath it', () => {
+    when('[t0] the screen is classified', () => {
+      const classified = useThen('the classifier reads the screen', async () => getClassifier()({
+        screen: genScreen({
+          top: RULE_LABELED,
+          box: 'also check the wetsuit stock',
+          boxBright: 'also check the wetsuit stock',
+          beneath: [RULE_STATUS],
+        }),
+        message,
+      }));
+
+      then('it never reads a clear box at focus, so the text never pastes over the human', () => {
+        expect({ focus: classified.focus, input: classified.input }).not.toEqual(SAY_PERMITTED);
+      });
+    });
+  });
+
+  given('[case5] entry 21: typed text under a top rule whose label carries a `─` of its own', () => {
+    when('[t0] the screen is classified', () => {
+      const classified = useThen('the classifier reads the screen', async () => getClassifier()({
+        screen: genScreen({
+          top: `${'─'.repeat(30)} surf─school ─`,
+          box: 'also check the wetsuit stock',
+          boxBright: 'also check the wetsuit stock',
+          beneath: [],
+        }),
+        message,
+      }));
+
+      then('it never reads a clear box at focus, whether or not the cure reads this label', () => {
+        expect({ focus: classified.focus, input: classified.input }).not.toEqual(SAY_PERMITTED);
+      });
+    });
+  });
+});

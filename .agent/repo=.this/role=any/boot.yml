@@ -18,6 +18,8 @@ always:
     ref:
       - briefs/domain.terms/**
       - briefs/evidence/**
+      # the constraint inventories (invariant, assumption, guarantee), per subdomain
+      - briefs/domain/**
     # .why not: each reason and example path is one ref line, ~70 of them, and they
     #      pushed this boot past its 30k budget. no path is lost: every
     #      `term=*._.choice._.md` names its own reason file under `## .reason`, so a

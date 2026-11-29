@@ -1,0 +1,14 @@
+slug: 'drive-labeled-rule-route'
+source: 'peer:human'
+status:
+  choice: 'inflight'
+  reason: 'vision stone in progress'
+why:
+  ask: 'hi, please drive'
+  purpose: 'the bound route fix-every-receiver-labeled-rule must advance stone by stone'
+  benefit: 'texts to a seat whose box rule carries a label reach its prompt, with no local patch'
+what:
+  outcome: '1.vision yield + experience artifacts written, stone arrived for review'
+how:
+  task: 'research the cure path (rhachet isRuleRow, #735), write vision artifacts, arrive the stone'
+  gate: 'rhx route.stone.set --stone 1.vision --as arrived is accepted'
