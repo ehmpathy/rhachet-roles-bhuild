@@ -208,6 +208,31 @@ const TEST_CASES = [
     },
     expect: { uuid: '7f3e9a02-d9b8-4e15-a6c3-71f20e4d9c05' },
   },
+  {
+    description:
+      'a text absent from its thread waits behind none, even with a waited head in the list',
+    given: {
+      record: genRecord({
+        uuid: '0c5e8f1a-41c6-4b0e-9d2a-0c5e8f1a3b77',
+        way: 'out',
+        peer: DECOMPOSER,
+        status: 'QUEUED',
+        reason: null,
+      }),
+      recordsEarlier: [
+        FIRST_QUEUED,
+        genRecord({
+          uuid: '20fa7ac9-4dfc-4cbc-be9f-7685b5672a14',
+          way: 'out',
+          peer: MECHANIC,
+          status: 'DELIVERED',
+          reason: null,
+        }),
+      ],
+      isInThread: false,
+    },
+    expect: { uuid: null },
+  },
 ];
 
 describe('getOnePhoneTextAhead', () => {
@@ -217,7 +242,10 @@ describe('getOnePhoneTextAhead', () => {
         then('it names the head of its line, or none', () => {
           const ahead = getOnePhoneTextAhead({
             record: thisCase.given.record,
-            thread: [...thisCase.given.recordsEarlier, thisCase.given.record],
+            thread:
+              'isInThread' in thisCase.given && !thisCase.given.isInThread
+                ? thisCase.given.recordsEarlier
+                : [...thisCase.given.recordsEarlier, thisCase.given.record],
           });
           expect(ahead?.uuid ?? null).toEqual(thisCase.expect.uuid);
         });
