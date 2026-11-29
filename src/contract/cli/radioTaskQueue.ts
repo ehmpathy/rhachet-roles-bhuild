@@ -7,6 +7,7 @@
  *   radio.task.queue get                                  what waits: uuid · task · reason · fix
  *   radio.task.queue get --when hook.onStop               one-line stop reminder (naught when none)
  *   radio.task.queue set   --uuid <uuid> --auth as-human  amend one held record (or --description)
+ *   radio.task.queue set   --uuid <uuid> --awaiting-human <who> --ask <ref>  record the ask a human must answer
  *   radio.task.queue del   --uuid <uuid> --why "<why>"    drop one, its body and why kept
  *   radio.task.queue drain [--auth as-human]              deliver now; a fault sets one record aside
  *
@@ -92,6 +93,8 @@ const HELP_TEXT = `
    │  ├─ rhx radio.task.queue get                                   what waits: uuid · task · reason · fix
    │  ├─ rhx radio.task.queue get --when hook.onStop                one-line stop reminder (naught when none)
    │  ├─ rhx radio.task.queue set   --uuid <uuid> --auth as-human   amend one held record (or --description)
+   │  ├─ rhx radio.task.queue set   --uuid <uuid> --awaiting-human <who> --ask <ref>
+   │  │  └─ record the ask a human must answer; the 30 min stop bound then lets it pass
    │  ├─ rhx radio.task.queue del   --uuid <uuid> --why "<why>"     drop one, its body and why kept
    │  └─ rhx radio.task.queue drain [--auth as-human]               deliver now; a fault sets one record aside
    │
