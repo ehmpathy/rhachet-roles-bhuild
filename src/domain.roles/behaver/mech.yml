@@ -1,0 +1,30 @@
+# .what = the budget of each tool this role ships, beside boot.yml
+# .note = the sections hook:, cron:, daemon:, skill: are the registries; a tool over a bound `runs`
+#         times in `window` is quarantined. inert until rhachet ships the parser and the
+#         quarantine (ehmpathy/rhachet#858); until then no caller reads this file
+# .note = `on:` names the rhachet generic hook event (onBoot, onTool, onStop, onTalk), never a
+#         brain's own event name; rhachet binds it to each brain
+# .spawns = the processes ONE call of the hook starts beyond its own interpreter (its `bash <hook>`
+#           start is not counted; an `exec` it runs is), on its costliest path
+# .measured = grove run, 2026-11-29, load1 22-25, an unbound git fixture, the run line as the role
+#             binds it (rhachet run --init, so rhachet's own start is in the price), 10 calls each:
+#               cpu p95 307-337 ms, wall p95 282-356 ms (sessionstart.boot-behavior case8)
+#             the hook body alone, past rhachet: 3 ms cpu, p95 6 ms wall; it forks no node unbound
+# .headroom = cpu 680 is 2.0x the worst cpu p95 337; wall 720 is 2.0x the worst wall p95 356
+# .bound = a repo with any `.behavior/*/.bind/*.flag` pays the node read on top (once per session)
+breach: { runs: 3, window: 1h }
+max.hooks: 1
+max.hooks.why: the hooks this role ships (boot-behavior)
+hook:
+  behaver.boot-behavior:
+    on: onBoot
+    run: ./node_modules/.bin/rhachet run --repo bhuild --role behaver --init claude.hooks/sessionstart.boot-behavior
+    cost:
+      pute:
+        cpu: 680
+        spawns: 1   # the hook's bash, under rhachet; an unbound start forks no node read
+      time:
+        wall: 720
+    cost.toke: 0
+    status: built
+    why: an unbound repo's start globs for a bind flag (a builtin) and returns, so the hook body skips the node read it paid on every start; a bound repo still gets the node read's context byte for byte
