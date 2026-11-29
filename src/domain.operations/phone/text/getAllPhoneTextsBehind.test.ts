@@ -3,7 +3,8 @@ import { given, then, when } from 'test-fns';
 import { PhoneTextRecord } from '@src/domain.objects/phone/PhoneTextRecord';
 import type { PhoneTextStatus } from '@src/domain.objects/phone/PhoneTextStatus';
 
-import { getOnePhoneTextAhead } from './getOnePhoneTextAhead';
+import { asPhoneTextKey } from './asPhoneTextKey';
+import { getAllPhoneTextsBehind } from './getAllPhoneTextsBehind';
 
 const DIRECTOR = 'phone://grove=bert-laptop/tree=notebook/clone=director';
 const DECOMPOSER =
@@ -235,18 +236,20 @@ const TEST_CASES = [
   },
 ];
 
-describe('getOnePhoneTextAhead', () => {
+describe('getAllPhoneTextsBehind', () => {
   TEST_CASES.map((thisCase) =>
     given(thisCase.description, () => {
       when('[t0] the text it waits behind is read', () => {
         then('it names the head of its line, or none', () => {
-          const ahead = getOnePhoneTextAhead({
-            record: thisCase.given.record,
+          const behind = getAllPhoneTextsBehind({
             thread:
               'isInThread' in thisCase.given && !thisCase.given.isInThread
                 ? thisCase.given.recordsEarlier
                 : [...thisCase.given.recordsEarlier, thisCase.given.record],
           });
+          const ahead = behind.get(
+            asPhoneTextKey({ record: thisCase.given.record }),
+          );
           expect(ahead?.uuid ?? null).toEqual(thisCase.expect.uuid);
         });
       });

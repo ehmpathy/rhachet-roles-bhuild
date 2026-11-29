@@ -136,6 +136,7 @@ describe('phone skills', () => {
         expect(result.exitCode).toEqual(0);
         expect(result.stdout).toContain("the text's name");
         expect(result.stdout).toContain('its uuid: the first 8 chars (7f3e9a02) or the whole');
+        expect(result.stdout).toContain('behind <uuid>      it waits for that earlier text to the same seat to leave QUEUED');
         expect(sanitizeOutput(result.stdout)).toMatchSnapshot();
       });
     });
@@ -1939,7 +1940,8 @@ describe('phone skills', () => {
         expect(result.threadBehind.stdout).toContain(`wax on the rack?`);
         expect(result.threadBehind.stdout).toContain(`QUEUED · behind ${result.aliasAhead}`);
         expect(result.readBehind.exitCode).toEqual(0);
-        expect(result.readBehind.stdout).toContain(`QUEUED · behind ${result.aliasAhead}`);
+        // read alone, the head is off screen, so the tag carries its why: an unread screen, never busy
+        expect(result.readBehind.stdout).toContain(`QUEUED · behind ${result.aliasAhead} · peer screen unread: `);
         expect(result.readBehind.stdout).toContain('fins waxed too?');
       });
 

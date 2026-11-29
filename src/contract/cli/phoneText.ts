@@ -92,8 +92,12 @@ const HELP_TEXT = `
    │  ├─ @:<clone>                                       (a clone in your own tree)
    │  └─ group:<id>                                      (a group you are in)
    │
-   └─ the text's name
-      └─ its uuid: the first 8 chars (7f3e9a02) or the whole
+   ├─ the text's name
+   │  └─ its uuid: the first 8 chars (7f3e9a02) or the whole
+   │
+   └─ the tags on a QUEUED text (get)
+      ├─ <reason>           why the peer's daemon could not say it yet
+      └─ behind <uuid>      it waits for that earlier text to the same seat to leave QUEUED
 `.trim();
 
 const _cliPhoneText = async (): Promise<void> => {
@@ -215,24 +219,24 @@ const _cliPhoneText = async (): Promise<void> => {
         });
   // one read of the thread: a later text names the text it waits behind, so a one-text read
   // resolves its text from that same read. it names only that text, so no unreadable list there
-  const thread = await getAllPhoneTexts({ self });
+  const mailbox = await getAllPhoneTexts({ self });
   const { entries, unreadable } =
     textToRead !== null
       ? {
           entries: [
             getOnePhoneTextOfThreadByRef({
               raw: textToRead,
-              entries: thread.entries,
+              entries: mailbox.entries,
             }),
           ],
           unreadable: [],
         }
-      : thread;
+      : mailbox;
   const { lock } = await getOnePhoneDaemon({ treeDir: self.treeDir });
   console.log(
     asPhoneTextGetOutput({
       entries,
-      thread: thread.entries,
+      thread: mailbox.entries,
       unreadable,
       daemon: lock?.state === 'LIVE' ? 'LIVE' : 'DOWN',
       self: asPhoneAddressString(self.address),

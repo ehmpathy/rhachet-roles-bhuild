@@ -226,7 +226,7 @@ const TEST_CASES = [
   },
   {
     description:
-      '[case9] a later text read alone by its alias still names the text it waits behind',
+      '[case9] a later text read alone by its alias names the text it waits behind, and why',
     given: {
       entries: [
         genEntry({
@@ -261,7 +261,7 @@ const TEST_CASES = [
       daemon: 'LIVE' as const,
     },
     expect: {
-      contains: 'QUEUED · behind 7f3e9a02',
+      contains: 'QUEUED · behind 7f3e9a02 · peer screen unread: ',
       lacks: 'split book-a-lesson',
     },
   },

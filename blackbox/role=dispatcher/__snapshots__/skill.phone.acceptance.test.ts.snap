@@ -45,8 +45,12 @@ exports[`phone skills given: [case1] a shell with no enrolled clone when: [t1] p
    │  ├─ @:<clone>                                       (a clone in your own tree)
    │  └─ group:<id>                                      (a group you are in)
    │
-   └─ the text's name
-      └─ its uuid: the first 8 chars (7f3e9a02) or the whole"
+   ├─ the text's name
+   │  └─ its uuid: the first 8 chars (7f3e9a02) or the whole
+   │
+   └─ the tags on a QUEUED text (get)
+      ├─ <reason>           why the peer's daemon could not say it yet
+      └─ behind <uuid>      it waits for that earlier text to the same seat to leave QUEUED"
 `;
 
 exports[`phone skills given: [case2] the phone.contacts.uses meter, unset when: [t0] a human reads it, a clone tries to lift it, then a human lifts it then: each step matches its snapshot 1`] = `
@@ -1374,7 +1378,7 @@ exports[`phone skills given: [case11] a foreman at a modal, then one whose say c
 
 💧 phone.text get
    ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=mechanic
-   └─ <text09> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   QUEUED · behind <text08>
+   └─ <text09> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   QUEUED · behind <text08> · peer screen unread: no input box it can read (a labeled box rule, or a panel over the box); upgrade its rhachet, then relaunch the clone once it is idle
       └─ fins waxed too?"
 `;
 
