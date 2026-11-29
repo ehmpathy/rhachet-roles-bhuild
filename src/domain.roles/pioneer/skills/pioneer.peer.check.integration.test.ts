@@ -12,7 +12,7 @@
  *         (rule.require.hermetic-tests)
  */
 import { spawnSync } from 'child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'fs';
+import { existsSync, mkdirSync, realpathSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
@@ -183,6 +183,10 @@ describe('pioneer.peer.check', () => {
             expect(run.stdout).toContain('rhx init --roles +navigator');
           },
         );
+
+        then('the notice reads as reviewed', () => {
+          expect(run.stdout).toMatchSnapshot();
+        });
       },
     );
 
@@ -191,30 +195,71 @@ describe('pioneer.peer.check', () => {
         const repo = tempDirs.genOne({ slug: 'pioneer-peer-badpkg' });
         writeFileSync(join(repo, 'pnpm-lock.yaml'), '');
         writeFileSync(join(repo, 'package.json'), '{ not json');
-        return runCheck({ cwd: repo, via: 'boot', extra: [] });
+        return { ...runCheck({ cwd: repo, via: 'boot', extra: [] }), repo };
       });
 
-      then('it reads as undeclared, names the install, and never halts', () => {
-        expect(run.status).toEqual(0);
-        expect(run.stdout).toContain('pnpm add -D rhachet-roles-bhrain');
-        expect(run.stderr).toEqual('');
+      then('the stderr reads as reviewed', () => {
+        // .note = the temp dir and node's own parse words vary per run and per node release
+        expect(
+          run.stderr
+            .split(realpathSync(run.repo))
+            .join('<repo>')
+            .split(run.repo)
+            .join('<repo>')
+            .replace(
+              /cannot be read as json \(.*\)/,
+              'cannot be read as json (<parse error>)',
+            ),
+        ).toMatchSnapshot();
       });
+
+      then('it never halts the boot', () => {
+        expect(run.status).toEqual(0);
+      });
+
+      then(
+        'it names the unreadable package.json and its repair on stderr, never as "undeclared"',
+        () => {
+          expect(run.stderr).toContain('💥 MalfunctionError:');
+          expect(run.stderr).toContain('cannot be read as json');
+          expect(run.stderr).toContain('fix: repair that package.json');
+        },
+      );
+
+      then(
+        'it offers no install line, which would not repair it, and still names the link and enroll',
+        () => {
+          expect(run.stdout).not.toContain(' add -D');
+          expect(run.stdout).toContain('rhx init --roles +navigator');
+          expect(run.stdout).toContain(
+            'rhx enroll claude --roles +pioneer,+navigator',
+          );
+        },
+      );
     });
   });
 
   given('[case1a] a repo of each package manager, bhrain absent', () => {
     const cases = [
-      { lockfile: 'yarn.lock', install: 'yarn add -D rhachet-roles-bhrain' },
-      { lockfile: null, install: 'npm install -D rhachet-roles-bhrain' },
+      {
+        files: ['yarn.lock'],
+        install: 'yarn add -D rhachet-roles-bhrain',
+      },
+      { files: [], install: 'npm install -D rhachet-roles-bhrain' },
+      {
+        files: ['pnpm-lock.yaml', 'pnpm-workspace.yaml'],
+        install: 'pnpm add -D -w rhachet-roles-bhrain',
+      },
     ];
     cases.map((thisCase, index) =>
       when(
-        `[t${index}] the repo holds ${thisCase.lockfile ?? 'no lockfile'}`,
+        `[t${index}] the repo holds ${thisCase.files.join(' + ') || 'no lockfile'}`,
         () => {
           const run = useBeforeAll(async () => {
             const repo = tempDirs.genOne({ slug: 'pioneer-peer-pm' });
-            if (thisCase.lockfile)
-              writeFileSync(join(repo, thisCase.lockfile), '');
+            thisCase.files.forEach((file) =>
+              writeFileSync(join(repo, file), ''),
+            );
             return runCheck({ cwd: repo, via: 'boot', extra: [] });
           });
 

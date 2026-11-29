@@ -673,32 +673,59 @@ const getPeerRolesByRole = (input: {
   );
 
 /**
- * .what = each (file, peer) pair where a role's composition file omits a peer
+ * .what = the composition files of one role: the readme, the identity brief, and its `.min`
  * .why  = the readme a human meets first, the identity brief, and its booted
  *         `.min` (it boots in place of the `.md`, so a cut from the cue alone
  *         leaves the seat blind) must each name every peer
  */
+const getAllCompositionPathsOfRole = (input: { role: string }): string[] => [
+  'readme.md',
+  `briefs/im_a.${input.role}.md`,
+  `briefs/im_a.${input.role}.md.min`,
+];
+
+/**
+ * .what = the text of each composition file of each role, keyed `<role>/<relPath>`; null when absent
+ * .why  = the one read of the disk, so the checks below derive their verdicts from data alone
+ */
+const getAllCompositionTexts = (input: {
+  roles: string[];
+}): Record<string, string | null> =>
+  Object.fromEntries(
+    input.roles.flatMap((role) =>
+      getAllCompositionPathsOfRole({ role }).map((relPath) => {
+        const pathFull = join(DIR_ROLES, role, relPath);
+        const text = existsSync(pathFull)
+          ? readFileSync(pathFull, 'utf8')
+          : null;
+        return [`${role}/${relPath}`, text];
+      }),
+    ),
+  );
+
+/**
+ * .what = each (file, peer) pair where a role's composition file omits a peer
+ * .note = an absent file is a named red, never a raw ENOENT
+ */
 const getAllPeersAbsent = (input: {
   peersByRole: Record<string, string[]>;
+  textsByFile: Record<string, string | null>;
 }): { role: string; relPath: string; peer: string; fix: string }[] =>
   Object.entries(input.peersByRole).flatMap(([role, peers]) =>
-    [
-      'readme.md',
-      `briefs/im_a.${role}.md`,
-      `briefs/im_a.${role}.md.min`,
-    ].flatMap((relPath) => {
-      // an absent file is a named red, never a raw ENOENT
-      const pathFull = join(DIR_ROLES, role, relPath);
-      if (!existsSync(pathFull))
+    getAllCompositionPathsOfRole({ role }).flatMap((relPath) => {
+      // an absent file names every peer at once, and its fix
+      const text = input.textsByFile[`${role}/${relPath}`] ?? null;
+      if (text === null)
         return [
           {
             role,
             relPath,
             peer: peers.join(','),
-            fix: `add ${role}/${relPath}, or teach getAllPeersAbsent where ${role} names its peers`,
+            fix: `add ${role}/${relPath}, or teach getAllCompositionPathsOfRole where ${role} names its peers`,
           },
         ];
-      const text = readFileSync(pathFull, 'utf8');
+
+      // each peer the text omits
       return peers
         .filter((peer) => !text.includes(peer))
         .map((peer) => ({
@@ -714,22 +741,19 @@ const getAllPeersAbsent = (input: {
  * .what = each role whose readme omits the enroll command that boots its pair
  * .why  = rhachet declares no composed role, so the pair rides on an enroll a
  *         human types by hand; a readme that never shows it leaves the half the
- *         role leans on unbooted
+ *         role leans on unbooted. an absent readme is named by getAllPeersAbsent
  */
 const getAllPeerPairsUnnamed = (input: {
   peersByRole: Record<string, string[]>;
+  textsByFile: Record<string, string | null>;
 }): { role: string; pair: string; fix: string }[] =>
   Object.entries(input.peersByRole)
     .map(([role, peers]) => ({
       role,
       pair: `--roles +${[role, ...peers].join(',+')}`,
+      readme: input.textsByFile[`${role}/readme.md`] ?? '',
     }))
-    .filter(
-      ({ role, pair }) =>
-        !readFileSync(join(DIR_ROLES, role, 'readme.md'), 'utf8').includes(
-          pair,
-        ),
-    )
+    .filter(({ pair, readme }) => !readme.includes(pair))
     .map(({ role, pair }) => ({
       role,
       pair,
@@ -1890,9 +1914,13 @@ describe('roleArtifacts', () => {
     //    the pair is enrolled alone and the half it leans on is never booted
     when('[t0] its readme and its identity brief are read', () => {
       // read the peers once; every claim below grades the same map
-      const peers = useBeforeAll(async () => ({
-        byRole: getPeerRolesByRole({ roles: scene.roles }),
-      }));
+      const peers = useBeforeAll(async () => {
+        const byRole = getPeerRolesByRole({ roles: scene.roles });
+        return {
+          byRole,
+          textsByFile: getAllCompositionTexts({ roles: Object.keys(byRole) }),
+        };
+      });
 
       then('the peers come from the onBoot hooks, one place per role', () => {
         // ANTI-VACUITY: an empty map would pass the claims below over naught
@@ -1903,15 +1931,23 @@ describe('roleArtifacts', () => {
       });
 
       then('each names every peer it composes with', () => {
-        expect(getAllPeersAbsent({ peersByRole: peers.byRole })).toEqual([]);
+        expect(
+          getAllPeersAbsent({
+            peersByRole: peers.byRole,
+            textsByFile: peers.textsByFile,
+          }),
+        ).toEqual([]);
       });
 
       then('the readme names the enroll command that boots the pair', () => {
         // rhachet declares no composed role, so the pair rides on the enroll by
         // hand; the readme is where a human meets that command first
-        expect(getAllPeerPairsUnnamed({ peersByRole: peers.byRole })).toEqual(
-          [],
-        );
+        expect(
+          getAllPeerPairsUnnamed({
+            peersByRole: peers.byRole,
+            textsByFile: peers.textsByFile,
+          }),
+        ).toEqual([]);
       });
     });
   });

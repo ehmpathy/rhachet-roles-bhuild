@@ -31,7 +31,7 @@ the index of every pioneer brief that does not boot whole, and what the role lea
 | a tool that costs more than it gains (a slow hook, a hot daemon) | tactic.quarantine-wasteful-pavement-until-earned (quarantine with the wire kept, measure, return one tool at a time with a budget line and a proof under load) |
 | a hook on UserPromptSubmit | rule.forbid.userpromptsubmit-hooks (it runs in the human's wait; move the act to Stop, SessionStart, or PostToolUse) |
 | a tool that ends work at a limit | rule.require.read-the-rate-of-ends-at-a-limit-before-any-one-end (read the share of ends at the limit; past one in four, the limit is the defect) |
-| a measure to stand up in minutes (a harm with no meter, a box that can host a user timer) | tactic.pioneer-a-measure-via-a-user-timer · rule.always.pave-the-measure-before-the-cure (the read, the bound, the act at the breach; then the cures) |
+| a measure to stand up in minutes (a harm with no meter, a grove that can host a user timer) | tactic.pioneer-a-measure-via-a-user-timer · rule.always.pave-the-measure-before-the-cure (the read, the bound, the act at the breach; then the cures) |
 | a process or tool to build | rule.always.mechanize-a-many-unit-operation-before-it-runs (one verb: plan, apply, resume; built before the first unit is touched) · rule.always.declare-the-outcome-measure-when-a-process-is-built |
 | a role behavior to cure, or a role to promote | rule.always.find-the-paved-tactic-first-else-pave-it (found → cite and follow; none → pave first, for all; a promotion order cites howto.promote-a-pioneered-path) |
 | a repeated pattern | rule.always.upsert-the-skill-of-a-repeated-pattern (the second run owes a skill, by the seat that repeated) |

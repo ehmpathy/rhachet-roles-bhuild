@@ -123,17 +123,29 @@ const asLinesByKind = (input: {
 };
 
 /**
+ * .what = the first capture of each match of a pattern, over a list of lines
+ */
+const getAllCapturesOfLines = (input: {
+  lines: string[];
+  pattern: RegExp;
+}): string[] =>
+  input.lines.flatMap((line) =>
+    [...line.matchAll(input.pattern)].flatMap((m) => (m[1] ? [m[1]] : [])),
+  );
+
+/**
  * .what = every verb a markdown text cites
  * .why  = one read of the three cite forms, so the clamp grades them alike
  */
 const getAllVerbsCited = (input: { text: string }): string[] => {
   const { code, prose } = asLinesByKind({ text: input.text });
-  const matchAll = (lines: string[], pattern: RegExp): string[] =>
-    lines.flatMap((line) => [...line.matchAll(pattern)].map((m) => m[1]!));
   return [
-    ...matchAll(prose, PATTERN_RHX_SPAN),
-    ...matchAll(code, PATTERN_RHX_CODE),
-    ...matchAll([...prose, ...code], PATTERN_SKILL_FLAG),
+    ...getAllCapturesOfLines({ lines: prose, pattern: PATTERN_RHX_SPAN }),
+    ...getAllCapturesOfLines({ lines: code, pattern: PATTERN_RHX_CODE }),
+    ...getAllCapturesOfLines({
+      lines: [...prose, ...code],
+      pattern: PATTERN_SKILL_FLAG,
+    }),
   ];
 };
 
@@ -154,19 +166,41 @@ const getAllSkillNames = (input: { dir: string }): string[] =>
  * .why  = a peer dependency is declared to the consumer; a devDependency is not
  */
 const getAllPackagesPeer = (): string[] =>
+  asPackagesPeerOfManifest({
+    manifest: JSON.parse(readFileSync(join(DIR_REPO, 'package.json'), 'utf8')),
+  });
+
+/**
+ * .what = the role packages a package.json declares as peers
+ * .note = a cast at the boundary: package.json is json this repo writes, read loosely
+ */
+const asPackagesPeerOfManifest = (input: { manifest: unknown }): string[] =>
   Object.keys(
-    JSON.parse(readFileSync(join(DIR_REPO, 'package.json'), 'utf8'))
+    (input.manifest as { peerDependencies?: Record<string, string> })
       .peerDependencies ?? {},
-  ).filter((name: string) => name.startsWith('rhachet-roles-'));
+  ).filter((name) => name.startsWith('rhachet-roles-'));
+
+/**
+ * .what = the verbs one brief file cites
+ */
+const getAllVerbsCitedOfFile = (input: { path: string }): string[] =>
+  getAllVerbsCited({ text: readFileSync(input.path, 'utf8') });
 
 /**
  * .what = the skills a consumer holds beside this package, whatever it enrolls
  * .why  = rhachet's own commands, and each peer role package's dist
  */
-const getAllVerbsForeign = (): string[] => {
-  const dirsPeer = getAllPackagesPeer()
+/**
+ * .what = the dist dirs of the peer role packages this repo has installed
+ * .why  = a declared peer may sit absent from node_modules; only the extant dirs hold verbs
+ */
+const getAllDirsPeerExtant = (): string[] =>
+  getAllPackagesPeer()
     .map((name) => join(DIR_REPO, 'node_modules', name, 'dist'))
     .filter((dir) => existsSync(dir));
+
+const getAllVerbsForeign = (): string[] => {
+  const dirsPeer = getAllDirsPeerExtant();
   return [
     ...VERBS_RHACHET,
     ...dirsPeer.flatMap((dir) => getAllSkillNames({ dir })),
@@ -211,7 +245,7 @@ const getAllVerbsUnshipped = (input: {
     return getAllFilesRecursive({ dir: join(DIR_ROLES, role) })
       .filter((path) => /\.md(\.min)?$/.test(path))
       .flatMap((path) =>
-        getAllVerbsCited({ text: readFileSync(path, 'utf8') })
+        getAllVerbsCitedOfFile({ path })
           .filter((verb) => !verbsKnown.has(verb))
           .map((verb) => ({
             file: relative(DIR_ROLES, path),

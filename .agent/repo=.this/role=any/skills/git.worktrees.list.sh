@@ -20,13 +20,13 @@ OF=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --skill|--repo|--role)
-      [[ $# -ge 2 ]] || { echo "✋ ConstraintError: $1 needs a value" >&2; exit 2; }
+      [[ $# -ge 2 ]] || { echo "✋ ConstraintError: $1 needs a value" >&2; echo "   └─ fix: call it via rhx git.worktrees.list --of <org>/<repo>, which passes $1 its value" >&2; exit 2; }
       shift 2 ;;
     --of)
-      [[ $# -ge 2 ]] || { echo "✋ ConstraintError: --of needs a value" >&2; echo "   └─ fix: --of <org>/<repo>" >&2; exit 2; }
+      [[ $# -ge 2 ]] || { echo "✋ ConstraintError: --of needs a value" >&2; echo "   └─ fix: git.worktrees.list.sh --of <org>/<repo>" >&2; exit 2; }
       OF="$2"; shift 2 ;;
     --help|-h)
-      sed -n '2,16p' "$0"; exit 0 ;;
+      awk 'NR<=2 { next } /^####/ { exit } { sub(/^# ?/, ""); print }' "${BASH_SOURCE[0]}"; exit 0 ;;
     *)
       echo "✋ ConstraintError: unknown argument '$1'" >&2
       echo "   └─ fix: git.worktrees.list.sh --of <org>/<repo>" >&2
@@ -43,12 +43,18 @@ fi
 CLONE="$HOME/git/$OF"
 if [[ ! -d "$CLONE" ]]; then
   echo "✋ ConstraintError: no local clone at ~/git/$OF" >&2
-  echo "   └─ fix: clone it there first" >&2
+  echo "   └─ fix: git clone git@github.com:$OF.git ~/git/$OF" >&2
   exit 2
 fi
 
-PORCELAIN="$(git -C "$CLONE" worktree list --porcelain)" || {
+# git's stderr is caught, so the header opens the stream and git's error
+# rides under it as a child, never above it
+GITERR="$(mktemp)"
+trap 'rm -f "$GITERR"' EXIT
+PORCELAIN="$(git -C "$CLONE" worktree list --porcelain 2>"$GITERR")" || {
   echo "💥 MalfunctionError: git worktree list failed for ~/git/$OF" >&2
+  echo "   ├─ git: $(head -n 1 "$GITERR")" >&2
+  echo "   └─ fix: ~/git/$OF must be a git clone" >&2
   exit 1
 }
 

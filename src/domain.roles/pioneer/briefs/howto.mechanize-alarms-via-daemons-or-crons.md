@@ -17,7 +17,7 @@ the change that adds an alarm states its price before any other part, on its cos
 
 - wall ms and cpu ms per tick, measured, never "cheap"
 - the tick rate, and so the load it adds per day
-- what one tick reads (one stat, one ssh per box, one api call) and what one fire sends
+- what one tick reads (one stat, one ssh per grove, one api call) and what one fire sends
 
 an alarm that rides a fleet read pays that whole read each tick. when the heavy fleet reads are turned off for cost, each alarm that rode them goes dark with them. a price stated late becomes a switch some later seat must throw.
 

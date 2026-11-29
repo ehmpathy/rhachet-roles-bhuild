@@ -40,6 +40,21 @@ exports[`pioneer role.init acceptance (as consumer) given: [case1] a consumer re
 "
 `;
 
+exports[`pioneer role.init acceptance (as consumer) given: [case1] a consumer repo with the pioneer linked, navigator not when: [t4] a human asks for help, by hand then: the real dispatcher carries the help: exit 0, usage + inputs 1`] = `
+"
+🪨 run solid skill repo=bhuild/role=pioneer/skill=pioneer.peer.check
+
+pioneer.peer.check — check that the role's peer roles are linked here
+  usage:   rhx pioneer.peer.check [--peer <repo>/<role> …]
+  inputs:  --peer (repeatable) a peer role, e.g. bhrain/navigator.
+           default: the role's own declared peers (bhrain/navigator).
+           runs onBoot, where the role's hook passes its peers. prints naught
+           when .agent/repo=<repo>/role=<role> exists for each, else prints the
+           install, link, and enroll that fix it. exit 0 either way
+  example: rhx pioneer.peer.check
+"
+`;
+
 exports[`pioneer role.init acceptance (as consumer) given: [case2] a consumer who runs the link the notice prints when: [t0] the bound hook runs again then: the consumer sees only the dispatch banner, as reviewed 1`] = `
 "
 🪨 run solid skill repo=bhuild/role=pioneer/skill=pioneer.peer.check

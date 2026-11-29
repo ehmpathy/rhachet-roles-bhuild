@@ -3,7 +3,7 @@
  *
  * .why  = wake, list, saturation, spend, and every no-answer cure ask
  *         grovework.sh where a grove answers. a wrong read here sends every
- *         one of them to the wrong host at once, so the rules are pinned per row
+ *         one of them to the wrong grove at once, so the rules are pinned per row
  *         shape: tailnet row, ssm-tunnel relic, `.ground` seat, hetzner row
  *
  * .note = it writes rows to a temp forest dir and spawns bash, so it is an
@@ -11,6 +11,7 @@
  */
 import { spawnSync } from 'child_process';
 import { mkdirSync, writeFileSync } from 'fs';
+import { MalfunctionError } from 'helpful-errors';
 import { join } from 'path';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
@@ -21,11 +22,15 @@ const PATH_GROVEWORK = join(__dirname, 'grovework.sh');
 /**
  * .what = run a bash body with grovework.sh sourced, against one forest dir
  * .note = HOME is a temp dir, so the alias read sees only `sshcfg` (never the
- *         ~/.ssh/config of the box that runs the suite)
- * .note = no `sshcfg` and no `userDefault` → no config file at all, the fresh
- *         machine. `userDefault` ends the config in a catch-all `User <x>`, for a
- *         case whose claim turns on a non-camper login: else, on a box whose login
+ *         ~/.ssh/config of the runner of the suite)
+ * .note = no `sshcfg` and no `userDefault` → no config file at all, a fresh
+ *         home. `userDefault` ends the config in a catch-all `User <x>`, for a
+ *         case whose claim turns on a non-camper login: else, on a runner whose login
  *         is camper, a host-only alias reads converged and the case depends on who runs it
+ * .note = `sshcfg` and `userDefault` are optional on purpose: this is a fixture
+ *         builder, and an absent field IS the scene (no config file)
+ * .note = a killed spawn (timeout) has no status; it halts the case loud rather
+ *         than read as an exit code a case could match
  */
 const runGrovework = (input: {
   forest: string;
@@ -52,6 +57,12 @@ const runGrovework = (input: {
       timeout: 30_000,
     },
   );
+  if (run.status === null)
+    throw new MalfunctionError('grovework bash was killed before it exited', {
+      signal: run.signal,
+      stderr: run.stderr,
+      hint: 'the body ran past its 30s timeout; a reach read must not dial out in this suite',
+    });
   return {
     stdout: run.stdout ?? '',
     stderr: run.stderr ?? '',

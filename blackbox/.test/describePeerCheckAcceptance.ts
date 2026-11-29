@@ -1,5 +1,6 @@
 import { execSync, spawnSync } from 'child_process';
 import fs from 'fs';
+import { MalfunctionError } from 'helpful-errors';
 import path from 'path';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
@@ -24,6 +25,35 @@ const runCommandInRepo = (input: { repoDir: string; command: string }): void => 
 };
 
 /**
+ * .what = the streams of one spawn; a spawn killed before it exited halts the case loud
+ * .why  = a killed spawn has no status, and a bare `null` would read as a defect of the
+ *         check on an unrelated assertion rather than as the harness timeout it is
+ * .note = `runCommandInRepo` needs no guard: execSync throws on its own timeout
+ */
+const asRunOfSpawn = (input: {
+  result: ReturnType<typeof spawnSync>;
+  what: string;
+}): { exitCode: number; stdout: string; stderr: string } => {
+  if (input.result.status === null)
+    throw new MalfunctionError(`${input.what} was killed before it exited`, {
+      signal: input.result.signal,
+      stderr: input.result.stderr?.toString() ?? '',
+      hint: 'the run passed its 120s timeout; read the stderr above for where it stalled',
+    });
+  return {
+    exitCode: input.result.status,
+    stdout: input.result.stdout?.toString() ?? '',
+    stderr: input.result.stderr?.toString() ?? '',
+  };
+};
+
+/**
+ * .what = the command of the re-check line in a peer-check notice, or null if it holds none
+ */
+const asRecheckOfNotice = (input: { notice: string }): string | null =>
+  input.notice.match(/re-check: (.*)$/m)?.[1] ?? null;
+
+/**
  * .what = run a role's peer-check hook exactly as init bound it
  * .why  = the boot runs the command string in the settings file; a hand-built
  *         dispatch would prove a command the boot never runs
@@ -31,17 +61,24 @@ const runCommandInRepo = (input: { repoDir: string; command: string }): void => 
 const runBoundHook = (input: {
   repoDir: string;
   role: string;
-}): { exitCode: number | null; stdout: string } => {
+}): { exitCode: number; stdout: string } => {
   const hook = getHooksOfEvent({
     repoDir: input.repoDir,
     event: 'SessionStart',
   }).find((one) => one.command.includes(`${input.role}.peer.check`));
-  if (!hook) throw new Error(`${input.role} onBoot hook not bound by init`);
-  const result = spawnSync('bash', ['-c', hook.command], {
-    cwd: input.repoDir,
-    timeout: 120000,
+  if (!hook)
+    throw new MalfunctionError(`${input.role} onBoot hook not bound by init`, {
+      role: input.role,
+      hint: `check the role's boot.yml hooks and that roles init bound them into .claude/`,
+    });
+  const run = asRunOfSpawn({
+    result: spawnSync('bash', ['-c', hook.command], {
+      cwd: input.repoDir,
+      timeout: 120000,
+    }),
+    what: `the ${input.role} onBoot hook`,
   });
-  return { exitCode: result.status, stdout: result.stdout.toString() };
+  return { exitCode: run.exitCode, stdout: run.stdout };
 };
 
 /**
@@ -52,21 +89,18 @@ const runBoundHook = (input: {
 const runPrintedCommand = (input: {
   repoDir: string;
   command: string;
-}): { exitCode: number | null; stdout: string; stderr: string } => {
-  const result = spawnSync('bash', ['-c', input.command], {
-    cwd: input.repoDir,
-    timeout: 120000,
-    env: {
-      ...process.env,
-      PATH: `${path.join(input.repoDir, 'node_modules', '.bin')}:${process.env.PATH}`,
-    },
+}): { exitCode: number; stdout: string; stderr: string } =>
+  asRunOfSpawn({
+    result: spawnSync('bash', ['-c', input.command], {
+      cwd: input.repoDir,
+      timeout: 120000,
+      env: {
+        ...process.env,
+        PATH: `${path.join(input.repoDir, 'node_modules', '.bin')}:${process.env.PATH}`,
+      },
+    }),
+    what: `the printed command \`${input.command}\``,
   });
-  return {
-    exitCode: result.status,
-    stdout: result.stdout.toString(),
-    stderr: result.stderr.toString(),
-  };
-};
 
 /**
  * .what = a text with its ansi color escapes removed
@@ -84,9 +118,12 @@ const getOneRecheckFromNotice = (input: {
   repoDir: string;
   role: string;
 }): string => {
-  const notice = runBoundHook(input).stdout;
-  const recheck = notice.match(/re-check: (.*)$/m)?.[1];
-  if (!recheck) throw new Error(`no re-check line in the ${input.role} notice`);
+  const recheck = asRecheckOfNotice({ notice: runBoundHook(input).stdout });
+  if (!recheck)
+    throw new MalfunctionError(`no re-check line in the ${input.role} notice`, {
+      role: input.role,
+      hint: `the peer-check notice must name its re-check command; read the notice the hook printed`,
+    });
   return recheck;
 };
 
@@ -236,6 +273,7 @@ export const describePeerCheckAcceptance = (input: {
           expect(result.exitCode).toBe(0);
           expect(result.stdout).toContain(`usage:   rhx ${role}.peer.check`);
           expect(result.stdout).toContain('inputs:');
+          expect(asTextWithoutAnsi({ text: result.stdout })).toMatchSnapshot();
         });
 
         then(`the help names the ${role}'s own peer as its default`, () => {
@@ -257,7 +295,13 @@ export const describePeerCheckAcceptance = (input: {
           command: `npx rhachet roles link --repo bhuild --role ${role}`,
         });
         const init = runRolesInit({ repo: 'bhuild', role, repoDir });
-        if (init.exitCode !== 0) throw new Error(`roles init --role ${role} failed`);
+        if (init.exitCode !== 0)
+          throw new MalfunctionError(`roles init --role ${role} failed`, {
+            role,
+            exitCode: init.exitCode,
+            stderr: init.stderr,
+            hint: 'the consumer repo must link the role first',
+          });
 
         // run the printed install's effect: declare the role packages, as
         // `<pm> add -D rhachet-roles-<repo>` would, with no network fetch (the

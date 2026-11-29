@@ -42,7 +42,7 @@ the one dir every tree reads.
 | a skill of the role sources a lib | `readlink -f` to the real lib, so the path holds through the link |
 | the role holds a fact of one goal | it goes in the route, never in the role: a whole-dir link reaches every tree. the dir holds only role-generic content |
 | you install, ship, or overlay | never write over a role dir a tree tracks; ship only the untracked parts; cleanup deletes only what the step wrote |
-| the role is ready to track | track it early. cure the ignore at its source with a tracked negation; screen for secrets and machine paths first; never a blanket add |
+| the role is ready to track | track it early. cure the ignore at its source with a tracked negation; screen for secrets and home-dir paths first; never a blanket add |
 | the role is tracked | a linked tree reads it as deleted: skip-worktree on relink, or drop the link |
 | an edit goes through a link that many trees share | it reaches every consumer at once. land it only with its clamp shown red, then green |
 | an edit through the link needs the owner's review | keep the link; put each write in a tree with its own pr from the start. cut a backlog from the live pile; never rebase a stale slice |

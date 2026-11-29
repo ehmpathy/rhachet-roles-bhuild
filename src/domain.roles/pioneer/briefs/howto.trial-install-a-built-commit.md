@@ -6,7 +6,7 @@ the steps to prove a package change built in another tree, here, on its exact bu
 
 ## .the steps
 
-1. **name the source and the sha.** the source is a tree of the owner package: a promote pr's crew tree (tactic A) or a pavement tree (tactic B). read the head sha of its branch (the commit, never the branch name). a tree on a remote box: build there, and ship the tarball back
+1. **name the source and the sha.** the source is a tree of the owner package: a promote pr's crew tree (tactic A) or a pavement tree (tactic B). read the head sha of its branch (the commit, never the branch name). a tree on a remote grove: build there, and ship the tarball back
 2. **make a trial tree.** a fresh tree of this repo, made from the sha of a seat's tree. it installs from the lockfile, so the repo's tools run there. never trial into a live seat; refuse one
 3. **plan.** name the package, the source tree, the sha, the trial tree, and the proof command. read the refusals and the steps before any write
 4. **apply.** export the sha, install and build it, pack it, check the sha256 at the pack and at the trial tree, keep the prior package.json and lockfile, set the commit guard, install the tarball, run the proof, and record the trial

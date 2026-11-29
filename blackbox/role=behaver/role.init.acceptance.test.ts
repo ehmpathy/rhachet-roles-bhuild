@@ -30,9 +30,10 @@ describe('behaver role.init acceptance (as consumer)', () => {
         expect(result.exitCode).toBe(0);
       });
 
-      then('binds hooks to the repo-level settings', () => {
-        // rhachet binds role hooks into .claude/settings.of.repo.json — never the
-        // .claude/settings.json beside it, which links to the host's own settings
+      then('binds hooks to the repo-level hook homes', () => {
+        // rhachet binds role hooks into .claude/hooks.dispatch.manifest (or, before
+        // rhachet 1.54, into .claude/settings.of.repo.json) — never into the
+        // .claude/settings.json beside them, which links to the host's own settings
         const hooks = getHooksOfEvent({
           repoDir: scene.repoDir,
           event: 'SessionStart',

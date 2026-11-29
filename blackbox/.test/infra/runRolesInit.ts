@@ -58,10 +58,19 @@ export const runRolesInit = (input: {
     const execError = error as {
       stdout?: Buffer | string;
       stderr?: Buffer | string;
-      status?: number;
+      status?: number | null;
+      signal?: string | null;
     };
     const stdout = (execError.stdout ?? '').toString().trim();
-    const stderr = (execError.stderr ?? '').toString().trim();
+
+    // a kill by the timeout leaves no status and no output; name it, so the
+    // failure reads as a timeout rather than a bare exit 1
+    const killNote = execError.signal
+      ? `killed by ${execError.signal} after the ${timeout}ms timeout`
+      : '';
+    const stderr = [(execError.stderr ?? '').toString().trim(), killNote]
+      .filter(Boolean)
+      .join('\n');
 
     if (stderr) console.error('stderr:', stderr);
     if (stdout) console.log('stdout:', stdout);

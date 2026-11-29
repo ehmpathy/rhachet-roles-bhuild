@@ -21,6 +21,8 @@
 #   - copies every file, dotdirs included; symlinks are followed (content frozen)
 #   - findsert: a file already at --into with the same sha256 is kept; one with a
 #     different sha256 refuses (exit 2) and names it, so a snapshot never drifts
+#   - a file at --into with no source counterpart refuses (exit 2) and is named,
+#     so the manifest always names every file the snapshot holds
 #   - every copied file is re-hashed and must match its source; a hash that
 #     cannot be computed halts, never reads as a match
 #   - writes <into>/sha256.manifest.txt: one `<sha256>  <relpath>` line per file, sorted
@@ -30,17 +32,31 @@ set -euo pipefail
 
 # halt on a system fault, never report it as a freeze. the header opens the
 # stream; the tool's own words, if any, ride below it as a child line
+#   malfunction message=<what failed> [child=<the tool's own words>]
 malfunction() {
-  echo "💥 MalfunctionError: $1" >&2
-  if [[ -n "${2:-}" ]]; then echo "   └─ $2" >&2; fi
+  local message="" child="" pair
+  for pair in "$@"; do
+    case "$pair" in
+      message=*) message="${pair#message=}" ;;
+      child=*) child="${pair#child=}" ;;
+    esac
+  done
+  echo "💥 MalfunctionError: $message" >&2
+  if [[ -n "$child" ]]; then echo "   └─ $child" >&2; fi
   exit 1
 }
 
 # the sha256 of one file; halts on an empty or malformed hash
+#   hash_of file=<path>
 hash_of() {
-  local file="$1" hash
-  hash="$(sha256sum < "$file" | cut -d' ' -f1)" || malfunction "sha256sum failed: $file"
-  [[ "$hash" =~ ^[0-9a-f]{64}$ ]] || malfunction "sha256sum gave no hash for: $file"
+  local file="" hash pair
+  for pair in "$@"; do
+    case "$pair" in
+      file=*) file="${pair#file=}" ;;
+    esac
+  done
+  hash="$(sha256sum < "$file" | cut -d' ' -f1)" || malfunction message="sha256sum failed: $file"
+  [[ "$hash" =~ ^[0-9a-f]{64}$ ]] || malfunction message="sha256sum gave no hash for: $file"
   printf '%s' "$hash"
 }
 
@@ -53,7 +69,7 @@ need_value() {
     case "$pair" in
       flag=*) flag="${pair#flag=}" ;;
       left=*) left="${pair#left=}" ;;
-      *) malfunction "need_value: unknown arg '$pair'" ;;
+      *) malfunction message="need_value: unknown arg '$pair'" ;;
     esac
   done
   if [[ "$left" -lt 2 ]]; then
@@ -104,7 +120,7 @@ if [[ -n "$TREE" ]]; then
     exit 2
   fi
   WORKTREES="$(git -C "$CLONE" worktree list --porcelain)" ||
-    malfunction "could not list the worktrees of $CLONE"
+    malfunction message="could not list the worktrees of $CLONE"
   # the dir of the worktree whose branch is the one named
   SOURCE_ROOT="$(printf '%s\n' "$WORKTREES" | awk -v want="branch refs/heads/$BRANCH" '
     /^worktree / { dir = substr($0, 10) }
@@ -137,26 +153,34 @@ if [[ "$FROM_ABS" != "$SOURCE_ROOT" && "$FROM_ABS" != "$SOURCE_ROOT"/* ]]; then
 fi
 if [[ ! -d "$FROM_ABS" ]]; then
   echo "✋ ConstraintError: --from is not a directory: $FROM_ABS" >&2
+  echo "   └─ fix: name the dir that holds the files, e.g. --from ~/.rhx/refs/role=<role>" >&2
   exit 2
 fi
 
 # bound the destination to this repo
-GITROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || {
-  echo "✋ ConstraintError: run inside a git repo" >&2; exit 2; }
+# only "not a git repository" is the caller's to fix; any other git fault (a corrupt .git, a gone worktree) is a malfunction
+GITROOT="$(git rev-parse --show-toplevel 2>&1)" || {
+  if [[ "$GITROOT" == *"not a git repository"* ]]; then
+    echo "✋ ConstraintError: run inside a git repo" >&2; exit 2
+  fi
+  malfunction message="git could not read the repo root" child="$(printf '%s' "$GITROOT" | head -n 1)"
+}
 INTO_ABS="$(realpath -m "$INTO")"
 if [[ "$INTO_ABS" != "$GITROOT"/* ]]; then
   echo "✋ ConstraintError: --into must sit inside this repo" >&2
   echo "   ├─ into: $INTO_ABS" >&2
-  echo "   └─ repo: $GITROOT" >&2
+  echo "   ├─ repo: $GITROOT" >&2
+  echo "   └─ fix: name a dir under the repo root, e.g. --into .behavior/<route>/refs/<name>" >&2
   exit 2
 fi
 
 # list source files, relative and sorted; a failed list halts, never freezes a part
 LISTING="$(cd "$FROM_ABS" && find -L . -type f ! -name 'sha256.manifest.txt')" ||
-  malfunction "could not list every file under $FROM_ABS"
+  malfunction message="could not list every file under $FROM_ABS"
 mapfile -t RELS < <(printf '%s\n' "$LISTING" | sed -e '/^$/d' -e 's|^\./||' | LC_ALL=C sort)
 if [[ ${#RELS[@]} -eq 0 ]]; then
   echo "✋ ConstraintError: no files under $FROM_ABS" >&2
+  echo "   └─ fix: ship the files to that dir first, or name a dir that holds them" >&2
   exit 2
 fi
 
@@ -166,13 +190,28 @@ for rel in "${RELS[@]}"; do
   dst="$INTO_ABS/$rel"
   [[ -f "$dst" ]] || continue
   # bind each hash to a name: an assignment halts under -e, a `[[ $(…) ]]` does not
-  hash_src="$(hash_of "$FROM_ABS/$rel")"
-  hash_dst="$(hash_of "$dst")"
+  hash_src="$(hash_of file="$FROM_ABS/$rel")"
+  hash_dst="$(hash_of file="$dst")"
   [[ "$hash_src" == "$hash_dst" ]] || DRIFT+=("$rel")
 done
 if [[ ${#DRIFT[@]} -gt 0 ]]; then
   echo "✋ ConstraintError: ${#DRIFT[@]} file(s) at --into differ from the source" >&2
   for rel in "${DRIFT[@]}"; do echo "   ├─ $rel" >&2; done
+  echo "   └─ fix: a frozen snapshot never drifts. freeze into a new dir, or remove the old one first" >&2
+  exit 2
+fi
+
+# refuse a file at --into the source does not hold: the manifest would never name it
+EXTRA=()
+if [[ -d "$INTO_ABS" ]]; then
+  LISTING_INTO="$(cd "$INTO_ABS" && find -L . -type f ! -name 'sha256.manifest.txt')" ||
+    malfunction message="could not list every file under $INTO_ABS"
+  mapfile -t RELS_INTO < <(printf '%s\n' "$LISTING_INTO" | sed -e '/^$/d' -e 's|^\./||' | LC_ALL=C sort)
+  mapfile -t EXTRA < <(LC_ALL=C comm -13 <(printf '%s\n' "${RELS[@]}") <(printf '%s\n' "${RELS_INTO[@]}") | sed -e '/^$/d')
+fi
+if [[ ${#EXTRA[@]} -gt 0 ]]; then
+  echo "✋ ConstraintError: ${#EXTRA[@]} file(s) at --into have no source counterpart" >&2
+  for rel in "${EXTRA[@]}"; do echo "   ├─ $rel" >&2; done
   echo "   └─ fix: a frozen snapshot never drifts. freeze into a new dir, or remove the old one first" >&2
   exit 2
 fi
@@ -184,24 +223,26 @@ MANIFEST=""
 for rel in "${RELS[@]}"; do
   src="$FROM_ABS/$rel"
   dst="$INTO_ABS/$rel"
-  hash_src="$(hash_of "$src")"
+  hash_src="$(hash_of file="$src")"
   if [[ -f "$dst" ]]; then
     KEPT=$(( KEPT + 1 ))
   else
     # catch the tool's own stderr, so the qualified header opens the halt
     copy_err="$( { mkdir -p "$(dirname "$dst")" && cp -L "$src" "$dst"; } 2>&1 )" ||
-      malfunction "copy failed: $rel" "$(printf '%s' "$copy_err" | head -n 1)"
+      malfunction message="copy failed: $rel" child="$(printf '%s' "$copy_err" | head -n 1)"
     COPIED=$(( COPIED + 1 ))
   fi
-  hash_dst="$(hash_of "$dst")"
-  [[ "$hash_src" == "$hash_dst" ]] || malfunction "sha256 mismatch after copy: $rel"
+  hash_dst="$(hash_of file="$dst")"
+  [[ "$hash_src" == "$hash_dst" ]] || malfunction message="sha256 mismatch after copy: $rel"
   MANIFEST+="$hash_src  $rel"$'\n'
 done
 
-# write the manifest; a failed write halts, never reads as a clean freeze
-# (the brace group mutes bash's raw redirect error; the malfunction names the fault once)
-{ printf '%s' "$MANIFEST" > "$INTO_ABS/sha256.manifest.txt"; } 2>/dev/null ||
-  malfunction "could not write $INTO_ABS/sha256.manifest.txt"
+# write the manifest; a failed write halts, never reads as a clean freeze. the
+# shell's own words on the redirect ride below the header as its cause, less the
+# `<this file>: line <n>: ` prefix bash puts before them, which names no fault
+manifest_err="$( { printf '%s' "$MANIFEST" > "$INTO_ABS/sha256.manifest.txt"; } 2>&1 )" ||
+  malfunction message="could not write $INTO_ABS/sha256.manifest.txt" \
+    child="$(printf '%s' "$manifest_err" | head -n 1 | sed -e 's/^.*: line [0-9]*: //')"
 
 echo "🐢 righteous!"
 echo ""

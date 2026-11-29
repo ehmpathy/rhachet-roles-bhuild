@@ -2,7 +2,7 @@
 
 > **the base instinct of a pioneer: each trait or skill that matters keeps its climb up the ladder (fluid → rigid → solid → wired) until it fires with no brain in the loop.**
 
-> 🔴 **wired means the tool that acts refuses its own wrong form: a check in its verb, at its own boundary. a hook is the last resort, under the role's hook count cap, and a new one names the hook it displaces.** a hook runs on every event of every seat; a set of hooks that each cure one past miss grows until the box pays for the sum.
+> 🔴 **wired means the tool that acts refuses its own wrong form: a check in its verb, at its own boundary. a hook is the last resort, under the role's hook count cap, and a new one names the hook it displaces.** a hook runs on every event of every seat; a set of hooks that each cure one past miss grows until the grove pays for the sum.
 
 ## .what
 
@@ -25,7 +25,7 @@
 - proactive before reactive: find the one door every instance of the act must pass (the verb that grants, asks up, answers a modal, prints a state), and put the refusal and the true state there, before the act happens
 - a hook that reads the reply or the act after it happened is reactive: it pays on every event, catches only what slipped through, and goes dark when it is quarantined
 - to revive or add a hook, first prove no door exists
-- the hooks of one event share one time budget. under load they run in rank of harm prevented per ms, and each one skipped is named in the reply; never one cut that drops every verdict at once, so the costly checks burn the box and judge naught
+- the hooks of one event share one time budget. under load they run in rank of harm prevented per ms, and each one skipped is named in the reply. never one timeout that drops every verdict at once: the costly checks then burn the grove and judge naught
 
 ## .enbrief a defect first
 

@@ -43,6 +43,13 @@ exports[`refs.freeze given: [case2] a destination file that drifted from its sou
 "
 `;
 
+exports[`refs.freeze given: [case2a] a destination file the source does not hold when: [t0] the tree is frozen over it then: it refuses with exit 2 and names the extra file 1`] = `
+"✋ ConstraintError: 1 file(s) at --into have no source counterpart
+   ├─ briefs/z.md
+   └─ fix: a frozen snapshot never drifts. freeze into a new dir, or remove the old one first
+"
+`;
+
 exports[`refs.freeze given: [case3] arguments that break a bound when: [t0] --from sits outside ~/.rhx/refs then: it refuses with exit 2 and names the bound 1`] = `
 "✋ ConstraintError: --from must sit under ~/.rhx/refs
    ├─ from: <repo>
@@ -53,7 +60,8 @@ exports[`refs.freeze given: [case3] arguments that break a bound when: [t0] --fr
 exports[`refs.freeze given: [case3] arguments that break a bound when: [t1] --into sits outside the repo then: it refuses with exit 2 and writes naught 1`] = `
 "✋ ConstraintError: --into must sit inside this repo
    ├─ into: <home>/out
-   └─ repo: <repo>
+   ├─ repo: <repo>
+   └─ fix: name a dir under the repo root, e.g. --into .behavior/<route>/refs/<name>
 "
 `;
 
@@ -80,6 +88,7 @@ exports[`refs.freeze given: [case4a] a host whose sha256sum fails or lies when: 
 
 exports[`refs.freeze given: [case5] a manifest path that cannot be written when: [t0] the tree is frozen then: it halts as a malfunction, never reports success 1`] = `
 "💥 MalfunctionError: could not write <repo>/refs/role=x/sha256.manifest.txt
+   └─ <repo>/refs/role=x/sha256.manifest.txt: Is a directory
 "
 `;
 
@@ -103,11 +112,13 @@ exports[`refs.freeze given: [case6] arguments the parse or the source check refu
 
 exports[`refs.freeze given: [case6] arguments the parse or the source check refuses when: [t2] a --from that is a file, not a dir then: it refuses with exit 2, writes naught, and reads as reviewed 1`] = `
 "✋ ConstraintError: --from is not a directory: <home>/.rhx/refs/afile.md
+   └─ fix: name the dir that holds the files, e.g. --from ~/.rhx/refs/role=<role>
 "
 `;
 
 exports[`refs.freeze given: [case6] arguments the parse or the source check refuses when: [t3] a --from dir that holds no files then: it refuses with exit 2, writes naught, and reads as reviewed 1`] = `
 "✋ ConstraintError: no files under <home>/.rhx/refs/role=empty
+   └─ fix: ship the files to that dir first, or name a dir that holds them
 "
 `;
 
@@ -139,6 +150,8 @@ guarantee:
   - copies every file, dotdirs included; symlinks are followed (content frozen)
   - findsert: a file already at --into with the same sha256 is kept; one with a
     different sha256 refuses (exit 2) and names it, so a snapshot never drifts
+  - a file at --into with no source counterpart refuses (exit 2) and is named,
+    so the manifest always names every file the snapshot holds
   - every copied file is re-hashed and must match its source; a hash that
     cannot be computed halts, never reads as a match
   - writes <into>/sha256.manifest.txt: one \`<sha256>  <relpath>\` line per file, sorted

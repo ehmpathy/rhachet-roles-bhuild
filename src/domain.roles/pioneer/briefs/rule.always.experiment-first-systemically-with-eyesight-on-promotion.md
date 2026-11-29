@@ -29,7 +29,7 @@ the identity (`im_a.pioneer`) says who the pioneer is; the duties, the stance, t
 |---|---|
 | roles | a new role grown at the main checkout and linked whole into each tree (`howto.pioneer-a-role-via-symlink`) |
 | package roles | a change to a role a package ships is a **mod** in `.agent/repo=.mods/role=<role>/`, so the lift is a move of its files (`rule.always.pioneer-a-package-role-change-as-a-mod`, `howto.pioneer-via-repo-mods`) |
-| infra | a new box shape stood up by verb, then promoted into provision |
+| infra | a new grove shape stood up by verb, then promoted into provision |
 | repos | a repo grown under a temporary home before it is published |
 | practice | any new way of work: try it in one seat, journal it, then teach it |
 

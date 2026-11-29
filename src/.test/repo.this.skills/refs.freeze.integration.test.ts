@@ -15,6 +15,7 @@
  *         so the suite lives here
  */
 import { spawnSync } from 'child_process';
+import { MalfunctionError } from 'helpful-errors';
 import {
   chmodSync,
   existsSync,
@@ -52,36 +53,53 @@ const genScene = (input: { slug: string }): { home: string; repo: string } => {
   return { home, repo };
 };
 
+/**
+ * .what = the streams of one skill spawn; a spawn killed before it exited halts the case loud
+ * .why  = a killed spawn has no status, and a bare `null` would read as a skill defect on an
+ *         unrelated assertion rather than as the harness timeout it is
+ */
+const asRunOfSpawn = (input: {
+  result: ReturnType<typeof spawnSync>;
+}): { status: number; stdout: string; stderr: string } => {
+  if (input.result.status === null)
+    throw new MalfunctionError('refs.freeze was killed before it exited', {
+      signal: input.result.signal,
+      stderr: input.result.stderr?.toString() ?? '',
+      hint: 'the run passed its 20s timeout; a freeze of the fixture tree takes well under a second',
+    });
+  return {
+    status: input.result.status,
+    stdout: input.result.stdout?.toString() ?? '',
+    stderr: input.result.stderr?.toString() ?? '',
+  };
+};
+
 /** .what = run the skill from a repo, under a given HOME and PATH */
 const runFreeze = (input: {
   scene: { home: string; repo: string };
   args: string[];
   pathPrefix: string | null;
-}): { status: number | null; stdout: string; stderr: string } => {
-  const result = spawnSync('bash', [PATH_SKILL, ...input.args], {
-    cwd: input.scene.repo,
-    env: {
-      ...process.env,
-      HOME: input.scene.home,
-      PATH: input.pathPrefix
-        ? `${input.pathPrefix}:${process.env.PATH}`
-        : process.env.PATH,
-    },
-    timeout: 20_000,
+}): { status: number; stdout: string; stderr: string } =>
+  asRunOfSpawn({
+    result: spawnSync('bash', [PATH_SKILL, ...input.args], {
+      cwd: input.scene.repo,
+      env: {
+        ...process.env,
+        HOME: input.scene.home,
+        PATH: input.pathPrefix
+          ? `${input.pathPrefix}:${process.env.PATH}`
+          : process.env.PATH,
+      },
+      timeout: 20_000,
+    }),
   });
-  return {
-    status: result.status,
-    stdout: result.stdout.toString(),
-    stderr: result.stderr.toString(),
-  };
-};
 
 /**
  * .what = a stream with the scene's temp paths masked as `<home>` and `<repo>`
  * .why  = each run mints fresh temp dirs; a mask keeps the snapshot stable
  *         while it still shows the live render to review
  */
-const asMaskedOutput = (input: {
+const getMaskedOutput = (input: {
   text: string;
   scene: { home: string; repo: string };
 }): string =>
@@ -121,7 +139,7 @@ describe('refs.freeze', () => {
 
       then('the summary reads as reviewed', () => {
         expect(run.stdout).toContain('🐢 righteous!');
-        expect(asMaskedOutput({ text: run.stdout, scene })).toMatchSnapshot();
+        expect(getMaskedOutput({ text: run.stdout, scene })).toMatchSnapshot();
       });
 
       then('the manifest holds one sorted line per file', () => {
@@ -150,7 +168,7 @@ describe('refs.freeze', () => {
       then('it keeps every file, a findsert', () => {
         expect(run.status).toEqual(0);
         expect(run.stdout).toContain('files: 3 (copied 0, kept 3)');
-        expect(asMaskedOutput({ text: run.stdout, scene })).toMatchSnapshot();
+        expect(getMaskedOutput({ text: run.stdout, scene })).toMatchSnapshot();
       });
     });
 
@@ -181,7 +199,7 @@ describe('refs.freeze', () => {
       });
 
       then('the mixed summary reads as reviewed', () => {
-        expect(asMaskedOutput({ text: run.stdout, scene })).toMatchSnapshot();
+        expect(getMaskedOutput({ text: run.stdout, scene })).toMatchSnapshot();
       });
     });
   });
@@ -205,6 +223,37 @@ describe('refs.freeze', () => {
     });
   });
 
+  given('[case2a] a destination file the source does not hold', () => {
+    const scene = genScene({ slug: 'freeze-extra' });
+
+    when('[t0] the tree is frozen over it', () => {
+      const run = useBeforeAll(async () => {
+        runFreeze({ scene, args: argsCommon(scene), pathPrefix: null });
+        writeFileSync(join(scene.repo, 'refs/role=x/briefs/z.md'), 'stray\n');
+        return runFreeze({ scene, args: argsCommon(scene), pathPrefix: null });
+      });
+
+      then('it refuses with exit 2 and names the extra file', () => {
+        expect(run.status).toEqual(2);
+        expect(run.stderr).toContain(
+          '1 file(s) at --into have no source counterpart',
+        );
+        expect(run.stderr).toContain('briefs/z.md');
+        expect(run.stdout).not.toContain('righteous');
+        expect(run.stderr).toMatchSnapshot();
+      });
+
+      then('the manifest is left as the first freeze wrote it', () => {
+        const manifest = readFileSync(
+          join(scene.repo, 'refs/role=x/sha256.manifest.txt'),
+          'utf8',
+        );
+        expect(manifest).not.toContain('briefs/z.md');
+        expect(manifest.trim().split('\n')).toHaveLength(3);
+      });
+    });
+  });
+
   given('[case3] arguments that break a bound', () => {
     const scene = genScene({ slug: 'freeze-bounds' });
 
@@ -222,7 +271,7 @@ describe('refs.freeze', () => {
         expect(run.stderr).toContain(
           '✋ ConstraintError: --from must sit under ~/.rhx/refs',
         );
-        expect(asMaskedOutput({ text: run.stderr, scene })).toMatchSnapshot();
+        expect(getMaskedOutput({ text: run.stderr, scene })).toMatchSnapshot();
       });
     });
 
@@ -246,7 +295,7 @@ describe('refs.freeze', () => {
           '✋ ConstraintError: --into must sit inside this repo',
         );
         expect(existsSync(join(scene.home, 'out'))).toEqual(false);
-        expect(asMaskedOutput({ text: run.stderr, scene })).toMatchSnapshot();
+        expect(getMaskedOutput({ text: run.stderr, scene })).toMatchSnapshot();
       });
     });
 
@@ -283,7 +332,7 @@ describe('refs.freeze', () => {
           '💥 MalfunctionError: sha256sum gave no hash for:',
         );
         expect(run.stdout).not.toContain('every file matches its source');
-        expect(asMaskedOutput({ text: run.stderr, scene })).toMatchSnapshot();
+        expect(getMaskedOutput({ text: run.stderr, scene })).toMatchSnapshot();
       });
     });
   });
@@ -318,7 +367,7 @@ describe('refs.freeze', () => {
           expect(run.status).toEqual(1);
           expect(run.stderr).toContain(thisCase.header);
           expect(run.stdout).not.toContain('righteous');
-          expect(asMaskedOutput({ text: run.stderr, scene })).toMatchSnapshot();
+          expect(getMaskedOutput({ text: run.stderr, scene })).toMatchSnapshot();
         });
       }),
     );
@@ -341,7 +390,7 @@ describe('refs.freeze', () => {
         expect(run.stderr).toContain('💥 MalfunctionError: copy failed:');
         expect(run.stderr.startsWith('💥 MalfunctionError:')).toEqual(true);
         expect(run.stdout).not.toContain('righteous');
-        expect(asMaskedOutput({ text: run.stderr, scene })).toMatchSnapshot();
+        expect(getMaskedOutput({ text: run.stderr, scene })).toMatchSnapshot();
       });
     });
   });
@@ -363,7 +412,7 @@ describe('refs.freeze', () => {
         expect(run.stderr).toContain('💥 MalfunctionError: could not write');
         expect(run.stdout).not.toContain('righteous');
         expect(run.stderr.startsWith('💥 MalfunctionError:')).toEqual(true);
-        expect(asMaskedOutput({ text: run.stderr, scene })).toMatchSnapshot();
+        expect(getMaskedOutput({ text: run.stderr, scene })).toMatchSnapshot();
       });
     });
   });
@@ -413,7 +462,7 @@ describe('refs.freeze', () => {
           expect(run.stderr).toContain(thisCase.header);
           expect(run.stdout).toEqual('');
           expect(existsSync(join(scene.repo, 'refs'))).toEqual(false);
-          expect(asMaskedOutput({ text: run.stderr, scene })).toMatchSnapshot();
+          expect(getMaskedOutput({ text: run.stderr, scene })).toMatchSnapshot();
         });
       }),
     );
@@ -436,7 +485,7 @@ describe('refs.freeze', () => {
       });
 
       then('the help reads as reviewed', () => {
-        expect(asMaskedOutput({ text: run.stdout, scene })).toMatchSnapshot();
+        expect(getMaskedOutput({ text: run.stdout, scene })).toMatchSnapshot();
       });
     });
   });
@@ -449,20 +498,17 @@ describe('refs.freeze', () => {
       const run = useBeforeAll(async () => {
         // git's climb stops at the temp dir's parent, so no enclosed repo
         // (this one, if the temp root sits inside it) can answer for it
-        const result = spawnSync('bash', [PATH_SKILL, ...argsCommon(scene)], {
-          cwd,
-          env: {
-            ...process.env,
-            HOME: scene.home,
-            GIT_CEILING_DIRECTORIES: dirname(realpathSync(cwd)),
-          },
-          timeout: 20_000,
+        return asRunOfSpawn({
+          result: spawnSync('bash', [PATH_SKILL, ...argsCommon(scene)], {
+            cwd,
+            env: {
+              ...process.env,
+              HOME: scene.home,
+              GIT_CEILING_DIRECTORIES: dirname(realpathSync(cwd)),
+            },
+            timeout: 20_000,
+          }),
         });
-        return {
-          status: result.status,
-          stdout: result.stdout.toString(),
-          stderr: result.stderr.toString(),
-        };
       });
 
       then('it refuses with exit 2, writes naught, and reads as reviewed', () => {
@@ -502,7 +548,7 @@ describe('refs.freeze', () => {
       });
 
       then('the summary reads as reviewed', () => {
-        expect(asMaskedOutput({ text: run.stdout, scene })).toMatchSnapshot();
+        expect(getMaskedOutput({ text: run.stdout, scene })).toMatchSnapshot();
       });
     });
   });
@@ -514,19 +560,32 @@ describe('refs.freeze', () => {
 
     // a clone with one commit on main, and a worktree on branch `feat` that
     // holds a role dir; the skill finds the worktree by the branch alone
-    const runGit = (args: string[], cwd: string): void => {
+    const runGit = (input: { args: string[]; cwd: string }): void => {
       const result = spawnSync(
         'git',
-        ['-c', 'user.name=Test Human', '-c', 'user.email=human@test.com', ...args],
-        { cwd },
+        [
+          '-c',
+          'user.name=Test Human',
+          '-c',
+          'user.email=human@test.com',
+          ...input.args,
+        ],
+        { cwd: input.cwd },
       );
       if (result.status !== 0)
-        throw new Error(`git ${args.join(' ')}: ${result.stderr.toString()}`);
+        throw new MalfunctionError('the fixture git call failed', {
+          args: input.args,
+          stderr: result.stderr.toString(),
+          hint: 'the case builds its clone in a temp HOME; check that git is on the PATH and can init a repo there',
+        });
     };
     mkdirSync(clone, { recursive: true });
-    runGit(['init', '-q', '-b', 'main'], clone);
-    runGit(['commit', '-q', '--allow-empty', '-m', 'init'], clone);
-    runGit(['worktree', 'add', '-q', '-b', 'feat', worktree], clone);
+    runGit({ args: ['init', '-q', '-b', 'main'], cwd: clone });
+    runGit({ args: ['commit', '-q', '--allow-empty', '-m', 'init'], cwd: clone });
+    runGit({
+      args: ['worktree', 'add', '-q', '-b', 'feat', worktree],
+      cwd: clone,
+    });
     mkdirSync(join(worktree, 'role=y', 'briefs'), { recursive: true });
     writeFileSync(join(worktree, 'role=y', 'briefs', 'y.md'), 'yankee\n');
 
@@ -580,7 +639,7 @@ describe('refs.freeze', () => {
             thisCase.expected,
           );
           expect(
-            asMaskedOutput({
+            getMaskedOutput({
               text: thisCase.status === 0 ? run.stdout : run.stderr,
               scene,
             }),

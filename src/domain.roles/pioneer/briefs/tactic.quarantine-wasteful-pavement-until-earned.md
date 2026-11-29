@@ -6,7 +6,7 @@ pavement = any hook, skill, daemon, cron, or brief a seat runs or boots.
 
 ## .why
 
-guards pile up because each was added to cure a single miss, and none was ever priced. the sum crushes the box: a load past the core count, a guard that takes a minute at each stop, and pretool guards that burn cpu all hour. when every seat pays for a tool on every call, a tool that saves no seat any work is pure loss. to fix tools one at a time while all of them still run never catches up. stop them all, then let each one earn its way back.
+guards pile up because each was added to cure a single miss, and none was ever priced. the sum crushes the grove: a load past the core count, a guard that takes a minute at each stop, and pretool guards that burn cpu all hour. when every seat pays for a tool on every call, a tool that saves no seat any work is pure loss. to fix tools one at a time while all of them still run never catches up. stop them all, then let each one earn its way back.
 
 ## .the moves
 

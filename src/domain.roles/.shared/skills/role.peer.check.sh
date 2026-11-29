@@ -4,14 +4,20 @@
 #         repo; name the exact fix for each one that is not
 #
 # .why  = a role that composes with another (the pioneer with
-#         bhrain/navigator, the delegate with a goal store) boots
+#         bhrain/navigator, the collaborator with a goal store) boots
 #         blind to that half when the peer is absent, and naught else
 #         would tell the seat so. one check serves every such role, so a
 #         fix to its read or its notice lands for all of them at once
 #
+# .note = a peer `<repo>/<role>` is read as the role registry convention has it:
+#         repo `<repo>` ships as the npm package `rhachet-roles-<repo>`. this
+#         check ships in rhachet-roles-bhuild, so a bhuild peer is installed
+#         already and gets no install line. a peer outside that convention gets
+#         a wrong install line; the link and enroll lines still hold
+#
 # usage:
 #   role.peer.check.sh --for pioneer --peer bhrain/navigator
-#   role.peer.check.sh --for delegate --peer bhrain/achiever
+#   role.peer.check.sh --for collaborator --peer bhrain/achiever
 #
 #   each role ships a thin `<role>.peer.check.sh` that passes `--for` and
 #   its declared peers as `--peer-default`s; the role's onBoot hook passes
@@ -40,18 +46,34 @@ PEERS=()
 PEERS_DEFAULT=()
 
 # refuse a peer that is not <repo>/<role>, in one qualified line
+# .note = named args: need_peer_shape flag=<flag> value=<value>
 need_peer_shape() {
-  if [[ ! "$2" =~ ^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$ ]]; then
-    echo "✋ ConstraintError: $1 takes <repo>/<role>, got '$2'" >&2
-    echo "   └─ e.g. $1 ${PEERS_DEFAULT[0]:-bhrain/navigator}" >&2
+  local flag="" value="" pair
+  for pair in "$@"; do
+    case "$pair" in
+      flag=*) flag="${pair#flag=}" ;;
+      value=*) value="${pair#value=}" ;;
+    esac
+  done
+  if [[ ! "$value" =~ ^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$ ]]; then
+    echo "✋ ConstraintError: $flag takes <repo>/<role>, got '$value'" >&2
+    echo "   └─ e.g. $flag ${PEERS_DEFAULT[0]:-bhrain/navigator}" >&2
     exit 2
   fi
 }
 
 # refuse a flag with no value, in one qualified line
+# .note = named args: need_value flag=<flag> left=<count of args left>
 need_value() {
-  if [[ "$2" -lt 2 ]]; then
-    echo "✋ ConstraintError: $1 needs a value" >&2
+  local flag="" left=0 pair
+  for pair in "$@"; do
+    case "$pair" in
+      flag=*) flag="${pair#flag=}" ;;
+      left=*) left="${pair#left=}" ;;
+    esac
+  done
+  if [[ "$left" -lt 2 ]]; then
+    echo "✋ ConstraintError: $flag needs a value" >&2
     echo "   └─ run \`rhx ${FOR:-<role>}.peer.check --help\` for its usage" >&2
     exit 2
   fi
@@ -61,7 +83,7 @@ while [[ $# -gt 0 ]]; do
   case $1 in
     # the args rhachet passes to every skill: ignored
     --skill|--repo|--role)
-      need_value "$1" "$#"
+      need_value flag="$1" left="$#"
       shift 2
       ;;
     # the end-of-options mark a dispatcher may put before a skill's own args:
@@ -70,19 +92,19 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     --for)
-      need_value "$1" "$#"
+      need_value flag="$1" left="$#"
       FOR="$2"
       shift 2
       ;;
     --peer)
-      need_value "$1" "$#"
-      need_peer_shape "$1" "$2"
+      need_value flag="$1" left="$#"
+      need_peer_shape flag="$1" value="$2"
       PEERS+=("$2")
       shift 2
       ;;
     --peer-default)
-      need_value "$1" "$#"
-      need_peer_shape "$1" "$2"
+      need_value flag="$1" left="$#"
+      need_peer_shape flag="$1" value="$2"
       PEERS_DEFAULT+=("$2")
       shift 2
       ;;
@@ -112,6 +134,7 @@ done
 # bare hand run falls back to the role's declared peers
 if [[ -z "$FOR" ]]; then
   echo "✋ ConstraintError: no --for given; call this through a role's <role>.peer.check" >&2
+  echo "   └─ fix: rhx <role>.peer.check (e.g. rhx pioneer.peer.check); --help names its usage" >&2
   exit 2
 fi
 if [[ ${#PEERS[@]} -eq 0 && ${#PEERS_DEFAULT[@]} -gt 0 ]]; then
@@ -130,21 +153,44 @@ asRoot() {
     if [[ -d "$dir/.agent" ]]; then echo "$dir"; return 0; fi
     dir="$(dirname "$dir")"
   done
-  git rev-parse --show-toplevel 2>/dev/null || pwd
+  # no git repo here is a known case, so it falls to pwd; any other git fault is named
+  local top
+  if top="$(git rev-parse --show-toplevel 2>&1)"; then echo "$top"; return 0; fi
+  if [[ "$top" != *"not a git repository"* ]]; then
+    echo "💥 MalfunctionError: git rev-parse failed ($top); the link is read at $PWD" >&2
+    echo "   └─ fix: read git's error above, or run the check from the repo root" >&2
+  fi
+  pwd
 }
 ROOT="$(asRoot)"
 
 # a role package counts as installed only when the repo's package.json declares
 # it: `rhx init --roles` finds a role only in a declared rhachet-roles-* dep, so
 # a hoisted, undeclared copy in node_modules is no install. node is present, as
-# rhachet runs on it; an absent or unreadable package.json reads as undeclared
+# rhachet runs on it. rc 0 = declared · 1 = absent (no package.json reads as absent)
+# · 2 = a package.json node cannot read: the fault is named on stderr, since an
+# install line would not repair it
+# .note = named args: isDeclared name=<package name>
 isDeclared() {
+  local name="" pair
+  for pair in "$@"; do
+    case "$pair" in
+      name=*) name="${pair#name=}" ;;
+    esac
+  done
   [[ -f "$ROOT/package.json" ]] || return 1
   node -e '
-    const pkg = require(process.argv[1]);
+    const [path, name] = process.argv.slice(1);
+    let pkg;
+    try { pkg = JSON.parse(require("fs").readFileSync(path, "utf8")); }
+    catch (error) {
+      console.error(`💥 MalfunctionError: ${path} cannot be read as json (${error.message})`);
+      console.error("   └─ fix: repair that package.json, then re-check; until then its role packages cannot be told");
+      process.exit(2);
+    }
     const deps = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.optionalDependencies };
-    process.exit(deps[process.argv[2]] === undefined ? 1 : 0);
-  ' "$ROOT/package.json" "$1" 2>/dev/null
+    process.exit(deps[name] === undefined ? 1 : 0);
+  ' "$ROOT/package.json" "$name"
 }
 
 # the peers absent from the link, and the role packages absent from the install
@@ -155,12 +201,13 @@ for PEER in "${PEERS[@]}"; do
   ROLE="${PEER##*/}"
   if [[ -d "$ROOT/.agent/repo=$REPO/role=$ROLE" ]]; then continue; fi
   ABSENT+=("$PEER")
-  # bhuild is the package this check runs from, so it is installed already
-  if [[ "$REPO" != "bhuild" ]] \
-    && ! isDeclared "rhachet-roles-$REPO" \
-    && [[ ! " ${PACKAGES[*]:-} " =~ " rhachet-roles-$REPO " ]]; then
-    PACKAGES+=("rhachet-roles-$REPO")
-  fi
+  # bhuild is the package this check ships in, so it is installed already (see the .note above)
+  [[ "$REPO" == "bhuild" ]] && continue
+  [[ " ${PACKAGES[*]:-} " =~ " rhachet-roles-$REPO " ]] && continue
+  DECLARED=0
+  isDeclared name="rhachet-roles-$REPO" || DECLARED=$?
+  # only a known absence earns an install line; an unreadable package.json was named above
+  if [[ "$DECLARED" -eq 1 ]]; then PACKAGES+=("rhachet-roles-$REPO"); fi
 done
 
 # silent when every peer is linked: the check adds naught to the boot
@@ -169,8 +216,9 @@ if [[ ${#ABSENT[@]} -eq 0 ]]; then
   exit 0
 fi
 
-# the install verb of the repo's own package manager
+# the install verb of the repo's own package manager. a pnpm workspace root refuses a bare add, so it gets -w
 asInstall() {
+  if [[ -f "$ROOT/pnpm-lock.yaml" && -f "$ROOT/pnpm-workspace.yaml" ]]; then echo "pnpm add -D -w"; return 0; fi
   if [[ -f "$ROOT/pnpm-lock.yaml" ]]; then echo "pnpm add -D"; return 0; fi
   if [[ -f "$ROOT/yarn.lock" ]]; then echo "yarn add -D"; return 0; fi
   echo "npm install -D"

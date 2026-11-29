@@ -4,7 +4,7 @@
 
 ## .when
 
-a harm is asked of many seats and no meter reads it (`rule.always.pave-the-measure-before-the-cure`), and the box that must read it can host a user timer today. a strategy role owns the stream, the bound, and the alarm; the pioneer stands up the fast path so the first row lands before the design is whole.
+a harm is asked of many seats and no meter reads it (`rule.always.pave-the-measure-before-the-cure`), and the grove that must read it can host a user timer today. a strategy role owns the stream, the bound, and the alarm; the pioneer stands up the fast path so the first row lands before the design is whole.
 
 ## .the steps
 
@@ -19,17 +19,17 @@ a harm is asked of many seats and no meter reads it (`rule.always.pave-the-measu
 
 ## .the weakness
 
-- **one box**: the timer lives on the box that ran `set`. the box dies or is rebuilt and the series stops
-- **it sleeps with its host**: a box that suspends fires no timer. set `Persistent=true` to catch one missed fire; a row with a gap is still a gap, so read the lapse by a check on the series, not by trust
+- **one grove**: the timer lives on the grove that ran `set`. the grove dies or is rebuilt and the series stops
+- **it sleeps with its grove**: a grove that suspends fires no timer. set `Persistent=true` to catch one missed fire; a row with a gap is still a gap, so read the lapse by a check on the series, not by trust
 - **a user unit has no peer**: no second seat sees it fail. a check that faults a series that lapses is the net
-- **the bound is local**: a bound set by one box's first read can be wrong for another
+- **the bound is local**: a bound set by one grove's first read can be wrong for another
 
 ## .the promotion path (named before the first run)
 
 | piece | where it goes up |
 |---|---|
 | the timer | a timer declared in infra code (the repo's iac), or the scheduler of the target platform (a cron of the cloud, a job of the cluster). the user timer is deleted when the new one lands, the series name kept so the stream has no seam |
-| what to observe | an observer role: a brief of the aspects of a box, each read, bound, and writer axis, and read only skills. it never assumes a scheduler and never writes |
+| what to observe | an observer role: a brief of the aspects of a grove, each read, bound, and writer axis, and read only skills. it never assumes a scheduler and never writes |
 | the removal | an operator role: the sweep skill that removes the waste. a strategy role reads the sweep by its before and after rows |
 | the stream, bound, alarm, drive-down loop | a strategy role |
 

@@ -1,6 +1,7 @@
 import { Role } from 'rhachet';
 
 import { asPeerCheckHook } from '../.shared/asPeerCheckHook';
+import { asRoleSkillHook } from '../.shared/asRoleSkillHook';
 
 /**
  * .what = the roles the collaborator composes with, as `<repo>/<role>`
@@ -38,11 +39,11 @@ export const ROLE_COLLABORATOR: Role = Role.build({
       onTool: [],
       onStop: [
         // refuse a reply that holds work for a pick from above with no charter limit or human-only gate named
-        {
-          command:
-            './node_modules/.bin/rhachet run --repo bhuild --role collaborator --skill collaborator.decision.hold.check',
-          timeout: 'PT10S',
-        },
+        asRoleSkillHook({
+          role: 'collaborator',
+          skill: 'collaborator.decision.hold.check',
+          args: [],
+        }),
       ],
     },
   },

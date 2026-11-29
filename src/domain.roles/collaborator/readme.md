@@ -59,4 +59,6 @@ runs at boot. the check prints naught when bhrain/achiever is linked (rhachet's 
 
 #### collaborator.decision.hold.check
 
-runs at each stop. it refuses (exit 2) a reply, or a wake reason of the turn, that holds work for a pick from above with no charter limit by line and no human-only gate named, and prints each held item and the fix. the law: `rule.forbid.hold-work-for-a-call-your-charter-holds`. by hand: `printf '%s' '<reply>' | rhx collaborator.decision.hold.check`.
+runs at each stop. it refuses (exit 2) a reply, or a wake reason of the turn, that holds work for a pick from above with no charter limit by line and no human-only gate named, and prints each held item and the fix. the law: `rule.forbid.hold-work-for-a-call-your-charter-holds`.
+
+🟡 `+collaborator` alone binds this Stop hook (timeout 10s; it reads only the stop json and the transcript's last 256 KiB). it is a nudge, not a wall: the stop after a refusal passes (`stop_hook_active`), and on its own fault it warns and passes. by hand: `printf '%s' '<reply>' | rhx collaborator.decision.hold.check`.

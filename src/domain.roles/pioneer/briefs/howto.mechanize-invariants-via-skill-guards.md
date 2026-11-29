@@ -4,7 +4,7 @@
 
 ## .what a skill guard is
 
-- a few lines near the top of the verb that performs the act, after its args parse and before its first gate, read of a box, or write
+- a few lines near the top of the verb that performs the act, after its args parse and before its first gate, read of a grove, or write
 - it reads only what the verb already holds: its args, and at most one cheap record (a ledger row, a file)
 - on a breach: exit 2, a `ConstraintError` header, what was refused and why, and the exact retry as a call a seat can paste
 - on a pass: it says naught, and the verb runs as before
@@ -34,12 +34,12 @@
 
 - many doors can break the invariant (a state any of five verbs can write, or a hand edit): a guard at one door leaves four open. put a check at each door, or a read of the state itself (`howto.pioneer-a-guarantee`, its check move; `howto.mechanize-alarms-via-daemons-or-crons` for a state that goes bad while no verb runs)
 - the breach needs judgment, not a read: a guard that guesses refuses good acts. leave it to the brain, with a pointer
-- the guard would need a slow read (a fleet sweep, an ssh per box): price it first, or read the state elsewhere
+- the guard would need a slow read (a fleet sweep, an ssh per grove): price it first, or read the state elsewhere
 
 ## .how to write one
 
 1. **find the door.** the verb that performs the act, and every caller that reaches it. a guard in a wrapper beside the door is a guard with a door beside it
-2. **put it first.** after the args parse, before any gate, read of a box, or write. a refusal leaves naught behind
+2. **put it first.** after the args parse, before any gate, read of a grove, or write. a refusal leaves naught behind
 3. **read the fewest facts.** the args, then at most one record. read the raw record, not a value a helper fills with a default
 4. **refuse loud, name the fix.** exit 2, a `ConstraintError`, the breach, the retry call with the args the seat gave
 5. **admit every live shape.** read the records that stand today before the guard lands; a guard that refuses a live, sound shape breaks the fleet
