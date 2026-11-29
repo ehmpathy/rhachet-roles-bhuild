@@ -2,6 +2,7 @@ import { given, then, useBeforeAll, when } from 'test-fns';
 
 import {
   genConsumerRepo,
+  getRepoClaudeHooks,
   getRepoClaudeSettings,
   REPO_CLAUDE_SETTINGS_PATH,
   runRolesInit,
@@ -9,15 +10,22 @@ import {
 } from '../.test/infra';
 
 /**
- * .what = the hooks under one claude event, flattened across matchers
- * .why  = each assertion asks about hooks, not the matcher shape that groups them
+ * .what = the hooks under one claude event: the role hooks of the dispatch manifest, plus any
+ *         hook the repo settings still name directly
+ * .why  = rhachet binds role hooks into the manifest; a stale hook a prior version wrote sits in
+ *         the settings, so a check that it was cleaned must read there too
  */
 const getHooksOfEvent = (input: {
   repoDir: string;
   event: string;
-}): { command: string; author?: string }[] =>
-  (getRepoClaudeSettings({ repoDir: input.repoDir }).hooks?.[input.event] ?? [])
-    .flatMap((matcher) => matcher.hooks ?? []);
+}): { command: string; author?: string }[] => [
+  ...getRepoClaudeHooks({ repoDir: input.repoDir }).filter(
+    (hook) => hook.event === input.event,
+  ),
+  ...(
+    getRepoClaudeSettings({ repoDir: input.repoDir }).hooks?.[input.event] ?? []
+  ).flatMap((matcher) => matcher.hooks ?? []),
+];
 
 describe('behaver role.init acceptance (as consumer)', () => {
   given('[case1] fresh consumer repo without behaver initialization', () => {
@@ -42,8 +50,8 @@ describe('behaver role.init acceptance (as consumer)', () => {
       });
 
       then('binds hooks to the repo-level settings', () => {
-        // rhachet binds role hooks into .claude/settings.of.repo.json — never the
-        // .claude/settings.json beside it, which links to the host's own settings
+        // rhachet binds role hooks into .claude/hooks.dispatch.manifest, which the repo-level
+        // settings dispatch — never the .claude/settings.json beside it, the host's own
         const hooks = getHooksOfEvent({
           repoDir: scene.repoDir,
           event: 'SessionStart',
