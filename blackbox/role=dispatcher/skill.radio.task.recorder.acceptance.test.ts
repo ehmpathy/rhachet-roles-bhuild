@@ -1401,4 +1401,140 @@ describe('radio.task.push — the radio.recorder', () => {
       });
     });
   });
+
+  given('[case8] a push sits queued past the 30 min bound, then its human ask is recorded (J1, case=5, case=6, case=8, case=10)', () => {
+    const target = `recorder-acpt/repo-${Date.now()}`;
+    const routeRel = '.behavior/v2026_11_29.demo';
+    const scene = useBeforeAll(async () => {
+      const consumer = genConsumerRepoWithDispatcher({
+        prefix: 'radio-recorder-bound-acpt-',
+        branchName: 'feat/bound',
+      });
+      const homeDir = path.join(consumer.repoDir, '.home');
+      fs.mkdirSync(homeDir);
+      const bindDir = path.join(consumer.repoDir, routeRel, '.bind');
+      fs.mkdirSync(bindDir, { recursive: true });
+      fs.writeFileSync(path.join(bindDir, 'feat.bound.flag'), '');
+      return { consumer, homeDir, radioDir: path.join(consumer.repoDir, routeRel, '.radio') };
+    });
+
+    // run the bound onStop hook as claude runs it; exit 2 is a block, so read every stream
+    const runStopHook = () => {
+      const run = spawnSync(getOnStopHookCommandFromSettings({ repoDir: scene.consumer.repoDir }), {
+        cwd: scene.consumer.repoDir,
+        env: { ...process.env, HOME: scene.homeDir },
+        shell: true,
+        encoding: 'utf-8',
+      });
+      return { exitCode: run.status, stdout: (run.stdout ?? '').trim(), stderr: run.stderr ?? '' };
+    };
+
+    // the one record the push wrote, by its key
+    const getOneKey = (): string => {
+      const names = fs.readdirSync(scene.radioDir).filter((name) => /^record\..+\.json$/.test(name));
+      if (names.length !== 1)
+        throw new MalfunctionError('expected exactly one record', { names });
+      return names[0]!.replace(/^record\./, '').replace(/\.json$/, '');
+    };
+
+    when('[t0] the clone, as seat1, pushes a task while the radio is shut', () => {
+      const result = useThen('the push runs', () =>
+        runDispatcherSkill({
+          ...scene,
+          repoDir: scene.consumer.repoDir,
+          skill: 'radio.task.push',
+          args: `--via os.fileops --into ${target} --title "book-a-lesson reminder" --description "remind the surfer a day before"`,
+          env: { ROUTEWORK_SEAT: 'seat1' },
+        }),
+      );
+
+      then('the push is held: exit 2', () => {
+        expect(result.exitCode).toEqual(2);
+      });
+
+      then('the record is QUEUED, owned by seat1, and its age file has a heldAt', () => {
+        const key = getOneKey();
+        const record = JSON.parse(fs.readFileSync(path.join(scene.radioDir, `record.${key}.json`), 'utf-8'));
+        expect(record).toMatchObject({ recordStatus: 'QUEUED', ownerSeat: 'seat1' });
+        const age = JSON.parse(fs.readFileSync(path.join(scene.radioDir, '.held', `${key}.json`), 'utf-8'));
+        expect(typeof age.heldAt).toEqual('string');
+      });
+    });
+
+    when('[t1] the clone stops at once, the record under the bound', () => {
+      const result = useThen('the stop hook runs', () => runStopHook());
+
+      then('it never blocks: exit 0, the stock line on stdout, naught on stderr', () => {
+        expect(result.exitCode).toEqual(0);
+        expect(result.stderr).toEqual('');
+        expect(JSON.parse(result.stdout).systemMessage).toContain('🦫 1 task held for the radio');
+      });
+    });
+
+    when('[t2] 40 min pass, and the clone stops', () => {
+      const result = useThen('the stop hook runs on the aged record', () => {
+        const key = getOneKey();
+        const heldAt = new Date(Date.now() - 40 * 60 * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+        fs.writeFileSync(
+          path.join(scene.radioDir, '.held', `${key}.json`),
+          JSON.stringify({ heldAt }, null, 2) + '\n',
+        );
+        return { key, ...runStopHook() };
+      });
+
+      then('it blocks the stop: exit 2', () => {
+        expect(result.exitCode).toEqual(2);
+      });
+
+      then('the block names the record, its age, its owner, and every next act', () => {
+        expect(result.stderr).toContain('✋ ConstraintError: 1 held radio record is past the 30 min bound');
+        expect(result.stderr).toContain(`${result.key} → ${target} · held 40m (by heldAt) · owner seat1`);
+        expect(result.stderr).toContain(
+          `rhx radio.task.queue set --uuid ${result.key} --awaiting-human <who> --ask <ref>`,
+        );
+      });
+
+      then('the block reads as the seat sees it', () => {
+        expect(asStableOutput({ output: result.stderr })).toMatchSnapshot();
+      });
+    });
+
+    when('[t3] the seat asks a human, and records the ask via rhx', () => {
+      const result = useThen('the set runs', () =>
+        runDispatcherSkill({
+          ...scene,
+          repoDir: scene.consumer.repoDir,
+          skill: 'radio.task.queue',
+          args: `set --uuid ${getOneKey()} --awaiting-human commander --ask bulletin:grant-issues-write`,
+        }),
+      );
+
+      then('it exits 0, names the change, and says naught was sent', () => {
+        expect(result.exitCode).toEqual(0);
+        expect(result.stdout).toContain('awaiting: none → commander');
+        expect(result.stdout).toContain('ask: none → bulletin:grant-issues-write');
+        expect(result.stdout).toContain('naught sent');
+      });
+
+      then('the output reads as the seat sees it', () => {
+        expect(asStableOutput({ output: result.stdout })).toMatchSnapshot();
+      });
+    });
+
+    when('[t4] the clone stops again, the ask on file', () => {
+      const result = useThen('the stop hook runs', () => runStopHook());
+
+      then('it lets the stop pass: exit 0, naught on stderr', () => {
+        expect(result.exitCode).toEqual(0);
+        expect(result.stderr).toEqual('');
+      });
+
+      then('the stop line names the wait, its age, owner, and ask', () => {
+        expect(JSON.parse(result.stdout).systemMessage).toContain(
+          'held 40m · owner seat1 · awaits commander · ask bulletin:grant-issues-write',
+        );
+        expect(asStableOutput({ output: result.stdout })).toMatchSnapshot();
+      });
+    });
+  });
 });

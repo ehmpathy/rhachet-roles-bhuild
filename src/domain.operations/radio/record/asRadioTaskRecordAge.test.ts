@@ -1,5 +1,5 @@
 import { asIsoTimeStamp } from 'iso-time';
-import { given, then } from 'test-fns';
+import { given, then, when } from 'test-fns';
 
 import { asRadioTaskRecordAge } from './asRadioTaskRecordAge';
 
@@ -53,14 +53,16 @@ const TEST_CASES: {
 describe('asRadioTaskRecordAge', () => {
   TEST_CASES.forEach((thisCase) =>
     given(thisCase.description, () => {
-      then('the since, the age, and its source match', () => {
-        expect(
-          asRadioTaskRecordAge({
-            heldAt: thisCase.heldAt,
-            writtenAt: WRITTEN_AT,
-            now: NOW,
-          }),
-        ).toEqual(thisCase.expected);
+      when('[t0] the age is read', () => {
+        then('the since, the age, and its source match', () => {
+          expect(
+            asRadioTaskRecordAge({
+              heldAt: thisCase.heldAt,
+              writtenAt: WRITTEN_AT,
+              now: NOW,
+            }),
+          ).toEqual(thisCase.expected);
+        });
       });
     }),
   );

@@ -38,6 +38,25 @@ exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this w
    └─ a record that waits on a human, with its ask recorded, never blocks the stop"
 `;
 
+exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this worktree can move the record given: [case16] a record file that is not valid json, beside no other when: [t0] the hook runs at Stop then: it reads as the stock read does: the same exit and stdout, the fault named on stderr 1`] = `
+"💥 MalfunctionError: radio task record could not be read
+   ├─ where: <proj>/.behavior/.radio/record.b1b2c3d4e5f6000d.json
+   ├─ why:   Expected property name or '}' in JSON at position 1 (line 1 column 2)
+   └─ fix:   repair the record file: valid json, in the shape named above. do not remove it: that drops its task unsent"
+`;
+
+exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this worktree can move the record given: [case17] a record past the bound, and a cache dir the hook cannot write when: [t0] the hook runs at Stop then: the block and the fault read as the seat sees them 1`] = `
+"✋ ConstraintError: 1 held radio record is past the 30 min bound; a seat in this worktree can run its next act, so the stop waits until it moves
+   ├─ b1b2c3d4e5f6000e → sandpine/svc-lessons · held 45m (by heldAt) · owner seat1 · no fault on record
+   │  ├─ its gate is shut; lift it (a human's act): rhx radio.uses allow
+   │  ├─ then deliver it: rhx radio.task.queue drain
+   │  ├─ or drop it: rhx radio.task.queue del --uuid b1b2c3d4e5f6000e --why "<why>"
+   │  └─ if its next act is a human's, ask them, then record the ask:
+   │     rhx radio.task.queue set --uuid b1b2c3d4e5f6000e --awaiting-human <who> --ask <ref>
+   └─ a record that waits on a human, with its ask recorded, never blocks the stop
+💥 MalfunctionError: the stop reminder kept no verdict (ENOTDIR); the next stop reads cold"
+`;
+
 exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this worktree can move the record given: [case18] a record past the bound behind a shut gate (no radio.uses set, so the gate is shut) when: [t0] the hook runs at Stop then: the block renders as the seat reads it 1`] = `
 "✋ ConstraintError: 1 held radio record is past the 30 min bound; a seat in this worktree can run its next act, so the stop waits until it moves
    ├─ b1b2c3d4e5f60012 → sandpine/svc-lessons · held 31m (by heldAt) · owner seat1 · no fault on record

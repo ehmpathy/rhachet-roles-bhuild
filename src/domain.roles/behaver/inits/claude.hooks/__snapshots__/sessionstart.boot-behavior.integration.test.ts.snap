@@ -1,5 +1,21 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`sessionstart.boot-behavior.sh given: [case1] an unbound repo (no .behavior dir) when: [t0] the hook runs then: the silent output matches the snapshot 1`] = `
+{
+  "exitCode": 0,
+  "stderr": "",
+  "stdout": "",
+}
+`;
+
+exports[`sessionstart.boot-behavior.sh given: [case2] .behavior has only a flag of another branch when: [t0] the hook runs then: the output matches the snapshot 1`] = `
+{
+  "exitCode": 0,
+  "stderr": "",
+  "stdout": "",
+}
+`;
+
 exports[`sessionstart.boot-behavior.sh given: [case3] a bound branch when: [t0] the hook runs then: the context matches the snapshot 1`] = `
 "==================================================
 BOUND BEHAVIOR: v1.mine
@@ -12,4 +28,43 @@ wish = v1.mine
 
 ==================================================
 "
+`;
+
+exports[`sessionstart.boot-behavior.sh given: [case4] two binds clash on this branch when: [t0] the hook runs then: the clash warn matches the snapshot 1`] = `
+{
+  "exitCode": 0,
+  "stderr": "⚠️  warning: branch 'main' has conflicting binds:
+  - v1.a
+  - v1.b
+no behavior context will load until the conflict is fixed:
+use 'bind.behavior.sh --del' to unbind and 'bind.behavior.sh --set' to rebind
+",
+  "stdout": "",
+}
+`;
+
+exports[`sessionstart.boot-behavior.sh given: [case5] a dir that is no git repo, with no .behavior when: [t0] the hook runs then: the silent output matches the snapshot 1`] = `
+{
+  "exitCode": 0,
+  "stderr": "",
+  "stdout": "",
+}
+`;
+
+exports[`sessionstart.boot-behavior.sh given: [case7] a bound branch whose route dir name starts with a dot when: [t0] the hook runs then: the context matches the snapshot 1`] = `
+{
+  "exitCode": 0,
+  "stderr": "",
+  "stdout": "==================================================
+BOUND BEHAVIOR: .v1.dotroute
+==================================================
+
+<behavior scope="wish" path=".behavior/.v1.dotroute/0.wish.md">
+wish = .v1.dotroute
+
+</behavior>
+
+==================================================
+",
+}
 `;

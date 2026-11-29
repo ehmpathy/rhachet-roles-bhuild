@@ -7,10 +7,10 @@ import { RadioTaskRecord } from '@src/domain.objects/RadioTaskRecord';
 import { RadioTaskRecordStatus } from '@src/domain.objects/RadioTaskRecordStatus';
 import { RadioTaskRepo } from '@src/domain.objects/RadioTaskRepo';
 
+import { asRadioHeldOutput } from './asRadioHeldOutput';
 import { asRadioHeldReminderVerdict } from './asRadioHeldReminderVerdict';
 
 const NOW = asIsoTimeStamp('2033-05-18T03:33:20Z');
-const STOCK = '📻 2 radio tasks queued · run: rhx radio.task.queue get';
 
 const genAged = (input: {
   key: string;
@@ -50,6 +50,23 @@ const genAged = (input: {
   };
 };
 
+type Aged = ReturnType<typeof genAged>;
+
+// the stock line the real `get --when hook.onStop` prints for these records, so each snapshot
+// shows the systemMessage a seat reads, never a line no surface emits
+const asStock = (input: { aged: Aged[] }): string | null =>
+  asRadioHeldOutput({
+    held: input.aged.map(({ record, lift }) => ({ record, lift })),
+    mode: 'hook.onStop',
+  });
+
+// judge the records against the stock line built from them
+const judge = (input: { aged: Aged[] }) =>
+  asRadioHeldReminderVerdict({
+    stockLine: asStock({ aged: input.aged }),
+    aged: input.aged,
+  });
+
 describe('asRadioHeldReminderVerdict', () => {
   given('[case1] no queued record', () => {
     when('[t0] judged', () => {
@@ -69,10 +86,10 @@ describe('asRadioHeldReminderVerdict', () => {
   given('[case2] one record under the bound', () => {
     const aged = [genAged({ key: 'k1', ageMin: 5, ownerSeat: 'seat1' })];
     when('[t0] judged', () => {
-      const verdict = asRadioHeldReminderVerdict({ stockLine: STOCK, aged });
+      const verdict = judge({ aged });
       then('stdout is the stock line alone, as a systemMessage', () => {
         expect(verdict.stdout).toEqual(
-          JSON.stringify({ systemMessage: STOCK }),
+          JSON.stringify({ systemMessage: asStock({ aged }) }),
         );
       });
       then('no block', () => {
@@ -93,10 +110,7 @@ describe('asRadioHeldReminderVerdict', () => {
   given('[case3] the bound itself, exactly 30 min', () => {
     when('[t0] judged', () => {
       then('it does not block: the bound is past 30 min, not at it', () => {
-        const verdict = asRadioHeldReminderVerdict({
-          stockLine: STOCK,
-          aged: [genAged({ key: 'k1', ageMin: 30 })],
-        });
+        const verdict = judge({ aged: [genAged({ key: 'k1', ageMin: 30 })] });
         expect(verdict.exitCode).toEqual(0);
       });
     });
@@ -104,10 +118,8 @@ describe('asRadioHeldReminderVerdict', () => {
 
   given('[case4] one record past the bound that this worktree can move', () => {
     when('[t0] judged', () => {
-      const verdict = asRadioHeldReminderVerdict({
-        stockLine: STOCK,
-        aged: [genAged({ key: 'k1', ageMin: 31, ownerSeat: 'seat1' })],
-      });
+      const aged = [genAged({ key: 'k1', ageMin: 31, ownerSeat: 'seat1' })];
+      const verdict = judge({ aged });
       then('it exits 2 with the next acts on stderr', () => {
         expect(verdict.exitCode).toEqual(2);
         expect(verdict.stderr).toContain(
@@ -121,7 +133,7 @@ describe('asRadioHeldReminderVerdict', () => {
       });
       then('the stock line still prints', () => {
         expect(verdict.stdout).toEqual(
-          JSON.stringify({ systemMessage: STOCK }),
+          JSON.stringify({ systemMessage: asStock({ aged }) }),
         );
       });
       then('it goes stale when the shown age reads one minute more', () => {
@@ -137,19 +149,17 @@ describe('asRadioHeldReminderVerdict', () => {
     '[case5] a record past the bound that awaits a human, with its ask on file',
     () => {
       when('[t0] judged', () => {
-        const verdict = asRadioHeldReminderVerdict({
-          stockLine: STOCK,
-          aged: [
-            genAged({
-              key: 'k1',
-              ageMin: 31,
-              ownerSeat: 'seat1',
-              awaitingHuman: 'commander',
-              askRef: 'bulletin:grant-issues-write',
-              reason: 'upstream:access',
-            }),
-          ],
-        });
+        const aged = [
+          genAged({
+            key: 'k1',
+            ageMin: 31,
+            ownerSeat: 'seat1',
+            awaitingHuman: 'commander',
+            askRef: 'bulletin:grant-issues-write',
+            reason: 'upstream:access',
+          }),
+        ];
+        const verdict = judge({ aged });
         then('it never blocks the stop', () => {
           expect(verdict.exitCode).toEqual(0);
           expect(verdict.stderr).toBeNull();
@@ -159,7 +169,7 @@ describe('asRadioHeldReminderVerdict', () => {
           () => {
             expect(verdict.stdout).toEqual(
               JSON.stringify({
-                systemMessage: `${STOCK} · awaits a human: k1 held 31m · owner seat1 · awaits commander · ask bulletin:grant-issues-write`,
+                systemMessage: `${asStock({ aged })} · awaits a human: k1 held 31m · owner seat1 · awaits commander · ask bulletin:grant-issues-write`,
               }),
             );
             expect(verdict.stdout).toMatchSnapshot();
@@ -178,8 +188,7 @@ describe('asRadioHeldReminderVerdict', () => {
   given('[case6] a half ask: a human named, no ask on file', () => {
     when('[t0] judged past the bound', () => {
       then('it blocks: only a whole ask lets a stale record pass', () => {
-        const verdict = asRadioHeldReminderVerdict({
-          stockLine: STOCK,
+        const verdict = judge({
           aged: [
             genAged({ key: 'k1', ageMin: 31, awaitingHuman: 'commander' }),
           ],
@@ -196,8 +205,7 @@ describe('asRadioHeldReminderVerdict', () => {
         then(
           'the block names the age source and that no owner is on record',
           () => {
-            const verdict = asRadioHeldReminderVerdict({
-              stockLine: STOCK,
+            const verdict = judge({
               aged: [genAged({ key: 'k1', ageMin: 31, ageBy: 'file mtime' })],
             });
             expect(verdict.stderr).toContain(
@@ -216,7 +224,7 @@ describe('asRadioHeldReminderVerdict', () => {
         genAged({ key: 'k2', ageMin: 120 }),
         genAged({ key: 'k3', ageMin: 10 }),
       ];
-      const verdict = asRadioHeldReminderVerdict({ stockLine: STOCK, aged });
+      const verdict = judge({ aged });
       then('the header counts both, and each gets its own branch', () => {
         expect(verdict.stderr).toContain(
           '✋ ConstraintError: 2 held radio records',
@@ -241,18 +249,16 @@ describe('asRadioHeldReminderVerdict', () => {
     '[case9] a record under the bound that awaits a human, with its ask on file',
     () => {
       when('[t0] judged', () => {
-        const verdict = asRadioHeldReminderVerdict({
-          stockLine: STOCK,
-          aged: [
-            genAged({
-              key: 'k1',
-              ageMin: 5,
-              ownerSeat: 'seat1',
-              awaitingHuman: 'commander',
-              askRef: 'bulletin:grant-issues-write',
-            }),
-          ],
-        });
+        const aged = [
+          genAged({
+            key: 'k1',
+            ageMin: 5,
+            ownerSeat: 'seat1',
+            awaitingHuman: 'commander',
+            askRef: 'bulletin:grant-issues-write',
+          }),
+        ];
+        const verdict = judge({ aged });
         then('it never blocks the stop', () => {
           expect(verdict.exitCode).toEqual(0);
           expect(verdict.stderr).toBeNull();
@@ -262,7 +268,7 @@ describe('asRadioHeldReminderVerdict', () => {
           () => {
             expect(verdict.stdout).toEqual(
               JSON.stringify({
-                systemMessage: `${STOCK} · awaits a human: k1 held 5m · owner seat1 · awaits commander · ask bulletin:grant-issues-write`,
+                systemMessage: `${asStock({ aged })} · awaits a human: k1 held 5m · owner seat1 · awaits commander · ask bulletin:grant-issues-write`,
               }),
             );
             expect(verdict.stdout).toMatchSnapshot();
@@ -279,8 +285,7 @@ describe('asRadioHeldReminderVerdict', () => {
     '[case10] one record awaits a human, and another this worktree can move is past the bound',
     () => {
       when('[t0] judged', () => {
-        const verdict = asRadioHeldReminderVerdict({
-          stockLine: STOCK,
+        const verdict = judge({
           aged: [
             genAged({
               key: 'k1',
@@ -324,8 +329,7 @@ describe('asRadioHeldReminderVerdict', () => {
 
   given('[case11] a record past the bound at a shut gate', () => {
     when('[t0] judged', () => {
-      const verdict = asRadioHeldReminderVerdict({
-        stockLine: STOCK,
+      const verdict = judge({
         aged: [
           genAged({
             key: 'k1',
@@ -358,8 +362,7 @@ describe('asRadioHeldReminderVerdict', () => {
 
   given('[case12] a record past the bound, set aside on a fault', () => {
     when('[t0] judged', () => {
-      const verdict = asRadioHeldReminderVerdict({
-        stockLine: STOCK,
+      const verdict = judge({
         aged: [
           genAged({
             key: 'k1',

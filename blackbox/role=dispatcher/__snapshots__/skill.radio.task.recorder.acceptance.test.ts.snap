@@ -442,3 +442,30 @@ exports[`radio.task.push — the radio.recorder given: [case7] a drain crosses a
    ├─ kept at = .behavior/.radio/record.<uuid>.json
    └─ naught sent; its place in line is kept, and the next push, or \`rhx radio.task.queue drain\`, sends it"
 `;
+
+exports[`radio.task.push — the radio.recorder given: [case8] a push sits queued past the 30 min bound, then its human ask is recorded (J1, case=5, case=6, case=8, case=10) when: [t2] 40 min pass, and the clone stops then: the block reads as the seat sees it 1`] = `
+"✋ ConstraintError: 1 held radio record is past the 30 min bound; a seat in this worktree can run its next act, so the stop waits until it moves
+   ├─ <uuid> → recorder-acpt/repo-<run> · held 40m (by heldAt) · owner seat1 · radio.uses:blocked — default
+   │  ├─ its gate is shut; lift it (a human's act): rhx radio.uses allow
+   │  ├─ then deliver it: rhx radio.task.queue drain
+   │  ├─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
+   │  └─ if its next act is a human's, ask them, then record the ask:
+   │     rhx radio.task.queue set --uuid <uuid> --awaiting-human <who> --ask <ref>
+   └─ a record that waits on a human, with its ask recorded, never blocks the stop
+"
+`;
+
+exports[`radio.task.push — the radio.recorder given: [case8] a push sits queued past the 30 min bound, then its human ask is recorded (J1, case=5, case=6, case=8, case=10) when: [t3] the seat asks a human, and records the ask via rhx then: the output reads as the seat sees it 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
+
+🦫 amended the held record
+   ├─ uuid    = <uuid>
+   ├─ task    = book-a-lesson reminder → recorder-acpt/repo-<run>
+   ├─ changed
+   │  ├─ awaiting: none → commander
+   │  └─ ask: none → bulletin:grant-issues-write
+   ├─ kept at = .behavior/v2026_11_29.demo/.radio/record.<uuid>.json
+   └─ naught sent; it waits on commander (ask bulletin:grant-issues-write), so the stop lets it pass; once they act, \`rhx radio.task.queue drain\` sends it"
+`;
+
+exports[`radio.task.push — the radio.recorder given: [case8] a push sits queued past the 30 min bound, then its human ask is recorded (J1, case=5, case=6, case=8, case=10) when: [t4] the clone stops again, the ask on file then: the stop line names the wait, its age, owner, and ask 1`] = `"{"systemMessage":"🦫 1 task held for the radio · 1 at a gate · lift: rhx radio.uses allow · next push delivers it · awaits a human: <uuid> held 40m · owner seat1 · awaits commander · ask bulletin:grant-issues-write"}"`;

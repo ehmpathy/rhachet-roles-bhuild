@@ -795,6 +795,16 @@ describe('stop.radio-held-reminder: the 30 min bound blocks the stop where this 
             expect(hook.stdout).toEqual(stock.stdout);
             expect(hook.status).not.toEqual(2); // a fault never blocks the stop
             expect(hook.stderr).toContain('record.b1b2c3d4e5f6000d.json');
+            // the fault, as the seat reads it; the stack frames (kept for the on-call engineer)
+            // name this box's install path, so they are dropped from the snap
+            const lines = hook.stderr
+              .split(scene.proj)
+              .join('<proj>')
+              .split('\n');
+            expect(lines.some((line) => /^\s+at /.test(line))).toEqual(true);
+            expect(
+              lines.filter((line) => !/^\s+at /.test(line)).join('\n'),
+            ).toMatchSnapshot();
           },
         );
       });
@@ -820,7 +830,11 @@ describe('stop.radio-held-reminder: the 30 min bound blocks the stop where this 
           fs.writeFileSync(cdir, 'not a dir\n');
           try {
             const hook = scene.runHook();
-            return { hook, cdirIsFile: fs.statSync(cdir).isFile() };
+            return {
+              hook,
+              cdirIsFile: fs.statSync(cdir).isFile(),
+              proj: scene.proj,
+            };
           } finally {
             fs.rmSync(cdir, { force: true });
           }
@@ -843,6 +857,11 @@ describe('stop.radio-held-reminder: the 30 min bound blocks the stop where this 
         });
         then('it keeps no verdict: the cache path is left as it was', () => {
           expect(result.cdirIsFile).toEqual(true);
+        });
+        then('the block and the fault read as the seat sees them', () => {
+          expect(
+            result.hook.stderr.split(result.proj).join('<proj>'),
+          ).toMatchSnapshot();
         });
       });
     },

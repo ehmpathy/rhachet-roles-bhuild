@@ -1,29 +1,43 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`asRadioAskWhole a blank ask: refused as a constraint that names the fix 1`] = `
-"✋ ConstraintError: --ask is empty
-   ├─ why: a blank ref tells the stop reminder naught it can trust
-   └─ fix: pass the ref of the ask sent (a bulletin, an issue url, a message id)
-      rhx radio.task.queue set --uuid 7f3e9a02-4c1e-4b27-9d55-0a1b2c3d4e5f --awaiting-human <who> --ask <ref>"
+exports[`asRadioAskWhole given: [case1] neither half: the ask is left as it was when: [t0] the ask is cast then: it returns the pair as the amend sets it 1`] = `
+{
+  "askRef": null,
+  "awaitingHuman": null,
+}
 `;
 
-exports[`asRadioAskWhole a blank human: refused as a constraint that names the fix 1`] = `
-"✋ ConstraintError: --awaiting-human is empty
-   ├─ why: a blank name tells the stop reminder naught it can trust
-   └─ fix: name the human the record waits on (e.g. commander)
-      rhx radio.task.queue set --uuid 7f3e9a02-4c1e-4b27-9d55-0a1b2c3d4e5f --awaiting-human <who> --ask <ref>"
+exports[`asRadioAskWhole given: [case2] both halves: the ask is cast whole when: [t0] the ask is cast then: it returns the pair as the amend sets it 1`] = `
+{
+  "askRef": "bulletin:grant-issues-write",
+  "awaitingHuman": "commander",
+}
 `;
 
-exports[`asRadioAskWhole a human with no ask: refused as a constraint that names the fix 1`] = `
+exports[`asRadioAskWhole given: [case3] a human with no ask when: [t0] the ask is cast then: it is refused as a constraint that names the fix 1`] = `
 "✋ ConstraintError: --awaiting-human commander needs --ask <ref>
    ├─ why: a human named with no ask tells the stop reminder naught it can trust
    └─ fix: add the ref of the ask sent to commander (a bulletin, an issue url, a message id)
       rhx radio.task.queue set --uuid 7f3e9a02-4c1e-4b27-9d55-0a1b2c3d4e5f --awaiting-human commander --ask <ref>"
 `;
 
-exports[`asRadioAskWhole an ask with no human: refused as a constraint that names the fix 1`] = `
+exports[`asRadioAskWhole given: [case4] an ask with no human when: [t0] the ask is cast then: it is refused as a constraint that names the fix 1`] = `
 "✋ ConstraintError: --ask bulletin:x needs --awaiting-human <who>
    ├─ why: an ask with no human named tells the stop reminder naught it can trust
    └─ fix: name the human the ask was sent to
       rhx radio.task.queue set --uuid 7f3e9a02-4c1e-4b27-9d55-0a1b2c3d4e5f --awaiting-human <who> --ask bulletin:x"
+`;
+
+exports[`asRadioAskWhole given: [case5] a blank human when: [t0] the ask is cast then: it is refused as a constraint that names the fix 1`] = `
+"✋ ConstraintError: --awaiting-human is empty
+   ├─ why: a blank name tells the stop reminder naught it can trust
+   └─ fix: name the human the record waits on (e.g. commander)
+      rhx radio.task.queue set --uuid 7f3e9a02-4c1e-4b27-9d55-0a1b2c3d4e5f --awaiting-human <who> --ask <ref>"
+`;
+
+exports[`asRadioAskWhole given: [case6] a blank ask when: [t0] the ask is cast then: it is refused as a constraint that names the fix 1`] = `
+"✋ ConstraintError: --ask is empty
+   ├─ why: a blank ref tells the stop reminder naught it can trust
+   └─ fix: pass the ref of the ask sent (a bulletin, an issue url, a message id)
+      rhx radio.task.queue set --uuid 7f3e9a02-4c1e-4b27-9d55-0a1b2c3d4e5f --awaiting-human <who> --ask <ref>"
 `;

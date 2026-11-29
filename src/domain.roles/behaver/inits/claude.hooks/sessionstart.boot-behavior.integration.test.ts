@@ -122,6 +122,19 @@ const run = (input: {
   };
 };
 
+// the bytes a seat reads, with each temp dir masked so the snapshot is stable across runs
+const asSnap = (input: {
+  result: { exitCode: number; stdout: string; stderr: string };
+}): { exitCode: number; stdout: string; stderr: string } => {
+  const asMasked = (text: string): string =>
+    text.replace(/\/[^\s'"]*bootbeh-guard[^\s'"/]*/g, '<tempdir>');
+  return {
+    exitCode: input.result.exitCode,
+    stdout: asMasked(input.result.stdout),
+    stderr: asMasked(input.result.stderr),
+  };
+};
+
 const asStarts = (input: { log: string }): string[] =>
   fs.existsSync(input.log)
     ? fs.readFileSync(input.log, 'utf-8').split('\n').filter(Boolean)
@@ -155,6 +168,9 @@ describe('sessionstart.boot-behavior.sh', () => {
       then('it starts no node and no git', () => {
         expect(scene.starts).toEqual([]);
       });
+      then('the silent output matches the snapshot', () => {
+        expect(asSnap({ result: scene.hook })).toMatchSnapshot();
+      });
     });
   });
 
@@ -181,6 +197,9 @@ describe('sessionstart.boot-behavior.sh', () => {
           stdout: scene.nodeRead.stdout,
           stderr: scene.nodeRead.stderr,
         });
+      });
+      then('the output matches the snapshot', () => {
+        expect(asSnap({ result: scene.hook })).toMatchSnapshot();
       });
     });
   });
@@ -239,6 +258,9 @@ describe('sessionstart.boot-behavior.sh', () => {
           });
         },
       );
+      then('the context matches the snapshot', () => {
+        expect(asSnap({ result: scene.hook })).toMatchSnapshot();
+      });
     });
   });
 
@@ -266,6 +288,9 @@ describe('sessionstart.boot-behavior.sh', () => {
           stderr: scene.nodeRead.stderr,
         });
       });
+      then('the clash warn matches the snapshot', () => {
+        expect(asSnap({ result: scene.hook })).toMatchSnapshot();
+      });
     });
   });
 
@@ -282,6 +307,9 @@ describe('sessionstart.boot-behavior.sh', () => {
           stdout: '',
           stderr: '',
         });
+      });
+      then('the silent output matches the snapshot', () => {
+        expect(asSnap({ result: scene.hook })).toMatchSnapshot();
       });
     });
   });

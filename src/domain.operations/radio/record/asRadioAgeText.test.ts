@@ -1,4 +1,4 @@
-import { given, then } from 'test-fns';
+import { given, then, when } from 'test-fns';
 
 import { asRadioAgeText } from './asRadioAgeText';
 
@@ -28,10 +28,12 @@ const TEST_CASES: { description: string; sec: number; text: string }[] = [
 describe('asRadioAgeText', () => {
   TEST_CASES.forEach((thisCase) =>
     given(thisCase.description, () => {
-      then(`reads ${thisCase.text}`, () => {
-        expect(asRadioAgeText({ age: { seconds: thisCase.sec } })).toEqual(
-          thisCase.text,
-        );
+      when('[t0] the age is read as text', () => {
+        then(`reads ${thisCase.text}`, () => {
+          expect(asRadioAgeText({ age: { seconds: thisCase.sec } })).toEqual(
+            thisCase.text,
+          );
+        });
       });
     }),
   );

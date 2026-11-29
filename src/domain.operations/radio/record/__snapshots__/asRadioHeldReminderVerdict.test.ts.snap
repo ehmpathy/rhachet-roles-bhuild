@@ -10,7 +10,7 @@ exports[`asRadioHeldReminderVerdict given: [case4] one record past the bound tha
    └─ a record that waits on a human, with its ask recorded, never blocks the stop"
 `;
 
-exports[`asRadioHeldReminderVerdict given: [case5] a record past the bound that awaits a human, with its ask on file when: [t0] judged then: stdout names its age, owner, and ask beside the stock line 1`] = `"{"systemMessage":"📻 2 radio tasks queued · run: rhx radio.task.queue get · awaits a human: k1 held 31m · owner seat1 · awaits commander · ask bulletin:grant-issues-write"}"`;
+exports[`asRadioHeldReminderVerdict given: [case5] a record past the bound that awaits a human, with its ask on file when: [t0] judged then: stdout names its age, owner, and ask beside the stock line 1`] = `"{"systemMessage":"🦫 1 task held for the radio · 1 set aside (upstream:access) · see each fix: rhx radio.task.queue get · awaits a human: k1 held 31m · owner seat1 · awaits commander · ask bulletin:grant-issues-write"}"`;
 
 exports[`asRadioHeldReminderVerdict given: [case8] two records past the bound and one under it when: [t0] judged then: the plural block renders as the seat reads it 1`] = `
 "✋ ConstraintError: 2 held radio records are past the 30 min bound; a seat in this worktree can run their next act, so the stop waits until each moves
@@ -27,7 +27,7 @@ exports[`asRadioHeldReminderVerdict given: [case8] two records past the bound an
    └─ a record that waits on a human, with its ask recorded, never blocks the stop"
 `;
 
-exports[`asRadioHeldReminderVerdict given: [case9] a record under the bound that awaits a human, with its ask on file when: [t0] judged then: stdout is the stock line plus the await note, as under the bound as past it 1`] = `"{"systemMessage":"📻 2 radio tasks queued · run: rhx radio.task.queue get · awaits a human: k1 held 5m · owner seat1 · awaits commander · ask bulletin:grant-issues-write"}"`;
+exports[`asRadioHeldReminderVerdict given: [case9] a record under the bound that awaits a human, with its ask on file when: [t0] judged then: stdout is the stock line plus the await note, as under the bound as past it 1`] = `"{"systemMessage":"🦫 1 task held, the radio is open · next push delivers it · awaits a human: k1 held 5m · owner seat1 · awaits commander · ask bulletin:grant-issues-write"}"`;
 
 exports[`asRadioHeldReminderVerdict given: [case10] one record awaits a human, and another this worktree can move is past the bound when: [t0] judged then: both outputs render as the seat reads them 1`] = `
 {
@@ -39,7 +39,7 @@ exports[`asRadioHeldReminderVerdict given: [case10] one record awaits a human, a
    │  └─ if its next act is a human's, ask them, then record the ask:
    │     rhx radio.task.queue set --uuid k2 --awaiting-human <who> --ask <ref>
    └─ a record that waits on a human, with its ask recorded, never blocks the stop",
-  "stdout": "{"systemMessage":"📻 2 radio tasks queued · run: rhx radio.task.queue get · awaits a human: k1 held 50m · owner seat1 · awaits commander · ask bulletin:grant-issues-write"}",
+  "stdout": "{"systemMessage":"🦫 2 tasks held, the radio is open · next push delivers them · awaits a human: k1 held 50m · owner seat1 · awaits commander · ask bulletin:grant-issues-write"}",
 }
 `;
 

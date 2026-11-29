@@ -136,10 +136,11 @@ describe('radio.uses acceptance', () => {
           const entries = fs.readdirSync(
             path.join(scene.consumer.repoDir, '.behavior', '.radio'),
           );
-          expect(
-            entries.filter((name) => /^record\..+\.json$/.test(name)),
-          ).toHaveLength(1);
-          expect(entries).toContain('.held');
+          const records = entries.filter((name) =>
+            /^record\..+\.json$/.test(name),
+          );
+          expect(records).toHaveLength(1);
+          expect([...entries].sort()).toEqual(['.held', records[0]].sort());
         });
       });
     });
