@@ -10,4 +10,8 @@ export {
   getRepoClaudeSettings,
   REPO_CLAUDE_SETTINGS_PATH,
 } from './getRepoClaudeSettings';
+export {
+  getRepoClaudeHooks,
+  REPO_CLAUDE_HOOKS_MANIFEST_PATH,
+} from './getRepoClaudeHooks';
 export { setFileInRepo } from './setFileInRepo';

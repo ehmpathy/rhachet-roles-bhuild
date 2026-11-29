@@ -2,22 +2,17 @@ import { given, then, useBeforeAll, when } from 'test-fns';
 
 import {
   genConsumerRepo,
-  getRepoClaudeSettings,
+  getRepoClaudeHooks,
   REPO_CLAUDE_SETTINGS_PATH,
   runRolesInit,
   setFileInRepo,
 } from '../.test/infra';
 
 /**
- * .what = the hooks under one claude event, flattened across matchers
- * .why  = each assertion asks about hooks, not the matcher shape that groups them
+ * .what = the role hooks under one claude event, from the manifest and the settings
+ * .why  = each assertion asks about the hooks a role bound, not where rhachet keeps them
  */
-const getHooksOfEvent = (input: {
-  repoDir: string;
-  event: string;
-}): { command: string; author?: string }[] =>
-  (getRepoClaudeSettings({ repoDir: input.repoDir }).hooks?.[input.event] ?? [])
-    .flatMap((matcher) => matcher.hooks ?? []);
+const getHooksOfEvent = getRepoClaudeHooks;
 
 describe('behaver role.init acceptance (as consumer)', () => {
   given('[case1] fresh consumer repo without behaver initialization', () => {
@@ -42,8 +37,8 @@ describe('behaver role.init acceptance (as consumer)', () => {
       });
 
       then('binds hooks to the repo-level settings', () => {
-        // rhachet binds role hooks into .claude/settings.of.repo.json — never the
-        // .claude/settings.json beside it, which links to the host's own settings
+        // rhachet binds role hooks into the repo's dispatch manifest and repo-level
+        // settings — never the .claude/settings.json that links to the host's own
         const hooks = getHooksOfEvent({
           repoDir: scene.repoDir,
           event: 'SessionStart',
@@ -55,15 +50,16 @@ describe('behaver role.init acceptance (as consumer)', () => {
         ).toBe(true);
       });
 
-      then('hook command uses rhachet run --init pattern', () => {
+      then('hook command calls the hook by path, with no rhachet boot', () => {
         const bootHook = getHooksOfEvent({
           repoDir: scene.repoDir,
           event: 'SessionStart',
         }).find((hook) => hook.command.includes('boot-behavior'));
 
-        expect(bootHook?.command).toContain('rhachet');
-        expect(bootHook?.command).toContain('run');
-        expect(bootHook?.command).toContain('--init');
+        // the hook gates the node start itself, so the bind costs no rhachet process
+        expect(bootHook?.command).toEqual(
+          'bash .agent/repo=bhuild/role=behaver/inits/claude.hooks/sessionstart.boot-behavior.sh',
+        );
       });
 
       then('hook has correct author tag', () => {
@@ -164,12 +160,14 @@ describe('behaver role.init acceptance (as consumer)', () => {
 
         // stale hook should be removed
         expect(
-          hooks.find((hook) => hook.command.includes('.agent/repo=bhuild')),
+          hooks.find((hook) => hook.command.includes('old-boot-behavior')),
         ).toBeUndefined();
 
         // new hook should be present
         expect(
-          hooks.find((hook) => hook.command.includes('boot-behavior')),
+          hooks.find((hook) =>
+            hook.command.includes('sessionstart.boot-behavior.sh'),
+          ),
         ).toBeDefined();
       });
     });
