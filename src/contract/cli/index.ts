@@ -73,6 +73,8 @@ const asLazyCli = (load: () => () => void | Promise<void>) => () =>
 // one typed loader per cli module; each requires its module only when called
 const loadBind = (): typeof import('./bind.behavior') =>
   require('./bind.behavior');
+const loadBulletinWake = (): typeof import('./bulletinWake') =>
+  require('./bulletinWake');
 const loadBoot = (): typeof import('./boot.behavior') =>
   require('./boot.behavior');
 const loadDream = (): typeof import('./catch.dream') =>
@@ -113,6 +115,7 @@ const loadReview = (): typeof import('./review.behavior') =>
 export const cli = {
   bindBehavior: asLazyCli(() => loadBind().bindBehavior),
   bootBehavior: asLazyCli(() => loadBoot().bootBehavior),
+  bulletinWake: asLazyCli(() => loadBulletinWake().cliBulletinWake),
   catchDream: asLazyCli(() => loadDream().catchDream),
   decomposeBehavior: asLazyCli(() => loadDecompose().decomposeBehavior),
   feedbackGive: asLazyCli(() => loadFeedbackGive().feedbackGive),

@@ -19,6 +19,7 @@ import { setPhoneDeliveriesOfTree } from '../daemon/setPhoneDeliveriesOfTree';
 import type { PhoneContext } from '../PhoneContext';
 import { getOnePhoneReach } from '../peer/getOnePhoneReach';
 import { isPhoneRefusal } from '../render/isPhoneRefusal';
+import { genPhoneWake } from '../wake/genPhoneWake';
 import { delPhoneText } from './delPhoneText';
 import { getOnePhoneTextByRef } from './getOnePhoneTextByRef';
 import { setPhoneText } from './setPhoneText';
@@ -1690,6 +1691,43 @@ describe('setPhoneText', () => {
         expect(result.claims).toEqual([]);
       });
     });
+
+    when('[t2] the say throws a defect, not a known fault', () => {
+      const result = useThen('the tick halts loud', async () => {
+        const { scene, fake, context, path } = await genTwoTexts({
+          slug: 'phone-text-case9-defect',
+        });
+
+        // a TypeError is a bug in our own code: to settle it would retry the same bug each tick
+        const sdkClone: PhoneContext['sdkClone'] = {
+          getAllClones: fake.sdkClone.getAllClones,
+          say: async () => {
+            throw new TypeError('cannot read verdict of undefined');
+          },
+        };
+        const error = await getError(
+          tick({
+            treeDir: scene.treeCrew,
+            treeSelf: TREE_CREW,
+            context: asContext({ gitRoot: context.gitRoot, sdkClone }),
+          }),
+        );
+        const after = await daoPhoneMailbox.getOne({ path });
+        return { error, after };
+      });
+
+      then('the defect is rethrown as itself', () => {
+        expect(result.error).toBeInstanceOf(TypeError);
+        expect(result.error.message).toEqual(
+          'cannot read verdict of undefined',
+        );
+      });
+
+      then('the text is never settled as if the defect were a fault', () => {
+        expect(result.after.record.status).toEqual('QUEUED');
+        expect(result.after.record.reason).toBeNull();
+      });
+    });
   });
 
   given('[case10] the claim a daemon takes before any write', () => {
@@ -3069,6 +3107,45 @@ describe('setPhoneText', () => {
       then('the daemon says naught of a text already told', () => {
         expect(result.tallyAfter).toEqual({ said: 0, waited: 0, settled: 0 });
         expect(result.said.map((call) => call.clone)).toEqual(['foreman']);
+      });
+    });
+
+    when('[t1] a bulletin wake waits for the clone when it stops', () => {
+      const result = useThen('the stop leaves the wake', async () => {
+        const scene = await genScene({ slug: 'phone-text-case19-wake' });
+        const fake = genFakeSdkClone({
+          rosters: scene.rosters,
+          sayAs: sayReleased,
+        });
+        const context = asContext({
+          gitRoot: scene.gitRoot,
+          sdkClone: fake.sdkClone,
+        });
+        const wake = await genPhoneWake({
+          treeDir: scene.treeCrew,
+          grove: GROVE,
+          tree: TREE_CREW,
+          seat: 'foreman',
+          post: {
+            slug: 'swell-alert',
+            saidAt: '2026-11-29',
+            author: 'a fake author',
+          },
+        });
+        const told = await setPhoneTextsToldAtStop(
+          { self: scene.foreman },
+          context,
+        );
+        const after = await daoPhoneMailbox.getOne({ path: wake.path });
+        return { told, after };
+      });
+
+      then('the stop tells no wake: the daemon owns its moot read', () => {
+        expect(result.told.told).toEqual([]);
+      });
+
+      then('the wake still waits QUEUED for the daemon', () => {
+        expect(result.after.record.status).toEqual('QUEUED');
       });
     });
   });

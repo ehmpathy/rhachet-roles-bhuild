@@ -1,0 +1,42 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asBulletinWakeStdout given: [case1] each case of the table when: [t0] the transformer runs on it then: no seat reached, no fault 1`] = `
+{
+  "stderr": [],
+  "stdout": "woke: 0 seats queued (no live seat is reached; each reads the post at its next start)",
+}
+`;
+
+exports[`asBulletinWakeStdout given: [case1] each case of the table when: [t0] the transformer runs on it then: no seat woken, since the one roster could not be read 1`] = `
+{
+  "stderr": [
+    "💥 MalfunctionError: posted, but could not wake svc-lessons: roster unreadable (rhachet clone list failed). it sees the post at its next prompt",
+  ],
+  "stdout": "woke: 0 seats queued (a fault kept the wake from its seats; see the lines below)",
+}
+`;
+
+exports[`asBulletinWakeStdout given: [case1] each case of the table when: [t0] the transformer runs on it then: one seat woken 1`] = `
+{
+  "stderr": [],
+  "stdout": "woke: 1 seat queued (a parked seat reads it at once; a busy one at its next prompt)",
+}
+`;
+
+exports[`asBulletinWakeStdout given: [case1] each case of the table when: [t0] the transformer runs on it then: one seat woken, whose tree daemon did not start 1`] = `
+{
+  "stderr": [
+    "💥 MalfunctionError: posted, but could not wake the seats of svc-lessons: the phone daemon did not start. it sees the post at its next prompt",
+  ],
+  "stdout": "woke: 1 seat queued (a parked seat reads it at once; a busy one at its next prompt)",
+}
+`;
+
+exports[`asBulletinWakeStdout given: [case1] each case of the table when: [t0] the transformer runs on it then: two seats woken, one tree whose roster could not be read 1`] = `
+{
+  "stderr": [
+    "💥 MalfunctionError: posted, but could not wake svc-lessons.beav.feat-coachbook: roster unreadable (EACCES). it sees the post at its next prompt",
+  ],
+  "stdout": "woke: 2 seats queued (a parked seat reads it at once; a busy one at its next prompt)",
+}
+`;

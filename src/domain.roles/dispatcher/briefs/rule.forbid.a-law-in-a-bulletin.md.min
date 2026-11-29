@@ -1,0 +1,9 @@
+# rule.forbid.a-law-in-a-bulletin
+
+> bulletins = temporary information. roles = permanent information for the role.
+
+a bulletin carries only a temporary fact (an outage, a stopgap until a release, a freeze until a date); its `expires-if` names a world event that will happen. an order, a rule, a "never" or "always" goes in a `rule.*` brief at say in the role's boot.yml, then a pointer bulletin (`new brief unlocked: <path>`, `--ttl 3h`).
+
+test: **will this still be true if the event in expires-if never comes?** yes → a law; write the brief.
+
+enforcement: a durable law in a bulletin = blocker. `bulletin set` refuses a body that declares a law and an expires-if that names a rule change. peer: `rule.forbid.broadcast-what-a-brief-owns`

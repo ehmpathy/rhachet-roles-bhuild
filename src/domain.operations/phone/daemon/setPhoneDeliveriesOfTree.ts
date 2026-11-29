@@ -1,5 +1,4 @@
 import { ConstraintError } from 'helpful-errors';
-import { types } from 'util';
 
 import {
   daoPhoneMailbox,
@@ -12,6 +11,8 @@ import { asPhoneTextSaid } from '../render/asPhoneTextSaid';
 import { isPhoneTextQueuedIn } from '../text/isPhoneTextQueuedIn';
 import { setPhoneTextFaultedIfSayStale } from '../text/setPhoneTextFaultedIfSayStale';
 import { setPhoneTextStatus } from '../text/setPhoneTextStatus';
+import { asPhoneWakeOfRecord } from '../wake/asPhoneWakeOfRecord';
+import { setPhoneWakeDelivery } from '../wake/setPhoneWakeDelivery';
 import { withPhoneRosterMemo } from '../withPhoneRosterMemo';
 import { asPhoneReasonOfError } from './asPhoneReasonOfError';
 import { asPhoneSayOutcome } from './asPhoneSayOutcome';
@@ -19,6 +20,7 @@ import {
   getOnePhoneDeliveryLookup,
   type PhoneDeliveryLookup,
 } from './getOnePhoneDeliveryLookup';
+import { isPhoneDeliveryFault } from './isPhoneDeliveryFault';
 import type { PhoneDaemonContext } from './PhoneDaemonContext';
 import { setPhoneTextFailNotice } from './setPhoneTextFailNotice';
 import { setPhoneTextReasonIfChanged } from './setPhoneTextReasonIfChanged';
@@ -91,10 +93,16 @@ export const setPhoneDeliveriesOfTree = async (
         continue;
       }
 
-      const fate = await setOnePhoneDelivery(
-        { entry, clone, treeDir: input.treeDir },
-        context,
-      );
+      // a wake from the bulletin board settles on its own path: no sender thread, no fail notice
+      const fate = asPhoneWakeOfRecord({ record: entry.record })
+        ? await setPhoneWakeDelivery(
+            { entry, clone, treeDir: input.treeDir },
+            context,
+          )
+        : await setOnePhoneDelivery(
+            { entry, clone, treeDir: input.treeDir },
+            context,
+          );
       if (fate === 'waited') pairsWaited.add(pair);
       tally[fate] += 1;
     }
@@ -147,8 +155,8 @@ const setOnePhoneDeliveryAfterFault = async (
   input: { entry: PhoneMailboxEntry; treeDir: string; error: unknown },
   context: PhoneDaemonContext,
 ): Promise<PhoneDeliveryFate> => {
-  // only an error is settled; a thrown non-error is a defect, and halts loud
-  if (!isError(input.error)) throw input.error;
+  // only a known fault is settled; a defect of any other shape halts loud, never retried per tick
+  if (!isPhoneDeliveryFault(input)) throw input.error;
   const { path } = input.entry;
   const reason = asPhoneReasonOfError({ error: input.error });
   const fresh = await daoPhoneMailbox.getOne({ path });
@@ -301,10 +309,3 @@ const setOnePhoneDeliverySaid = async (
   );
   return 'settled';
 };
-
-/**
- * .what = is this thrown value an error
- * .note = an fs fault is a native error from node's own realm, which `instanceof Error` can miss
- */
-const isError = (value: unknown): value is Error =>
-  value instanceof Error || types.isNativeError(value);
