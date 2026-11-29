@@ -513,8 +513,6 @@ describe('radio.task.push — case=9, one push carries a mixed backlog', () => {
                 key: scene.claim.key,
                 auth: 'as-robot:env(RADIO_CASE9_WIDE_TOKEN)',
                 description: null,
-                awaitingHuman: null,
-                askRef: null,
               },
               { cwd: scene.cwd },
             );

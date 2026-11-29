@@ -25,8 +25,8 @@ export const ROLE_DISPATCHER: Role = Role.build({
       onBoot: [],
       onTool: [],
       onStop: [
-        // remind the human of queued radio tasks in one line, and block the stop on a record this seat
-        // can move that is past 30 min; a bash front that starts no node when no record is queued
+        // remind the human of queued radio tasks in one line, the stock line byte for byte, never a block;
+        // a bash front that starts no node when no record is queued, and keeps its verdict between stops
         {
           command:
             'bash .agent/repo=bhuild/role=dispatcher/inits/claude.hooks/stop.radio-held-reminder.sh',

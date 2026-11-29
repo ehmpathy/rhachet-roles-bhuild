@@ -6,7 +6,7 @@ import { ROLE_DISPATCHER } from './getDispatcherRole';
 
 /**
  * .what = clamps the dispatcher mech.yml: its one hook line, its bounds, and that the build ships it
- * .why  = red when the line is loosened, its run path drifts from the Stop hook the role declares, or
+ * .why  = red when the line is loosened, its run path drifts from the onStop hook the role declares, or
  *         the dist rsync stops to ship it (then rhachet#858's quarantine would read no budget at all)
  *
  * .note = rhachet ships no mech.yml parser yet (it lands with ehmpathy/rhachet#858), so this suite
@@ -42,12 +42,16 @@ describe('dispatcher mech.yml', () => {
     when('[t0] the line is read', () => {
       const text = fs.readFileSync(MECH, 'utf-8');
       then(
-        'it names exactly one hook, dispatcher.radio-held-reminder, on Stop',
+        'it names exactly one hook, dispatcher.radio-held-reminder, on the rhachet generic onStop',
         () => {
           expect(text.match(/^ {2}[a-z.-]+:\s*$/gm)).toEqual([
             '  dispatcher.radio-held-reminder:',
           ]);
-          expect(getOneValue({ text, key: 'on' })).toEqual('Stop');
+          expect(getOneValue({ text, key: 'on' })).toEqual('onStop');
+          // the key names a hook list the role declares, so the line and the role agree on the event
+          expect(Object.keys(ROLE_DISPATCHER.hooks?.onBrain ?? {})).toContain(
+            getOneValue({ text, key: 'on' }),
+          );
         },
       );
       then('its bounds match the measured price', () => {
@@ -100,7 +104,7 @@ describe('dispatcher mech.yml', () => {
           fs.readFileSync(MECH, 'utf-8'),
         );
       });
-      then('dist ships the Stop hook the run line names', () => {
+      then('dist ships the onStop hook the run line names', () => {
         expect(
           fs.existsSync(
             path.join(

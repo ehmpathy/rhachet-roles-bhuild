@@ -197,25 +197,7 @@ const getOneHookVerdictOnTasksUpstream = (input: {
 };
 
 describe('setRadioTaskRecordsDrainedByPush', () => {
-  // the dao stamps a queued record's owner from the seat env; a run from a clone would pin its own
-  // serial into the record bytes, so this suite runs as no seat, the way ci does
-  const seatEnvBefore = {
-    ROUTE_OWNER_SEAT: process.env.ROUTE_OWNER_SEAT,
-    ROUTEWORK_SEAT: process.env.ROUTEWORK_SEAT,
-    RHACHET_CLONE_SERIAL: process.env.RHACHET_CLONE_SERIAL,
-  };
-  beforeAll(() => {
-    Object.keys(seatEnvBefore).forEach((name) => delete process.env[name]);
-  });
-  afterAll(() => {
-    Object.entries(seatEnvBefore)
-      .filter(([, value]) => value !== undefined)
-      .forEach(([name, value]) => {
-        process.env[name] = value;
-      });
-  });
-
-  // unique os.fileops targets per run; the os.fileops storage lives under the real home.
+  // unique os.fileops targets per run; the os.fileops store lives under the real home.
   // the pid joins the clock, so two workers that start in one millisecond still differ
   const runId = `${Date.now()}${process.pid}`;
   const repoOpen = new RadioTaskRepo({

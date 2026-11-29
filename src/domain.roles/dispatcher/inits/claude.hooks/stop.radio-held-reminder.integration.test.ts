@@ -6,14 +6,12 @@ import path from 'path';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 /**
- * .what = clamps the dispatcher's Stop hook, stop.radio-held-reminder.sh: its stdout is the stock
- *         `radio.task.queue get --when hook.onStop` line, byte for byte, for each record status; it
+ * .what = clamps the dispatcher's onStop hook, stop.radio-held-reminder.sh: its stdout and exit are the
+ *         stock `radio.task.queue get --when hook.onStop`, byte for byte, for each record status; it
  *         starts no node with no queued record; a kept verdict serves a repeat stop by builtins; a
- *         changed record, or a clock past the bound, is read again; a record this worktree can move that
- *         is past 30 min blocks the stop (exit 2), and one that awaits a human with its ask on file
- *         never does
+ *         changed record is read again; it never exits 2, so it never blocks the stop
  * .why  = the stock command loads the whole radioTaskQueue cli, so a loaded box timed the stop out at
- *         its 10 s cut; this suite proves the cure keeps the stock bytes and prices it
+ *         its 10 s cut; this suite proves the cure keeps the stock behavior and prices it
  *
  * .note = the hook runs the built module (dist/contract/cli/radioTaskHeldReminder.js) through this
  *         repo's self link, node_modules/rhachet-roles-bhuild; run `npm run build` first
@@ -37,6 +35,8 @@ const CACHE_ROOT = path.join(
   REPO_ROOT,
   '.agent/.cache/repo=bhuild/role=dispatcher/hook=stop.radio-held-reminder',
 );
+// the stock command, exactly as main binds it at onStop
+const STOCK_BOUND = `node -e "import('rhachet-roles-bhuild/cli').then(m => m.cli.radioTaskQueue())" -- get --when hook.onStop`;
 const asText = (v: Buffer | string | null | undefined): string =>
   (v ?? '').toString();
 
@@ -79,19 +79,13 @@ afterAll(() => {
   });
 });
 
-type AskFields = {
-  ownerSeat?: string;
-  awaitingHuman?: string;
-  askRef?: string;
-};
-const asRecordJson = (
-  input: {
-    key: string;
-    seq: number;
-    status: 'QUEUED' | 'DELIVERED' | 'DROPPED';
-    reason?: string | null;
-  } & AskFields,
-): string =>
+const asRecordJson = (input: {
+  key: string;
+  seq: number;
+  status: 'QUEUED' | 'DELIVERED' | 'DROPPED';
+  reason?: string | null;
+  description?: string;
+}): string =>
   JSON.stringify(
     {
       key: input.key,
@@ -99,7 +93,7 @@ const asRecordJson = (
       repo: { owner: 'sandpine', name: 'svc-lessons' },
       exid: null,
       title: `fixture task ${input.key}`,
-      description: 'a fixture queued record',
+      description: input.description ?? 'a fixture queued record',
       status: null,
       via: 'gh.issues',
       auth: null,
@@ -108,12 +102,6 @@ const asRecordJson = (
       recordStatus: input.status,
       reason: input.reason ?? null,
       deliveredExid: input.status === 'DELIVERED' ? '1' : null,
-      // the stamp, only where a case names it (a record a prior version wrote has none)
-      ...(input.ownerSeat !== undefined ? { ownerSeat: input.ownerSeat } : {}),
-      ...(input.awaitingHuman !== undefined
-        ? { awaitingHuman: input.awaitingHuman }
-        : {}),
-      ...(input.askRef !== undefined ? { askRef: input.askRef } : {}),
     },
     null,
     2,
@@ -127,11 +115,7 @@ const genScene = () => {
   const proj = genTempDir({ slug: 'proj' });
   const home = genTempDir({ slug: 'home' });
   const putRecord = (
-    input: Parameters<typeof asRecordJson>[0] & {
-      route?: string;
-      mtimeAgoMin?: number;
-      ageMin?: number; // the age file's heldAt, this many minutes ago
-    },
+    input: Parameters<typeof asRecordJson>[0] & { route?: string },
   ) => {
     const dir = input.route
       ? path.join(proj, '.behavior', input.route, '.radio')
@@ -139,20 +123,7 @@ const genScene = () => {
     fs.mkdirSync(dir, { recursive: true });
     const file = path.join(dir, `record.${input.key}.json`);
     fs.writeFileSync(file, asRecordJson(input));
-    if (input.mtimeAgoMin !== undefined) {
-      const at = new Date(Date.now() - input.mtimeAgoMin * 60_000);
-      fs.utimesSync(file, at, at);
-    }
-    if (input.ageMin !== undefined) {
-      const ageDir = path.join(dir, '.held');
-      fs.mkdirSync(ageDir, { recursive: true });
-      fs.writeFileSync(
-        path.join(ageDir, `${input.key}.json`),
-        JSON.stringify({
-          heldAt: new Date(Date.now() - input.ageMin * 60_000).toISOString(),
-        }),
-      );
-    }
+    return file;
   };
   const runBash = (input: {
     command: string;
@@ -203,7 +174,20 @@ const genScene = () => {
     runBash({
       command: `node -e ${JSON.stringify(`import(${JSON.stringify(path.join(PKG, 'dist/contract/cli/index.js'))}).then(m => m.cli.radioTaskQueue())`)} -- get --when hook.onStop`,
     });
-  return { proj, putRecord, runBash, runHook, runStock };
+  // the project links the hook dir (and, where asked, node_modules), so the role path resolves as in a seat
+  const linkSeat = (input: { modules: boolean }) => {
+    const hookDirRel = path.dirname(HOOK_REL_ROLE);
+    fs.mkdirSync(path.join(proj, path.dirname(hookDirRel)), {
+      recursive: true,
+    });
+    fs.symlinkSync(__dirname, path.join(proj, hookDirRel));
+    if (input.modules)
+      fs.symlinkSync(
+        path.join(REPO_ROOT, 'node_modules'),
+        path.join(proj, 'node_modules'),
+      );
+  };
+  return { proj, putRecord, runBash, runHook, runStock, linkSeat };
 };
 
 const getPercentile = (input: { values: number[]; q: number }): number => {
@@ -212,7 +196,7 @@ const getPercentile = (input: { values: number[]; q: number }): number => {
 };
 
 /**
- * .what = the cpu and wall p50/p95 of a set of runs, as the PRICE lines print them
+ * .what = the cpu and wall p50/p95 of a set of runs, as the PRICE line prints them
  */
 const asPriceText = (input: {
   runs: { cpu: number; wall: number }[];
@@ -224,7 +208,7 @@ const asPriceText = (input: {
 
 describe('stop.radio-held-reminder: the stock stop reminder, from the local records alone', () => {
   given('[case1] a project with no record', () => {
-    when('[t0] the hook runs at Stop', () => {
+    when('[t0] the hook runs at onStop', () => {
       then(
         'it prints naught, exits 0, and starts no node (as the stock prints naught)',
         () => {
@@ -243,7 +227,7 @@ describe('stop.radio-held-reminder: the stock stop reminder, from the local reco
   given(
     '[case2] a project whose records are all settled (one delivered, one dropped in a route)',
     () => {
-      when('[t0] the hook runs at Stop', () => {
+      when('[t0] the hook runs at onStop', () => {
         then(
           'it prints naught and starts no node, as the stock prints naught',
           () => {
@@ -286,17 +270,18 @@ describe('stop.radio-held-reminder: the stock stop reminder, from the local reco
       scene.putRecord({ key: 'a1b2c3d4e5f60005', seq: 5, status: 'DELIVERED' });
       when('[t0] the hook runs cold (no kept verdict), then again', () => {
         then(
-          'its stdout is the stock bytes, both times; the repeat starts no node',
+          'its stdout and exit are the stock, both times; the repeat starts no node',
           () => {
             const stock = scene.runStock();
             expect(stock.stdout).toContain('"systemMessage"');
             const cold = scene.runHook();
-            expect(cold.stderr).toEqual('');
+            expect(cold.stderr).toEqual(stock.stderr);
+            expect(cold.status).toEqual(stock.status);
             expect(cold.status).toEqual(0);
             expect(cold.stdout).toEqual(stock.stdout);
             expect(
               asHookSnap({ hook: cold, proj: scene.proj }),
-            ).toMatchSnapshot(); // the fresh stock line, as the seat reads it
+            ).toMatchSnapshot(); // the stock line, as the seat reads it
             const warm = scene.runHook();
             expect(warm.status).toEqual(0);
             expect(warm.stdout).toEqual(stock.stdout);
@@ -331,16 +316,7 @@ describe('stop.radio-held-reminder: the stock stop reminder, from the local reco
           'it finds the package from an absolute root: the stock bytes, no crash',
           () => {
             const scene = genScene();
-            // the project links the hook dir and node_modules, so the relative path resolves as in a seat
-            const hookDirRel = path.dirname(HOOK_REL_ROLE);
-            fs.mkdirSync(path.join(scene.proj, path.dirname(hookDirRel)), {
-              recursive: true,
-            });
-            fs.symlinkSync(__dirname, path.join(scene.proj, hookDirRel));
-            fs.symlinkSync(
-              path.join(REPO_ROOT, 'node_modules'),
-              path.join(scene.proj, 'node_modules'),
-            );
+            scene.linkSeat({ modules: true });
             scene.putRecord({
               key: 'a1b2c3d4e5f60007',
               seq: 7,
@@ -360,51 +336,33 @@ describe('stop.radio-held-reminder: the stock stop reminder, from the local reco
     },
   );
 
-  given('[case5] a seat whose package has no build (dist absent)', () => {
+  given('[case5] a seat whose package has no cold read module', () => {
     when('[t0] the hook runs with a queued record', () => {
       then(
-        'it exits 2 with a ConstraintError that names the absent module and the fix',
+        'it runs the stock command itself: the same exit and stdout as the stock bound there, never 2',
         () => {
           const scene = genScene();
-          const hookDirRel = path.dirname(HOOK_REL_ROLE);
-          fs.mkdirSync(path.join(scene.proj, path.dirname(hookDirRel)), {
-            recursive: true,
-          });
-          fs.symlinkSync(__dirname, path.join(scene.proj, hookDirRel));
+          scene.linkSeat({ modules: false });
           scene.putRecord({
             key: 'a1b2c3d4e5f60008',
             seq: 8,
             status: 'QUEUED',
           });
           const hook = scene.runBash({ command: `bash ${HOOK_REL_ROLE}` });
-          expect(hook.status).toEqual(2);
-          expect(hook.stdout).toEqual('');
-          expect(hook.stderr).toContain(
-            '✋ ConstraintError: the queued radio records were not read',
-          );
-          expect(hook.stderr).toContain(
-            `unloadable: ${scene.proj}/node_modules/rhachet-roles-bhuild/dist/contract/cli/radioTaskHeldReminder.js`,
-          );
-          expect(hook.stderr).toContain(
-            "fix: install the repo's deps — pnpm install",
-          );
-          // the whole block, as the seat reads it; the scene dir masked
-          expect(
-            hook.stderr.split(scene.proj).join('<proj>'),
-          ).toMatchSnapshot();
+          const stock = scene.runBash({ command: STOCK_BOUND });
+          expect(hook.status).toEqual(stock.status);
+          expect(hook.stdout).toEqual(stock.stdout);
+          expect(hook.status).not.toEqual(2);
         },
       );
     });
     when('[t1] the hook runs with no queued record', () => {
       then('it exits 0, silent: no record, no package read', () => {
         const scene = genScene();
-        const hookDirRel = path.dirname(HOOK_REL_ROLE);
-        fs.mkdirSync(path.join(scene.proj, path.dirname(hookDirRel)), {
-          recursive: true,
-        });
-        fs.symlinkSync(__dirname, path.join(scene.proj, hookDirRel));
+        scene.linkSeat({ modules: false });
         const hook = scene.runBash({ command: `bash ${HOOK_REL_ROLE}` });
         expect(hook.status).toEqual(0);
+        expect(hook.stdout).toEqual('');
         expect(hook.stderr).toEqual('');
       });
     });
@@ -445,290 +403,127 @@ describe('stop.radio-held-reminder: the stock stop reminder, from the local reco
       });
     },
   );
-});
 
-describe('stop.radio-held-reminder: the 30 min bound blocks the stop where this worktree can move the record', () => {
-  given(
-    '[case7] a record queued 31 min, no reason recorded, at a shut gate, owned by seat1',
-    () => {
-      when('[t0] the hook runs at Stop', () => {
-        then(
-          'it exits 2: its age, owner, and the drain command on stderr; the repeat blocks from the kept verdict',
-          () => {
-            const scene = genScene();
-            scene.putRecord({
-              key: 'b1b2c3d4e5f60001',
-              seq: 1,
-              status: 'QUEUED',
-              ageMin: 31,
-              ownerSeat: 'seat1',
-            });
-            const hook = scene.runHook();
-            expect(hook.status).toEqual(2);
-            expect(hook.stderr).toContain('b1b2c3d4e5f60001');
-            expect(hook.stderr).toContain('held 31m (by push stamp)');
-            expect(hook.stderr).toContain('owner seat1');
-            expect(hook.stderr).toContain('rhx radio.task.queue drain');
-            expect(hook.stderr).toMatchSnapshot(); // the clean block, as the seat reads it
-            const warm = scene.runHook();
-            expect(warm.status).toEqual(2);
-            expect(warm.stderr).toEqual(hook.stderr);
-            expect(warm.cpu).toBeLessThan(40);
-          },
-        );
+  given('[case7] a record file that is not valid json, beside no other', () => {
+    when('[t0] the hook runs at onStop, twice', () => {
+      const result = useBeforeAll(async () => {
+        const scene = genScene();
+        const dir = path.join(scene.proj, '.behavior/.radio');
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(path.join(dir, 'record.b1b2c3d4e5f6000d.json'), '{');
+        return {
+          first: scene.runHook(),
+          second: scene.runHook(),
+          stock: scene.runStock(),
+        };
       });
-    },
-  );
-
-  given(
-    '[case8] a record queued 31 min, upstream:access, that awaits the commander with an ask on file',
-    () => {
-      when('[t0] the hook runs at Stop', () => {
-        then(
-          'it exits 0: the stop is free; its age, owner, and ask are printed',
-          () => {
-            const scene = genScene();
-            scene.putRecord({
-              key: 'b1b2c3d4e5f60002',
-              seq: 1,
-              status: 'QUEUED',
-              reason: 'upstream:access',
-              ageMin: 31,
-              ownerSeat: 'seat1',
-              awaitingHuman: 'commander',
-              askRef: 'bulletin:grant-issues-write',
-            });
-            const hook = scene.runHook();
-            expect(hook.stderr).toEqual('');
-            expect(hook.status).toEqual(0);
-            expect(hook.stdout).toContain('"systemMessage"');
-            expect(hook.stdout).toContain('held 31m');
-            expect(hook.stdout).toContain('owner seat1');
-            expect(hook.stdout).toContain('waits on commander: uuid ');
-            expect(hook.stdout).toContain('ask bulletin:grant-issues-write');
-            // the whole line, as the seat reads it; the record key is fixed, so no mask
-            expect(hook.stdout).toMatchSnapshot();
-          },
-        );
-      });
-      when(
-        '[t1] the clock moves two minutes while the verdict is kept (RADIO_HELD_REMINDER_NOW)',
+      then(
+        'it reads as the stock read does: the same exit and stdout, never 2',
         () => {
-          then(
-            'the kept line goes stale: the shown age reads anew, never frozen',
-            () => {
-              const scene = genScene();
-              scene.putRecord({
-                key: 'b1b2c3d4e5f6000e',
-                seq: 1,
-                status: 'QUEUED',
-                reason: 'upstream:access',
-                ageMin: 31,
-                ownerSeat: 'seat1',
-                awaitingHuman: 'commander',
-                askRef: 'bulletin:grant-issues-write',
-              });
-              expect(scene.runHook().stdout).toContain('held 31m');
-              const later = String(Math.floor(Date.now() / 1000) + 2 * 60);
-              const hook = scene.runHook({
-                env: { RADIO_HELD_REMINDER_NOW: later },
-              });
-              expect(hook.status).toEqual(0);
-              expect(hook.stdout).toContain('held 33m');
-            },
+          expect(result.first.status).toEqual(result.stock.status);
+          expect(result.first.stdout).toEqual(result.stock.stdout);
+          expect(result.first.status).not.toEqual(2);
+          expect(result.first.stderr).toContain('record.b1b2c3d4e5f6000d.json');
+        },
+      );
+      then(
+        'a fault keeps no verdict: the repeat reads cold, and faults the same way',
+        () => {
+          expect(result.second.status).toEqual(result.first.status);
+          expect(result.second.stderr).toContain(
+            'record.b1b2c3d4e5f6000d.json',
           );
         },
       );
-    },
-  );
-
-  given(
-    '[case9] the same record, with the human named and no ask on file',
-    () => {
-      when('[t0] the hook runs at Stop', () => {
-        then(
-          'it exits 2 until the ask is recorded; the fix names how to record it',
-          () => {
-            const scene = genScene();
-            scene.putRecord({
-              key: 'b1b2c3d4e5f60003',
-              seq: 1,
-              status: 'QUEUED',
-              reason: 'upstream:access',
-              ageMin: 31,
-              ownerSeat: 'seat1',
-              awaitingHuman: 'commander',
-            });
-            const hook = scene.runHook();
-            expect(hook.status).toEqual(2);
-            expect(hook.stderr).toContain('held 31m');
-            expect(hook.stderr).toContain(
-              'rhx radio.task.queue set --uuid b1b2c3d4e5f60003 --awaiting-human <who> --ask <ref>',
-            );
-            expect(hook.stderr).toMatchSnapshot(); // the block with a fault reason, as the seat reads it
-          },
-        );
-      });
-    },
-  );
-
-  given('[case10] a record queued 5 min', () => {
-    when('[t0] the hook runs at Stop', () => {
-      then('it exits 0 and prints only: the stock bytes, no block', () => {
-        const scene = genScene();
-        scene.putRecord({
-          key: 'b1b2c3d4e5f60004',
-          seq: 1,
-          status: 'QUEUED',
-          ageMin: 5,
-          ownerSeat: 'seat1',
-        });
-        const hook = scene.runHook();
-        expect(hook.stderr).toEqual('');
-        expect(hook.status).toEqual(0);
-        expect(hook.stdout).toEqual(scene.runStock().stdout);
-        expect(hook.stdout).toContain('"systemMessage"');
-        expect(asHookSnap({ hook, proj: scene.proj })).toMatchSnapshot();
-      });
     });
-    when(
-      '[t1] the clock passes the bound while the verdict is kept (RADIO_HELD_REMINDER_NOW)',
-      () => {
-        then(
-          'the kept verdict goes stale at the bound: the stop is blocked',
-          () => {
-            const scene = genScene();
-            scene.putRecord({
-              key: 'b1b2c3d4e5f60005',
-              seq: 1,
-              status: 'QUEUED',
-              ageMin: 5,
-              ownerSeat: 'seat1',
-            });
-            expect(scene.runHook().status).toEqual(0);
-            const later = String(Math.floor(Date.now() / 1000) + 26 * 60);
-            const hook = scene.runHook({
-              env: { RADIO_HELD_REMINDER_NOW: later },
-            });
-            expect(hook.status).toEqual(2);
-            expect(hook.stderr).toContain('b1b2c3d4e5f60005');
-          },
-        );
-      },
-    );
   });
 
   given(
-    '[case11] no queued record (one delivered with an old age file, one dropped long ago)',
+    '[case8] a queued record, and a cache dir the hook cannot write',
     () => {
-      when('[t0] the hook runs at Stop', () => {
-        then('it exits 0, prints naught, and starts no node', () => {
-          const scene = genScene();
-          scene.putRecord({
-            key: 'b1b2c3d4e5f60006',
-            seq: 1,
-            status: 'DELIVERED',
-            ageMin: 90,
-          });
-          scene.putRecord({
-            key: 'b1b2c3d4e5f60007',
-            seq: 2,
-            status: 'DROPPED',
-            mtimeAgoMin: 90,
-          });
-          const hook = scene.runHook();
-          expect(hook.status).toEqual(0);
-          expect(hook.stdout).toEqual('');
-          expect(hook.stderr).toEqual('');
-          expect(hook.cpu).toBeLessThan(40);
-          expect(asHookSnap({ hook, proj: scene.proj })).toMatchSnapshot();
-        });
+      when('[t0] the hook runs at onStop', () => {
+        then(
+          'it prints the stock bytes and exits 0: a cache fault never stops the read',
+          () => {
+            const scene = genScene();
+            scene.putRecord({
+              key: 'b1b2c3d4e5f6000e',
+              seq: 1,
+              status: 'QUEUED',
+            });
+            // a file where the cache dir belongs: no uid, root included, can write beneath it
+            const cdir = path.join(CACHE_ROOT, scene.proj.split('/').join('%'));
+            fs.mkdirSync(path.dirname(cdir), { recursive: true });
+            fs.writeFileSync(cdir, 'not a dir\n');
+            try {
+              const hook = scene.runHook();
+              const stock = scene.runStock();
+              expect(hook.status).toEqual(0);
+              expect(hook.stdout).toEqual(stock.stdout);
+              expect(hook.stderr).toEqual(stock.stderr);
+              expect(fs.statSync(cdir).isFile()).toEqual(true);
+            } finally {
+              fs.rmSync(cdir, { force: true });
+            }
+          },
+        );
       });
     },
   );
 
-  given(
-    '[case12] a record a prior version wrote (no age file, no owner): its age is read from its file mtime',
-    () => {
-      when('[t0] its file was last written 31 min ago', () => {
-        then(
-          'it exits 2; the age names its source and the owner reads none recorded',
-          () => {
-            const scene = genScene();
-            scene.putRecord({
-              key: 'b1b2c3d4e5f60008',
-              seq: 1,
-              status: 'QUEUED',
-              mtimeAgoMin: 31,
-            });
-            const hook = scene.runHook();
-            expect(hook.status).toEqual(2);
-            expect(hook.stderr).toContain('held 31m (by file mtime)');
-            expect(hook.stderr).toContain('owner none recorded');
-            expect(hook.stderr).toMatchSnapshot(); // the legacy block, as the seat reads it
-          },
-        );
-      });
-      when('[t1] its file was last written 5 min ago', () => {
-        then('it exits 0, the stock bytes only', () => {
+  given('[case9] a queued record whose own text names a settled status', () => {
+    when('[t0] the hook runs at onStop', () => {
+      then(
+        'json escapes the quotes, so the record still reads as queued: the stock bytes',
+        () => {
           const scene = genScene();
-          scene.putRecord({
-            key: 'b1b2c3d4e5f60009',
+          const file = scene.putRecord({
+            key: 'b1b2c3d4e5f60013',
             seq: 1,
             status: 'QUEUED',
-            mtimeAgoMin: 5,
+            description: 'when it lands it reads "recordStatus": "DELIVERED"',
+          });
+          expect(fs.readFileSync(file, 'utf8')).toContain(
+            '\\"recordStatus\\": \\"DELIVERED\\"',
+          );
+          const hook = scene.runHook();
+          const stock = scene.runStock();
+          expect(stock.stdout).toContain('"systemMessage"');
+          expect(hook.status).toEqual(0);
+          expect(hook.stdout).toEqual(stock.stdout);
+        },
+      );
+    });
+  });
+
+  given(
+    '[case10] a queued record in a route dir whose name starts with a dot',
+    () => {
+      when('[t0] the hook and the stock read run at onStop', () => {
+        then('the hook sees the record the dao sees: the stock bytes', () => {
+          const scene = genScene();
+          scene.putRecord({
+            key: 'b1b2c3d4e5f60015',
+            seq: 1,
+            status: 'QUEUED',
+            route: '.v2026_11_28.dotroute',
           });
           const hook = scene.runHook();
+          const stock = scene.runStock();
+          expect(stock.stdout).toContain('1 task');
           expect(hook.status).toEqual(0);
-          expect(hook.stderr).toEqual('');
-          expect(hook.stdout).toEqual(scene.runStock().stdout);
+          expect(hook.stdout).toEqual(stock.stdout);
         });
       });
     },
   );
 
   given(
-    '[case13] the price of a blocked stop: 10 cold runs on one record past its bound',
-    () => {
-      when('[t0] each runs', () => {
-        then(
-          'each blocks the stop; the cold read costs as the plain cold read',
-          () => {
-            const scene = genScene();
-            scene.putRecord({
-              key: 'b1b2c3d4e5f6000a',
-              seq: 1,
-              status: 'QUEUED',
-              ageMin: 45,
-              ownerSeat: 'seat1',
-            });
-            const cold = Array.from({ length: 10 }, () =>
-              scene.runHook({ env: { RADIO_HELD_REMINDER_CACHE: '0' } }),
-            );
-            cold.forEach((run) => expect(run.status).toEqual(2));
-            console.log(
-              `PRICE.BLOCK load1 ${os.loadavg()[0]?.toFixed(1)} on ${os.cpus().length} cores · cold blocked (n10) ${asPriceText({ runs: cold })}`,
-            );
-          },
-        );
-      });
-    },
-  );
-
-  given(
-    '[case14] a seat whose .agent/.cache is not ignored: the hook keeps a verdict there',
+    '[case11] a seat whose .agent/.cache is not ignored: the hook keeps a verdict there',
     () => {
       const genSeat = () => {
         const scene = genScene();
-        const hookDirRel = path.dirname(HOOK_REL_ROLE);
-        fs.mkdirSync(path.join(scene.proj, path.dirname(hookDirRel)), {
-          recursive: true,
-        });
-        fs.symlinkSync(__dirname, path.join(scene.proj, hookDirRel));
-        fs.symlinkSync(
-          path.join(REPO_ROOT, 'node_modules'),
-          path.join(scene.proj, 'node_modules'),
-        );
+        scene.linkSeat({ modules: true });
         scene.putRecord({ key: 'b1b2c3d4e5f6000c', seq: 1, status: 'QUEUED' });
         const ignore = path.join(
           scene.proj,
@@ -756,344 +551,6 @@ describe('stop.radio-held-reminder: the 30 min bound blocks the stop where this 
           expect(fs.readFileSync(ignore, 'utf-8')).toEqual(
             '# a human edit\n*\n',
           );
-        });
-      });
-    },
-  );
-
-  given(
-    '[case15] a queued record 50 min old whose age file is torn (a crash mid-write)',
-    () => {
-      when('[t0] the hook runs at Stop', () => {
-        const hook = useBeforeAll(async () => {
-          const scene = genScene();
-          scene.putRecord({
-            key: 'b1b2c3d4e5f6000b',
-            seq: 1,
-            status: 'QUEUED',
-            ownerSeat: 'seat1',
-            mtimeAgoMin: 50,
-            ageMin: 45,
-          });
-          fs.writeFileSync(
-            path.join(
-              scene.proj,
-              '.behavior/.radio/.held/b1b2c3d4e5f6000b.json',
-            ),
-            '{ "heldA',
-          );
-          return scene.runHook({ env: { RADIO_HELD_REMINDER_CACHE: '0' } });
-        });
-        then(
-          'it still blocks, aged by the record file: one torn file never silences the reminder',
-          () => {
-            expect(hook.status).toEqual(2);
-            expect(hook.stderr).toContain('b1b2c3d4e5f6000b');
-            expect(hook.stderr).toContain('held 50m (by file mtime)');
-          },
-        );
-        then('the block reads as the seat sees it', () => {
-          expect(hook.stderr).toMatchSnapshot();
-        });
-      });
-    },
-  );
-
-  given(
-    '[case16] a record file that is not valid json, beside no other',
-    () => {
-      when('[t0] the hook runs at Stop', () => {
-        then(
-          'it reads as the stock read does: the same exit and stdout, the fault named on stderr',
-          () => {
-            const scene = genScene();
-            const dir = path.join(scene.proj, '.behavior/.radio');
-            fs.mkdirSync(dir, { recursive: true });
-            fs.writeFileSync(
-              path.join(dir, 'record.b1b2c3d4e5f6000d.json'),
-              '{',
-            );
-            const hook = scene.runHook({
-              env: { RADIO_HELD_REMINDER_CACHE: '0' },
-            });
-            const stock = scene.runStock();
-            expect(hook.status).toEqual(stock.status);
-            expect(hook.stdout).toEqual(stock.stdout);
-            expect(hook.status).not.toEqual(2); // a fault never blocks the stop
-            expect(hook.stderr).toContain('record.b1b2c3d4e5f6000d.json');
-            // the fault, as the seat reads it; the stack frames (kept for the on-call engineer)
-            // name this box's install path, so they are dropped from the snap, and node's
-            // JSON.parse text varies by node version, so the why line is masked
-            const lines = hook.stderr
-              .split(scene.proj)
-              .join('<proj>')
-              .split('\n');
-            expect(lines.some((line) => /^\s+at /.test(line))).toEqual(true);
-            expect(
-              lines
-                .filter((line) => !/^\s+at /.test(line))
-                .join('\n')
-                .replace(/(├─ why:\s+).*/g, '$1<json parse fault>'),
-            ).toMatchSnapshot();
-          },
-        );
-      });
-    },
-  );
-
-  given(
-    '[case17] a record past the bound, and a cache dir the hook cannot write',
-    () => {
-      when('[t0] the hook runs at Stop', () => {
-        const result = useBeforeAll(async () => {
-          const scene = genScene();
-          scene.putRecord({
-            key: 'b1b2c3d4e5f6000e',
-            seq: 1,
-            status: 'QUEUED',
-            ownerSeat: 'seat1',
-            ageMin: 45,
-          });
-          // a file where the cache dir belongs: no uid, root included, can write beneath it
-          const cdir = path.join(CACHE_ROOT, scene.proj.split('/').join('%'));
-          fs.mkdirSync(path.dirname(cdir), { recursive: true });
-          fs.writeFileSync(cdir, 'not a dir\n');
-          try {
-            const hook = scene.runHook();
-            return {
-              hook,
-              cdir,
-              cdirIsFile: fs.statSync(cdir).isFile(),
-              proj: scene.proj,
-            };
-          } finally {
-            fs.rmSync(cdir, { force: true });
-          }
-        });
-
-        then(
-          'it still blocks, with the record named: a cache fault never softens a block',
-          () => {
-            expect(result.hook.status).toEqual(2);
-            expect(result.hook.stderr).toContain(
-              '✋ ConstraintError: 1 held radio record',
-            );
-            expect(result.hook.stderr).toContain('b1b2c3d4e5f6000e');
-          },
-        );
-        then(
-          'it names the fault, where, why, and the fix, and that the next stop reads cold',
-          () => {
-            expect(result.hook.stderr).toContain(
-              '\n\n💥 MalfunctionError: the stop reminder kept no verdict; the next stop reads cold\n',
-            );
-            expect(result.hook.stderr).toContain(`├─ where: ${result.cdir}/`);
-            expect(result.hook.stderr).toContain('├─ why:   ENOTDIR');
-            expect(result.hook.stderr).toContain(
-              `└─ fix:   make ${result.cdir} a dir this user can write`,
-            );
-          },
-        );
-        then('it keeps no verdict: the cache path is left as it was', () => {
-          expect(result.cdirIsFile).toEqual(true);
-        });
-        then('the block and the fault read as the seat sees them', () => {
-          // the cache path carries the repo root and the proj, and the temp file a pid: each is masked
-          expect(
-            result.hook.stderr
-              .split(path.normalize(result.cdir))
-              .join('<cache dir>')
-              .split(result.proj)
-              .join('<proj>')
-              .replace(/(\.tmp\.)\d+/g, '$1<pid>'),
-          ).toMatchSnapshot();
-        });
-      });
-    },
-  );
-
-  given(
-    '[case18] a record past the bound behind a shut gate (no radio.uses set, so the gate is shut)',
-    () => {
-      when('[t0] the hook runs at Stop', () => {
-        const hook = useBeforeAll(async () => {
-          const scene = genScene();
-          scene.putRecord({
-            key: 'b1b2c3d4e5f60012',
-            seq: 1,
-            status: 'QUEUED',
-            ownerSeat: 'seat1',
-            ageMin: 31,
-          });
-          return scene.runHook();
-        });
-        then('it blocks the stop', () => {
-          expect(hook.status).toEqual(2);
-        });
-        then(
-          "the first act it names is the human's lift, before the drain that cannot deliver it",
-          () => {
-            expect(hook.stderr).toContain(
-              "its gate is shut; lift it (a human's act): rhx radio.uses",
-            );
-            expect(hook.stderr.indexOf('lift it')).toBeLessThan(
-              hook.stderr.indexOf('then deliver it'),
-            );
-          },
-        );
-        then('the block renders as the seat reads it', () => {
-          expect(hook.stderr).toMatchSnapshot();
-        });
-      });
-    },
-  );
-
-  given(
-    '[case19] a queued record whose own text names a settled status',
-    () => {
-      when('[t0] the hook runs at Stop', () => {
-        const result = useBeforeAll(async () => {
-          const scene = genScene();
-          scene.putRecord({
-            key: 'b1b2c3d4e5f60013',
-            seq: 1,
-            status: 'QUEUED',
-            ownerSeat: 'seat1',
-            ageMin: 31,
-          });
-          // a body that quotes the settled field: json escapes its quotes, so it cannot read as the field
-          const file = path.join(
-            scene.proj,
-            '.behavior/.radio/record.b1b2c3d4e5f60013.json',
-          );
-          const record = JSON.parse(fs.readFileSync(file, 'utf8'));
-          fs.writeFileSync(
-            file,
-            JSON.stringify(
-              {
-                ...record,
-                description:
-                  'when it lands it reads "recordStatus": "DELIVERED"',
-              },
-              null,
-              2,
-            ) + '\n',
-          );
-          return { hook: scene.runHook(), text: fs.readFileSync(file, 'utf8') };
-        });
-        then('the file text carries the literal, escaped', () => {
-          expect(result.text).toContain('\\"recordStatus\\": \\"DELIVERED\\"');
-        });
-        then('the record still reads as queued, and blocks the stop', () => {
-          expect(result.hook.status).toEqual(2);
-          expect(result.hook.stderr).toContain('b1b2c3d4e5f60013');
-        });
-      });
-    },
-  );
-
-  given(
-    '[case20] the incident journey: a record past the bound, the ask recorded by the real set verb, then settled',
-    () => {
-      const scene = useBeforeAll(async () => {
-        const made = genScene();
-        made.putRecord({
-          key: 'b1b2c3d4e5f60014',
-          seq: 1,
-          status: 'QUEUED',
-          reason: 'upstream:access',
-          ownerSeat: 'seat1',
-          ageMin: 31,
-        });
-        return made;
-      });
-      const runSet = (input: { args: string }) =>
-        scene.runBash({
-          command: `node -e ${JSON.stringify(`import(${JSON.stringify(path.join(PKG, 'dist/contract/cli/index.js'))}).then(m => m.cli.radioTaskQueue())`)} -- set --uuid b1b2c3d4e5f60014 ${input.args}`,
-        });
-
-      when('[t0] the seat stops', () => {
-        const hook = useBeforeAll(async () => scene.runHook());
-        then('it blocks, and names the act that records the ask', () => {
-          expect(hook.status).toEqual(2);
-          expect(hook.stderr).toContain(
-            'rhx radio.task.queue set --uuid b1b2c3d4e5f60014 --awaiting-human <who> --ask <ref>',
-          );
-        });
-      });
-
-      when('[t1] the seat records the ask via the set verb, then stops', () => {
-        const result = useBeforeAll(async () => ({
-          set: runSet({
-            args: '--awaiting-human commander --ask bulletin:grant-issues-write',
-          }),
-          hook: scene.runHook(),
-        }));
-        then('the set lands, and says the stop now lets it pass', () => {
-          expect(result.set.status).toEqual(0);
-          expect(result.set.stdout).toContain(
-            'it waits on commander (ask bulletin:grant-issues-write), so the stop lets it pass',
-          );
-        });
-        then(
-          'the stop is free, and the line names the human and the ask',
-          () => {
-            expect(result.hook.status).toEqual(0);
-            expect(result.hook.stdout).toContain('waits on commander: uuid ');
-            expect(result.hook.stdout).toContain(
-              'ask bulletin:grant-issues-write',
-            );
-            expect(result.hook.stdout).toMatchSnapshot();
-          },
-        );
-      });
-
-      when('[t2] the record settles, then the seat stops', () => {
-        const hook = useBeforeAll(async () => {
-          scene.putRecord({
-            key: 'b1b2c3d4e5f60014',
-            seq: 1,
-            status: 'DELIVERED',
-            ownerSeat: 'seat1',
-          });
-          return scene.runHook();
-        });
-        then('it says naught and exits 0', () => {
-          expect(hook.status).toEqual(0);
-          expect(hook.stdout).toEqual('');
-          expect(hook.stderr).toEqual('');
-        });
-      });
-    },
-  );
-
-  given(
-    '[case21] a queued record past the bound, in a route dir whose name starts with a dot',
-    () => {
-      when('[t0] the hook and the stock read run at Stop', () => {
-        const result = useBeforeAll(async () => {
-          const scene = genScene();
-          scene.putRecord({
-            key: 'b1b2c3d4e5f60015',
-            seq: 1,
-            status: 'QUEUED',
-            ownerSeat: 'seat1',
-            route: '.v2026_11_28.dotroute',
-            ageMin: 31,
-          });
-          return { hook: scene.runHook(), stock: scene.runStock() };
-        });
-        then(
-          'the hook sees the record the dao sees: the stock line names it, and the stop blocks',
-          () => {
-            expect(result.stock.stdout).toContain('1 task');
-            expect(result.hook.stdout).toEqual(result.stock.stdout);
-            expect(result.hook.status).toEqual(2);
-            expect(result.hook.stderr).toContain('b1b2c3d4e5f60015');
-          },
-        );
-        then('the block reads as the seat sees it', () => {
-          expect(result.hook.stderr).toMatchSnapshot();
         });
       });
     },

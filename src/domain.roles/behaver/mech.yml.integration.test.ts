@@ -42,12 +42,16 @@ describe('behaver mech.yml', () => {
     when('[t0] the line is read', () => {
       const text = fs.readFileSync(MECH, 'utf-8');
       then(
-        'it names exactly one hook, behaver.boot-behavior, on SessionStart',
+        'it names exactly one hook, behaver.boot-behavior, on the rhachet generic onBoot',
         () => {
           expect(text.match(/^ {2}[a-z.-]+:\s*$/gm)).toEqual([
             '  behaver.boot-behavior:',
           ]);
-          expect(getOneValue({ text, key: 'on' })).toEqual('SessionStart');
+          expect(getOneValue({ text, key: 'on' })).toEqual('onBoot');
+          // the key names a hook list the role declares, so the line and the role agree on the event
+          expect(Object.keys(ROLE_BEHAVER.hooks?.onBrain ?? {})).toContain(
+            getOneValue({ text, key: 'on' }),
+          );
         },
       );
       then('its bounds match the measured price', () => {
@@ -60,9 +64,9 @@ describe('behaver mech.yml', () => {
           maxHooks: getOneValue({ text, key: 'max.hooks' }),
           breach: getOneValue({ text, key: 'breach' }),
         }).toEqual({
-          cpu: '6',
-          spawns: '0',
-          wall: '12',
+          cpu: '680',
+          spawns: '1',
+          wall: '720',
           toke: '0',
           status: 'built',
           maxHooks: '1',

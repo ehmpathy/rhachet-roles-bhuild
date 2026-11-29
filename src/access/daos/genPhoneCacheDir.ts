@@ -1,4 +1,5 @@
-import { genDirSelfIgnored } from '@src/infra/fs/genDirSelfIgnored';
+import { promises as fs } from 'fs';
+import { join } from 'path';
 
 import { getOnePhoneCacheDir } from './getOnePhoneCacheDir';
 
@@ -11,6 +12,12 @@ export const genPhoneCacheDir = async (input: {
   treeDir: string;
 }): Promise<string> => {
   const dir = getOnePhoneCacheDir(input);
-  genDirSelfIgnored({ dir });
+  await fs.mkdir(dir, { recursive: true });
+  await fs
+    .writeFile(join(dir, '.gitignore'), '*\n', { flag: 'wx' })
+    .catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'EEXIST') return;
+      throw error;
+    });
   return dir;
 };

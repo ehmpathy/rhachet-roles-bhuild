@@ -13,11 +13,26 @@ import {
   setFileInRepo,
 } from '../.test/infra';
 
+const AUTHOR_BEHAVER = 'repo=bhuild/role=behaver';
+
 /**
  * .what = the role hooks under one claude event, from the manifest and the settings
  * .why  = each assertion asks about the hooks a role bound, not where rhachet keeps them
  */
-const getHooksOfEvent = getRepoClaudeHooks;
+const getHooksOfEvent = (input: { repoDir: string; event: string }) =>
+  getRepoClaudeHooks({ repoDir: input.repoDir }).filter(
+    (hook) => hook.event === input.event,
+  );
+
+/**
+ * .what = the hooks one role bound, each with the brain event rhachet bound it to
+ * .why  = the role declares its hook by the rhachet generic event (onBoot); the brain event it
+ *         lands under is rhachet's to choose, so a test reads it from the bind, never spells it
+ */
+const getHooksOfRole = (input: { repoDir: string; author: string }) =>
+  getRepoClaudeHooks({ repoDir: input.repoDir }).filter(
+    (hook) => hook.author === input.author,
+  );
 
 describe('behaver role.init acceptance (as consumer)', () => {
   given('[case1] fresh consumer repo without behaver initialization', () => {
@@ -44,41 +59,43 @@ describe('behaver role.init acceptance (as consumer)', () => {
       then('binds the boot hook for the repo, under the behaver author', () => {
         // rhachet (>= 1.54) binds each role hook as an entry of the repo's dispatch manifest,
         // never the .claude/settings.json that links to the host's own
-        const hooks = getHooksOfEvent({
+        const hooks = getHooksOfRole({
           repoDir: scene.repoDir,
-          event: 'SessionStart',
+          author: AUTHOR_BEHAVER,
         });
         expect(
-          hooks.some(
-            (hook) =>
-              hook.command.includes('sessionstart.boot-behavior') &&
-              hook.author === 'repo=bhuild/role=behaver',
+          hooks.some((hook) =>
+            hook.command.includes('sessionstart.boot-behavior'),
           ),
         ).toBe(true);
       });
 
       then('the repo-level settings run the dispatcher that reads that bind', () => {
         // the settings carry one dispatcher per event; it runs each manifest entry, so a
-        // bind that never reached the settings this way would never run at SessionStart
+        // bind that never reached the settings this way would never run at its event
+        const [bootHook] = getHooksOfRole({
+          repoDir: scene.repoDir,
+          author: AUTHOR_BEHAVER,
+        });
         const dispatchers = (
-          getRepoClaudeSettings({ repoDir: scene.repoDir }).hooks
-            ?.SessionStart ?? []
+          getRepoClaudeSettings({ repoDir: scene.repoDir }).hooks?.[
+            bootHook?.event ?? ''
+          ] ?? []
         )
           .flatMap((matcher) => matcher.hooks ?? [])
           .filter((hook) => hook.author === 'rhachet/hooks.dispatch');
         expect(dispatchers).toHaveLength(1);
       });
 
-      then('hook command calls the hook by path, with no rhachet boot', () => {
-        const bootHook = getHooksOfEvent({
+      then('hook command uses rhachet run --init pattern', () => {
+        const bootHook = getHooksOfRole({
           repoDir: scene.repoDir,
-          event: 'SessionStart',
+          author: AUTHOR_BEHAVER,
         }).find((hook) => hook.command.includes('boot-behavior'));
 
-        // the hook gates the node start itself, so the bind costs no rhachet process
-        expect(bootHook?.command).toEqual(
-          'bash .agent/repo=bhuild/role=behaver/inits/claude.hooks/sessionstart.boot-behavior.sh',
-        );
+        expect(bootHook?.command).toContain('rhachet');
+        expect(bootHook?.command).toContain('run');
+        expect(bootHook?.command).toContain('--init');
       });
 
       then('hook has correct author tag', () => {
@@ -140,23 +157,21 @@ describe('behaver role.init acceptance (as consumer)', () => {
         return { repoDir };
       });
 
-      // run the bound SessionStart command as claude runs it: from the bind, in the repo, payload on stdin
+      // run the bound onBoot command as the brain runs it: from the bind, in the repo, payload on stdin
       const runBootHook = () => {
-        const command = getHooksOfEvent({
+        const bootHook = getHooksOfRole({
           repoDir: scene.repoDir,
-          event: 'SessionStart',
-        }).find(
-          (hook) => hook.author === 'repo=bhuild/role=behaver',
-        )?.command;
-        if (!command)
-          throw new MalfunctionError('behaver SessionStart bind absent', {
+          author: AUTHOR_BEHAVER,
+        }).find((hook) => hook.command.includes('boot-behavior'));
+        if (!bootHook)
+          throw new MalfunctionError('behaver onBoot bind absent', {
             repoDir: scene.repoDir,
           });
-        const run = spawnSync(command, {
+        const run = spawnSync(bootHook.command, {
           cwd: scene.repoDir,
           input: JSON.stringify({
             session_id: 's1',
-            hook_event_name: 'SessionStart',
+            hook_event_name: bootHook.event, // the event the bind names, as the brain would send it
             source: 'startup',
           }),
           shell: true,
@@ -172,10 +187,9 @@ describe('behaver role.init acceptance (as consumer)', () => {
       when('[t0] the bound boot hook runs, with no route bound', () => {
         const result = useBeforeAll(async () => runBootHook());
 
-        then('it exits 0 and prints naught', () => {
+        then('it exits 0 and prints no route context', () => {
           expect(result.exitCode).toEqual(0);
-          expect(result.stdout).toEqual('');
-          expect(result.stderr).toEqual('');
+          expect(result.stdout).not.toContain('BOUND BEHAVIOR');
           expect(result).toMatchSnapshot();
         });
       });
@@ -267,20 +281,13 @@ describe('behaver role.init acceptance (as consumer)', () => {
 
         // stale hook should be removed
         expect(
-          hooks.find((hook) => hook.command.includes('old-boot-behavior')),
+          hooks.find((hook) => hook.command.includes('.agent/repo=bhuild')),
         ).toBeUndefined();
 
         // new hook should be present
         expect(
-          hooks.find((hook) =>
-            hook.command.includes('sessionstart.boot-behavior.sh'),
-          ),
+          hooks.find((hook) => hook.command.includes('boot-behavior')),
         ).toBeDefined();
-
-        // and it is the only behaver hook left, so a stale entry under any name fails here
-        expect(
-          hooks.filter((hook) => hook.author === 'repo=bhuild/role=behaver'),
-        ).toHaveLength(1);
       });
     });
   });

@@ -8,7 +8,6 @@ import { getTimestampFound } from '../../src/.test/utils/getTimestampFound';
 import {
   genConsumerRepo,
   getRepoClaudeHooks,
-  getRepoClaudeSettings,
   REPO_CLAUDE_HOOKS_MANIFEST_PATH,
   runRhachetSkill,
   runRolesInit,
@@ -108,15 +107,16 @@ const genConsumerRepoWithDispatcher = (input: {
 };
 
 /**
- * .what = the dispatcher's onStop hook command, as init bound it in the consumer repo
- * .why = the hook is a contract claude runs from the repo's hook binds; the test reads it
- *        there rather than from the role's source, so a wire defect in init surfaces here
+ * .what = the dispatcher's onStop hook command, as rhachet bound it in the consumer repo
+ * .why = the hook is a contract the brain runs from the repo's binds; the test reads it there
+ *        rather than from the role's source, so a wire defect in init surfaces here
+ * .note = rhachet (>= 1.54) binds a role hook as a dispatch manifest entry; the read takes it
+ *         by its author, so it never spells the brain event the bind lands under
  */
 const getOnStopHookCommandFromSettings = (input: {
   repoDir: string;
 }): string => {
-  const hooks = getRepoClaudeHooks({ repoDir: input.repoDir, event: 'Stop' });
-  const command = hooks
+  const command = getRepoClaudeHooks({ repoDir: input.repoDir })
     .filter((hook) => hook.author === 'repo=bhuild/role=dispatcher')
     .map((hook) => hook.command)
     .find((cmd) => cmd.includes('stop.radio-held-reminder'));
@@ -124,8 +124,8 @@ const getOnStopHookCommandFromSettings = (input: {
     throw new MalfunctionError(
       `dispatcher onStop hook absent from ${REPO_CLAUDE_HOOKS_MANIFEST_PATH}`,
       {
-        hint: 'rhachet roles init --role dispatcher must bind onBrain.onStop for the stop reminder',
-        hooks,
+        hint: 'rhachet roles init --role dispatcher must bind onBrain.onStop for the radio reminder',
+        hooks: getRepoClaudeHooks({ repoDir: input.repoDir }),
       },
     );
   return command;
@@ -145,24 +145,6 @@ const asStableOutput = (input: { output: string }): string =>
     .replace(/\d{4}-\d{2}-\d{2}/g, '<date>');
 
 describe('radio.task.push — the radio.recorder', () => {
-  // the dao stamps a queued record's owner from the seat env; a run from a clone would pin its own
-  // serial into the record bytes, so this suite runs as no seat, the way ci does
-  const seatEnvBefore = {
-    ROUTE_OWNER_SEAT: process.env.ROUTE_OWNER_SEAT,
-    ROUTEWORK_SEAT: process.env.ROUTEWORK_SEAT,
-    RHACHET_CLONE_SERIAL: process.env.RHACHET_CLONE_SERIAL,
-  };
-  beforeAll(() => {
-    Object.keys(seatEnvBefore).forEach((name) => delete process.env[name]);
-  });
-  afterAll(() => {
-    Object.entries(seatEnvBefore)
-      .filter(([, value]) => value !== undefined)
-      .forEach(([name, value]) => {
-        process.env[name] = value;
-      });
-  });
-
   given('[case1] a clone on a branch bound to a route; the radio is shut', () => {
     const target = `recorder-acpt/repo-${Date.now()}`;
     const routeRel = '.behavior/v2026_09_29.demo';
@@ -246,20 +228,11 @@ describe('radio.task.push — the radio.recorder', () => {
             '🦫 2 tasks held for the radio · 2 at a gate · lift: rhx radio.uses allow · next push delivers them',
         });
         expect(result.stdout).not.toContain('deprecated');
-        expect(getOnStopHookCommandFromSettings({ repoDir: scene.consumer.repoDir })).toContain(
-          'inits/claude.hooks/stop.radio-held-reminder.sh',
-        );
+        // the lean front prints the stock line, so the snap below is the stock bytes
+        expect(
+          getOnStopHookCommandFromSettings({ repoDir: scene.consumer.repoDir }),
+        ).toContain('stop.radio-held-reminder.sh');
         expect(result.stdout).toMatchSnapshot();
-      });
-
-      then('the repo-level settings run the Stop dispatcher that reads that bind', () => {
-        // the bind above is a manifest entry; claude runs it only via this one dispatcher
-        const dispatchers = (
-          getRepoClaudeSettings({ repoDir: scene.consumer.repoDir }).hooks?.Stop ?? []
-        )
-          .flatMap((matcher) => matcher.hooks ?? [])
-          .filter((hook) => hook.author === 'rhachet/hooks.dispatch');
-        expect(dispatchers).toHaveLength(1);
       });
     });
 
@@ -360,22 +333,6 @@ describe('radio.task.push — the radio.recorder', () => {
           '🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue',
         );
         expect(asStableOutput({ output: result.stdout })).toMatchSnapshot();
-      });
-
-      then('the bound Stop command, run as claude runs it, prints naught and exits 0', () => {
-        // the most common stop: the queue drained, so the bound hook starts no node and says naught
-        const command = getOnStopHookCommandFromSettings({
-          repoDir: scene.consumer.repoDir,
-        });
-        const run = spawnSync(command, {
-          cwd: scene.consumer.repoDir,
-          env: { ...process.env, HOME: scene.homeDir },
-          shell: true,
-          encoding: 'utf-8',
-        });
-        expect(run.status).toEqual(0);
-        expect(run.stdout).toEqual('');
-        expect(run.stderr).toEqual('');
       });
     });
 
@@ -1425,170 +1382,6 @@ describe('radio.task.push — the radio.recorder', () => {
       then('the record on disk is DELIVERED, with the as-human auth it was amended to', () => {
         expect(result.onDisk.recordStatus).toEqual('DELIVERED');
         expect(result.onDisk.auth).toEqual('as-human');
-      });
-    });
-  });
-
-  given('[case8] a push sits queued past the 30m bound, then its human ask is recorded (J1, case=5, case=6, case=8, case=10)', () => {
-    const target = `recorder-acpt/repo-${Date.now()}`;
-    const routeRel = '.behavior/v2026_11_29.demo';
-    const scene = useBeforeAll(async () => {
-      const consumer = genConsumerRepoWithDispatcher({
-        prefix: 'radio-recorder-bound-acpt-',
-        branchName: 'feat/bound',
-      });
-      const homeDir = path.join(consumer.repoDir, '.home');
-      fs.mkdirSync(homeDir);
-      const bindDir = path.join(consumer.repoDir, routeRel, '.bind');
-      fs.mkdirSync(bindDir, { recursive: true });
-      fs.writeFileSync(path.join(bindDir, 'feat.bound.flag'), '');
-      return { consumer, homeDir, radioDir: path.join(consumer.repoDir, routeRel, '.radio') };
-    });
-
-    // run the bound onStop hook as claude runs it; exit 2 is a block, so read every stream
-    const runStopHook = () => {
-      const run = spawnSync(getOnStopHookCommandFromSettings({ repoDir: scene.consumer.repoDir }), {
-        cwd: scene.consumer.repoDir,
-        env: { ...process.env, HOME: scene.homeDir },
-        shell: true,
-        encoding: 'utf-8',
-      });
-      return { exitCode: run.status, stdout: (run.stdout ?? '').trim(), stderr: run.stderr ?? '' };
-    };
-
-    // the one record the push wrote, by its key
-    const getOneKey = (): string => {
-      const names = fs.readdirSync(scene.radioDir).filter((name) => /^record\..+\.json$/.test(name));
-      if (names.length !== 1)
-        throw new MalfunctionError('expected exactly one record', { names });
-      return names[0]!.replace(/^record\./, '').replace(/\.json$/, '');
-    };
-
-    when('[t0] the clone, as seat1, pushes a task while the radio is shut', () => {
-      const result = useThen('the push runs', () =>
-        runDispatcherSkill({
-          ...scene,
-          repoDir: scene.consumer.repoDir,
-          skill: 'radio.task.push',
-          args: `--via os.fileops --into ${target} --title "book-a-lesson reminder" --description "remind the surfer a day before"`,
-          env: { ROUTEWORK_SEAT: 'seat1' },
-        }),
-      );
-
-      then('the push is held: exit 2', () => {
-        expect(result.exitCode).toEqual(2);
-      });
-
-      then('the record is QUEUED, owned by seat1, and its age file has a heldAt', () => {
-        const key = getOneKey();
-        const record = JSON.parse(fs.readFileSync(path.join(scene.radioDir, `record.${key}.json`), 'utf-8'));
-        expect(record).toMatchObject({ recordStatus: 'QUEUED', ownerSeat: 'seat1' });
-        const age = JSON.parse(fs.readFileSync(path.join(scene.radioDir, '.held', `${key}.json`), 'utf-8'));
-        expect(typeof age.heldAt).toEqual('string');
-      });
-    });
-
-    when('[t1] the clone stops at once, the record under the bound', () => {
-      const result = useThen('the stop hook runs', () => runStopHook());
-
-      then('it never blocks: exit 0, the stock line on stdout, naught on stderr', () => {
-        expect(result.exitCode).toEqual(0);
-        expect(result.stderr).toEqual('');
-        expect(JSON.parse(result.stdout).systemMessage).toContain('🦫 1 task held for the radio');
-      });
-    });
-
-    when('[t2] 40 min pass, and the clone stops', () => {
-      const result = useThen('the stop hook runs on the aged record', () => {
-        const key = getOneKey();
-        const heldAt = new Date(Date.now() - 40 * 60 * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
-        fs.writeFileSync(
-          path.join(scene.radioDir, '.held', `${key}.json`),
-          JSON.stringify({ heldAt }, null, 2) + '\n',
-        );
-        return { key, ...runStopHook() };
-      });
-
-      then('it blocks the stop: exit 2', () => {
-        expect(result.exitCode).toEqual(2);
-      });
-
-      then('the block names the record, its age, its owner, and every next act', () => {
-        expect(result.stderr).toContain('✋ ConstraintError: 1 held radio record is past the 30m bound, and you can move it');
-        expect(result.stderr).toContain(`${result.key} → ${target} · held 40m (by push stamp) · owner seat1`);
-        expect(result.stderr).toContain(
-          `rhx radio.task.queue set --uuid ${result.key} --awaiting-human <who> --ask <ref>`,
-        );
-      });
-
-      then('the block reads as the seat sees it', () => {
-        expect(asStableOutput({ output: result.stderr })).toMatchSnapshot();
-      });
-    });
-
-    when('[t3] the seat names the human with no ask (case=8)', () => {
-      const result = useThen('the set runs', () =>
-        runDispatcherSkill({
-          ...scene,
-          repoDir: scene.consumer.repoDir,
-          skill: 'radio.task.queue',
-          args: `set --uuid ${getOneKey()} --awaiting-human commander`,
-        }),
-      );
-
-      then('it is refused as a constraint, and its fix names --ask', () => {
-        expect(result.exitCode).toEqual(2);
-        expect(`${result.stdout}${result.stderr}`).toContain(
-          '--awaiting-human commander needs --ask <ref>',
-        );
-      });
-
-      then('the refusal reads as the seat sees it', () => {
-        expect(
-          asStableOutput({ output: `${result.stdout}${result.stderr}` }),
-        ).toMatchSnapshot();
-      });
-
-      then('the stop still blocks: a half ask is no ask', () => {
-        expect(runStopHook().exitCode).toEqual(2);
-      });
-    });
-
-    when('[t4] the seat asks a human, and records the ask via rhx', () => {
-      const result = useThen('the set runs', () =>
-        runDispatcherSkill({
-          ...scene,
-          repoDir: scene.consumer.repoDir,
-          skill: 'radio.task.queue',
-          args: `set --uuid ${getOneKey()} --awaiting-human commander --ask bulletin:grant-issues-write`,
-        }),
-      );
-
-      then('it exits 0, names the change, and says naught was sent', () => {
-        expect(result.exitCode).toEqual(0);
-        expect(result.stdout).toContain('waits on: none → commander');
-        expect(result.stdout).toContain('ask: none → bulletin:grant-issues-write');
-        expect(result.stdout).toContain('naught sent');
-      });
-
-      then('the output reads as the seat sees it', () => {
-        expect(asStableOutput({ output: result.stdout })).toMatchSnapshot();
-      });
-    });
-
-    when('[t5] the clone stops again, the ask on file', () => {
-      const result = useThen('the stop hook runs', () => runStopHook());
-
-      then('it lets the stop pass: exit 0, naught on stderr', () => {
-        expect(result.exitCode).toEqual(0);
-        expect(result.stderr).toEqual('');
-      });
-
-      then('the stop line names the wait, its age, owner, and ask', () => {
-        expect(JSON.parse(result.stdout).systemMessage).toContain(
-          `of these, waits on commander: uuid ${getOneKey()} · held 40m · owner seat1 · ask bulletin:grant-issues-write`,
-        );
-        expect(asStableOutput({ output: result.stdout })).toMatchSnapshot();
       });
     });
   });

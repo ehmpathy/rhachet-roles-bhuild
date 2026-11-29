@@ -22,10 +22,8 @@ export const ROLE_BEHAVER: Role = Role.build({
     onBrain: {
       onBoot: [
         {
-          // .note = called by path, not via `rhachet run --init`: an unbound boot then
-          //         skips the rhachet wrapper's shims and bun start, and pays one bash
           command:
-            'bash .agent/repo=bhuild/role=behaver/inits/claude.hooks/sessionstart.boot-behavior.sh',
+            './node_modules/.bin/rhachet run --repo bhuild --role behaver --init claude.hooks/sessionstart.boot-behavior',
           timeout: 'PT10S',
         },
       ],

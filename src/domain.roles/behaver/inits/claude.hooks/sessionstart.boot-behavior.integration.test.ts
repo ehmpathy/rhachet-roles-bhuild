@@ -1,7 +1,10 @@
 import { spawnSync } from 'child_process';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
+
+import { ROLE_BEHAVER } from '../../getBehaverRole';
 
 /**
  * .what = proves the boot-behavior hook's bash guard keeps the node read's verdict, and prices it
@@ -79,10 +82,10 @@ const asEnv = (input: { shimDir: string | null }) => {
   };
 };
 
+// the onBoot payload fields the hook could read; no reader takes the event name, so none is sent
 const asPayload = () =>
   JSON.stringify({
     session_id: 's1',
-    hook_event_name: 'SessionStart',
     source: 'startup',
   });
 
@@ -343,4 +346,88 @@ describe('sessionstart.boot-behavior.sh', () => {
       });
     });
   });
+
+  given(
+    '[case8] the price of an unbound start via the onBoot command the role binds',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const dir = genFixture({ branch: 'feat/x', flags: [] });
+        // the rhachet run --init form finds the hook under .agent, as in a seat
+        fs.symlinkSync(
+          path.join(REPO_ROOT, '.agent'),
+          path.join(dir, '.agent'),
+        );
+        const [onBoot] = ROLE_BEHAVER.hooks?.onBrain?.onBoot ?? [];
+        if (!onBoot) throw new Error('behaver declares no onBoot command');
+        const runBound = (input: { shimDir: string | null }) => {
+          const started = process.hrtime.bigint();
+          const result = spawnSync(
+            'bash',
+            ['-c', `${onBoot.command}\nrc=$?\ntimes 1>&2\nexit $rc`],
+            {
+              cwd: dir,
+              input: asPayload(),
+              encoding: 'utf-8',
+              env: asEnv({ shimDir: input.shimDir }),
+            },
+          );
+          const wallMs = Number(process.hrtime.bigint() - started) / 1e6;
+          const lines = (result.stderr ?? '').trim().split('\n');
+          const match = (lines[lines.length - 1] ?? '').match(
+            /(\d+)m([\d.]+)s (\d+)m([\d.]+)s/,
+          );
+          if (!match)
+            throw new Error(`child cpu unread: ${result.stderr ?? ''}`);
+          const cpuMs =
+            (Number(match[1]) * 60 +
+              Number(match[2]) +
+              Number(match[3]) * 60 +
+              Number(match[4])) *
+            1000;
+          return {
+            exitCode: result.status ?? -1,
+            stdout: result.stdout ?? '',
+            cpuMs,
+            wallMs,
+          };
+        };
+        runBound({ shimDir: null }); // warm
+        const { shimDir, log } = genShimDir({ dir });
+        runBound({ shimDir }); // one shimmed run, to count its node and git starts
+        return {
+          command: onBoot.command,
+          starts: asStarts({ log }),
+          runs: Array.from({ length: 10 }, () => runBound({ shimDir: null })),
+        };
+      });
+
+      when('[t0] the bound command runs unbound, 10 times', () => {
+        then('each exits 0 with no route context', () => {
+          scene.runs.forEach((one) => {
+            expect(one.exitCode).toEqual(0);
+            expect(one.stdout).not.toContain('BOUND BEHAVIOR');
+          });
+        });
+        then('its p95 stays inside the mech.yml bounds', () => {
+          const asP95 = (values: number[]): number =>
+            [...values].sort((a, b) => a - b)[
+              Math.ceil(0.95 * values.length) - 1
+            ]!;
+          const cpuP95 = asP95(scene.runs.map((one) => one.cpuMs));
+          const wallP95 = asP95(scene.runs.map((one) => one.wallMs));
+          process.stderr.write(
+            `PRICE.BOUND ${JSON.stringify({ command: scene.command, starts: scene.starts, cpuP95, wallP95, load1: os.loadavg()[0] })}\n`,
+          );
+          const mech = fs.readFileSync(
+            path.join(__dirname, '../../mech.yml'),
+            'utf-8',
+          );
+          const asBound = (key: string): number =>
+            Number(new RegExp(`^\\s*${key}:\\s*(\\d+)`, 'm').exec(mech)?.[1]);
+          expect(cpuP95).toBeLessThan(asBound('cpu'));
+          expect(wallP95).toBeLessThan(asBound('wall'));
+        });
+      });
+    },
+  );
 });

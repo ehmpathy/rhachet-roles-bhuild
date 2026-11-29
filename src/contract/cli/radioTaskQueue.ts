@@ -7,8 +7,6 @@
  *   radio.task.queue get                                  what waits: uuid · task · reason · fix
  *   radio.task.queue get --when hook.onStop               one-line stop reminder (naught when none)
  *   radio.task.queue set   --uuid <uuid> --auth as-human  amend one held record (or --description)
- *   radio.task.queue set   --uuid <uuid> --awaiting-human <who> --ask <ref>
- *                                                         record the ask a human must answer
  *   radio.task.queue del   --uuid <uuid> --why "<why>"    drop one, its body and why kept
  *   radio.task.queue drain [--auth as-human]              deliver now; a fault sets one record aside
  *
@@ -19,15 +17,12 @@
  *   - drain sends updates to one issue in order: a later one waits behind an earlier one held
  *   - drain exits 2 while any record still waits, or when it refused any record
  *   - a flag or a positional a verb does not read is refused before it acts
- *   - get --when hook.onStop here never exits 2; the dispatcher's Stop hook is no longer this verb but
- *     stop.radio-held-reminder.sh, which DOES block the stop (exit 2) on a record this worktree can move
- *     once it is past 30 min (see radioTaskHeldReminder.ts)
+ *   - hook.onStop never blocks the stop (never exit 2)
  */
 
 import { ConstraintError } from 'helpful-errors';
 import { z } from 'zod';
 
-import { RADIO_HELD_BOUND_TEXT } from '@src/domain.objects/RadioHeldBound';
 import { asGithubAuthMode } from '@src/domain.operations/radio/auth/asGithubAuthMode';
 import { asRadioAmendOutput } from '@src/domain.operations/radio/record/asRadioAmendOutput';
 import { asRadioDrainAuthNotice } from '@src/domain.operations/radio/record/asRadioDrainAuthNotice';
@@ -68,10 +63,6 @@ const schemaOfArgs = z.object({
       // set: a title is refused (it is a create's identity); read so it is never dropped silently
       title: z.string().optional(),
 
-      // set: the human the record waits on, and the ref of the ask sent to them (both, or neither)
-      'awaiting-human': z.string().optional(),
-      ask: z.string().optional(),
-
       // del: why the record is dropped
       why: z.string().optional(),
 
@@ -94,8 +85,6 @@ const HELP_TEXT = `
    │  ├─ rhx radio.task.queue get                                   what waits: uuid · task · reason · fix
    │  ├─ rhx radio.task.queue get --when hook.onStop                one-line stop reminder (naught when none)
    │  ├─ rhx radio.task.queue set   --uuid <uuid> --auth as-human   amend one held record (or --description)
-   │  ├─ rhx radio.task.queue set   --uuid <uuid> --awaiting-human <who> --ask <ref>
-   │  │  └─ record the ask a human must answer; the ${RADIO_HELD_BOUND_TEXT} stop bound then lets it pass
    │  ├─ rhx radio.task.queue del   --uuid <uuid> --why "<why>"     drop one, its body and why kept
    │  └─ rhx radio.task.queue drain [--auth as-human]               deliver now; a fault sets one record aside
    │
@@ -117,9 +106,6 @@ const HELP_TEXT = `
       │  ├─ set:   amends the one record --uuid names
       │  └─ drain: sends every held record under this auth, this drain only
       ├─ --description  the new body (set; supports @stdin)
-      ├─ --awaiting-human <who> --ask <ref>
-      │  └─ set: the human the record waits on and the ask sent to them; both or neither;
-      │     a record past the ${RADIO_HELD_BOUND_TEXT} stop bound with both on file lets the stop pass
       ├─ --why          why the record is dropped (del, required)
       ├─ --when         hook.onStop (get)
       └─ --help, -h     show this help
@@ -256,8 +242,6 @@ const _cliRadioTaskQueue = async (): Promise<void> => {
         key: asUuidFromArg({ raw: named.uuid }),
         auth: asAuthFromArg({ raw: named.auth }),
         description: asDescriptionFromArg({ raw: named.description }),
-        awaitingHuman: named['awaiting-human'] ?? null,
-        askRef: named.ask ?? null,
       },
       context,
     );

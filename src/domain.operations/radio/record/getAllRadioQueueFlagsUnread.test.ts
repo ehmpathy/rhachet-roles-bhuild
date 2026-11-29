@@ -1,5 +1,3 @@
-import { given, then, when } from 'test-fns';
-
 import { getAllRadioQueueFlagsUnread } from './getAllRadioQueueFlagsUnread';
 
 const TEST_CASES = [
@@ -15,35 +13,15 @@ const TEST_CASES = [
   },
   {
     description: 'set with every flag it reads',
-    given: {
-      verb: 'set' as const,
-      flags: ['uuid', 'auth', 'description', 'awaiting-human', 'ask'],
-    },
-    expect: {
-      unread: [],
-      accepted: [
-        'uuid',
-        'auth',
-        'description',
-        'title',
-        'awaiting-human',
-        'ask',
-      ],
-    },
+    given: { verb: 'set' as const, flags: ['uuid', 'auth', 'description'] },
+    expect: { unread: [], accepted: ['uuid', 'auth', 'description', 'title'] },
   },
   {
     description: 'set with the old --key name, which it no longer reads',
     given: { verb: 'set' as const, flags: ['key', 'auth'] },
     expect: {
       unread: ['key'],
-      accepted: [
-        'uuid',
-        'auth',
-        'description',
-        'title',
-        'awaiting-human',
-        'ask',
-      ],
+      accepted: ['uuid', 'auth', 'description', 'title'],
     },
   },
   {
@@ -62,15 +40,11 @@ const TEST_CASES = [
 ];
 
 describe('getAllRadioQueueFlagsUnread', () => {
-  TEST_CASES.forEach((thisCase) =>
-    given(thisCase.description, () => {
-      when('[t0] the unread flags are read', () => {
-        then('it returns the unread and accepted sets', () => {
-          expect(getAllRadioQueueFlagsUnread(thisCase.given)).toEqual(
-            thisCase.expect,
-          );
-        });
-      });
+  TEST_CASES.map((thisCase) =>
+    test(thisCase.description, () => {
+      expect(getAllRadioQueueFlagsUnread(thisCase.given)).toEqual(
+        thisCase.expect,
+      );
     }),
   );
 });

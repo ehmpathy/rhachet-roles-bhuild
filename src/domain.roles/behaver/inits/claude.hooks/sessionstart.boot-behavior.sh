@@ -4,9 +4,9 @@
 #
 # .why  = agent starts with full awareness of current behavior
 #
-# .note = SessionStart hooks run on both session start AND compaction,
-#         so behavior context is re-injected after context is summarized
-#         and the agent stays aligned.
+# .note = SessionStart hooks run on both session start AND compaction
+#         this means behavior context is re-injected after context
+#         is summarized, keeping the agent aligned.
 #
 # .how  = 1. glob `.behavior/*/.bind/*.flag` from cwd, dot-named dirs included (a builtin, no fork)
 #         2. no flag => exit 0, silent: with no flag file there is no bind,
