@@ -361,6 +361,22 @@ describe('radio.task.push — the radio.recorder', () => {
         );
         expect(asStableOutput({ output: result.stdout })).toMatchSnapshot();
       });
+
+      then('the bound Stop command, run as claude runs it, prints naught and exits 0', () => {
+        // the most common stop: the queue drained, so the bound hook starts no node and says naught
+        const command = getOnStopHookCommandFromSettings({
+          repoDir: scene.consumer.repoDir,
+        });
+        const run = spawnSync(command, {
+          cwd: scene.consumer.repoDir,
+          env: { ...process.env, HOME: scene.homeDir },
+          shell: true,
+          encoding: 'utf-8',
+        });
+        expect(run.status).toEqual(0);
+        expect(run.stdout).toEqual('');
+        expect(run.stderr).toEqual('');
+      });
     });
 
     when('[t5.0] a human lists the held tasks, the backlog drained', () => {
