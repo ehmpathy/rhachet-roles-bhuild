@@ -1892,15 +1892,31 @@ describe('phone skills', () => {
         stub.setRosters(roster('focus-unrecognized'));
         const threadUnread = await getThreadWhen({
           run: () => runAs({ skill: 'phone.text', args: 'get' }),
-          has: 'peer not at its prompt (mid-turn, or an unrecognized screen)',
+          has: 'peer screen unread',
         });
+        // a second text to the same seat waits behind the first, on the full read and on its own
+        const sentBehind = runAs({ skill: 'phone.text', args: "set --into @:foreman --what 'fins waxed too?'" });
+        const threadBehind = await getThreadWhen({
+          run: () => runAs({ skill: 'phone.text', args: 'get' }),
+          has: 'QUEUED · behind ',
+        });
+        // a line shape the test does not expect fails here, by name, never as `get --text undefined`
+        const lineBehind = threadBehind.stdout.match(/([0-9a-f]{8}) → [^\n]*QUEUED · behind ([0-9a-f]{8})/);
+        if (!lineBehind)
+          throw new Error(`no '<alias> → … QUEUED · behind <alias>' line in the thread:\n${threadBehind.stdout}`);
+        const [, aliasBehind, aliasAhead] = lineBehind;
+        const readBehind = runAs({ skill: 'phone.text', args: `get --text ${aliasBehind}` });
         const saidBefore = stub.getAllSaid().length;
         stub.setRosters(roster(null));
-        await getSaidWhen({ stub, count: saidBefore + 1 });
+        await getSaidWhen({ stub, count: saidBefore + 2 });
         return {
           sent,
           threadDirty,
           threadUnread,
+          sentBehind,
+          threadBehind,
+          readBehind,
+          aliasAhead,
           said: stub.getAllSaid().slice(saidBefore),
         };
       });
@@ -1910,18 +1926,41 @@ describe('phone skills', () => {
         expect(result.threadDirty.stdout).toContain('QUEUED · peer input box holds typed text');
       });
 
-      then('the text waits QUEUED, the unread-screen reason named', () => {
-        expect(result.threadUnread.stdout).toContain('QUEUED · peer not at its prompt (mid-turn, or an unrecognized screen)');
+      then('the text waits QUEUED, the unread-screen reason named, never a busy peer', () => {
+        expect(result.threadUnread.stdout).toContain(
+          'QUEUED · peer screen unread: no input box it can read (a labeled box rule, or a panel over the box); upgrade its rhachet, then relaunch the clone once it is idle',
+        );
+        expect(result.threadUnread.stdout).not.toContain('mid-turn');
       });
 
-      then('once the foreman can take it, it is said once', () => {
-        expect(result.said.filter((one) => one.what.includes('wax on the rack?'))).toHaveLength(1);
+      then('a second text to the seat names the first it waits behind, on the thread and read alone', () => {
+        expect(result.sentBehind.exitCode).toEqual(0);
+        expect(result.aliasAhead).toBeDefined();
+        expect(result.threadBehind.stdout).toContain(`wax on the rack?`);
+        expect(result.threadBehind.stdout).toContain(`QUEUED · behind ${result.aliasAhead}`);
+        expect(result.readBehind.exitCode).toEqual(0);
+        expect(result.readBehind.stdout).toContain(`QUEUED · behind ${result.aliasAhead}`);
+        expect(result.readBehind.stdout).toContain('fins waxed too?');
       });
 
-      then('both waits match their snapshot', () => {
+      then('once the foreman can take them, each is said once, in send order', () => {
+        const whats = result.said.map((one) => one.what);
+        expect(whats.filter((what) => what.includes('wax on the rack?'))).toHaveLength(1);
+        expect(whats.filter((what) => what.includes('fins waxed too?'))).toHaveLength(1);
+        expect(whats.findIndex((what) => what.includes('wax on the rack?'))).toBeLessThan(
+          whats.findIndex((what) => what.includes('fins waxed too?')),
+        );
+      });
+
+      then('the waits match their snapshot', () => {
         expect(
           asSnapOfStepsWithTextRefs({
-            outputs: [result.threadDirty.stdout, result.threadUnread.stdout].map((output) =>
+            outputs: [
+              result.threadDirty.stdout,
+              result.threadUnread.stdout,
+              result.threadBehind.stdout,
+              result.readBehind.stdout,
+            ].map((output) =>
               asMaskedOfTree({ output: sanitizeOutput(output), repoDir: repo.repoDir }),
             ),
           }),

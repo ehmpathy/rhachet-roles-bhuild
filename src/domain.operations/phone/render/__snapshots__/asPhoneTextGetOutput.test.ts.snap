@@ -74,3 +74,38 @@ exports[`asPhoneTextGetOutput given: [case7] a QUEUED text this clone sent, and 
    └─ 0c5e8f1a → phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic   QUEUED
       └─ text me when green"
 `;
+
+exports[`asPhoneTextGetOutput given: [case8] three texts to one seat on an unread screen: the later two name the text they wait behind when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=notebook/clone=director
+   ├─ 7f3e9a02 → phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic   QUEUED · peer screen unread: no input box it can read (a labeled box rule, or a panel over the box); upgrade its rhachet, then relaunch the clone once it is idle
+   │  └─ split book-a-lesson into its stones
+   ├─ 0c5e8f1a → phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic   QUEUED · behind 7f3e9a02
+   │  └─ the wish is in 0.wish.md
+   └─ 20fa7ac9 → phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic   QUEUED · behind 7f3e9a02
+      └─ text me when it is decomposed"
+`;
+
+exports[`asPhoneTextGetOutput given: [case9] a later text read alone by its alias still names the text it waits behind when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=notebook/clone=director
+   └─ 0c5e8f1a → phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic   QUEUED · behind 7f3e9a02
+      └─ the wish is in 0.wish.md"
+`;
+
+exports[`asPhoneTextGetOutput given: [case10] the receiver reads three texts sent to it: the later two name the text they wait behind, a reply names its parent last when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=notebook/clone=director
+   ├─ 7f3e9a02 ← phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic   QUEUED · peer screen unread: no input box it can read (a labeled box rule, or a panel over the box); upgrade its rhachet, then relaunch the clone once it is idle
+   │  └─ split book-a-lesson into its stones
+   ├─ 0c5e8f1a ← phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic   QUEUED · behind 7f3e9a02
+   │  └─ the wish is in 0.wish.md
+   └─ 20fa7ac9 ← phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic   QUEUED · behind 7f3e9a02 · re a1b2c3d4
+      └─ text me when it is decomposed"
+`;

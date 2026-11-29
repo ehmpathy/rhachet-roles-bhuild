@@ -1,10 +1,76 @@
 #!/bin/bash
 
-# posix style fn definition; https://stackoverflow.com/a/12469057/3068233
-changed () {
-  git diff --name-only HEAD@{1} HEAD | grep "^$1" > /dev/null 2>&1
+# .what = remind to install when a checkout, merge, or rewrite changed a lockfile
+# .why  = a stale node_modules after a lockfile change fails in odd ways, far from the cause
+# .how  = read the files changed since the prior HEAD. a fresh clone has no prior HEAD in its
+#         reflog, so every present lockfile may be new, and the reminder still shows. any other
+#         git fault is named, never read as "no prior HEAD"
+#
+# ⛔ this file is sourced by post-checkout, post-merge, and post-rewrite. those hooks cannot halt
+#    the act that ran them, so a fault here reports and ends the hook, no more
+
+# fail fast on a fault or an unset var, as every peer hook does
+set -eu
+
+# report a git fault; a failed read never reads as "no prior HEAD"
+# reads named args: what=<the read that failed> fix=<the command that names the fault>
+lockfile_malfunction() {
+  LOCKFILE_MALFUNCTION_WHAT='the files changed since the prior HEAD'
+  LOCKFILE_MALFUNCTION_FIX='git status'
+  for LOCKFILE_MALFUNCTION_ARG in "$@"; do
+    case "$LOCKFILE_MALFUNCTION_ARG" in
+      what=*) LOCKFILE_MALFUNCTION_WHAT="${LOCKFILE_MALFUNCTION_ARG#what=}" ;;
+      fix=*) LOCKFILE_MALFUNCTION_FIX="${LOCKFILE_MALFUNCTION_ARG#fix=}" ;;
+    esac
+  done
+  printf '💥 MalfunctionError: check.lockfile could not read %s\n' "$LOCKFILE_MALFUNCTION_WHAT" >&2
+  printf '   ├─ why: a lockfile change may have gone unseen, so run an install to be sure\n' >&2
+  printf '   └─ fix: repair git (%s names the fault)\n' "$LOCKFILE_MALFUNCTION_FIX" >&2
+  exit 1
 }
 
-if changed 'package-lock.json'; then
-  echo "📦 package-lock.json changed. Run 'npm install' to update your locally installed dependencies."
+# a fresh clone has no prior HEAD: the one absence this hook tolerates. `--quiet` exits 1 when
+# the ref is absent, and any other code on a git fault, which is named
+LOCKFILE_COMPARED='true'
+LOCKFILE_PROBE_STATUS=0
+git rev-parse --verify --quiet 'HEAD@{1}' > /dev/null || LOCKFILE_PROBE_STATUS=$?
+[ "$LOCKFILE_PROBE_STATUS" -eq 1 ] && LOCKFILE_COMPARED='false'
+[ "$LOCKFILE_PROBE_STATUS" -gt 1 ] && lockfile_malfunction what='the prior HEAD in the reflog' fix="git rev-parse --verify 'HEAD@{1}'"
+
+# read the changed files where a prior HEAD exists; a fault here is git's, and is named
+LOCKFILE_CHANGED_ALL=''
+if [ "$LOCKFILE_COMPARED" = 'true' ]; then
+  LOCKFILE_CHANGED_ALL=$(git diff --name-only 'HEAD@{1}' HEAD) || lockfile_malfunction fix="git diff --name-only 'HEAD@{1}' HEAD"
+fi
+
+# .what = whether the named lockfile changed, or may have where no comparison was possible
+# reads named args: file=<the lockfile path> compared=<true|false> changed=<the changed paths, one per line>
+lockfile_changed() {
+  LOCKFILE_CHANGED_FILE=''
+  LOCKFILE_CHANGED_COMPARED='true'
+  LOCKFILE_CHANGED_PATHS=''
+  for LOCKFILE_CHANGED_ARG in "$@"; do
+    case "$LOCKFILE_CHANGED_ARG" in
+      file=*) LOCKFILE_CHANGED_FILE="${LOCKFILE_CHANGED_ARG#file=}" ;;
+      compared=*) LOCKFILE_CHANGED_COMPARED="${LOCKFILE_CHANGED_ARG#compared=}" ;;
+      changed=*) LOCKFILE_CHANGED_PATHS="${LOCKFILE_CHANGED_ARG#changed=}" ;;
+    esac
+  done
+  if [ "$LOCKFILE_CHANGED_COMPARED" = 'false' ]; then
+    [ -f "$LOCKFILE_CHANGED_FILE" ]
+    return
+  fi
+  printf '%s\n' "$LOCKFILE_CHANGED_PATHS" | grep -qx -- "$LOCKFILE_CHANGED_FILE"
+}
+
+# name why the reminder shows where no comparison was possible
+LOCKFILE_REASON='changed'
+[ "$LOCKFILE_COMPARED" = 'true' ] || LOCKFILE_REASON='may have changed (no prior HEAD in the reflog to compare)'
+
+if lockfile_changed file='package-lock.json' compared="$LOCKFILE_COMPARED" changed="$LOCKFILE_CHANGED_ALL"; then
+  echo "📦 package-lock.json ${LOCKFILE_REASON}. Run 'npm install' to update your locally installed dependencies."
+fi
+
+if lockfile_changed file='pnpm-lock.yaml' compared="$LOCKFILE_COMPARED" changed="$LOCKFILE_CHANGED_ALL"; then
+  echo "📦 pnpm-lock.yaml ${LOCKFILE_REASON}. Run 'pnpm install' to update your locally installed dependencies."
 fi

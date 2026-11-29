@@ -1296,7 +1296,7 @@ exports[`phone skills given: [case11] a foreman at a modal, then one whose say c
    └─ name one by its full uuid"
 `;
 
-exports[`phone skills given: [case11] a foreman at a modal, then one whose say cannot be confirmed, on a stub rhachet when: [t8] the foreman holds typed text in its input box, then shows a screen rhachet can not read then: both waits match their snapshot 1`] = `
+exports[`phone skills given: [case11] a foreman at a modal, then one whose say cannot be confirmed, on a stub rhachet when: [t8] the foreman holds typed text in its input box, then shows a screen rhachet can not read then: the waits match their snapshot 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
 
 🦫 here's the thread
@@ -1340,8 +1340,42 @@ exports[`phone skills given: [case11] a foreman at a modal, then one whose say c
    │  └─ tide is out
    ├─ <text07> → phone://grove=bert-laptop/tree=$TREE/clone=shaper    QUEUED · peer clone is DEAD
    │  └─ fins?
-   └─ <text08> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   QUEUED · peer not at its prompt (mid-turn, or an unrecognized screen)
-      └─ wax on the rack?"
+   └─ <text08> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   QUEUED · peer screen unread: no input box it can read (a labeled box rule, or a panel over the box); upgrade its rhachet, then relaunch the clone once it is idle
+      └─ wax on the rack?
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=mechanic
+   ├─ <text01> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED
+   │  └─ is the swell up?
+   ├─ <text02> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   FAULTED · unconfirmed: no echo seen
+   │  └─ board count?
+   ├─ <text03> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   WITHDRAWN · withdrawn by its sender; never said
+   │  └─ wetsuit count?
+   ├─ <text04> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED
+   │  └─ never mind, found them
+   ├─ <text05> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED
+   │  └─ welcome back
+   ├─ <text06> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED
+   │  └─ tide is out
+   ├─ <text07> → phone://grove=bert-laptop/tree=$TREE/clone=shaper    QUEUED · peer clone is DEAD
+   │  └─ fins?
+   ├─ <text08> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   QUEUED · peer screen unread: no input box it can read (a labeled box rule, or a panel over the box); upgrade its rhachet, then relaunch the clone once it is idle
+   │  └─ wax on the rack?
+   └─ <text09> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   QUEUED · behind <text08>
+      └─ fins waxed too?
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=mechanic
+   └─ <text09> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   QUEUED · behind <text08>
+      └─ fins waxed too?"
 `;
 
 exports[`phone skills given: [case11] a foreman at a modal, then one whose say cannot be confirmed, on a stub rhachet when: [t9] a text waits on the foreman at a modal, and the foreman stops then: the told text matches its snapshot 1`] = `

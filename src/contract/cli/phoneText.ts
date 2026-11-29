@@ -31,7 +31,7 @@ import { asPhoneTextSetOutput } from '@src/domain.operations/phone/render/asPhon
 import { getOnePhoneSelf } from '@src/domain.operations/phone/self/getOnePhoneSelf';
 import { delPhoneText } from '@src/domain.operations/phone/text/delPhoneText';
 import { getAllPhoneTexts } from '@src/domain.operations/phone/text/getAllPhoneTexts';
-import { getOnePhoneTextByRef } from '@src/domain.operations/phone/text/getOnePhoneTextByRef';
+import { getOnePhoneTextOfThreadByRef } from '@src/domain.operations/phone/text/getOnePhoneTextOfThreadByRef';
 import { setPhoneText } from '@src/domain.operations/phone/text/setPhoneText';
 import { getCliArgs } from '@src/infra/cli';
 import { getAllCliArgValuesOrOne } from '@src/infra/cli/getAllCliArgValuesOrOne';
@@ -213,17 +213,26 @@ const _cliPhoneText = async (): Promise<void> => {
           takes: "the text's uuid (its first 8 chars, or the whole)",
           usage: 'get --text <uuid>',
         });
+  // one read of the thread: a later text names the text it waits behind, so a one-text read
+  // resolves its text from that same read. it names only that text, so no unreadable list there
+  const thread = await getAllPhoneTexts({ self });
   const { entries, unreadable } =
     textToRead !== null
       ? {
-          entries: [await getOnePhoneTextByRef({ raw: textToRead, self })],
+          entries: [
+            getOnePhoneTextOfThreadByRef({
+              raw: textToRead,
+              entries: thread.entries,
+            }),
+          ],
           unreadable: [],
         }
-      : await getAllPhoneTexts({ self });
+      : thread;
   const { lock } = await getOnePhoneDaemon({ treeDir: self.treeDir });
   console.log(
     asPhoneTextGetOutput({
       entries,
+      thread: thread.entries,
       unreadable,
       daemon: lock?.state === 'LIVE' ? 'LIVE' : 'DOWN',
       self: asPhoneAddressString(self.address),

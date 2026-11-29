@@ -5,6 +5,7 @@ import type { PhoneMailboxEntry } from '@src/access/daos/daoPhoneMailbox';
 import { isPhoneAddressInTreeOf } from '../address/isPhoneAddressInTreeOf';
 import { asPhoneTextAlias } from '../text/asPhoneTextAlias';
 import { asPhoneTextArrow } from '../text/asPhoneTextArrow';
+import { getOnePhoneTextAhead } from '../text/getOnePhoneTextAhead';
 import { isPhoneTextQueuedIn } from '../text/isPhoneTextQueuedIn';
 import { asPhoneOutput } from './asPhoneOutput';
 import type { PhoneTreeNode } from './asPhoneTreeLines';
@@ -13,11 +14,17 @@ import type { PhoneTreeNode } from './asPhoneTreeLines';
  * .what = the output of `phone.text get`: this clone's thread, one node per text, in write order
  * .why = the mailbox is the audit trail; each line names the text, the other party, the
  *        direction, the status and why it waits, and the words beneath
+ * .note = a QUEUED text with no reason of its own, after an earlier QUEUED text in its line that
+ *         carries a reason, is tagged `behind <alias>`: the daemon does not try it until that
+ *         text leaves QUEUED
+ * .note = `thread` is the whole thread in write order, even when `entries` is one text read by
+ *         its alias, so a later text read alone still names the text it waits behind
  * .note = a text held for this clone with no live daemon in its tree would wait in silence; the
  *         thread then ends with a line that says the daemon is down, and names the cure
  */
 export const asPhoneTextGetOutput = (input: {
   entries: PhoneMailboxEntry[];
+  thread: PhoneMailboxEntry[];
   unreadable: { path: string; reason: string }[];
   daemon: 'LIVE' | 'DOWN';
   self: string;
@@ -62,11 +69,14 @@ export const asPhoneTextGetOutput = (input: {
       `${asPhoneTextAlias({ uuid: entry.record.uuid })} ${asPhoneTextArrow({ record: entry.record })}`,
   );
   const width = Math.max(...heads.map((head) => head.length));
+  const recordsOfThread = input.thread.map((entry) => entry.record);
   const nodes: PhoneTreeNode[] = input.entries.map((entry, index) => {
     const record = entry.record;
+    const ahead = getOnePhoneTextAhead({ record, thread: recordsOfThread });
     const tags = [
       record.status,
       ...(record.reason ? [record.reason] : []),
+      ...(ahead ? [`behind ${asPhoneTextAlias({ uuid: ahead.uuid })}`] : []),
       ...(record.re ? [`re ${asPhoneTextAlias({ uuid: record.re })}`] : []),
     ].join(' · ');
     return {

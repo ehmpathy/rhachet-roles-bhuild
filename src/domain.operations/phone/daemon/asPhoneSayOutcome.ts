@@ -6,10 +6,13 @@ import { asPhoneReasonOfPeerReach } from './asPhoneReasonOfPeerReach';
 const REASON_OF_WITHHELD: Record<string, string> = {
   'modal-holds-focus': 'peer at a modal',
   'input-region-dirty': 'peer input box holds typed text',
-  // rhachet reads a pane mid-turn as an unrecognized screen; the reason names both, so a sender
-  // does not read a busy peer as a broken one
+  // rhachet found no input box it can read: a labeled box rule a stock rhachet misreads, or a
+  // panel drawn over the box. a plain mid-turn peer draws its box and reads `focus: input`, so
+  // the reason names no busy peer. a wait lifts it only at boot, before the box is drawn; past
+  // that, only a rhachet that reads the screen does. read of rhachet 1.54.5, 2026-11-29: the
+  // labeled-rule cure is rhachet#735; once it ships, drop the "labeled box rule" clause
   'focus-unrecognized':
-    'peer not at its prompt (mid-turn, or an unrecognized screen)',
+    'peer screen unread: no input box it can read (a labeled box rule, or a panel over the box); upgrade its rhachet, then relaunch the clone once it is idle',
 };
 
 /**
