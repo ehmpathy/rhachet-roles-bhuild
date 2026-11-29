@@ -20,6 +20,9 @@ import { given, then, useBeforeAll, when } from 'test-fns';
  * .note = each case runs in a temp project (its .behavior has the fixture records) under a temp HOME
  *         (no radio.uses gate files); the hook keeps its verdict under <repo>/.agent/.cache keyed by
  *         its cwd, so scenes never share one
+ * .note = most thens build their own scene: each run of the hook can keep a verdict for its cwd, so a
+ *         scene shared at the given would let one then warm the cache for the next. a given that
+ *         walks one scene across its whens ([case3]) builds it at the given, on purpose
  */
 
 const HOOK = path.join(__dirname, 'stop.radio-held-reminder.sh');
@@ -36,6 +39,19 @@ const CACHE_ROOT = path.join(
 );
 const asText = (v: Buffer | string | null | undefined): string =>
   (v ?? '').toString();
+
+/**
+ * .what = the bytes a seat reads from one hook run, the scene dir masked, for a snapshot
+ * .why = cpu and wall vary per run; the exit and both streams are the contract
+ */
+const asHookSnap = (input: {
+  hook: { status: number; stdout: string; stderr: string };
+  proj: string;
+}): { status: number; stdout: string; stderr: string } => ({
+  status: input.hook.status,
+  stdout: input.hook.stdout.split(input.proj).join('<proj>'),
+  stderr: input.hook.stderr.split(input.proj).join('<proj>'),
+});
 
 const dirs: string[] = [];
 const genTempDir = (input: { slug: string }): string => {
@@ -218,6 +234,7 @@ describe('stop.radio-held-reminder: the stock stop reminder, from the local reco
           expect(hook.stdout).toEqual('');
           expect(hook.stdout).toEqual(scene.runStock().stdout);
           expect(hook.cpu).toBeLessThan(40);
+          expect(asHookSnap({ hook, proj: scene.proj })).toMatchSnapshot();
         },
       );
     });
@@ -247,6 +264,7 @@ describe('stop.radio-held-reminder: the stock stop reminder, from the local reco
             expect(hook.stdout).toEqual('');
             expect(hook.stdout).toEqual(scene.runStock().stdout);
             expect(hook.cpu).toBeLessThan(40);
+            expect(asHookSnap({ hook, proj: scene.proj })).toMatchSnapshot();
           },
         );
       });
@@ -276,6 +294,9 @@ describe('stop.radio-held-reminder: the stock stop reminder, from the local reco
             expect(cold.stderr).toEqual('');
             expect(cold.status).toEqual(0);
             expect(cold.stdout).toEqual(stock.stdout);
+            expect(
+              asHookSnap({ hook: cold, proj: scene.proj }),
+            ).toMatchSnapshot(); // the fresh stock line, as the seat reads it
             const warm = scene.runHook();
             expect(warm.status).toEqual(0);
             expect(warm.stdout).toEqual(stock.stdout);
@@ -567,6 +588,7 @@ describe('stop.radio-held-reminder: the 30 min bound blocks the stop where this 
         expect(hook.status).toEqual(0);
         expect(hook.stdout).toEqual(scene.runStock().stdout);
         expect(hook.stdout).toContain('"systemMessage"');
+        expect(asHookSnap({ hook, proj: scene.proj })).toMatchSnapshot();
       });
     });
     when(
@@ -619,6 +641,7 @@ describe('stop.radio-held-reminder: the 30 min bound blocks the stop where this 
           expect(hook.stdout).toEqual('');
           expect(hook.stderr).toEqual('');
           expect(hook.cpu).toBeLessThan(40);
+          expect(asHookSnap({ hook, proj: scene.proj })).toMatchSnapshot();
         });
       });
     },
@@ -796,14 +819,18 @@ describe('stop.radio-held-reminder: the 30 min bound blocks the stop where this 
             expect(hook.status).not.toEqual(2); // a fault never blocks the stop
             expect(hook.stderr).toContain('record.b1b2c3d4e5f6000d.json');
             // the fault, as the seat reads it; the stack frames (kept for the on-call engineer)
-            // name this box's install path, so they are dropped from the snap
+            // name this box's install path, so they are dropped from the snap, and node's
+            // JSON.parse text varies by node version, so the why line is masked
             const lines = hook.stderr
               .split(scene.proj)
               .join('<proj>')
               .split('\n');
             expect(lines.some((line) => /^\s+at /.test(line))).toEqual(true);
             expect(
-              lines.filter((line) => !/^\s+at /.test(line)).join('\n'),
+              lines
+                .filter((line) => !/^\s+at /.test(line))
+                .join('\n')
+                .replace(/(├─ why:\s+).*/g, '$1<json parse fault>'),
             ).toMatchSnapshot();
           },
         );

@@ -227,7 +227,7 @@ describe('sessionstart.boot-behavior.sh', () => {
         });
       });
       then('the context matches the snapshot', () => {
-        expect(scene.hook.stdout).toMatchSnapshot();
+        expect(asSnap({ result: scene.hook })).toMatchSnapshot();
       });
     });
   });

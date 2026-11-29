@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { given, then } from 'test-fns';
+import { given, then, when } from 'test-fns';
 
 import { ROLE_BEHAVER } from './getBehaverRole';
 
@@ -29,60 +29,66 @@ const getOneValue = (input: { text: string; key: string }): string | null => {
 
 describe('behaver mech.yml', () => {
   given('[case1] the role dir', () => {
-    then('it ships a mech.yml and no hooks.yml or tool.yml beside it', () => {
-      expect(fs.existsSync(MECH)).toBe(true);
-      expect(fs.existsSync(path.join(ROLE_DIR, 'hooks.yml'))).toBe(false);
-      expect(fs.existsSync(path.join(ROLE_DIR, 'tool.yml'))).toBe(false);
+    when('[t0] its files are listed', () => {
+      then('it ships a mech.yml and no hooks.yml or tool.yml beside it', () => {
+        expect(fs.existsSync(MECH)).toBe(true);
+        expect(fs.existsSync(path.join(ROLE_DIR, 'hooks.yml'))).toBe(false);
+        expect(fs.existsSync(path.join(ROLE_DIR, 'tool.yml'))).toBe(false);
+      });
     });
   });
 
   given('[case2] the boot-behavior line', () => {
-    const text = fs.readFileSync(MECH, 'utf-8');
-    then(
-      'it names exactly one hook, behaver.boot-behavior, on SessionStart',
-      () => {
-        expect(text.match(/^ {2}[a-z.-]+:\s*$/gm)).toEqual([
-          '  behaver.boot-behavior:',
-        ]);
-        expect(getOneValue({ text, key: 'on' })).toEqual('SessionStart');
-      },
-    );
-    then('its bounds match the measured price', () => {
-      expect({
-        cpu: getOneValue({ text, key: 'cpu' }),
-        spawns: getOneValue({ text, key: 'spawns' }),
-        wall: getOneValue({ text, key: 'wall' }),
-        toke: getOneValue({ text, key: 'cost.toke' }),
-        status: getOneValue({ text, key: 'status' }),
-        maxHooks: getOneValue({ text, key: 'max.hooks' }),
-        breach: getOneValue({ text, key: 'breach' }),
-      }).toEqual({
-        cpu: '6',
-        spawns: '0',
-        wall: '12',
-        toke: '0',
-        status: 'built',
-        maxHooks: '1',
-        breach: '{ runs: 3, window: 1h }',
+    when('[t0] the line is read', () => {
+      const text = fs.readFileSync(MECH, 'utf-8');
+      then(
+        'it names exactly one hook, behaver.boot-behavior, on SessionStart',
+        () => {
+          expect(text.match(/^ {2}[a-z.-]+:\s*$/gm)).toEqual([
+            '  behaver.boot-behavior:',
+          ]);
+          expect(getOneValue({ text, key: 'on' })).toEqual('SessionStart');
+        },
+      );
+      then('its bounds match the measured price', () => {
+        expect({
+          cpu: getOneValue({ text, key: 'cpu' }),
+          spawns: getOneValue({ text, key: 'spawns' }),
+          wall: getOneValue({ text, key: 'wall' }),
+          toke: getOneValue({ text, key: 'cost.toke' }),
+          status: getOneValue({ text, key: 'status' }),
+          maxHooks: getOneValue({ text, key: 'max.hooks' }),
+          breach: getOneValue({ text, key: 'breach' }),
+        }).toEqual({
+          cpu: '6',
+          spawns: '0',
+          wall: '12',
+          toke: '0',
+          status: 'built',
+          maxHooks: '1',
+          breach: '{ runs: 3, window: 1h }',
+        });
       });
-    });
-    then('it is the role own hook, so it names no replaces', () => {
-      expect(getOneValue({ text, key: 'replaces' })).toBeNull();
-    });
-    then('its run line is the onBoot command the role declares', () => {
-      const [onBootOnly, ...onBootRest] =
-        ROLE_BEHAVER.hooks?.onBrain?.onBoot ?? [];
-      expect(onBootRest).toEqual([]);
-      expect(onBootOnly?.command).toEqual(getOneValue({ text, key: 'run' }));
+      then('it is the role own hook, so it names no replaces', () => {
+        expect(getOneValue({ text, key: 'replaces' })).toBeNull();
+      });
+      then('its run line is the onBoot command the role declares', () => {
+        const [onBootOnly, ...onBootRest] =
+          ROLE_BEHAVER.hooks?.onBrain?.onBoot ?? [];
+        expect(onBootRest).toEqual([]);
+        expect(onBootOnly?.command).toEqual(getOneValue({ text, key: 'run' }));
+      });
     });
   });
 
   given('[case3] the build', () => {
-    then('dist ships the same mech.yml', () => {
-      expect(fs.existsSync(MECH_DIST)).toBe(true);
-      expect(fs.readFileSync(MECH_DIST, 'utf-8')).toEqual(
-        fs.readFileSync(MECH, 'utf-8'),
-      );
+    when('[t0] its dist is read', () => {
+      then('dist ships the same mech.yml', () => {
+        expect(fs.existsSync(MECH_DIST)).toBe(true);
+        expect(fs.readFileSync(MECH_DIST, 'utf-8')).toEqual(
+          fs.readFileSync(MECH, 'utf-8'),
+        );
+      });
     });
   });
 });

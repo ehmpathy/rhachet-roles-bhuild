@@ -39,3 +39,22 @@ exports[`asRadioAmendOutput given: [case4] an amend away from a planted shx auth
    ├─ kept at = .behavior/.radio/record.a1b2c3d4e5f60718.json
    └─ naught sent; its place in line is kept, and the next push, or \`rhx radio.task.queue drain\`, sends it"
 `;
+
+exports[`asRadioAmendOutput given: [case5] a re-run of an ask already on file, the same human and ref when: [t0] the amend renders then: it says it changed naught, and still names the wait 1`] = `
+"🦫 amended the held record
+   ├─ uuid    = a1b2c3d4e5f60718
+   ├─ task    = lesson reminders → sandpine/svc-lessons
+   ├─ changed naught
+   ├─ kept at = .behavior/.radio/record.a1b2c3d4e5f60718.json
+   └─ naught sent; it waits on commander (ask bulletin:grant-issues-write), so the stop lets it pass; once they act, \`rhx radio.task.queue drain\` sends it"
+`;
+
+exports[`asRadioAmendOutput given: [case6] an ask on file, re-pointed to another human, the same ref when: [t0] the amend renders then: it names only the human that changed 1`] = `
+"🦫 amended the held record
+   ├─ uuid    = a1b2c3d4e5f60718
+   ├─ task    = lesson reminders → sandpine/svc-lessons
+   ├─ changed
+   │  └─ awaiting: commander → bert
+   ├─ kept at = .behavior/.radio/record.a1b2c3d4e5f60718.json
+   └─ naught sent; it waits on bert (ask bulletin:grant-issues-write), so the stop lets it pass; once they act, \`rhx radio.task.queue drain\` sends it"
+`;

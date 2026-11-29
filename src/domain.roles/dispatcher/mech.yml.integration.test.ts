@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { given, then } from 'test-fns';
+import { given, then, when } from 'test-fns';
 
 import { ROLE_DISPATCHER } from './getDispatcherRole';
 
@@ -29,76 +29,84 @@ const getOneValue = (input: { text: string; key: string }): string | null => {
 
 describe('dispatcher mech.yml', () => {
   given('[case1] the role dir', () => {
-    then('it ships a mech.yml and no hooks.yml or tool.yml beside it', () => {
-      expect(fs.existsSync(MECH)).toBe(true);
-      expect(fs.existsSync(path.join(ROLE_DIR, 'hooks.yml'))).toBe(false);
-      expect(fs.existsSync(path.join(ROLE_DIR, 'tool.yml'))).toBe(false);
+    when('[t0] its files are listed', () => {
+      then('it ships a mech.yml and no hooks.yml or tool.yml beside it', () => {
+        expect(fs.existsSync(MECH)).toBe(true);
+        expect(fs.existsSync(path.join(ROLE_DIR, 'hooks.yml'))).toBe(false);
+        expect(fs.existsSync(path.join(ROLE_DIR, 'tool.yml'))).toBe(false);
+      });
     });
   });
 
   given('[case2] the radio-held-reminder line', () => {
-    const text = fs.readFileSync(MECH, 'utf-8');
-    then(
-      'it names exactly one hook, dispatcher.radio-held-reminder, on Stop',
-      () => {
-        expect(text.match(/^ {2}[a-z.-]+:\s*$/gm)).toEqual([
-          '  dispatcher.radio-held-reminder:',
-        ]);
-        expect(getOneValue({ text, key: 'on' })).toEqual('Stop');
-      },
-    );
-    then('its bounds match the measured price', () => {
-      expect({
-        timeout: getOneValue({ text, key: 'timeout' }),
-        cpu: getOneValue({ text, key: 'cpu' }),
-        spawns: getOneValue({ text, key: 'spawns' }),
-        wall: getOneValue({ text, key: 'wall' }),
-        toke: getOneValue({ text, key: 'cost.toke' }),
-        status: getOneValue({ text, key: 'status' }),
-        maxHooks: getOneValue({ text, key: 'max.hooks' }),
-        breach: getOneValue({ text, key: 'breach' }),
-      }).toEqual({
-        timeout: 'PT10S',
-        cpu: '510',
-        spawns: '1',
-        wall: '405',
-        toke: '0',
-        status: 'built',
-        maxHooks: '1',
-        breach: '{ runs: 3, window: 1h }',
+    when('[t0] the line is read', () => {
+      const text = fs.readFileSync(MECH, 'utf-8');
+      then(
+        'it names exactly one hook, dispatcher.radio-held-reminder, on Stop',
+        () => {
+          expect(text.match(/^ {2}[a-z.-]+:\s*$/gm)).toEqual([
+            '  dispatcher.radio-held-reminder:',
+          ]);
+          expect(getOneValue({ text, key: 'on' })).toEqual('Stop');
+        },
+      );
+      then('its bounds match the measured price', () => {
+        expect({
+          timeout: getOneValue({ text, key: 'timeout' }),
+          cpu: getOneValue({ text, key: 'cpu' }),
+          spawns: getOneValue({ text, key: 'spawns' }),
+          wall: getOneValue({ text, key: 'wall' }),
+          toke: getOneValue({ text, key: 'cost.toke' }),
+          status: getOneValue({ text, key: 'status' }),
+          maxHooks: getOneValue({ text, key: 'max.hooks' }),
+          breach: getOneValue({ text, key: 'breach' }),
+        }).toEqual({
+          timeout: 'PT10S',
+          cpu: '510',
+          spawns: '1',
+          wall: '405',
+          toke: '0',
+          status: 'built',
+          maxHooks: '1',
+          breach: '{ runs: 3, window: 1h }',
+        });
       });
+      then('it is the role own hook, so it names no replaces', () => {
+        expect(getOneValue({ text, key: 'replaces' })).toBeNull();
+      });
+      then(
+        'its run line is the first onStop command the role declares, at the same timeout',
+        () => {
+          const [onStopFirst] = ROLE_DISPATCHER.hooks?.onBrain?.onStop ?? [];
+          expect(onStopFirst?.command).toEqual(
+            getOneValue({ text, key: 'run' }),
+          );
+          expect(onStopFirst?.timeout).toEqual(
+            getOneValue({ text, key: 'timeout' }),
+          );
+        },
+      );
     });
-    then('it is the role own hook, so it names no replaces', () => {
-      expect(getOneValue({ text, key: 'replaces' })).toBeNull();
-    });
-    then(
-      'its run line is the first onStop command the role declares, at the same timeout',
-      () => {
-        const [onStopFirst] = ROLE_DISPATCHER.hooks?.onBrain?.onStop ?? [];
-        expect(onStopFirst?.command).toEqual(getOneValue({ text, key: 'run' }));
-        expect(onStopFirst?.timeout).toEqual(
-          getOneValue({ text, key: 'timeout' }),
-        );
-      },
-    );
   });
 
   given('[case3] the build', () => {
-    then('dist ships the same mech.yml', () => {
-      expect(fs.existsSync(MECH_DIST)).toBe(true);
-      expect(fs.readFileSync(MECH_DIST, 'utf-8')).toEqual(
-        fs.readFileSync(MECH, 'utf-8'),
-      );
-    });
-    then('dist ships the Stop hook the run line names', () => {
-      expect(
-        fs.existsSync(
-          path.join(
-            REPO_ROOT,
-            'dist/domain.roles/dispatcher/inits/claude.hooks/stop.radio-held-reminder.sh',
+    when('[t0] its dist is read', () => {
+      then('dist ships the same mech.yml', () => {
+        expect(fs.existsSync(MECH_DIST)).toBe(true);
+        expect(fs.readFileSync(MECH_DIST, 'utf-8')).toEqual(
+          fs.readFileSync(MECH, 'utf-8'),
+        );
+      });
+      then('dist ships the Stop hook the run line names', () => {
+        expect(
+          fs.existsSync(
+            path.join(
+              REPO_ROOT,
+              'dist/domain.roles/dispatcher/inits/claude.hooks/stop.radio-held-reminder.sh',
+            ),
           ),
-        ),
-      ).toBe(true);
+        ).toBe(true);
+      });
     });
   });
 });

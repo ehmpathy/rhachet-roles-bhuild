@@ -104,4 +104,58 @@ describe('asRadioAmendOutput', () => {
       });
     });
   });
+
+  given(
+    '[case5] a re-run of an ask already on file, the same human and ref',
+    () => {
+      const asked = new RadioTaskRecord({
+        ...before,
+        awaitingHuman: 'commander',
+        askRef: 'bulletin:grant-issues-write',
+      });
+
+      when('[t0] the amend renders', () => {
+        const output = asRadioAmendOutput({
+          before: asked,
+          after: asked,
+          path: PATH_KEPT,
+        });
+
+        then('it says it changed naught, and still names the wait', () => {
+          expect(output).toContain('changed naught');
+          expect(output).not.toContain('awaiting:');
+          expect(output).toContain(
+            'it waits on commander (ask bulletin:grant-issues-write)',
+          );
+          expect(output).toMatchSnapshot();
+        });
+      });
+    },
+  );
+
+  given(
+    '[case6] an ask on file, re-pointed to another human, the same ref',
+    () => {
+      const asked = new RadioTaskRecord({
+        ...before,
+        awaitingHuman: 'commander',
+        askRef: 'bulletin:grant-issues-write',
+      });
+
+      when('[t0] the amend renders', () => {
+        const output = asRadioAmendOutput({
+          before: asked,
+          after: new RadioTaskRecord({ ...asked, awaitingHuman: 'bert' }),
+          path: PATH_KEPT,
+        });
+
+        then('it names only the human that changed', () => {
+          expect(output).toContain('awaiting: commander → bert');
+          expect(output).not.toContain('ask: ');
+          expect(output).toContain('it waits on bert');
+          expect(output).toMatchSnapshot();
+        });
+      });
+    },
+  );
 });

@@ -27,6 +27,23 @@ exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this w
    └─ a record that waits on a human, with its ask recorded, never blocks the stop"
 `;
 
+exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this worktree can move the record given: [case10] a record queued 5 min when: [t0] the hook runs at Stop then: it exits 0 and prints only: the stock bytes, no block 1`] = `
+{
+  "status": 0,
+  "stderr": "",
+  "stdout": "{"systemMessage":"🦫 1 task held for the radio · 1 at a gate · lift: rhx radio.uses allow · next push delivers it"}
+",
+}
+`;
+
+exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this worktree can move the record given: [case11] no queued record (one delivered with an old age file, one dropped long ago) when: [t0] the hook runs at Stop then: it exits 0, prints naught, and starts no node 1`] = `
+{
+  "status": 0,
+  "stderr": "",
+  "stdout": "",
+}
+`;
+
 exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this worktree can move the record given: [case12] a record a prior version wrote (no age file, no owner): its age is read from its file mtime when: [t0] its file was last written 31 min ago then: it exits 2; the age names its source and the owner reads none recorded 1`] = `
 "✋ ConstraintError: 1 held radio record is past the 30 min bound; a seat in this worktree can run its next act, so the stop waits until it moves
    ├─ b1b2c3d4e5f60008 → sandpine/svc-lessons · held 31m (by file mtime) · owner none recorded · no fault on record
@@ -41,7 +58,7 @@ exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this w
 exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this worktree can move the record given: [case16] a record file that is not valid json, beside no other when: [t0] the hook runs at Stop then: it reads as the stock read does: the same exit and stdout, the fault named on stderr 1`] = `
 "💥 MalfunctionError: radio task record could not be read
    ├─ where: <proj>/.behavior/.radio/record.b1b2c3d4e5f6000d.json
-   ├─ why:   Expected property name or '}' in JSON at position 1 (line 1 column 2)
+   ├─ why:   <json parse fault>
    └─ fix:   repair the record file: valid json, in the shape named above. do not remove it: that drops its task unsent"
 `;
 
@@ -71,6 +88,31 @@ exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this w
 exports[`stop.radio-held-reminder: the 30 min bound blocks the stop where this worktree can move the record given: [case20] the incident journey: a record past the bound, the ask recorded by the real set verb, then settled when: [t1] the seat records the ask via the set verb, then stops then: the stop is free, and the line names the human and the ask 1`] = `
 "{"systemMessage":"🦫 1 task held for the radio · 1 at a gate · lift: rhx radio.uses allow · next push delivers it · awaits a human: b1b2c3d4e5f60014 held 31m · owner seat1 · awaits commander · ask bulletin:grant-issues-write"}
 "
+`;
+
+exports[`stop.radio-held-reminder: the stock stop reminder, from the local records alone given: [case1] a project with no record when: [t0] the hook runs at Stop then: it prints naught, exits 0, and starts no node (as the stock prints naught) 1`] = `
+{
+  "status": 0,
+  "stderr": "",
+  "stdout": "",
+}
+`;
+
+exports[`stop.radio-held-reminder: the stock stop reminder, from the local records alone given: [case2] a project whose records are all settled (one delivered, one dropped in a route) when: [t0] the hook runs at Stop then: it prints naught and starts no node, as the stock prints naught 1`] = `
+{
+  "status": 0,
+  "stderr": "",
+  "stdout": "",
+}
+`;
+
+exports[`stop.radio-held-reminder: the stock stop reminder, from the local records alone given: [case3] a project with queued records (one at home, one in a route with a set-aside fault) when: [t0] the hook runs cold (no kept verdict), then again then: its stdout is the stock bytes, both times; the repeat starts no node 1`] = `
+{
+  "status": 0,
+  "stderr": "",
+  "stdout": "{"systemMessage":"🦫 2 tasks held for the radio · 2 at a gate · lift: rhx radio.uses allow · next push delivers them"}
+",
+}
 `;
 
 exports[`stop.radio-held-reminder: the stock stop reminder, from the local records alone given: [case5] a seat whose package has no build (dist absent) when: [t0] the hook runs with a queued record then: it exits 2 with a ConstraintError that names the absent module and the fix 1`] = `

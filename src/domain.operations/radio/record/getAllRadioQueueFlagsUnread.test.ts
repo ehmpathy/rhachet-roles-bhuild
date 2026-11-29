@@ -1,3 +1,5 @@
+import { given, then, when } from 'test-fns';
+
 import { getAllRadioQueueFlagsUnread } from './getAllRadioQueueFlagsUnread';
 
 const TEST_CASES = [
@@ -60,11 +62,15 @@ const TEST_CASES = [
 ];
 
 describe('getAllRadioQueueFlagsUnread', () => {
-  TEST_CASES.map((thisCase) =>
-    test(thisCase.description, () => {
-      expect(getAllRadioQueueFlagsUnread(thisCase.given)).toEqual(
-        thisCase.expect,
-      );
+  TEST_CASES.forEach((thisCase) =>
+    given(thisCase.description, () => {
+      when('[t0] the unread flags are read', () => {
+        then('it returns the unread and accepted sets', () => {
+          expect(getAllRadioQueueFlagsUnread(thisCase.given)).toEqual(
+            thisCase.expect,
+          );
+        });
+      });
     }),
   );
 });

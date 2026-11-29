@@ -3,6 +3,7 @@ import { given, then, useBeforeAll, when } from 'test-fns';
 import {
   genConsumerRepo,
   getRepoClaudeHooks,
+  getRepoClaudeSettings,
   REPO_CLAUDE_SETTINGS_PATH,
   runRolesInit,
   setFileInRepo,
@@ -36,18 +37,32 @@ describe('behaver role.init acceptance (as consumer)', () => {
         expect(result.exitCode).toBe(0);
       });
 
-      then('binds hooks to the repo-level settings', () => {
-        // rhachet binds role hooks into the repo's dispatch manifest and repo-level
-        // settings — never the .claude/settings.json that links to the host's own
+      then('binds the boot hook for the repo, under the behaver author', () => {
+        // rhachet (>= 1.54) binds each role hook as an entry of the repo's dispatch manifest,
+        // never the .claude/settings.json that links to the host's own
         const hooks = getHooksOfEvent({
           repoDir: scene.repoDir,
           event: 'SessionStart',
         });
         expect(
-          hooks.some((hook) =>
-            hook.command.includes('sessionstart.boot-behavior'),
+          hooks.some(
+            (hook) =>
+              hook.command.includes('sessionstart.boot-behavior') &&
+              hook.author === 'repo=bhuild/role=behaver',
           ),
         ).toBe(true);
+      });
+
+      then('the repo-level settings run the dispatcher that reads that bind', () => {
+        // the settings carry one dispatcher per event; it runs each manifest entry, so a
+        // bind that never reached the settings this way would never run at SessionStart
+        const dispatchers = (
+          getRepoClaudeSettings({ repoDir: scene.repoDir }).hooks
+            ?.SessionStart ?? []
+        )
+          .flatMap((matcher) => matcher.hooks ?? [])
+          .filter((hook) => hook.author === 'rhachet/hooks.dispatch');
+        expect(dispatchers).toHaveLength(1);
       });
 
       then('hook command calls the hook by path, with no rhachet boot', () => {
