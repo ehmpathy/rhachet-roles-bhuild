@@ -1,0 +1,15 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`sessionstart.boot-behavior.sh given: [case3] a bound branch when: [t0] the hook runs then: the context matches the snapshot 1`] = `
+"==================================================
+BOUND BEHAVIOR: v1.mine
+==================================================
+
+<behavior scope="wish" path=".behavior/v1.mine/0.wish.md">
+wish = v1.mine
+
+</behavior>
+
+==================================================
+"
+`;
