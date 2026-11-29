@@ -113,6 +113,18 @@ const execRhachet = (input: {
         return done({ exitCode, stdout, stderr });
       },
     );
+    // a child that exits before it reads its stdin closes the pipe; its own exit then decides,
+    // so EPIPE on stdin is no fault. any other stdin fault fails loud
+    child.stdin?.on('error', (error: NodeJS.ErrnoException) => {
+      if (error.code === 'EPIPE') return;
+      fail(
+        new MalfunctionError('could not write to rhachet stdin', {
+          treeDir: input.treeDir,
+          args: input.args,
+          code: error.code,
+        }),
+      );
+    });
     child.stdin?.end(input.stdin ?? '');
   });
 
