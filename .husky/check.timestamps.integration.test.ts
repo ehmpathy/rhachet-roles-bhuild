@@ -43,11 +43,20 @@ const runCommitOnStaged = (input: {
   const dirHooks = path.join(cwd, '.husky');
   fs.mkdirSync(path.join(dirHooks, '_'), { recursive: true });
   fs.writeFileSync(path.join(dirHooks, '_', 'husky.sh'), '');
-  ['pre-commit', 'check.yalc.sh', 'check.timestamps.sh'].forEach((name) => {
+  [
+    'pre-commit',
+    'check.yalc.sh',
+    'check.timestamps.lock.sh',
+    'check.timestamps.sh',
+    'check.secrets.sh',
+  ].forEach((name) => {
     fs.copyFileSync(path.join(__dirname, name), path.join(dirHooks, name));
     fs.chmodSync(path.join(dirHooks, name), 0o755);
   });
   execSync('git config core.hooksPath .husky', { cwd });
+
+  // the lock reads the gate from the index too, so the hooks are staged as a repo tracks them
+  execSync('git add .husky/pre-commit .husky/check.*.sh', { cwd });
 
   // stage the one file under test, then commit it as a human would
   fs.writeFileSync(path.join(cwd, input.file), input.content);
@@ -111,26 +120,21 @@ describe('check.timestamps', () => {
 
       then('it names the class, the file, and the line, on stderr', () => {
         expect(result.stderr).toContain('✋ ConstraintError:');
-        expect(result.stderr).toContain('lessons.md:3:');
+        expect(result.stderr).toContain('├─ file: lessons.md:3\n');
         expect(result.stdout).toEqual('');
       });
 
-      then('it prints the matched line raw, before any snapshot mask', () => {
-        expect(result.stderr).toContain(
-          'lessons.md:3:book-a-lesson reminder sent 2026-09-29T09:30:00Z',
-        );
+      then('it names the line number only, never the line itself', () => {
+        // the line may also carry a key, and this halt prints before the secrets scan runs
+        expect(result.stderr).not.toContain('book-a-lesson reminder');
       });
 
       then('the words a human reads are pinned', () => {
         expect(asMaskedClock({ text: result.stderr })).toMatchSnapshot();
       });
 
-      then('the brief its why: line names is on disk in this repo', () => {
-        const why = result.stderr.match(/why: (\S+\.md)/)?.[1];
-        expect(why).toEqual(
-          '.agent/repo=.this/role=any/briefs/rule.forbid.timestamps-in-tracked-files.md',
-        );
-        expect(fs.existsSync(path.join(__dirname, '..', why!))).toBe(true);
+      then('it names the fix', () => {
+        expect(result.stderr).toContain('└─ fix: remove them, or mask each one');
       });
     });
   });
@@ -192,8 +196,9 @@ describe('check.timestamps', () => {
 
       then('it names the class and the file, on stderr', () => {
         expect(result.stderr).toContain(
-          '💥 MalfunctionError: check.timestamps failed to read staged content for lessons.md',
+          '💥 MalfunctionError: check.timestamps could not read the staged blob',
         );
+        expect(result.stderr).toContain('├─ file: lessons.md\n');
         expect(result.stdout).toEqual('');
       });
 
@@ -234,7 +239,7 @@ describe('check.timestamps', () => {
 
       then('it exits 2, and names the path as the human typed it', () => {
         expect(result.status).toEqual(2);
-        expect(result.stderr).toContain('lecciones-ñ.md:3:');
+        expect(result.stderr).toContain('├─ file: lecciones-ñ.md:3\n');
       });
     });
   });
@@ -258,7 +263,7 @@ describe('check.timestamps', () => {
       });
 
       then('the file stays staged, uncommitted', () => {
-        expect(result.staged).toEqual('lessons.md');
+        expect(result.staged.split('\n')).toContain('lessons.md');
       });
     });
 

@@ -3,9 +3,11 @@ import * as path from 'path';
 import { given, then, useThen, when } from 'test-fns';
 
 import {
+  CLOCK_COLON_OF_HOOK,
+  CLOCK_DASH_OF_HOOK,
   DURATION_PATTERN_OF_HOOK,
   getTimestampFound,
-  TIMESTAMP_PATTERN_OF_HOOK,
+  ZONE_OF_HOOK,
 } from './getTimestampFound';
 
 /**
@@ -27,14 +29,27 @@ describe('getTimestampFound', () => {
           'utf-8',
         );
         return {
-          timestamp: getHookVar({ source, name: 'TIMESTAMP_PATTERN' }),
+          clockColon: getHookVar({ source, name: 'CLOCK_COLON' }),
+          clockDash: getHookVar({ source, name: 'CLOCK_DASH' }),
+          zone: getHookVar({ source, name: 'ZONE' }),
           duration: getHookVar({ source, name: 'DURATION_PATTERN' }),
+          composition: source
+            .split('\n')
+            .find((line) => line.startsWith('TIMESTAMP_PATTERN=')),
         };
       });
 
       then('the test copy of each pattern equals the gate', () => {
-        expect(result.timestamp).toEqual(TIMESTAMP_PATTERN_OF_HOOK);
+        expect(result.clockColon).toEqual(CLOCK_COLON_OF_HOOK);
+        expect(result.clockDash).toEqual(CLOCK_DASH_OF_HOOK);
+        expect(result.zone).toEqual(ZONE_OF_HOOK);
         expect(result.duration).toEqual(DURATION_PATTERN_OF_HOOK);
+      });
+
+      then('the gate composes its pattern as the test copy does', () => {
+        expect(result.composition).toEqual(
+          'TIMESTAMP_PATTERN="(T${CLOCK_COLON}|${CLOCK_DASH}|(^|[^0-9:])${CLOCK_COLON})${ZONE}([^0-9]|$)"',
+        );
       });
     });
   });

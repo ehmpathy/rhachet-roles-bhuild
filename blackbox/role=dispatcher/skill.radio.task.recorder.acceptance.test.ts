@@ -116,10 +116,30 @@ const getOnStopHookCommandFromSettings = (input: {
   repoDir: string;
 }): string => {
   const settings = getRepoClaudeSettings({ repoDir: input.repoDir });
-  const command = (settings.hooks?.Stop ?? [])
+  const commandsOfSettings = (settings.hooks?.Stop ?? [])
     .flatMap((entry) => entry.hooks ?? [])
-    .map((hook) => hook.command)
-    .find((cmd) => cmd.includes('radioTaskQueue'));
+    .flatMap((hook) => [hook.command]);
+
+  // since rhachet 1.54 the settings name only hooks.dispatch; each role's command is a manifest record
+  const pathManifest = path.join(
+    input.repoDir,
+    '.claude',
+    'hooks.dispatch.manifest',
+  );
+  const commandsOfManifest = fs.existsSync(pathManifest)
+    ? fs
+        .readFileSync(pathManifest, 'utf8')
+        .split('\n')
+        // the manifest prints each record as `# event · matcher · timeout · author · command`
+        .filter((line) => line.startsWith('# Stop · '))
+        .flatMap((line) => {
+          const [, , , , ...command] = line.slice(2).split(' · ');
+          return command.length ? [command.join(' · ')] : [];
+        })
+    : [];
+  const command = [...commandsOfSettings, ...commandsOfManifest].find((cmd) =>
+    cmd.includes('radioTaskQueue'),
+  );
   if (!command)
     throw new MalfunctionError(
       `dispatcher onStop hook absent from ${REPO_CLAUDE_SETTINGS_PATH}`,

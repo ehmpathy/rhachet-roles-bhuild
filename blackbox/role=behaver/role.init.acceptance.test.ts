@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import {
@@ -9,15 +11,44 @@ import {
 } from '../.test/infra';
 
 /**
- * .what = the hooks under one claude event, flattened across matchers
+ * .what = the hooks rhachet's hooks.dispatch runs under one claude event, from its manifest
+ * .why  = since rhachet 1.54 the settings name only hooks.dispatch; each role's hook is a
+ *         manifest record, which the manifest also prints as `# event · matcher · timeout ·
+ *         author · command` above it
+ */
+const getHooksOfManifest = (input: {
+  repoDir: string;
+  event: string;
+}): { command: string; author?: string }[] => {
+  const pathManifest = path.join(
+    input.repoDir,
+    '.claude',
+    'hooks.dispatch.manifest',
+  );
+  if (!fs.existsSync(pathManifest)) return [];
+  return fs
+    .readFileSync(pathManifest, 'utf8')
+    .split('\n')
+    .filter((line) => line.startsWith(`# ${input.event} · `))
+    .flatMap((line) => {
+      const [, , , author, ...command] = line.slice(2).split(' · ');
+      return author ? [{ author, command: command.join(' · ') }] : [];
+    });
+};
+
+/**
+ * .what = the hooks under one claude event, flattened across matchers and the dispatch manifest
  * .why  = each assertion asks about hooks, not the matcher shape that groups them
  */
 const getHooksOfEvent = (input: {
   repoDir: string;
   event: string;
-}): { command: string; author?: string }[] =>
-  (getRepoClaudeSettings({ repoDir: input.repoDir }).hooks?.[input.event] ?? [])
-    .flatMap((matcher) => matcher.hooks ?? []);
+}): { command: string; author?: string }[] => [
+  ...(
+    getRepoClaudeSettings({ repoDir: input.repoDir }).hooks?.[input.event] ?? []
+  ).flatMap((matcher) => matcher.hooks ?? []),
+  ...getHooksOfManifest(input),
+];
 
 describe('behaver role.init acceptance (as consumer)', () => {
   given('[case1] fresh consumer repo without behaver initialization', () => {
