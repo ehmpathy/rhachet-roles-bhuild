@@ -1936,6 +1936,8 @@ describe('phone skills', () => {
 
       then('a second text to the seat names the first it waits behind, on the thread and read alone', () => {
         expect(result.sentBehind.exitCode).toEqual(0);
+        // the receipt at send time points a send-and-walk-away sender at the read that names why
+        expect(result.sentBehind.stdout).toContain('rhx phone.text get');
         expect(result.aliasAhead).toBeDefined();
         expect(result.threadBehind.stdout).toContain(`wax on the rack?`);
         expect(result.threadBehind.stdout).toContain(`QUEUED · behind ${result.aliasAhead}`);
@@ -1960,6 +1962,7 @@ describe('phone skills', () => {
             outputs: [
               result.threadDirty.stdout,
               result.threadUnread.stdout,
+              result.sentBehind.stdout,
               result.threadBehind.stdout,
               result.readBehind.stdout,
             ].map((output) =>

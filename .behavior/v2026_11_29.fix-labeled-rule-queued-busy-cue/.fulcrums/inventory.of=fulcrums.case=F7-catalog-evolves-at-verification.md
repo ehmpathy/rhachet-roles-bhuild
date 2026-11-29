@@ -1,0 +1,28 @@
+# F7 — the one-text read's catalog entry lands at 5.3
+
+## .the fork
+
+- **a.** evolve `1.vision.experience.dimensions.md`, `case=_`, and `case=3` now, in 5.1, for the one-text read that round i006 added (`get --text <later>` renders `behind X · <head reason>`)
+- **b.** leave the approved vision's artifacts as stamped through 5.1; evolve the catalog at 5.3, the stage `rule.require.experience-catalog-evolution` names as its terminus, where each critipath owes a real test and each tested experience owes an inventory entry
+
+## .taken: b
+
+- the 1.vision artifacts passed under a human approval. an edit in 5.1 changes what the human approved, with no word from them, mid-stone
+- 5.3 already owes the backward check (every experience a test reveals has an entry). the one-text read is one such experience, and its test exists (`[case11][t8]` read alone, unit `[case9]`)
+- the change is additive: one axis value (a full-thread read vs a one-text read), one entry, one demo line in `case=3` [t1]. no entry today is false for the full-thread read; `case=3` [t1] stays true there
+
+## .rework: clean
+
+three additive edits to the catalog files, made at 5.3 or now if the director prefers.
+
+## .confidence: 75%, why low
+
+the rule reads "before that stage passes" for a discovery at execution. b reads 5.3 as the stage that grades it. if the director reads it as 5.1, the fix is the same three edits, plus a re-approval of the vision.
+
+## .where
+
+level 3, round i007: enroll-impl-behavior-intent, divergence 4 · `1.vision.experience.*`
+
+## .verdict
+
+open, for the director in the pull

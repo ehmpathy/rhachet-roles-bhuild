@@ -21,6 +21,10 @@
   - a notice and a time bound for a long unread wait
   - a log-once assertion on the daemon for the new reason
   - a receiver-side acceptance read, and a receiver's voice for an `in` copy
+- round i006 landed four of those here: the one-pass lookup (`getAllPhoneTextsBehind`, keyed by `asPhoneTextKey`, so an entry absent from the thread gets no tag and no subset contract is left), the `isPhoneTextWaited` predicate, the log-once assertion, and the tag's head reason on a one-text read. the rest stay follow-ups:
+  - the daemon writes the `behind` cause itself (a lookup from each waited line to its head), or a parity test over `tick()`; either changes stored data or the "read, never written" call, so it is the director's
+  - a stable stored cause, with its advice as a hint node gated on a first-withheld stamp
+  - the `set` receipt on an unread seat, a seed of a stale pre-upgrade reason, the receiver's voice, a narrow-width snapshot, a group fan-out `behind` case
 - the director's bound puts the rhachet bump in this pull (seed S2); the pull body lists each suite it turns red
 
 ## .rework: clean
@@ -33,7 +37,7 @@ two reviewers on one level asked for a split. if the director wants three pulls,
 
 ## .where
 
-level 3, round i002: enroll-impl-behavior-intent, enroll-impl-arch-defects · the pull body
+level 3, rounds i002, i003, i006: enroll-impl-behavior-intent, enroll-impl-arch-defects · the pull body
 
 ## .verdict
 

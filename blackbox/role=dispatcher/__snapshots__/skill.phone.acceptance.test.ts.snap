@@ -1349,6 +1349,17 @@ exports[`phone skills given: [case11] a foreman at a modal, then one whose say c
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
 
+🦫 tail slapped!
+
+💧 phone.text set
+   ├─ from: phone://grove=bert-laptop/tree=$TREE/clone=mechanic
+   ├─ into: phone://grove=bert-laptop/tree=$TREE/clone=foreman
+   ├─ text: <text09>
+   └─ status: QUEUED → the receiver's daemon says it
+      └─ a text that cannot land yet is held, or refused, with the reason: rhx phone.text get
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
 🦫 here's the thread
 
 💧 phone.text get
