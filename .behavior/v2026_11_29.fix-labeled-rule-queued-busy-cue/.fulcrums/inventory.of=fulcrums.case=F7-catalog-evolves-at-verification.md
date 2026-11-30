@@ -13,7 +13,13 @@
 
 ## .rework: clean
 
-three additive edits to the catalog files, made at 5.3 or now if the director prefers.
+three additive edits to the catalog files, plus a re-approval of the vision. at 5.3 the permission gate refused a clone's edit to the approved `1.vision.experience.*` files, and the edits that had landed were undone, so the files match the approval. the edits are the director's to make or grant. the experiences they would add, each with its test:
+
+- a one-text read, the head off screen: `[case11][t8]` read alone, unit `[case9]`
+- a later text behind a head the daemon has not waited yet: no tag (`getAllPhoneTextsBehind.test.ts`)
+- a reply that waits behind a head: `behind` before `re` (unit `[case10]`)
+- the receiver's own thread: `[case11][t8]` receiver read, unit `[case10]`
+- `case=1` [t2] and [t3] share one test: the phone sees one `focus-unrecognized` verdict for both, so the one reason test is their demo
 
 ## .confidence: 75%, why low
 

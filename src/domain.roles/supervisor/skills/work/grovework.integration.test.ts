@@ -103,7 +103,7 @@ const SSHCFG_HETZNER_HOSTNAME_ONLY = [
 ].join('\n');
 const ROW_EC2_TAILNET = {
   name: 'grove-sandpine-v20261101',
-  host: '100.113.22.92',
+  host: '198.51.100.92',
   port: 2222,
   user: 'surfer',
   account: '000000000000',
@@ -140,7 +140,7 @@ const TEST_CASES = [
     description: 'a tailnet row keeps its own host, port, and user',
     row: ROW_EC2_TAILNET,
     expect:
-      'aws\t100.113.22.92\t2222\tsurfer\tgrove-sandpine-v20261101\tgrove-sandpine-v20261101',
+      'aws\t198.51.100.92\t2222\tsurfer\tgrove-sandpine-v20261101\tgrove-sandpine-v20261101',
   },
   {
     description: 'a 127.0.0.1 host is a relic too',
