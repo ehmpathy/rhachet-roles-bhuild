@@ -176,6 +176,33 @@ describe('rhachet: clone screen classifier never pastes over a human, and reads 
     });
   });
 
+  given('[case3] an idle box with bare rules, under the hint line claude draws above it', () => {
+    when('[t0] the screen is classified', () => {
+      const classified = useThen('the classifier reads the screen', async () => {
+        const screen = genScreen({
+          top: RULE_BARE,
+          box: '',
+          boxBright: '',
+          beneath: [],
+        });
+        const lineHint = 'new task? /clear to save 120k tokens';
+        const index = screen.lines.indexOf(RULE_BARE);
+        return getClassifier()({
+          screen: {
+            lines: [...screen.lines.slice(0, index), lineHint, ...screen.lines.slice(index)],
+            linesBright: [...screen.linesBright.slice(0, index), lineHint, ...screen.linesBright.slice(index)],
+            rows: screen.rows + 1,
+          },
+          message,
+        });
+      });
+
+      then('the hint line changes no read: focus input, region clear', () => {
+        expect({ focus: classified.focus, input: classified.input }).toEqual(SAY_PERMITTED);
+      });
+    });
+  });
+
   given('[case4] entry 14: a labeled box with typed text and a labeled line beneath it', () => {
     when('[t0] the screen is classified', () => {
       const classified = useThen('the classifier reads the screen', async () => getClassifier()({
