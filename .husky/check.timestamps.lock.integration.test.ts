@@ -118,6 +118,10 @@ describe('check.timestamps.lock', () => {
         expect(result.stderr).toContain('├─ found: absent (in the index)');
         expect(result.stderr).toContain('└─ fix: git add .husky/check.timestamps.sh');
       });
+
+      then('the words a human reads are pinned', () => {
+        expect(result.stderr).toMatchSnapshot();
+      });
     });
   });
 

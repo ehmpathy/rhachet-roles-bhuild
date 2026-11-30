@@ -81,6 +81,10 @@ describe('check.secrets', () => {
           expect(result.stderr).toContain(`├─ shape: ${shape}\n`);
           expect(result.stderr).not.toContain(sample);
         });
+
+        then('the words a human reads are pinned', () => {
+          expect(result.stderr).toMatchSnapshot();
+        });
       });
     });
   });
