@@ -237,8 +237,8 @@ const TEST_CASES = [
 ];
 
 describe('getAllPhoneTextsBehind', () => {
-  TEST_CASES.map((thisCase) =>
-    given(thisCase.description, () => {
+  TEST_CASES.forEach((thisCase, index) =>
+    given(`[case${index + 1}] ${thisCase.description}`, () => {
       when('[t0] the text it waits behind is read', () => {
         then('it names the head of its line, or none', () => {
           const behind = getAllPhoneTextsBehind({

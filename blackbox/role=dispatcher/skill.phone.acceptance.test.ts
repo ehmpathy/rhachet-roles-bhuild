@@ -136,7 +136,7 @@ describe('phone skills', () => {
         expect(result.exitCode).toEqual(0);
         expect(result.stdout).toContain("the text's name");
         expect(result.stdout).toContain('its uuid: the first 8 chars (7f3e9a02) or the whole');
-        expect(result.stdout).toContain('behind <uuid>      it waits for that earlier text to the same seat to leave QUEUED');
+        expect(result.stdout).toContain('behind 7f3e9a02    it waits for that earlier text to the same seat to leave QUEUED');
         expect(sanitizeOutput(result.stdout)).toMatchSnapshot();
       });
     });
@@ -1907,6 +1907,11 @@ describe('phone skills', () => {
           throw new Error(`no '<alias> → … QUEUED · behind <alias>' line in the thread:\n${threadBehind.stdout}`);
         const [, aliasBehind, aliasAhead] = lineBehind;
         const readBehind = runAs({ skill: 'phone.text', args: `get --text ${aliasBehind}` });
+        // the receiver reads its own thread: its in copies carry the same reason and tag
+        const threadReceiver = await getThreadWhen({
+          run: () => runAs({ skill: 'phone.text', args: 'get', serial: SERIAL_FOREMAN_REVIVED }),
+          has: 'QUEUED · behind ',
+        });
         const saidBefore = stub.getAllSaid().length;
         stub.setRosters(roster(null));
         await getSaidWhen({ stub, count: saidBefore + 2 });
@@ -1917,6 +1922,7 @@ describe('phone skills', () => {
           sentBehind,
           threadBehind,
           readBehind,
+          threadReceiver,
           aliasAhead,
           said: stub.getAllSaid().slice(saidBefore),
         };
@@ -1947,6 +1953,14 @@ describe('phone skills', () => {
         expect(result.readBehind.stdout).toContain('fins waxed too?');
       });
 
+      then('the receiver reads both in copies: the first with the unread-screen reason, the second behind it', () => {
+        expect(result.threadReceiver.exitCode).toEqual(0);
+        expect(result.threadReceiver.stdout).toContain(`${result.aliasAhead} ← `);
+        expect(result.threadReceiver.stdout).toContain('QUEUED · peer screen unread: ');
+        expect(result.threadReceiver.stdout).toContain(`QUEUED · behind ${result.aliasAhead}`);
+        expect(result.threadReceiver.stdout).not.toContain('mid-turn');
+      });
+
       then('once the foreman can take them, each is said once, in send order', () => {
         const whats = result.said.map((one) => one.what);
         expect(whats.filter((what) => what.includes('wax on the rack?'))).toHaveLength(1);
@@ -1965,6 +1979,7 @@ describe('phone skills', () => {
               result.sentBehind.stdout,
               result.threadBehind.stdout,
               result.readBehind.stdout,
+              result.threadReceiver.stdout,
             ].map((output) =>
               asMaskedOfTree({ output: sanitizeOutput(output), repoDir: repo.repoDir }),
             ),

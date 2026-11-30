@@ -29,13 +29,14 @@ lockfile_malfunction() {
   exit 1
 }
 
-# a fresh clone has no prior HEAD: the one absence this hook tolerates. `--quiet` exits 1 when
-# the ref is absent, and any other code on a git fault, which is named
+# a fresh clone has no prior HEAD: the one absence this hook tolerates. count the reflog's
+# entries rather than probe `HEAD@{1}`: past the reflog's end, git exits 128 even with
+# `--quiet`, the same code as a fault, so a probe cannot tell a fresh clone from a broken repo.
+# a reflog read that fails is a fault, and is named
+LOCKFILE_REFLOG=$(git reflog show --format='%H' HEAD --) || lockfile_malfunction what='the reflog of HEAD' fix='git reflog show HEAD'
+LOCKFILE_REFLOG_COUNT=$(printf '%s\n' "$LOCKFILE_REFLOG" | grep -c .) || LOCKFILE_REFLOG_COUNT=0
 LOCKFILE_COMPARED='true'
-LOCKFILE_PROBE_STATUS=0
-git rev-parse --verify --quiet 'HEAD@{1}' > /dev/null || LOCKFILE_PROBE_STATUS=$?
-[ "$LOCKFILE_PROBE_STATUS" -eq 1 ] && LOCKFILE_COMPARED='false'
-[ "$LOCKFILE_PROBE_STATUS" -gt 1 ] && lockfile_malfunction what='the prior HEAD in the reflog' fix="git rev-parse --verify 'HEAD@{1}'"
+[ "$LOCKFILE_REFLOG_COUNT" -ge 2 ] || LOCKFILE_COMPARED='false'
 
 # read the changed files where a prior HEAD exists; a fault here is git's, and is named
 LOCKFILE_CHANGED_ALL=''

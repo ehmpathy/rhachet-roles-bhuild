@@ -21,9 +21,9 @@ const PATH_GROVEWORK = join(__dirname, 'grovework.sh');
 /**
  * .what = run a bash body with grovework.sh sourced, against one forest dir
  * .note = HOME is a temp dir, so the alias read sees only `sshcfg` (never the
- *         ~/.ssh/config of the box that runs the suite)
- * .note = ssh's default login is the os account of the box that runs the suite.
- *         on a grove that account is camper, which would make every absent alias
+ *         ~/.ssh/config of the grove that runs the suite)
+ * .note = ssh's default login is the os account that runs the suite. on a grove
+ *         that account is camper, which would make every absent alias
  *         read as converged. a last `Host *` pins that default to another login,
  *         and a `sshcfg` entry still wins, since ssh takes the first value it reads
  */

@@ -97,7 +97,7 @@ const HELP_TEXT = `
    │
    └─ the tags on a QUEUED text (get)
       ├─ <reason>           why the peer's daemon could not say it yet
-      └─ behind <uuid>      it waits for that earlier text to the same seat to leave QUEUED
+      └─ behind 7f3e9a02    it waits for that earlier text to the same seat to leave QUEUED
 `.trim();
 
 const _cliPhoneText = async (): Promise<void> => {

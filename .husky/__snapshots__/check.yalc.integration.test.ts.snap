@@ -1,0 +1,9 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`check.yalc given: [case1] a staged package.json with a yalc link when: [t0] the gate runs then: the words a human reads are pinned 1`] = `
+"✋ ConstraintError: the staged package.json has yalc references
+   ├─ why: a yalc link points at a folder only this machine holds
+   ├─ found: "domain-objects": "file:.yalc/domain-objects"
+   └─ fix: npx yalc remove --all && git add package.json
+"
+`;

@@ -50,7 +50,7 @@ exports[`phone skills given: [case1] a shell with no enrolled clone when: [t1] p
    │
    └─ the tags on a QUEUED text (get)
       ├─ <reason>           why the peer's daemon could not say it yet
-      └─ behind <uuid>      it waits for that earlier text to the same seat to leave QUEUED"
+      └─ behind 7f3e9a02    it waits for that earlier text to the same seat to leave QUEUED"
 `;
 
 exports[`phone skills given: [case2] the phone.contacts.uses meter, unset when: [t0] a human reads it, a clone tries to lift it, then a human lifts it then: each step matches its snapshot 1`] = `
@@ -1390,6 +1390,29 @@ exports[`phone skills given: [case11] a foreman at a modal, then one whose say c
 💧 phone.text get
    ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=mechanic
    └─ <text09> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   QUEUED · behind <text08> · peer screen unread: no input box it can read (a labeled box rule, or a panel over the box); upgrade its rhachet, then relaunch the clone once it is idle
+      └─ fins waxed too?
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=foreman
+   ├─ <text01> ← phone://grove=bert-laptop/tree=$TREE/clone=mechanic   DELIVERED
+   │  └─ is the swell up?
+   ├─ <text02> ← phone://grove=bert-laptop/tree=$TREE/clone=mechanic   FAULTED · unconfirmed: no echo seen
+   │  └─ board count?
+   ├─ <text03> ← phone://grove=bert-laptop/tree=$TREE/clone=mechanic   WITHDRAWN · withdrawn by its sender; never said
+   │  └─ wetsuit count?
+   ├─ <text04> ← phone://grove=bert-laptop/tree=$TREE/clone=mechanic   DELIVERED
+   │  └─ never mind, found them
+   ├─ <text05> ← phone://grove=bert-laptop/tree=$TREE/clone=mechanic   DELIVERED
+   │  └─ welcome back
+   ├─ <text06> ← phone://grove=bert-laptop/tree=$TREE/clone=mechanic   DELIVERED
+   │  └─ tide is out
+   ├─ <text08> ← phone://grove=bert-laptop/tree=$TREE/clone=mechanic   QUEUED · peer screen unread: no input box it can read (a labeled box rule, or a panel over the box); upgrade its rhachet, then relaunch the clone once it is idle
+   │  └─ wax on the rack?
+   └─ <text09> ← phone://grove=bert-laptop/tree=$TREE/clone=mechanic   QUEUED · behind <text08>
       └─ fins waxed too?"
 `;
 
