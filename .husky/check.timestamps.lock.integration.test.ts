@@ -144,6 +144,12 @@ describe('check.timestamps.lock', () => {
         );
         expect(result.stderr).not.toContain('was changed');
       });
+
+      then('the words a human reads are pinned, git own lines masked', () => {
+        expect(
+          result.stderr.replace(/^(fatal|error):.*$/gm, '<a line from git>'),
+        ).toMatchSnapshot();
+      });
     });
   });
 });

@@ -14,10 +14,13 @@ const runGateOnStaged = (input: {
   packageJsonStaged: string;
   packageJsonOnDisk?: string;
   yalcBin?: string;
+  git?: boolean;
+  before?: (args: { cwd: string }) => void;
 }): { status: number | null; stdout: string; stderr: string } => {
-  const cwd = genTempDir({ slug: input.slug, git: true });
+  const cwd = genTempDir({ slug: input.slug, git: input.git ?? true });
   fs.writeFileSync(path.join(cwd, 'package.json'), input.packageJsonStaged);
-  execSync('git add package.json', { cwd });
+  if (input.git ?? true) execSync('git add package.json', { cwd });
+  input.before?.({ cwd });
   if (input.packageJsonOnDisk !== undefined)
     fs.writeFileSync(path.join(cwd, 'package.json'), input.packageJsonOnDisk);
   if (input.yalcBin !== undefined) {
@@ -80,7 +83,30 @@ describe('check.yalc', () => {
       });
     });
 
-    when('[t1] the link is removed on disk, but still staged', () => {
+    when('[t1] the link is a link: spec, not a file: spec', () => {
+      const result = useThen('it halts the same', async () =>
+        runGateOnStaged({
+          slug: 'check-yalc-link-spec',
+          packageJsonStaged: JSON.stringify(
+            {
+              name: 'svc-lessons',
+              dependencies: { 'domain-objects': 'link:.yalc/domain-objects' },
+            },
+            null,
+            2,
+          ),
+        }),
+      );
+
+      then('it exits 2, and quotes the link: spec it found', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toContain(
+          'found: "domain-objects": "link:.yalc/domain-objects"',
+        );
+      });
+    });
+
+    when('[t2] the link is removed on disk, but still staged', () => {
       const result = useThen('it still halts: the index is what commits', async () =>
         runGateOnStaged({
           slug: 'check-yalc-staged-not-disk',
@@ -170,6 +196,60 @@ describe('check.yalc', () => {
       then('it exits 0, silent', () => {
         expect(result.status).toEqual(0);
         expect(result.stderr).toEqual('');
+      });
+    });
+  });
+
+  given('[case3] a git read that faults', () => {
+    when('[t0] the dir is not a repo, so the index cannot be read', () => {
+      const result = useThen('it fails loud, never as clean', async () =>
+        runGateOnStaged({
+          slug: 'check-yalc-no-repo',
+          packageJsonStaged: PACKAGE_CLEAN,
+          git: false,
+        }),
+      );
+
+      then('it exits 1, a malfunction that names the index', () => {
+        expect(result.status).toEqual(1);
+        expect(result.stderr).toContain('💥 MalfunctionError:');
+        expect(result.stderr).toContain('the index');
+      });
+
+      then('the words a human reads are pinned, git own lines masked', () => {
+        expect(
+          result.stderr.replace(/^(fatal|error):.*$/gm, '<a line from git>'),
+        ).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] the staged blob of package.json is gone', () => {
+      const result = useThen('it fails loud, never as clean', async () =>
+        runGateOnStaged({
+          slug: 'check-yalc-blob-gone',
+          packageJsonStaged: PACKAGE_CLEAN,
+          before: ({ cwd }) => {
+            // drop the staged blob's object, so git show cannot read it
+            const sha = execSync('git rev-parse :package.json', { cwd })
+              .toString('utf-8')
+              .trim();
+            fs.rmSync(
+              path.join(cwd, '.git', 'objects', sha.slice(0, 2), sha.slice(2)),
+            );
+          },
+        }),
+      );
+
+      then('it exits 1, a malfunction that names the staged package.json', () => {
+        expect(result.status).toEqual(1);
+        expect(result.stderr).toContain('💥 MalfunctionError:');
+        expect(result.stderr).toContain('the staged package.json');
+      });
+
+      then('the words a human reads are pinned, git own lines masked', () => {
+        expect(
+          result.stderr.replace(/^(fatal|error):.*$/gm, '<a line from git>'),
+        ).toMatchSnapshot();
       });
     });
   });

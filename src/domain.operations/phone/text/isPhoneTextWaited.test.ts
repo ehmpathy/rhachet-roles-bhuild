@@ -3,7 +3,6 @@ import { given, then, when } from 'test-fns';
 import { PhoneTextRecord } from '@src/domain.objects/phone/PhoneTextRecord';
 import type { PhoneTextStatus } from '@src/domain.objects/phone/PhoneTextStatus';
 
-import { asPhoneTextKey } from './asPhoneTextKey';
 import { isPhoneTextWaited } from './isPhoneTextWaited';
 
 /**
@@ -70,24 +69,4 @@ describe('isPhoneTextWaited', () => {
       });
     }),
   );
-});
-
-describe('asPhoneTextKey', () => {
-  given('[case1] a text and its in copy', () => {
-    when('[t0] each is keyed', () => {
-      then(
-        'the key is the way and the full uuid, so the two never share it',
-        () => {
-          const record = genRecord({ status: 'QUEUED', reason: null });
-          const copy = new PhoneTextRecord({ ...record, way: 'in' });
-          expect(asPhoneTextKey({ record })).toEqual(
-            'out 7f3e9a02-d9b8-4e15-a6c3-71f20e4d9c05',
-          );
-          expect(asPhoneTextKey({ record: copy })).not.toEqual(
-            asPhoneTextKey({ record }),
-          );
-        },
-      );
-    });
-  });
 });

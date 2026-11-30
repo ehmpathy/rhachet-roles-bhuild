@@ -204,8 +204,8 @@ const TEST_CASES = [
 ];
 
 describe('asPhoneSayOutcome', () => {
-  TEST_CASES.map((thisCase) =>
-    given(`a say that ends: ${thisCase.description}`, () => {
+  TEST_CASES.forEach((thisCase, index) =>
+    given(`[case${index + 1}] a say that ends: ${thisCase.description}`, () => {
       when('[t0] its outcome is read', () => {
         then('the text gets the status and reason named', () => {
           expect(asPhoneSayOutcome({ raw: thisCase.given })).toEqual(

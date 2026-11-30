@@ -23,3 +23,19 @@ exports[`check.yalc given: [case2] a staged package.json with no yalc link when:
    └─ fix: repair yalc (reinstall node_modules), then commit again
 "
 `;
+
+exports[`check.yalc given: [case3] a git read that faults when: [t0] the dir is not a repo, so the index cannot be read then: the words a human reads are pinned, git own lines masked 1`] = `
+"<a line from git>
+💥 MalfunctionError: check.yalc could not read the index
+   ├─ why: a failed read halts the commit, never reads as clean
+   └─ fix: repair git (git status names the fault), then commit again
+"
+`;
+
+exports[`check.yalc given: [case3] a git read that faults when: [t1] the staged blob of package.json is gone then: the words a human reads are pinned, git own lines masked 1`] = `
+"<a line from git>
+💥 MalfunctionError: check.yalc could not read the staged package.json
+   ├─ why: a failed read halts the commit, never reads as clean
+   └─ fix: repair git (git show :package.json names the fault), then commit again
+"
+`;

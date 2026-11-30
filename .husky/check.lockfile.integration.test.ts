@@ -79,6 +79,39 @@ describe('check.lockfile', () => {
         expect(result.stdout).toMatchSnapshot();
       });
     });
+
+    when('[t1] only package-lock.json changed, beside a pnpm-lock.yaml that did not', () => {
+      const result = useThen('it reminds of npm alone', async () =>
+        runGateAfterCommits({
+          slug: 'check-lockfile-changed-npm',
+          commits: [
+            {
+              files: {
+                'pnpm-lock.yaml': 'lockfileVersion: 9.0\n',
+                'package-lock.json': '{ "lockfileVersion": 3 }\n',
+              },
+            },
+            {
+              files: {
+                'package-lock.json': '{ "lockfileVersion": 3, "packages": {} }\n',
+              },
+            },
+          ],
+        }),
+      );
+
+      then('it exits 0, names npm install, and says naught of pnpm', () => {
+        expect(result.status).toEqual(0);
+        expect(result.stdout).toContain(
+          "📦 package-lock.json changed. Run 'npm install'",
+        );
+        expect(result.stdout).not.toContain('pnpm-lock.yaml');
+      });
+
+      then('the words a human reads are pinned', () => {
+        expect(result.stdout).toMatchSnapshot();
+      });
+    });
   });
 
   given('[case2] a checkout whose prior HEAD had the same lockfile', () => {

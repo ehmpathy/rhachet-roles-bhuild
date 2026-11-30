@@ -5,6 +5,11 @@ exports[`check.lockfile given: [case1] a checkout whose prior HEAD had an older 
 "
 `;
 
+exports[`check.lockfile given: [case1] a checkout whose prior HEAD had an older pnpm-lock.yaml when: [t1] only package-lock.json changed, beside a pnpm-lock.yaml that did not then: the words a human reads are pinned 1`] = `
+"📦 package-lock.json changed. Run 'npm install' to update your locally installed dependencies.
+"
+`;
+
 exports[`check.lockfile given: [case3] a fresh clone, with no prior HEAD in the reflog when: [t0] the gate runs then: the words a human reads are pinned 1`] = `
 "📦 pnpm-lock.yaml may have changed (no prior HEAD in the reflog to compare). Run 'pnpm install' to update your locally installed dependencies.
 "
