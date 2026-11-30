@@ -11,8 +11,8 @@ exports[`check.timestamps given: [case1] a staged markdown file that holds a tim
 exports[`check.timestamps given: [case4] a staged file whose blob git cannot read when: [t0] the gate runs then: the words a human reads are pinned 1`] = `
 "<a line from git>
 💥 MalfunctionError: check.timestamps could not read the staged blob
-<a line from git>
-<a line from git>
-<a line from git>
+   ├─ file: lessons.md
+   ├─ why: a failed read or scan halts the commit, never reads as clean
+   └─ fix: repair git (git status names the fault), then commit again
 "
 `;

@@ -91,15 +91,17 @@ const asMaskedClock = (input: { text: string }): string =>
   input.text.replace(/[0-9]{2}:[0-9]{2}:[0-9]{2}/g, 'HH:MM:SS');
 
 /**
- * .what = mask each line git itself printed, keep the gate's own lines
+ * .what = mask each line git itself printed, keep the gate's own lines (its header and its tree)
  * .why = git's words vary by version and name a blob sha; the gate's words are the contract
  */
 const asMaskedGitLines = (input: { text: string }): string =>
   input.text
     .split('\n')
-    .map((line) =>
-      line.startsWith('💥') || line === '' ? line : '<a line from git>',
-    )
+    .flatMap((line) => [
+      line.startsWith('💥') || /^ +[├└│]/.test(line) || line === ''
+        ? line
+        : '<a line from git>',
+    ])
     .join('\n');
 
 describe('check.timestamps', () => {
