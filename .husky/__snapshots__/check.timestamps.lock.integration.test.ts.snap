@@ -1,0 +1,37 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`check.timestamps.lock given: [case2] the hook differs from the declared id when: [t0] the hook is deleted on disk then: the words a human reads are pinned 1`] = `
+"✋ ConstraintError: .husky/check.timestamps.sh was deleted. restore the hook
+   ├─ why: the timestamp hook never takes an exemption. a timestamp is a privacy leak
+   ├─ expected: 37358e5c9ca96321946a6cab5b2f71b227d3b910
+   ├─ found: absent (on disk)
+   └─ fix: npx declapract apply --practice husky
+"
+`;
+
+exports[`check.timestamps.lock given: [case2] the hook differs from the declared id when: [t1] the hook on disk is edited then: the words a human reads are pinned 1`] = `
+"✋ ConstraintError: .husky/check.timestamps.sh was changed. revert the hook
+   ├─ why: the timestamp hook never takes an exemption. a timestamp is a privacy leak
+   ├─ expected: 37358e5c9ca96321946a6cab5b2f71b227d3b910
+   ├─ found: <blob id> (on disk)
+   └─ fix: npx declapract apply --practice husky
+"
+`;
+
+exports[`check.timestamps.lock given: [case2] the hook differs from the declared id when: [t2] an edit is staged, then reverted on disk then: the words a human reads are pinned 1`] = `
+"✋ ConstraintError: .husky/check.timestamps.sh is not staged as it is on disk. stage it
+   ├─ why: the timestamp hook never takes an exemption. a timestamp is a privacy leak
+   ├─ expected: 37358e5c9ca96321946a6cab5b2f71b227d3b910
+   ├─ found: <blob id> (in the index)
+   └─ fix: git add .husky/check.timestamps.sh
+"
+`;
+
+exports[`check.timestamps.lock given: [case2] the hook differs from the declared id when: [t3] the hook is dropped from the index, kept on disk then: the words a human reads are pinned 1`] = `
+"✋ ConstraintError: .husky/check.timestamps.sh is not staged as it is on disk. stage it
+   ├─ why: the timestamp hook never takes an exemption. a timestamp is a privacy leak
+   ├─ expected: 37358e5c9ca96321946a6cab5b2f71b227d3b910
+   ├─ found: absent (in the index)
+   └─ fix: git add .husky/check.timestamps.sh
+"
+`;

@@ -43,6 +43,13 @@ const runGate = (input: {
   };
 };
 
+/**
+ * .what = mask each line git itself printed (`fatal:`, `error:`), keep the gate's own lines
+ * .why = git's words vary by version; the gate's words are the contract
+ */
+const asMaskedGitLines = (input: { text: string }): string =>
+  input.text.replace(/^(fatal|error):.*$/gm, '<a line from git>');
+
 describe('check.lockfile', () => {
   given('[case1] a checkout whose prior HEAD had an older pnpm-lock.yaml', () => {
     when('[t0] the gate runs', () => {
@@ -66,6 +73,10 @@ describe('check.lockfile', () => {
           "📦 pnpm-lock.yaml changed. Run 'pnpm install'",
         );
         expect(result.stdout).not.toContain('package-lock.json');
+      });
+
+      then('the words a human reads are pinned', () => {
+        expect(result.stdout).toMatchSnapshot();
       });
     });
   });
@@ -115,6 +126,10 @@ describe('check.lockfile', () => {
           '📦 pnpm-lock.yaml may have changed (no prior HEAD in the reflog to compare)',
         );
       });
+
+      then('the words a human reads are pinned', () => {
+        expect(result.stdout).toMatchSnapshot();
+      });
     });
   });
 
@@ -134,6 +149,10 @@ describe('check.lockfile', () => {
         );
         expect(result.stderr).toContain('git reflog show HEAD names the fault');
         expect(result.stdout).not.toContain('may have changed');
+      });
+
+      then('the words a human reads are pinned, git own lines masked', () => {
+        expect(asMaskedGitLines({ text: result.stderr })).toMatchSnapshot();
       });
     });
   });

@@ -157,6 +157,12 @@ describe('check.secrets', () => {
         expect(result.stderr).toContain('file: lessons.md');
         expect(result.stderr).toContain('fix: repair git');
       });
+
+      then('the words a human reads are pinned, git own lines masked', () => {
+        expect(
+          result.stderr.replace(/^(fatal|error):.*$/gm, '<a line from git>'),
+        ).toMatchSnapshot();
+      });
     });
   });
 });

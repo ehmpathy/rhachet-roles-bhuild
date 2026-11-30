@@ -1,3 +1,5 @@
+import { given, then, when } from 'test-fns';
+
 import { PhoneTextRecord } from '@src/domain.objects/phone/PhoneTextRecord';
 import type { PhoneTextStatus } from '@src/domain.objects/phone/PhoneTextStatus';
 
@@ -57,24 +59,35 @@ const TEST_CASES: {
 ];
 
 describe('isPhoneTextWaited', () => {
-  TEST_CASES.forEach((thisCase) =>
-    test(thisCase.description, () => {
-      expect(isPhoneTextWaited({ record: genRecord(thisCase.given) })).toEqual(
-        thisCase.expect.waited,
-      );
+  TEST_CASES.forEach((thisCase, index) =>
+    given(`[case${index + 1}] ${thisCase.description}`, () => {
+      when('[t0] the text is read', () => {
+        then('it is waited, or not', () => {
+          expect(
+            isPhoneTextWaited({ record: genRecord(thisCase.given) }),
+          ).toEqual(thisCase.expect.waited);
+        });
+      });
     }),
   );
 });
 
 describe('asPhoneTextKey', () => {
-  test('keys a text by its way and full uuid, so an out and its in copy never share a key', () => {
-    const record = genRecord({ status: 'QUEUED', reason: null });
-    expect(asPhoneTextKey({ record })).toEqual(
-      'out 7f3e9a02-d9b8-4e15-a6c3-71f20e4d9c05',
-    );
-    const copy = new PhoneTextRecord({ ...record, way: 'in' });
-    expect(asPhoneTextKey({ record: copy })).not.toEqual(
-      asPhoneTextKey({ record }),
-    );
+  given('[case1] a text and its in copy', () => {
+    when('[t0] each is keyed', () => {
+      then(
+        'the key is the way and the full uuid, so the two never share it',
+        () => {
+          const record = genRecord({ status: 'QUEUED', reason: null });
+          const copy = new PhoneTextRecord({ ...record, way: 'in' });
+          expect(asPhoneTextKey({ record })).toEqual(
+            'out 7f3e9a02-d9b8-4e15-a6c3-71f20e4d9c05',
+          );
+          expect(asPhoneTextKey({ record: copy })).not.toEqual(
+            asPhoneTextKey({ record }),
+          );
+        },
+      );
+    });
   });
 });

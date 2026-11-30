@@ -7,3 +7,19 @@ exports[`check.yalc given: [case1] a staged package.json with a yalc link when: 
    └─ fix: npx yalc remove --all && git add package.json
 "
 `;
+
+exports[`check.yalc given: [case2] a staged package.json with no yalc link when: [t1] an installed yalc finds a link on disk the index does not have then: the words a human reads are pinned 1`] = `
+"✋ ConstraintError: package.json has yalc references
+   ├─ why: a yalc link points at a folder only this machine holds
+   ├─ yalc said: Yalc dependencies found: [ 'domain-objects' ]
+   └─ fix: npx yalc remove --all
+"
+`;
+
+exports[`check.yalc given: [case2] a staged package.json with no yalc link when: [t2] an installed yalc crashes then: the words a human reads are pinned 1`] = `
+"💥 MalfunctionError: yalc check failed, so yalc references cannot be ruled out
+   ├─ exit: 3
+   ├─ output: TypeError: cannot read yalc.lock
+   └─ fix: repair yalc (reinstall node_modules), then commit again
+"
+`;

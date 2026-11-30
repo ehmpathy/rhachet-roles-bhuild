@@ -101,6 +101,12 @@ const SSHCFG_HETZNER_HOSTNAME_ONLY = [
   '  HostName grove-sandpine-hetzner-v20261022-1',
   '',
 ].join('\n');
+/**
+ * .what = a grove reached at an explicit host, port, and user
+ * .note = the host is a TEST-NET-2 fake (rfc 5737), never a real grove's address. grovework
+ *         passes a tailnet host through verbatim and reads no range, so a fake outside the
+ *         tailnet's own 100.64.0.0/10 proves the same read and can never name a live grove
+ */
 const ROW_EC2_TAILNET = {
   name: 'grove-sandpine-v20261101',
   host: '198.51.100.92',
