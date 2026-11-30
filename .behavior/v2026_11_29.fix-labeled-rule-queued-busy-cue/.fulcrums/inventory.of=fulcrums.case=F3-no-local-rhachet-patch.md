@@ -25,4 +25,6 @@ the wish's clamp ("a screen whose top rule reads `──…── director ─` 
 
 ## .verdict
 
-(best-guessed)
+ruled by the director, 2026-11-30: rhachet#735 merged and released in 1.54.8. this pull bumps the
+devDep and the peer floor to 1.55.0 and clamps the labeled read in
+`src/.test/rhachetCloneInputState.integration.test.ts`. no local patch was ever owed.

@@ -365,7 +365,7 @@
           {
             "type": "command",
             "command": "bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/hooks.dispatch.manifest SessionStart",
-            "timeout": 50,
+            "timeout": 65,
             "author": "rhachet/hooks.dispatch"
           }
         ]
@@ -373,7 +373,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Write|Edit|Read|Bash|NotebookEdit|Grep|Glob|EnterPlanMode|WebFetch",
+        "matcher": "*",
         "hooks": [
           {
             "type": "command",
@@ -404,7 +404,7 @@
           {
             "type": "command",
             "command": "bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/hooks.dispatch.manifest UserPromptSubmit",
-            "timeout": 20,
+            "timeout": 65,
             "author": "rhachet/hooks.dispatch"
           }
         ]
@@ -412,8 +412,10 @@
     ]
   },
   "claudeMdExcludes": [
-    "**/!(brain)/.claude/CLAUDE.md",
-    "**/CLAUDE.local.md"
+    "**/.claude/AGENTS.md",
+    "**/.claude/CLAUDE.md",
+    "**/CLAUDE.local.md",
+    "**/.claude/rules/**"
   ],
   "attribution": {
     "commit": "",
