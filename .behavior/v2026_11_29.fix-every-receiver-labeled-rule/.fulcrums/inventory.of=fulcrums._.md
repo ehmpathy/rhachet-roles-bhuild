@@ -12,3 +12,5 @@
 | F8 | `F8-peer-floor-moves-with-the-devdep-in-one-edit` — no test ties the floor to the clamp; part 2 moves both | clean | best-guessed | 75% |
 | F9 | `F9-labeled-read-clamp-lands-with-the-bump` — the pr goes green now; the labeled-read cases land with part 2 | clean | best-guessed, for the director | 70% |
 | F10 | `F10-help-names-supervisor-verbs-by-literal` — the help pins the supervisor verbs as literals; no cross-role check | clean | best-guessed | 80% |
+| F11 | `F11-eco-clock-red-ships-owed-by-a-follow-up` — `[case46]` ships red; the eco clock cut rides its own pr | clean | ruled by the owner (b) | 100% |
+| F12 | `F12-phone-round-trip-rides-a-stub-rhachet` — the say round trip stays on the stub; the real classifier is clamped apart | clean | best-guessed | 80% |

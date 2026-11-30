@@ -265,7 +265,10 @@ describe('check.timestamps', () => {
       });
 
       then('the file stays staged, uncommitted', () => {
-        expect(result.staged.split('\n')).toContain('lessons.md');
+        // the harness stages the hooks too, since the lock reads the gate from the index
+        expect(
+          result.staged.split('\n').filter((file) => !file.startsWith('.husky/')),
+        ).toEqual(['lessons.md']);
       });
     });
 

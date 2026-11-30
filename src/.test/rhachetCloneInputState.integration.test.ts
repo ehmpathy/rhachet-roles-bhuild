@@ -176,7 +176,7 @@ describe('rhachet: clone screen classifier never pastes over a human, and reads 
     });
   });
 
-  given('[case3] an idle box with bare rules, under the hint line claude draws above it', () => {
+  given('[case3] entry 7: an idle box with bare rules, under the hint line claude draws above it', () => {
     when('[t0] the screen is classified', () => {
       const classified = useThen('the classifier reads the screen', async () => {
         const screen = genScreen({
