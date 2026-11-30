@@ -14,3 +14,4 @@
 | F10 | `F10-help-names-supervisor-verbs-by-literal` — the help pins the supervisor verbs as literals; no cross-role check | clean | best-guessed | 80% |
 | F11 | `F11-eco-clock-red-ships-owed-by-a-follow-up` — `[case46]` ships red; the eco clock cut rides its own pr | clean | ruled by the owner (b) | 100% |
 | F12 | `F12-phone-round-trip-rides-a-stub-rhachet` — the say round trip stays on the stub; the real classifier is clamped apart | clean | best-guessed | 80% |
+| F13 | `F13-route-docs-keep-their-source-names` — the unpublished route docs keep the receiver tree the wish names | clean | best-guessed | 80% |

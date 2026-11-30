@@ -2154,7 +2154,12 @@ describe('phone skills', () => {
         peer: { name: 'bert-laptop', alias: 'alias-a' },
       });
 
-      // the stub ssh runs the remote command here, under the env of the grove its alias names
+      /**
+       * .mock = ssh, bound via PHONE_SSH_BIN: it runs the remote command here, under the env of
+       *         the grove its alias names
+       * .why = no second grove is reachable over ssh from ci or from a clone's tree
+       * .real = the cross-grove leg of the byhand playtest, which texts a seat on a peer grove
+       */
       const binDir = genTempDir({ slug: 'phone-stub-ssh' });
       const hopsLog = path.join(binDir, 'hops.log');
       const sshBin = path.join(binDir, 'ssh');

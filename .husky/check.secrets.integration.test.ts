@@ -48,7 +48,43 @@ const asMaskedGitLines = (input: { text: string }): string =>
     ])
     .join('\n');
 
+/**
+ * .what = one sample per key shape the gate declares, each built at run time
+ * .why = a typo in any one shape's regex lets a real key of that shape through a green suite
+ */
+const SAMPLES_BY_SHAPE = [
+  { shape: 'aws access key id', sample: KEY_AWS },
+  { shape: 'private key block', sample: ['-----BEGIN RSA PRIV', 'ATE KEY-----'].join('') },
+  { shape: 'github token', sample: ['gh', 'p_', 'b'.repeat(36)].join('') },
+  { shape: 'anthropic key', sample: ['sk-', 'ant-', 'c'.repeat(24)].join('') },
+  { shape: 'openai-style key', sample: ['sk-', 'proj-', 'd'.repeat(24)].join('') },
+  { shape: 'xai key', sample: ['xa', 'i-', 'e'.repeat(24)].join('') },
+  { shape: 'fireworks key', sample: ['f', 'w_', 'f'.repeat(24)].join('') },
+  { shape: 'slack token', sample: ['xo', 'xb-', 'g'.repeat(16)].join('') },
+  { shape: 'stripe secret key', sample: ['sk', '_live_', 'h'.repeat(20)].join('') },
+];
+
 describe('check.secrets', () => {
+  given('[case0] a staged file with a sample of each declared key shape', () => {
+    SAMPLES_BY_SHAPE.forEach(({ shape, sample }) => {
+      when(`[t0] the sample is a ${shape}`, () => {
+        const result = useThen('it halts', async () =>
+          runGateOnStaged({
+            slug: `check-secrets-shape-${shape.replace(/[^a-z]+/g, '-')}`,
+            file: 'lessons.env',
+            content: `# sandpine lessons\nKEY=${sample}\n`,
+          }),
+        );
+
+        then('it exits 2 and names that shape, never the key', () => {
+          expect(result.status).toEqual(2);
+          expect(result.stderr).toContain(`├─ shape: ${shape}\n`);
+          expect(result.stderr).not.toContain(sample);
+        });
+      });
+    });
+  });
+
   given('[case1] a staged file that carries an aws access key id', () => {
     when('[t0] the gate runs', () => {
       const result = useThen('it halts', async () =>
