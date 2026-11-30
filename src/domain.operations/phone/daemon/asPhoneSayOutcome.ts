@@ -6,10 +6,16 @@ import { asPhoneReasonOfPeerReach } from './asPhoneReasonOfPeerReach';
 const REASON_OF_WITHHELD: Record<string, string> = {
   'modal-holds-focus': 'peer at a modal',
   'input-region-dirty': 'peer input box holds typed text',
-  // rhachet reads a pane mid-turn as an unrecognized screen; the reason names both, so a sender
-  // does not read a busy peer as a broken one
+  /**
+   * .what = a peer mid-turn, or a screen rhachet cannot read
+   * .why = rhachet reads a pane mid-turn as an unrecognized screen, so the reason names both, and a
+   *        sender does not read a busy peer as a broken one
+   * .note = names no remedy, only where to read: this reason shows on every busy peer, and the
+   *         daemon cannot tell a busy peer from a stale host, so a remedy here would order a reboot
+   *         of a live turn. `phone.text --help` names the read-only check, then the stale-host fix
+   */
   'focus-unrecognized':
-    'peer not at its prompt (mid-turn, or an unrecognized screen)',
+    'peer not at its prompt (mid-turn, or an unrecognized screen) · see phone.text --help',
 };
 
 /**

@@ -3,9 +3,12 @@ import * as path from 'path';
 import { given, then, useThen, when } from 'test-fns';
 
 import {
+  CLOCK_COLON_OF_HOOK,
+  CLOCK_DASH_OF_HOOK,
   DURATION_PATTERN_OF_HOOK,
   getTimestampFound,
   TIMESTAMP_PATTERN_OF_HOOK,
+  ZONE_OF_HOOK,
 } from './getTimestampFound';
 
 /**
@@ -27,14 +30,44 @@ describe('getTimestampFound', () => {
           'utf-8',
         );
         return {
-          timestamp: getHookVar({ source, name: 'TIMESTAMP_PATTERN' }),
+          clockColon: getHookVar({ source, name: 'CLOCK_COLON' }),
+          clockDash: getHookVar({ source, name: 'CLOCK_DASH' }),
+          zone: getHookVar({ source, name: 'ZONE' }),
           duration: getHookVar({ source, name: 'DURATION_PATTERN' }),
+          composition: source
+            .split('\n')
+            .find((line) => line.startsWith('TIMESTAMP_PATTERN=')),
         };
       });
 
-      then('the test copy of each pattern equals the gate', () => {
-        expect(result.timestamp).toEqual(TIMESTAMP_PATTERN_OF_HOOK);
+      then('the colon clock equals the gate', () => {
+        expect(result.clockColon).toEqual(CLOCK_COLON_OF_HOOK);
+      });
+
+      then('the dash clock equals the gate', () => {
+        expect(result.clockDash).toEqual(CLOCK_DASH_OF_HOOK);
+      });
+
+      then('the zone equals the gate', () => {
+        expect(result.zone).toEqual(ZONE_OF_HOOK);
+      });
+
+      then('the duration pattern equals the gate', () => {
         expect(result.duration).toEqual(DURATION_PATTERN_OF_HOOK);
+      });
+
+      then('the whole pattern the gate composes equals the one getTimestampFound uses', () => {
+        // expand the gate's composition line with the gate's own part values
+        const patternOfGate = (result.composition ?? '')
+          .replace(/^TIMESTAMP_PATTERN="/, '')
+          .replace(/"$/, '')
+          .split('${CLOCK_COLON}')
+          .join(result.clockColon ?? '')
+          .split('${CLOCK_DASH}')
+          .join(result.clockDash ?? '')
+          .split('${ZONE}')
+          .join(result.zone ?? '');
+        expect(patternOfGate).toEqual(TIMESTAMP_PATTERN_OF_HOOK);
       });
     });
   });

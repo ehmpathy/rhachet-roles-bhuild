@@ -16,6 +16,24 @@ const PATH_SETTINGS = join(
 );
 
 /**
+ * .what = the hooks manifest rhachet's hooks.dispatch reads; the settings name only the dispatcher
+ * .why = since rhachet 1.54, each role's hook command lives here, one record per line
+ */
+const PATH_MANIFEST = join(
+  __dirname,
+  '../../../.agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest',
+);
+
+/**
+ * .what = every record of the hooks manifest; each record carries its command whole
+ * .note = the record's other fields never contain a cli import, so the whole record is scanned
+ */
+const getAllManifestCommands = (input: { manifest: string }): string[] =>
+  input.manifest
+    .split('\n')
+    .filter((line) => line.length > 0 && !line.startsWith('#'));
+
+/**
  * .what = the package specifiers a hook may import, as package.json `exports` declares them
  */
 const SPECIFIERS_EXPORTED = [
@@ -47,7 +65,12 @@ describe('cliOfRepoSettingsHooks', () => {
         const settings: unknown = JSON.parse(
           readFileSync(PATH_SETTINGS, 'utf8'),
         );
-        const calls = getAllHookCommands({ settings }).flatMap((command) =>
+        const manifest = readFileSync(PATH_MANIFEST, 'utf8');
+        const commands = [
+          ...getAllHookCommands({ settings }),
+          ...getAllManifestCommands({ manifest }),
+        ];
+        const calls = commands.flatMap((command) =>
           [
             ...command.matchAll(
               /import\('([^']+)'\)\.then\(m => m\.cli\.(\w+)\(\)\)/g,

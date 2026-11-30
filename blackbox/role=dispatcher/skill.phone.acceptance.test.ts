@@ -138,6 +138,16 @@ describe('phone skills', () => {
         expect(result.stdout).toContain('its uuid: the first 8 chars (7f3e9a02) or the whole');
         expect(sanitizeOutput(result.stdout)).toMatchSnapshot();
       });
+
+      then('it tells a sender how to read a text stuck QUEUED: wait first, then a read-only check, then the stale-host fix', () => {
+        expect(result.stdout).toContain('when a text stays QUEUED · peer not at its prompt');
+        expect(result.stdout).toContain('most often the peer is mid-turn; the text is said once the turn ends');
+        expect(result.stdout).toContain('rhx clone get @:<clone> --what buffer');
+        expect(result.stdout).toContain('the fix is a supervisor\'s: its role owns git.crew.*, and git.crew.list names each <tree>');
+        expect(result.stdout).toContain('rhx git.crew.reboot --tree <tree> --who <role>');
+        expect(result.stdout).toContain('ends the live program; a turn in flight is lost');
+        expect(result.stdout).toContain('rhx git.crew.boot --tree <tree> --resume <role>');
+      });
     });
   });
 
@@ -1910,8 +1920,10 @@ describe('phone skills', () => {
         expect(result.threadDirty.stdout).toContain('QUEUED · peer input box holds typed text');
       });
 
-      then('the text waits QUEUED, the unread-screen reason named', () => {
-        expect(result.threadUnread.stdout).toContain('QUEUED · peer not at its prompt (mid-turn, or an unrecognized screen)');
+      then('the text waits QUEUED, the unread-screen reason named, and it points at the help', () => {
+        expect(result.threadUnread.stdout).toContain(
+          'QUEUED · peer not at its prompt (mid-turn, or an unrecognized screen) · see phone.text --help',
+        );
       });
 
       then('once the foreman can take it, it is said once', () => {
@@ -2142,7 +2154,12 @@ describe('phone skills', () => {
         peer: { name: 'bert-laptop', alias: 'alias-a' },
       });
 
-      // the stub ssh runs the remote command here, under the env of the grove its alias names
+      /**
+       * .mock = ssh, bound via PHONE_SSH_BIN: it runs the remote command here, under the env of
+       *         the grove its alias names
+       * .why = no second grove is reachable over ssh from ci or from a clone's tree
+       * .real = the cross-grove leg of the byhand playtest, which texts a seat on a peer grove
+       */
       const binDir = genTempDir({ slug: 'phone-stub-ssh' });
       const hopsLog = path.join(binDir, 'hops.log');
       const sshBin = path.join(binDir, 'ssh');

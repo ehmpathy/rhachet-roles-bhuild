@@ -86,6 +86,15 @@ const HELP_TEXT = `
    │  ├─ echo 'got it' | rhx phone.text set --into @:mechanic --re 7f3e9a02 --what @stdin
    │  └─ rhx phone.text set --re 5b1d0c44 --what 'on my way'     # 5b1d0c44 is a group text
    │
+   ├─ when a text stays QUEUED · peer not at its prompt
+   │  ├─ most often the peer is mid-turn; the text is said once the turn ends
+   │  ├─ to tell busy from stuck, read the peer's live input box (from its tree; this acts on naught)
+   │  │  └─ rhx clone get @:<clone> --what buffer
+   │  └─ an empty box at its prompt, still QUEUED, after its tree took a new rhachet? its host predates it
+   │     ├─ the fix is a supervisor's: its role owns git.crew.*, and git.crew.list names each <tree>
+   │     ├─ rhx git.crew.reboot --tree <tree> --who <role>    (ends the live program; a turn in flight is lost)
+   │     └─ rhx git.crew.boot --tree <tree> --resume <role>   (the same conversation, a new host)
+   │
    ├─ the address
    │  ├─ phone://grove=<grove>/tree=<tree>/clone=<clone>
    │  ├─ phone://grove=local/tree=<tree>/clone=<clone>   (local = this grove)
