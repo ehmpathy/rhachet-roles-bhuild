@@ -10,18 +10,29 @@ import {
 } from '../.test/infra';
 
 /**
- * .what = the hooks under one claude event: the role hooks of the dispatch manifest, plus any
- *         hook the repo settings still name directly
- * .why  = rhachet binds role hooks into the manifest; a stale hook a prior version wrote sits in
- *         the settings, so a check that it was cleaned must read there too
+ * .what = the hooks rhachet bound under one claude event, read from the dispatch manifest alone
+ * .why  = the manifest is where role hooks are bound; a positive check reads only there, so a hook
+ *         that landed in the wrong place can never pass it
  */
-const getHooksOfEvent = (input: {
+const getBoundHooksOfEvent = (input: {
+  repoDir: string;
+  event: string;
+}): { command: string; author?: string }[] =>
+  getRepoClaudeHooks({ repoDir: input.repoDir }).filter(
+    (hook) => hook.event === input.event,
+  );
+
+/**
+ * .what = every hook under one claude event: the bound hooks, plus any the repo settings still
+ *         name directly
+ * .why  = a stale hook a prior version wrote sits in the settings, so a check that it was
+ *         cleaned must read both places
+ */
+const getAllHooksOfEvent = (input: {
   repoDir: string;
   event: string;
 }): { command: string; author?: string }[] => [
-  ...getRepoClaudeHooks({ repoDir: input.repoDir }).filter(
-    (hook) => hook.event === input.event,
-  ),
+  ...getBoundHooksOfEvent(input),
   ...(
     getRepoClaudeSettings({ repoDir: input.repoDir }).hooks?.[input.event] ?? []
   ).flatMap((matcher) => matcher.hooks ?? []),
@@ -52,7 +63,7 @@ describe('behaver role.init acceptance (as consumer)', () => {
       then('binds hooks to the repo-level settings', () => {
         // rhachet binds role hooks into .claude/hooks.dispatch.manifest, which the repo-level
         // settings dispatch — never the .claude/settings.json beside it, the host's own
-        const hooks = getHooksOfEvent({
+        const hooks = getBoundHooksOfEvent({
           repoDir: scene.repoDir,
           event: 'SessionStart',
         });
@@ -64,7 +75,7 @@ describe('behaver role.init acceptance (as consumer)', () => {
       });
 
       then('hook command uses rhachet run --init pattern', () => {
-        const bootHook = getHooksOfEvent({
+        const bootHook = getBoundHooksOfEvent({
           repoDir: scene.repoDir,
           event: 'SessionStart',
         }).find((hook) => hook.command.includes('boot-behavior'));
@@ -75,7 +86,7 @@ describe('behaver role.init acceptance (as consumer)', () => {
       });
 
       then('hook has correct author tag', () => {
-        const bootHook = getHooksOfEvent({
+        const bootHook = getBoundHooksOfEvent({
           repoDir: scene.repoDir,
           event: 'SessionStart',
         }).find((hook) => hook.author === 'repo=bhuild/role=behaver');
@@ -165,19 +176,20 @@ describe('behaver role.init acceptance (as consumer)', () => {
       });
 
       then('stale hook is cleaned and replaced', () => {
-        const hooks = getHooksOfEvent({
-          repoDir: scene.repoDir,
-          event: 'SessionStart',
-        });
-
-        // stale hook should be removed
+        // stale hook should be removed, from both places a hook can sit
         expect(
-          hooks.find((hook) => hook.command.includes('.agent/repo=bhuild')),
+          getAllHooksOfEvent({
+            repoDir: scene.repoDir,
+            event: 'SessionStart',
+          }).find((hook) => hook.command.includes('.agent/repo=bhuild')),
         ).toBeUndefined();
 
-        // new hook should be present
+        // new hook should be bound, in the manifest
         expect(
-          hooks.find((hook) => hook.command.includes('boot-behavior')),
+          getBoundHooksOfEvent({
+            repoDir: scene.repoDir,
+            event: 'SessionStart',
+          }).find((hook) => hook.command.includes('boot-behavior')),
         ).toBeDefined();
       });
     });

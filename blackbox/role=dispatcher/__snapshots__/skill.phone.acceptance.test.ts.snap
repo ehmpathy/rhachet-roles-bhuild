@@ -1300,6 +1300,17 @@ exports[`phone skills given: [case11] a foreman at a modal, then one whose say c
    └─ name one by its full uuid"
 `;
 
+exports[`phone skills given: [case11] a foreman at a modal, then one whose say cannot be confirmed, on a stub rhachet when: [t8] the foreman holds typed text in its input box, then shows a screen rhachet can not read then: the release matches its snapshot 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=mechanic
+   └─ <text01> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED
+      └─ fins waxed too?"
+`;
+
 exports[`phone skills given: [case11] a foreman at a modal, then one whose say cannot be confirmed, on a stub rhachet when: [t8] the foreman holds typed text in its input box, then shows a screen rhachet can not read then: the waits match their snapshot 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
 

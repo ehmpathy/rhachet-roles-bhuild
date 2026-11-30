@@ -1915,7 +1915,13 @@ describe('phone skills', () => {
         const saidBefore = stub.getAllSaid().length;
         stub.setRosters(roster(null));
         await getSaidWhen({ stub, count: saidBefore + 2 });
+        // once both land, the text behind reads DELIVERED, and no wait tag is left on it
+        const readReleased = await getThreadWhen({
+          run: () => runAs({ skill: 'phone.text', args: `get --text ${aliasBehind}` }),
+          has: 'DELIVERED',
+        });
         return {
+          readReleased,
           sent,
           threadDirty,
           threadUnread,
@@ -1968,6 +1974,23 @@ describe('phone skills', () => {
         expect(whats.findIndex((what) => what.includes('wax on the rack?'))).toBeLessThan(
           whats.findIndex((what) => what.includes('fins waxed too?')),
         );
+      });
+
+      then('once released, the text behind reads DELIVERED, with no tag or reason left', () => {
+        expect(result.readReleased.exitCode).toEqual(0);
+        expect(result.readReleased.stdout).toContain('fins waxed too?');
+        expect(result.readReleased.stdout).not.toContain('behind ');
+        expect(result.readReleased.stdout).not.toContain('peer screen unread');
+      });
+
+      then('the release matches its snapshot', () => {
+        expect(
+          asSnapOfStepsWithTextRefs({
+            outputs: [
+              asMaskedOfTree({ output: sanitizeOutput(result.readReleased.stdout), repoDir: repo.repoDir }),
+            ],
+          }),
+        ).toMatchSnapshot();
       });
 
       then('the waits match their snapshot', () => {
