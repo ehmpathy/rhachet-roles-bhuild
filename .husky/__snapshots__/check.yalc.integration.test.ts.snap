@@ -1,0 +1,41 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`check.yalc given: [case1] a staged package.json with a yalc link when: [t0] the gate runs then: the words a human reads are pinned 1`] = `
+"✋ ConstraintError: the staged package.json has yalc references
+   ├─ why: a yalc link points at a folder only this machine holds
+   ├─ found: "domain-objects": "file:.yalc/domain-objects"
+   └─ fix: npx yalc remove --all && git add package.json
+"
+`;
+
+exports[`check.yalc given: [case2] a staged package.json with no yalc link when: [t1] an installed yalc finds a link on disk the index does not have then: the words a human reads are pinned 1`] = `
+"✋ ConstraintError: package.json has yalc references
+   ├─ why: a yalc link points at a folder only this machine holds
+   ├─ yalc said: Yalc dependencies found: [ 'domain-objects' ]
+   └─ fix: npx yalc remove --all
+"
+`;
+
+exports[`check.yalc given: [case2] a staged package.json with no yalc link when: [t2] an installed yalc crashes then: the words a human reads are pinned 1`] = `
+"💥 MalfunctionError: yalc check failed, so yalc references cannot be ruled out
+   ├─ exit: 3
+   ├─ output: TypeError: cannot read yalc.lock
+   └─ fix: repair yalc (reinstall node_modules), then commit again
+"
+`;
+
+exports[`check.yalc given: [case3] a git read that faults when: [t0] the dir is not a repo, so the index cannot be read then: the words a human reads are pinned, git own lines masked 1`] = `
+"<a line from git>
+💥 MalfunctionError: check.yalc could not read the index
+   ├─ why: a failed read halts the commit, never reads as clean
+   └─ fix: repair git (git status names the fault), then commit again
+"
+`;
+
+exports[`check.yalc given: [case3] a git read that faults when: [t1] the staged blob of package.json is gone then: the words a human reads are pinned, git own lines masked 1`] = `
+"<a line from git>
+💥 MalfunctionError: check.yalc could not read the staged package.json
+   ├─ why: a failed read halts the commit, never reads as clean
+   └─ fix: repair git (git show :package.json names the fault), then commit again
+"
+`;

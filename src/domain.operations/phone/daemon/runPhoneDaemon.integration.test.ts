@@ -275,13 +275,36 @@ describe('runPhoneDaemon', () => {
                 daoPhoneDaemon.getOneLogPath({ treeDir: scene.treeDir }),
                 'utf8',
               );
-              return { outcome, status: entry!.record.status, log };
+              return {
+                outcome,
+                status: entry!.record.status,
+                reason: entry!.record.reason,
+                log,
+              };
             },
           );
 
           then('the text stays QUEUED, never dropped', () => {
             expect(result.status).toEqual('QUEUED');
           });
+
+          then(
+            'across every tick, the text keeps the one unread-screen reason, never a busy one',
+            () => {
+              expect(result.reason).toMatch(/^peer screen unread: /);
+              expect(result.reason).not.toContain('busy');
+            },
+          );
+
+          then(
+            'the reason is logged once, not once per tick, though the daemon ticked many times',
+            () => {
+              const linesQueued = result.log
+                .split('\n')
+                .filter((line) => line.includes(': QUEUED peer screen unread'));
+              expect(linesQueued).toHaveLength(1);
+            },
+          );
 
           then('the daemon ends on the stop signal, not on idle', () => {
             expect(result.outcome).toEqual('stopped');

@@ -31,7 +31,7 @@ import { asPhoneTextSetOutput } from '@src/domain.operations/phone/render/asPhon
 import { getOnePhoneSelf } from '@src/domain.operations/phone/self/getOnePhoneSelf';
 import { delPhoneText } from '@src/domain.operations/phone/text/delPhoneText';
 import { getAllPhoneTexts } from '@src/domain.operations/phone/text/getAllPhoneTexts';
-import { getOnePhoneTextByRef } from '@src/domain.operations/phone/text/getOnePhoneTextByRef';
+import { getOnePhoneTextOfThreadByRef } from '@src/domain.operations/phone/text/getOnePhoneTextOfThreadByRef';
 import { setPhoneText } from '@src/domain.operations/phone/text/setPhoneText';
 import { getCliArgs } from '@src/infra/cli';
 import { getAllCliArgValuesOrOne } from '@src/infra/cli/getAllCliArgValuesOrOne';
@@ -92,8 +92,23 @@ const HELP_TEXT = `
    │  ├─ @:<clone>                                       (a clone in your own tree)
    │  └─ group:<id>                                      (a group you are in)
    │
-   └─ the text's name
-      └─ its uuid: the first 8 chars (7f3e9a02) or the whole
+   ├─ the text's name
+   │  └─ its uuid: the first 8 chars (7f3e9a02) or the whole
+   │
+   ├─ the tags on a QUEUED text (get)
+   │  ├─ <reason>           why the peer's daemon could not say it yet
+   │  └─ behind 7f3e9a02    it waits for that earlier text to the same seat to leave QUEUED
+   │
+   └─ when a text stays QUEUED · peer screen unread
+      ├─ the peer's host found no input box it can read: a panel over the box, or a rhachet too old to read a labeled box
+      ├─ a panel that closes lets the text through at the next tick, with no act
+      ├─ to see the box as the host sees it (from its tree; this acts on naught)
+      │  └─ rhx clone get @:<clone> --what buffer
+      └─ an empty box at its prompt, still QUEUED? its host predates a rhachet that reads it (1.54.8 or later)
+         ├─ upgrade rhachet in the peer's tree, then relaunch the clone once it is idle
+         ├─ the relaunch is a supervisor's: its role owns git.crew.*, and git.crew.list names each <tree>
+         ├─ rhx git.crew.reboot --tree <tree> --who <role>    (ends the live program; a turn in flight is lost)
+         └─ rhx git.crew.boot --tree <tree> --resume <role>   (the same conversation, a new host)
 `.trim();
 
 const _cliPhoneText = async (): Promise<void> => {
@@ -213,17 +228,26 @@ const _cliPhoneText = async (): Promise<void> => {
           takes: "the text's uuid (its first 8 chars, or the whole)",
           usage: 'get --text <uuid>',
         });
+  // one read of the thread: a later text names the text it waits behind, so a one-text read
+  // resolves its text from that same read. it names only that text, so no unreadable list there
+  const mailbox = await getAllPhoneTexts({ self });
   const { entries, unreadable } =
     textToRead !== null
       ? {
-          entries: [await getOnePhoneTextByRef({ raw: textToRead, self })],
+          entries: [
+            getOnePhoneTextOfThreadByRef({
+              raw: textToRead,
+              entries: mailbox.entries,
+            }),
+          ],
           unreadable: [],
         }
-      : await getAllPhoneTexts({ self });
+      : mailbox;
   const { lock } = await getOnePhoneDaemon({ treeDir: self.treeDir });
   console.log(
     asPhoneTextGetOutput({
       entries,
+      thread: mailbox.entries,
       unreadable,
       daemon: lock?.state === 'LIVE' ? 'LIVE' : 'DOWN',
       self: asPhoneAddressString(self.address),

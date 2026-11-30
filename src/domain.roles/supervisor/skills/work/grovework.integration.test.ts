@@ -21,8 +21,13 @@ const PATH_GROVEWORK = join(__dirname, 'grovework.sh');
 /**
  * .what = run a bash body with grovework.sh sourced, against one forest dir
  * .note = HOME is a temp dir, so the alias read sees only `sshcfg` (never the
- *         ~/.ssh/config of the box that runs the suite)
+ *         ~/.ssh/config of the grove that runs the suite)
+ * .note = ssh's default login is the os account that runs the suite. on a grove
+ *         that account is camper, which would make every absent alias
+ *         read as converged. a last `Host *` pins that default to another login,
+ *         and a `sshcfg` entry still wins, since ssh takes the first value it reads
  */
+const SSHCFG_LOGIN_NOT_CAMPER = 'Host *\n  User human\n';
 const runGrovework = (input: {
   forest: string;
   body: string;
@@ -30,8 +35,10 @@ const runGrovework = (input: {
 }) => {
   const home = tempDirs.genOne({ slug: 'grovework-home' });
   mkdirSync(join(home, '.ssh'), { recursive: true });
-  if (input.sshcfg !== undefined)
-    writeFileSync(join(home, '.ssh', 'config'), input.sshcfg);
+  writeFileSync(
+    join(home, '.ssh', 'config'),
+    [input.sshcfg ?? '', SSHCFG_LOGIN_NOT_CAMPER].join('\n'),
+  );
   const run = spawnSync(
     'bash',
     ['-c', `set -euo pipefail\nsource '${PATH_GROVEWORK}'\n${input.body}`],
@@ -94,9 +101,15 @@ const SSHCFG_HETZNER_HOSTNAME_ONLY = [
   '  HostName grove-sandpine-hetzner-v20261022-1',
   '',
 ].join('\n');
+/**
+ * .what = a grove reached at an explicit host, port, and user
+ * .note = the host is a TEST-NET-2 fake (rfc 5737), never a real grove's address. grovework
+ *         passes a tailnet host through verbatim and reads no range, so a fake outside the
+ *         tailnet's own 100.64.0.0/10 proves the same read and can never name a live grove
+ */
 const ROW_EC2_TAILNET = {
   name: 'grove-sandpine-v20261101',
-  host: '100.113.22.92',
+  host: '198.51.100.92',
   port: 2222,
   user: 'surfer',
   account: '000000000000',
@@ -133,7 +146,7 @@ const TEST_CASES = [
     description: 'a tailnet row keeps its own host, port, and user',
     row: ROW_EC2_TAILNET,
     expect:
-      'aws\t100.113.22.92\t2222\tsurfer\tgrove-sandpine-v20261101\tgrove-sandpine-v20261101',
+      'aws\t198.51.100.92\t2222\tsurfer\tgrove-sandpine-v20261101\tgrove-sandpine-v20261101',
   },
   {
     description: 'a 127.0.0.1 host is a relic too',

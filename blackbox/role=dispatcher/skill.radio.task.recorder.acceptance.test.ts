@@ -7,8 +7,8 @@ import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 import { getTimestampFound } from '../../src/.test/utils/getTimestampFound';
 import {
   genConsumerRepo,
-  getRepoClaudeSettings,
-  REPO_CLAUDE_SETTINGS_PATH,
+  getRepoClaudeHooks,
+  REPO_CLAUDE_HOOKS_MANIFEST_PATH,
   runRhachetSkill,
   runRolesInit,
   sanitizeOutput,
@@ -85,7 +85,7 @@ esac
 
 /**
  * .what = a consumer repo with the dispatcher role initialized, as a human sets it up
- * .why = `rhachet roles init` writes the onStop hook into the repo-level claude settings;
+ * .why = `rhachet roles init` writes the onStop hook into the repo hook dispatch manifest;
  *        the test drives the hook from there, the same surface claude reads
  */
 const genConsumerRepoWithDispatcher = (input: {
@@ -107,25 +107,25 @@ const genConsumerRepoWithDispatcher = (input: {
 };
 
 /**
- * .what = the dispatcher's onStop hook command, as written into the consumer's settings
- * .why = the hook is a contract claude runs from the repo-level claude settings; the test
+ * .what = the dispatcher's onStop hook command, as written into the consumer's hook manifest
+ * .why = the hook is a contract claude runs via the repo's hook dispatch manifest; the test
  *        reads it there rather than from the role's source, so a wire defect in init
  *        surfaces here
  */
 const getOnStopHookCommandFromSettings = (input: {
   repoDir: string;
 }): string => {
-  const settings = getRepoClaudeSettings({ repoDir: input.repoDir });
-  const command = (settings.hooks?.Stop ?? [])
-    .flatMap((entry) => entry.hooks ?? [])
+  const hooks = getRepoClaudeHooks({ repoDir: input.repoDir });
+  const command = hooks
+    .filter((hook) => hook.event === 'Stop')
     .map((hook) => hook.command)
     .find((cmd) => cmd.includes('radioTaskQueue'));
   if (!command)
     throw new MalfunctionError(
-      `dispatcher onStop hook absent from ${REPO_CLAUDE_SETTINGS_PATH}`,
+      `dispatcher onStop hook absent from ${REPO_CLAUDE_HOOKS_MANIFEST_PATH}`,
       {
         hint: 'rhachet roles init --role dispatcher must bind onBrain.onStop for radio.task.queue get',
-        hooks: settings.hooks,
+        hooks,
       },
     );
   return command;

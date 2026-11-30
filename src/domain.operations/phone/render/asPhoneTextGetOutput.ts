@@ -5,6 +5,8 @@ import type { PhoneMailboxEntry } from '@src/access/daos/daoPhoneMailbox';
 import { isPhoneAddressInTreeOf } from '../address/isPhoneAddressInTreeOf';
 import { asPhoneTextAlias } from '../text/asPhoneTextAlias';
 import { asPhoneTextArrow } from '../text/asPhoneTextArrow';
+import { asPhoneTextKey } from '../text/asPhoneTextKey';
+import { getAllPhoneTextsBehind } from '../text/getAllPhoneTextsBehind';
 import { isPhoneTextQueuedIn } from '../text/isPhoneTextQueuedIn';
 import { asPhoneOutput } from './asPhoneOutput';
 import type { PhoneTreeNode } from './asPhoneTreeLines';
@@ -13,11 +15,20 @@ import type { PhoneTreeNode } from './asPhoneTreeLines';
  * .what = the output of `phone.text get`: this clone's thread, one node per text, in write order
  * .why = the mailbox is the audit trail; each line names the text, the other party, the
  *        direction, the status and why it waits, and the words beneath
+ * .note = a QUEUED text with no reason of its own, after an earlier QUEUED text in its line that
+ *         carries a reason, is tagged `behind <alias>`: the daemon does not try it until that
+ *         text leaves QUEUED
+ * .note = `thread` is the whole thread in write order, even when `entries` is one text read by
+ *         its alias, so a later text read alone still names the text it waits behind. an entry
+ *         absent from `thread` gets no tag, never a false one
+ * .note = when the head a tag names is not among `entries`, the tag carries the head's reason, so
+ *         a text read alone still says why it waits
  * .note = a text held for this clone with no live daemon in its tree would wait in silence; the
  *         thread then ends with a line that says the daemon is down, and names the cure
  */
 export const asPhoneTextGetOutput = (input: {
   entries: PhoneMailboxEntry[];
+  thread: PhoneMailboxEntry[];
   unreadable: { path: string; reason: string }[];
   daemon: 'LIVE' | 'DOWN';
   self: string;
@@ -62,11 +73,22 @@ export const asPhoneTextGetOutput = (input: {
       `${asPhoneTextAlias({ uuid: entry.record.uuid })} ${asPhoneTextArrow({ record: entry.record })}`,
   );
   const width = Math.max(...heads.map((head) => head.length));
+  const behindByKey = getAllPhoneTextsBehind({
+    thread: input.thread.map((entry) => entry.record),
+  });
+  const keysShown = new Set(
+    input.entries.map((entry) => asPhoneTextKey({ record: entry.record })),
+  );
   const nodes: PhoneTreeNode[] = input.entries.map((entry, index) => {
     const record = entry.record;
+    const ahead = behindByKey.get(asPhoneTextKey({ record })) ?? null;
+    const isAheadShown =
+      !!ahead && keysShown.has(asPhoneTextKey({ record: ahead }));
     const tags = [
       record.status,
       ...(record.reason ? [record.reason] : []),
+      ...(ahead ? [`behind ${asPhoneTextAlias({ uuid: ahead.uuid })}`] : []),
+      ...(ahead && !isAheadShown && ahead.reason ? [ahead.reason] : []),
       ...(record.re ? [`re ${asPhoneTextAlias({ uuid: record.re })}`] : []),
     ].join(' · ');
     return {

@@ -95,7 +95,8 @@ const TEST_CASES = [
     },
   },
   {
-    description: 'withheld on an unrecognized screen → QUEUED',
+    description:
+      'withheld on an unrecognized screen → QUEUED, named an unread screen, never a busy peer',
     given: {
       exitCode: 2,
       stdout: '',
@@ -106,7 +107,8 @@ const TEST_CASES = [
     },
     expect: {
       status: 'QUEUED',
-      reason: 'peer not at its prompt (mid-turn, or an unrecognized screen)',
+      reason:
+        'peer screen unread: no input box it can read (a labeled box rule, or a panel over the box); upgrade its rhachet, then relaunch the clone once it is idle',
     },
   },
   {
@@ -202,8 +204,8 @@ const TEST_CASES = [
 ];
 
 describe('asPhoneSayOutcome', () => {
-  TEST_CASES.map((thisCase) =>
-    given(`a say that ends: ${thisCase.description}`, () => {
+  TEST_CASES.forEach((thisCase, index) =>
+    given(`[case${index + 1}] a say that ends: ${thisCase.description}`, () => {
       when('[t0] its outcome is read', () => {
         then('the text gets the status and reason named', () => {
           expect(asPhoneSayOutcome({ raw: thisCase.given })).toEqual(
