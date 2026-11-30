@@ -268,9 +268,10 @@ describe('check.secrets', () => {
         expect(result.stderr).toContain('fix: repair git');
       });
 
-      then('the words a human reads are pinned, git own lines masked', () => {
+      then('the gate words are pinned, from its header on', () => {
+        // outside a repo, git prints its own usage text above, which differs by git version
         expect(
-          result.stderr.replace(/^(fatal|error):.*$/gm, '<a line from git>'),
+          result.stderr.slice(result.stderr.indexOf('💥 MalfunctionError:')),
         ).toMatchSnapshot();
       });
     });
