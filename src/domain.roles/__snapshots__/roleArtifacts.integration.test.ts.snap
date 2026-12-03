@@ -265,14 +265,7 @@ delegator and delegatee are two faces of one collaborator, so both faces ship he
 
 ### .the briefs
 
-| kind | brief |
-|---|---|
-| persona (say) | \`im_a.collaborator\` · \`im_a.delegate\` |
-| the stance (say) | \`rule.always.collaborate-never-replace-or-dictate\` · \`rule.forbid.cure-a-peers-miss-in-your-own-seat\` · \`rule.always.help-a-peer-learn-never-replace-it\` · \`rule.forbid.an-order-that-carries-the-how\` · \`rule.forbid.counter-a-peers-act-without-its-why\` |
-| top-down antipatterns (say) | \`rule.forbid.poll-a-peer-for-what-it-should-say\` · \`rule.forbid.an-approval-gate-the-doer-could-own\` · \`rule.forbid.exhortation-in-place-of-a-mechanism\` · \`rule.always.mechanize-the-repeated-top-down-act\` |
-| the solver cluster (say) | \`philosophy.collaborators-are-distributed-solvers\` · \`rule.forbid.a-complaint\` · \`rule.require.a-solution-with-each-problem\` · \`rule.always.solve-your-own-problem-before-you-hand-it-to-a-peer\` · \`rule.forbid.feigned-incompetence\` |
-| the delegate duties (say) | \`rule.always.hold-delegated-authority-by-six-duties\` and the delegate always / forbid / require set \`boot.yml\` lists |
-| the cited study (ref) | \`define.distributed-autonomy._\` and its zooms · \`define.delegation.*\` · \`philosophy.delegate.*\` · \`philosophy.collaboration-as-symbiogenesis\` · \`howto.manage-up\` |
+the cues that boot at say, grouped by the reflex each guards, are listed once, in \`boot.yml\`. the argument and the cited study sit at ref: \`define.distributed-autonomy._\` and its zooms · \`define.delegation.*\` · \`philosophy.delegate.*\` · \`philosophy.collaboration-as-symbiogenesis\` · \`howto.manage-up\`.
 
 ### .the peer it is checked against
 
@@ -285,7 +278,7 @@ rhx init --roles +achiever
 rhx enroll claude --roles +collaborator,+achiever
 \`\`\`
 
-🟡 the cost: achiever boots its own ~7,500-token brief set, and binds three hooks of its own — a triage at boot, a goal guard before each tool call, and a triage on each turn. the pair boots at ~19,100 tokens, against the collaborator's ~11,600 alone.
+🟡 the cost: achiever boots its own ~7,500-token brief set, and binds three hooks of its own — a triage at boot, a goal guard before each tool call, and a triage on each turn. the pair boots at ~19,000 tokens, against the collaborator's ~11,500 alone.
 
 ### .neighbours it names, unchecked
 
@@ -575,34 +568,25 @@ peer: \`rule.always.track-every-ask\`
 
 </brief.say>
 
-<brief.say path="src/domain.roles/collaborator/briefs/rule.forbid.an-order-that-carries-the-how.md">
+<brief.say path="src/domain.roles/collaborator/briefs/rule.forbid.an-order-that-carries-the-how.md.min">
 # rule.forbid.an-order-that-carries-the-how
 
-> **an order names the outcome and the seat that owns it. the doer picks the how, reports on its own, and a tool flags it if it does not. you never write its steps, and you never follow up by hand.**
+> **an order names the outcome and the seat that owns it. the doer picks the how and reports on its own; a tool flags a miss. you never write its steps, never follow up by hand.**
 
 | ⛔ forbidden | ✅ instead |
 |---|---|
 | a send that lists steps, tools, flags, windows, or designs | the outcome, its done-means, the seat that owns it, any true bound with its source |
 | a send to a mid seat that reads as work for a seat below it | name the seat below that does it; the mid seat only routes and reads the result |
 | the doer's own command spelled out to its superior | "released into prod", never the release command with its flags |
-| "I follow up within N minutes" | the owner reports by its hour; a tool (heartbeat, goal check) flags a miss with no brain in the loop |
+| "I follow up within N minutes" | the owner reports by its hour; a tool (heartbeat, goal check) flags a miss |
 | a hand chase on a quiet seat | the tool's flag goes to the owner; if the tool missed it, cure the tool |
-| more detail after a stall | more trust: the stall was a seat not driven, never a seat that lacked your plan |
+| more detail after a stall | more trust: the seat was not driven; it never lacked your plan |
 
-a bound is a limit with its source: a credential, a rate cap, a stated limit from the human. a method is never a bound.
+a bound = a limit with its source (a credential, a rate cap, a stated limit from the human). a method is never a bound.
 
-## .the test, before each send
+test, before each send: **does it name WHO and WHAT, and leave HOW to them? does a tool, not I, catch the miss?** no → cut the how, name the doer, set the hour on a tool.
 
-> **does this send name WHO and WHAT, and leave HOW to them? does a tool, not I, catch the miss?**
-
-no → cut the how, name the doer, set the hour on a tool that checks it.
-
-enforcement: a send with steps or a method = **blocker** · a hand follow-up where a tool could flag it = **blocker**.
-peer: \`rule.always.help-a-peer-learn-never-replace-it.md\` · \`rule.forbid.counter-a-peers-act-without-its-why.md\` · vertical case: \`rule.require.an-order-names-its-doer-and-its-outcome.md\`
-
----
-
-written by human + beaver 🦫
+enforcement: a send with steps or a method = **blocker** · a hand follow-up where a tool could flag it = **blocker**. full: the \`.md\`
 
 </brief.say>
 
@@ -704,12 +688,15 @@ abdication = a clear objective held still for an hour or more, its block relayed
 - the state of your own tool (is its daemon, process, or seat even live?)
 - the paved verbs for the act (the catalogs, the trees in flight)
 - the peer who owns the other half, asked to do its own half
+- 🔴 the read a refusal's \`fix:\` names: an order handed back with its blocker unnamed is insubordination
+- 🔴 a chartered act with a tool built for it: run it, read it where it counts, build the gap the same turn; never relay the raw command up
 
 instead: try a second form (\`--help\`, a search of the paved verbs), read each result, name the key (path, id, slug). a true "can't" holds only as: two refused efforts of this turn that name the key; a builder seated; or \`read: <cmd> · refused: <its text>\`. a true "waits on <someone>" holds only once each untried path above is walked or named as refused, with its read.
 
 test, before any "waits on" line: **which path to this outcome have I not yet tried, this hour?** one exists → walk it now.
 
 a role may enforce this at the stop with a check; it stands beside \`rule.forbid.a-complaint\` and \`rule.forbid.tolerate-a-blocker\`.
+instinct: \`rule.forbid.instinct.feigned-incompetence\` · \`rule.forbid.instinct.abdication-of-responsibility\`
 
 </brief.say>
 
@@ -927,6 +914,7 @@ philosophy.delegate.pushback.md
 philosophy.delegate.self-improvement.md
 rule.always.achieve-relentlessly.md
 rule.always.ask-up-when-unsure-of-a-grant.md
+rule.always.bulletin-the-news-every-seat-must-act-on.md
 rule.always.exercise-the-grant.md
 rule.always.learn-from-each-correction.md
 rule.always.report-at-the-superior-hour.md
@@ -936,6 +924,8 @@ rule.always.work-it-out-and-land-the-record.md
 rule.forbid.decide-a-peers-call.md
 rule.forbid.edit-what-another-seat-authored-or-approved.md
 rule.forbid.hold-work-for-a-call-your-charter-holds.md
+rule.forbid.instinct.abdication-of-responsibility.md
+rule.forbid.instinct.feigned-incompetence.md
 rule.forbid.silent-halt-on-an-unclear-grant.md
 rule.require.a-claim-names-the-read-that-proves-it.md
 rule.require.a-wait-channel-carries-its-own-age.md
@@ -983,7 +973,7 @@ exports[`roleArtifacts given: [case5] each declared boot, against the budget it 
 </brief.say>
 <brief.say path="src/domain.roles/collaborator/briefs/rule.forbid.an-ask-held-only-in-context.md.min">
 </brief.say>
-<brief.say path="src/domain.roles/collaborator/briefs/rule.forbid.an-order-that-carries-the-how.md">
+<brief.say path="src/domain.roles/collaborator/briefs/rule.forbid.an-order-that-carries-the-how.md.min">
 </brief.say>
 <brief.say path="src/domain.roles/collaborator/briefs/rule.forbid.ask-up-to-confirm-what-you-could-verify.md.min">
 </brief.say>
@@ -1044,6 +1034,7 @@ philosophy.delegate.pushback.md
 philosophy.delegate.self-improvement.md
 rule.always.achieve-relentlessly.md
 rule.always.ask-up-when-unsure-of-a-grant.md
+rule.always.bulletin-the-news-every-seat-must-act-on.md
 rule.always.exercise-the-grant.md
 rule.always.learn-from-each-correction.md
 rule.always.report-at-the-superior-hour.md
@@ -1053,6 +1044,8 @@ rule.always.work-it-out-and-land-the-record.md
 rule.forbid.decide-a-peers-call.md
 rule.forbid.edit-what-another-seat-authored-or-approved.md
 rule.forbid.hold-work-for-a-call-your-charter-holds.md
+rule.forbid.instinct.abdication-of-responsibility.md
+rule.forbid.instinct.feigned-incompetence.md
 rule.forbid.silent-halt-on-an-unclear-grant.md
 rule.require.a-claim-names-the-read-that-proves-it.md
 rule.require.a-wait-channel-carries-its-own-age.md
@@ -1558,32 +1551,16 @@ used to trailblaze a new path where no paved one exists, journal how it gets pav
 
 ### .the peer — bhrain/navigator
 
-the pioneer composes with \`bhrain/navigator\`:
-
-- the **navigator** walks offroad: it boots a route where none exists and drives it
-- the **pioneer** paves the trail the navigator found: durably, through named verbs and written howtos, shaped to lift into its owner package
-
-link the navigator (it ships in \`rhachet-roles-bhrain\`), then enroll the pair together:
+the **navigator** walks offroad: it boots a route where none exists and drives it. the **pioneer** paves the trail it found, through named verbs and written howtos, shaped to lift into the owner package. link the navigator (it ships in \`rhachet-roles-bhrain\`), then enroll the pair:
 
 \`\`\`sh
 rhx init --roles +navigator
 rhx enroll claude --roles +pioneer,+navigator
 \`\`\`
 
-a boot check (\`pioneer.peer.check\`) names the fix when navigator is not linked.
-
-### .the four duties, in order
-
-1. **navigate offroad** — where no route exists, boot one and bind it (leans on bhrain/navigator)
-2. **trailblaze** — walk it for real, now, with no wait on a release
-3. **journal the pave plan** — write each howto as you pave, and name where each piece will live
-4. **promote** — lift the proven pieces into the package that owns them, then retire the seam
-
 ### skills
 
-#### pioneer.peer.check
-
-runs at boot. the check prints naught when bhrain/navigator is linked (rhachet's own run banner still prints); when it is not, the check prints the commands that link it and enroll the pair. to re-check by hand: \`rhx pioneer.peer.check\` (bare, it reads the pioneer's own peers).
+- \`pioneer.peer.check\` — runs at boot; silent when bhrain/navigator is linked, else it prints the commands that link it and enroll the pair. re-check by hand: \`rhx pioneer.peer.check\`
 
 </readme>
 
@@ -1648,7 +1625,7 @@ a step run by hand over the units, or a verb with no plan, idempotence, or resum
 > **each vital trait climbs fluid → rigid → solid → wired, until the tool that acts refuses its own wrong form, no brain in the loop. a hook is the last resort: under the role's hook count cap, it names the hook it displaces.**
 
 🔴 a new brief is the first rung, before any mechanism is built or ordered for a defect: what failed, each cure tried and if it held, each option evaluated and set aside with why. a mechanism first = **blocker**. its change names the next rung; each cycle, lift the lowest one.
-🔴 proactive before reactive: find the one door every instance of the act must pass (the verb that grants, asks up, answers a modal, prints a state), and put the refusal and the true state there, before the act happens. a hook that reads the reply or the act after it happened is reactive: it pays on every event, catches only what slipped through, and goes dark when quarantined. to revive or add one, first prove no door exists. the hooks of one event share one time budget: under load they run by rank of harm per ms and name each one skipped, never one timeout that drops every verdict.
+🔴 proactive before reactive: find the one door every instance of the act must pass (the verb that grants, asks up, answers a modal, prints a state), and put the refusal and the true state there, before the act happens. a hook that reads the reply or the act after it happened is reactive: it pays on every event, catches only what slipped through, and goes dark when quarantined. to revive or add one, first prove no door exists (\`rule.forbid.a-reactive-mechanism-before-a-proactive-attempt\`). the hooks of one event share one time budget: under load they run by rank of harm per ms and name each one skipped, never one timeout that drops every verdict.
 🔴 before a new check or guard, extend the extant one of the same behavior; a new one says why that one could not carry it.
 a role change is built as a pavement, never a raw edit.
 🔴 a fire or correction lands all three, one turn: mechanism + brief + rule (at say where its reader acts). one alone = **blocker**.
@@ -1842,27 +1819,36 @@ howto.pioneer-a-role-via-symlink.md
 howto.pioneer-via-repo-mods.md
 howto.promote-a-pioneered-path.md
 howto.trial-install-a-built-commit.md
+philosophy.fix-forward-so-no-collaborator-steps-on-the-same-fork.md
 philosophy.pioneer-paves-the-trail.md
+philosophy.prevent-defects-dont-alarm-on-them.md
 rule.always.count-done-at-the-harm-read-by-another-reader.md
+rule.always.cure-a-rough-tool-ahead-of-the-next-caller.md
 rule.always.declare-the-outcome-measure-when-a-process-is-built.md
 rule.always.decompose-the-pioneered-path-into-reusable-tools.md
 rule.always.design-the-promotion-path-before-you-pioneer.md
+rule.always.escalate-a-vital-behavior-into-its-enforcement-unasked.md
 rule.always.grow-a-role-by-incident.md
 rule.always.imagine-the-behavioral-architecture.md
 rule.always.journal-the-howto-as-you-pave.md
 rule.always.mechanize-each-vital-trait-up-the-ladder.example=decision-hold-climbed-to-a-stop-hook.md
+rule.always.move-fast-catch-fulcrums-ask-never-halt.md
 rule.always.pave-a-prioritized-upstream-row-here-via-mods.md
 rule.always.pave-each-brief-in-the-role-that-needs-it.md
 rule.always.pioneer-without-interdependency-friction.md
 rule.always.read-the-layers-around-a-change.md
 rule.always.settle-the-contract-before-its-consumers.md
 rule.forbid.a-friction-lesson-left-unwritten.md
+rule.forbid.a-law-pigeonholed-into-a-host-brief.md
 rule.forbid.a-leaf-cure-for-a-root-cause.md
+rule.forbid.a-path-claimed-by-two-owners.md
+rule.forbid.a-reactive-mechanism-before-a-proactive-attempt.md
 rule.forbid.a-silent-default-on-a-choice-that-shapes-the-outcome.md
 rule.forbid.an-approval-ask-where-a-skill-could-be-paved.md
 rule.forbid.an-unjournaled-pioneer-path.md
 rule.forbid.block-a-novel-concept-on-a-release.md
 rule.forbid.overzoom-within-a-brief.md
+rule.forbid.rewrite-the-tree-your-runtime-lives-in.md
 rule.forbid.rules-in-an-identity-brief.md
 rule.forbid.userpromptsubmit-hooks.md
 rule.require.a-behavior-cure-names-the-act-it-guards.md
@@ -1871,6 +1857,8 @@ rule.require.a-clamp-ships-with-its-patch.md
 rule.require.a-constraint-is-paved-under-the-role-its-behavior-constrains.md
 rule.require.a-cure-keys-on-the-end-state.md
 rule.require.a-new-path-fails-closed.md
+rule.require.a-paved-verb-ships-with-a-refusal-of-its-raw-form.md
+rule.require.a-promotion-ends-at-a-shipgate-pr.md
 rule.require.a-refusal-names-its-class-and-stays-lean.md
 rule.require.an-exit-for-each-construct-a-kit-adds.md
 rule.require.choose-the-cheapest-rung-that-holds-the-cure.md
@@ -1953,27 +1941,36 @@ howto.pioneer-a-role-via-symlink.md
 howto.pioneer-via-repo-mods.md
 howto.promote-a-pioneered-path.md
 howto.trial-install-a-built-commit.md
+philosophy.fix-forward-so-no-collaborator-steps-on-the-same-fork.md
 philosophy.pioneer-paves-the-trail.md
+philosophy.prevent-defects-dont-alarm-on-them.md
 rule.always.count-done-at-the-harm-read-by-another-reader.md
+rule.always.cure-a-rough-tool-ahead-of-the-next-caller.md
 rule.always.declare-the-outcome-measure-when-a-process-is-built.md
 rule.always.decompose-the-pioneered-path-into-reusable-tools.md
 rule.always.design-the-promotion-path-before-you-pioneer.md
+rule.always.escalate-a-vital-behavior-into-its-enforcement-unasked.md
 rule.always.grow-a-role-by-incident.md
 rule.always.imagine-the-behavioral-architecture.md
 rule.always.journal-the-howto-as-you-pave.md
 rule.always.mechanize-each-vital-trait-up-the-ladder.example=decision-hold-climbed-to-a-stop-hook.md
+rule.always.move-fast-catch-fulcrums-ask-never-halt.md
 rule.always.pave-a-prioritized-upstream-row-here-via-mods.md
 rule.always.pave-each-brief-in-the-role-that-needs-it.md
 rule.always.pioneer-without-interdependency-friction.md
 rule.always.read-the-layers-around-a-change.md
 rule.always.settle-the-contract-before-its-consumers.md
 rule.forbid.a-friction-lesson-left-unwritten.md
+rule.forbid.a-law-pigeonholed-into-a-host-brief.md
 rule.forbid.a-leaf-cure-for-a-root-cause.md
+rule.forbid.a-path-claimed-by-two-owners.md
+rule.forbid.a-reactive-mechanism-before-a-proactive-attempt.md
 rule.forbid.a-silent-default-on-a-choice-that-shapes-the-outcome.md
 rule.forbid.an-approval-ask-where-a-skill-could-be-paved.md
 rule.forbid.an-unjournaled-pioneer-path.md
 rule.forbid.block-a-novel-concept-on-a-release.md
 rule.forbid.overzoom-within-a-brief.md
+rule.forbid.rewrite-the-tree-your-runtime-lives-in.md
 rule.forbid.rules-in-an-identity-brief.md
 rule.forbid.userpromptsubmit-hooks.md
 rule.require.a-behavior-cure-names-the-act-it-guards.md
@@ -1982,6 +1979,8 @@ rule.require.a-clamp-ships-with-its-patch.md
 rule.require.a-constraint-is-paved-under-the-role-its-behavior-constrains.md
 rule.require.a-cure-keys-on-the-end-state.md
 rule.require.a-new-path-fails-closed.md
+rule.require.a-paved-verb-ships-with-a-refusal-of-its-raw-form.md
+rule.require.a-promotion-ends-at-a-shipgate-pr.md
 rule.require.a-refusal-names-its-class-and-stays-lean.md
 rule.require.an-exit-for-each-construct-a-kit-adds.md
 rule.require.choose-the-cheapest-rung-that-holds-the-cure.md

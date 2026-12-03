@@ -19,14 +19,7 @@ delegator and delegatee are two faces of one collaborator, so both faces ship he
 
 ### .the briefs
 
-| kind | brief |
-|---|---|
-| persona (say) | `im_a.collaborator` · `im_a.delegate` |
-| the stance (say) | `rule.always.collaborate-never-replace-or-dictate` · `rule.forbid.cure-a-peers-miss-in-your-own-seat` · `rule.always.help-a-peer-learn-never-replace-it` · `rule.forbid.an-order-that-carries-the-how` · `rule.forbid.counter-a-peers-act-without-its-why` |
-| top-down antipatterns (say) | `rule.forbid.poll-a-peer-for-what-it-should-say` · `rule.forbid.an-approval-gate-the-doer-could-own` · `rule.forbid.exhortation-in-place-of-a-mechanism` · `rule.always.mechanize-the-repeated-top-down-act` |
-| the solver cluster (say) | `philosophy.collaborators-are-distributed-solvers` · `rule.forbid.a-complaint` · `rule.require.a-solution-with-each-problem` · `rule.always.solve-your-own-problem-before-you-hand-it-to-a-peer` · `rule.forbid.feigned-incompetence` |
-| the delegate duties (say) | `rule.always.hold-delegated-authority-by-six-duties` and the delegate always / forbid / require set `boot.yml` lists |
-| the cited study (ref) | `define.distributed-autonomy._` and its zooms · `define.delegation.*` · `philosophy.delegate.*` · `philosophy.collaboration-as-symbiogenesis` · `howto.manage-up` |
+the cues that boot at say, grouped by the reflex each guards, are listed once, in `boot.yml`. the argument and the cited study sit at ref: `define.distributed-autonomy._` and its zooms · `define.delegation.*` · `philosophy.delegate.*` · `philosophy.collaboration-as-symbiogenesis` · `howto.manage-up`.
 
 ### .the peer it is checked against
 
@@ -39,7 +32,7 @@ rhx init --roles +achiever
 rhx enroll claude --roles +collaborator,+achiever
 ```
 
-🟡 the cost: achiever boots its own ~7,500-token brief set, and binds three hooks of its own — a triage at boot, a goal guard before each tool call, and a triage on each turn. the pair boots at ~19,100 tokens, against the collaborator's ~11,600 alone.
+🟡 the cost: achiever boots its own ~7,500-token brief set, and binds three hooks of its own — a triage at boot, a goal guard before each tool call, and a triage on each turn. the pair boots at ~19,000 tokens, against the collaborator's ~11,500 alone.
 
 ### .neighbours it names, unchecked
 

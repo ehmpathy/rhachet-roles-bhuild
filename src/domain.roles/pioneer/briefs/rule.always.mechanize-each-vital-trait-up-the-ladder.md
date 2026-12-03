@@ -24,7 +24,7 @@
 
 - proactive before reactive: find the one door every instance of the act must pass (the verb that grants, asks up, answers a modal, prints a state), and put the refusal and the true state there, before the act happens
 - a hook that reads the reply or the act after it happened is reactive: it pays on every event, catches only what slipped through, and goes dark when it is quarantined
-- to revive or add a hook, first prove no door exists
+- to revive or add a hook, first prove no door exists: a `proactive:` proof that names each door, its read, and what became of it (`rule.forbid.a-reactive-mechanism-before-a-proactive-attempt`; the argument: `philosophy.prevent-defects-dont-alarm-on-them`)
 - the hooks of one event share one time budget. under load they run in rank of harm prevented per ms, and each one skipped is named in the reply. never one timeout that drops every verdict at once: the costly checks then burn the grove and judge naught
 
 ## .enbrief a defect first

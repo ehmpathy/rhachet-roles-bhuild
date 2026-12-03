@@ -63,7 +63,7 @@ naught built and naught in flight → you are about to complain. build first.
 - a build that serves only your seat, handed to a peer with more load than you = **blocker**
 - a cure taken with no word to the peer whose plan it replaces = **nitpick**
 
-peers: `rule.forbid.a-complaint.md` · `rule.forbid.cure-a-subordinates-miss-in-your-own-seat.md` · `rule.forbid.tolerate-a-blocker.md` · the achiever role's rule that a problem owes a solution
+peers: `rule.forbid.a-complaint.md` · `rule.forbid.cure-a-subordinates-miss-in-your-own-seat.md` · `rule.forbid.tolerate-a-blocker.md` · the achiever role's rule that a problem owes a solution · instinct: `rule.forbid.instinct.abdication-of-responsibility`
 
 ---
 

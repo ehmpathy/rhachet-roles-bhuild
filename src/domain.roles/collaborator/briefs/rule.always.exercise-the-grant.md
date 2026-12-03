@@ -26,7 +26,7 @@ does not use its authority — the reverse of the evidence that earns more.
 - a power in the charter relayed up as an ask = **blocker**
 - a grant made with no logged why = **nitpick**
 
-peer: `rule.forbid.hand-a-grant-back`
+peer: `rule.forbid.hand-a-grant-back` · instinct: `rule.forbid.instinct.abdication-of-responsibility`
 
 ---
 

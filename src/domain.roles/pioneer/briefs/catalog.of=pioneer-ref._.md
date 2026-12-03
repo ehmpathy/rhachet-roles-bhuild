@@ -5,6 +5,15 @@ the index of every pioneer brief that does not boot whole, and what the role lea
 | cue | briefs |
 |---|---|
 | what a pioneer is | define.pioneer · philosophy.pioneer-paves-the-trail · strategy.pioneer-faster-each-domain |
+| why a defect is cured now, and in the door | philosophy.{fix-forward-so-no-collaborator-steps-on-the-same-fork, prevent-defects-dont-alarm-on-them} |
+| a tool you met rough, or a friction in a reply | rule.always.cure-a-rough-tool-ahead-of-the-next-caller (the cure landed or a builder seated, the same turn; a dream is a note) |
+| a behavior named vital | rule.always.escalate-a-vital-behavior-into-its-enforcement-unasked (constraints by kind, each declared; a nudge, an alarm, an incident per breach; the same turn, no ask) |
+| a hook, stop check, poll, or sweep to add or revive | rule.forbid.a-reactive-mechanism-before-a-proactive-attempt (a `proactive:` proof per door first; the reactive one holds only the residual) |
+| a paved verb born to replace a raw command | rule.require.a-paved-verb-ships-with-a-refusal-of-its-raw-form (a refusal at the gate that names the verb; review closes on a measured stop of the raw form) |
+| a nonobvious fork mid-drive | rule.always.move-fast-catch-fulcrums-ask-never-halt (best-guess, itemize, drive on; dirty + unsure is asked, never halted; risky goes to the human) |
+| a new law to write down | rule.forbid.a-law-pigeonholed-into-a-host-brief (its own file, named for what it governs) |
+| a verb that writes or restores tracked paths | rule.forbid.a-path-claimed-by-two-owners (read the kind first; a dual claim stated where both owners read it) · rule.forbid.rewrite-the-tree-your-runtime-lives-in (move your own branch from a separate tree) |
+| a promotion to count done | rule.require.a-promotion-ends-at-a-shipgate-pr (open, suites added, ci green, release-shape title, task linked, ready for final review) |
 | which craft each role holds | define.craft-map |
 | a path to journal, pave, or promote | howto.{journal-a-pioneered-path, pioneer-a-role-via-symlink, pioneer-via-repo-mods, promote-a-pioneered-path, trial-install-a-built-commit} |
 | a product a person reads (a board, a report, a page) | howto.pioneer-a-product-from-its-readers-questions (inventory the asks, name the questions, grade the first screen as one object) |

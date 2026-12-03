@@ -34,7 +34,7 @@ no → the channel is mine to fix: publish, or arm the hook that publishes.
 - a state change left off its home past the moment it changed = **nitpick**; a superior's status ask that a fresh trace would have answered = **blocker**
 - a miss of your own left for a superior to find = **blocker** (`rule.forbid.a-delegate-that-must-be-chased`)
 
-peer: `rule.always.report-at-the-superior-hour.md` (the hour owed) · `rule.always.track-every-ask.md` · the reader's half: never poll a peer for what it should say
+peer: `rule.always.report-at-the-superior-hour.md` (the hour owed) · `rule.always.track-every-ask.md` · the reader's half: never poll a peer for what it should say · news every seat must act on: `rule.always.bulletin-the-news-every-seat-must-act-on` · instinct: `rule.forbid.instinct.abdication-of-responsibility`
 
 ---
 

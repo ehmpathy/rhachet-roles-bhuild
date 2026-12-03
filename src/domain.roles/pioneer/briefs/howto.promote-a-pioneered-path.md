@@ -63,7 +63,7 @@ one absent → keep it on the seam, and name which one is owed.
 | a patch has no suite in reach | a dream with its red and green shape; never a bare patch (`rule.require.a-clamp-ships-with-its-patch`) |
 | a change sits in the checkout before the route began | it stays out of the pr, named as not authored |
 
-the end: a promotion ends only at a pr in the owner repo that is ready for final review: open, suites added, ci green, a release-shape title, a body that links the task. a task dispatched is a handoff, not a promotion.
+the end: a promotion ends only at a pr in the owner repo that is ready for final review: open, suites added, ci green, a release-shape title, a body that links the task. a task dispatched is a handoff, not a promotion. the law, by seat: `rule.require.a-promotion-ends-at-a-shipgate-pr`.
 
 ## .a cure of a skill already released upstream
 

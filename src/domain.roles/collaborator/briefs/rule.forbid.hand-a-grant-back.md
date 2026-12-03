@@ -14,4 +14,4 @@ only a power your charter's **limits** name goes up; the ask cites that limit by
 mechanism: `collaborator.decision.hold.check`, the role's onStop hook, refuses a reply that holds work for a pick from above with no limit by line and no human-only gate named. the law and the cues: `rule.forbid.hold-work-for-a-call-your-charter-holds`.
 
 enforcement: a charter power relayed up as an ask = **blocker**.
-peer: `rule.always.exercise-the-grant` · parent: `rule.forbid.hand-an-order-back-on-friction`
+peer: `rule.always.exercise-the-grant` · parent: `rule.forbid.hand-an-order-back-on-friction` · instinct: `rule.forbid.instinct.abdication-of-responsibility`

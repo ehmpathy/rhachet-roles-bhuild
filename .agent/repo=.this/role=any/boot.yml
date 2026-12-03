@@ -28,4 +28,8 @@ always:
       - briefs/domain.terms/term=*._.choice.example=*.md
   skills:
     say:
-      - skills/**
+      - skills/!(lessons.since).sh
+    # .why ref: this boot sits at its 30k cap; a said header costs ~600 tokens, a ref
+    #      path line ~30. the name states the act, and `--help` holds the rest
+    ref:
+      - skills/lessons.since.sh
