@@ -1,0 +1,1 @@
+a subagent runs inside its parent seat; a clone holds a seat of its own. a hold on clones never bars a subagent; a seat may run at least 5. a spent login still holds. a route with no driver at a hold gets a subagent, never idle.

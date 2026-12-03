@@ -1,0 +1,215 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`refs.freeze given: [case1] a shipped ref tree and an empty destination when: [t0] the tree is frozen then: the summary reads as reviewed 1`] = `
+"🐢 righteous!
+
+🐚 refs.freeze
+   ├─ from: <home>/.rhx/refs/role=x
+   ├─ into: refs/role=x
+   ├─ files: 3 (copied 3, kept 0)
+   ├─ sha256: every file matches its source
+   └─ manifest: refs/role=x/sha256.manifest.txt
+"
+`;
+
+exports[`refs.freeze given: [case1] a shipped ref tree and an empty destination when: [t1] the same tree is frozen again then: it keeps every file, a findsert 1`] = `
+"🐢 righteous!
+
+🐚 refs.freeze
+   ├─ from: <home>/.rhx/refs/role=x
+   ├─ into: refs/role=x
+   ├─ files: 3 (copied 0, kept 3)
+   ├─ sha256: every file matches its source
+   └─ manifest: refs/role=x/sha256.manifest.txt
+"
+`;
+
+exports[`refs.freeze given: [case1] a shipped ref tree and an empty destination when: [t2] the source gains a file, and the tree is frozen again then: the mixed summary reads as reviewed 1`] = `
+"🐢 righteous!
+
+🐚 refs.freeze
+   ├─ from: <home>/.rhx/refs/role=x
+   ├─ into: refs/role=x
+   ├─ files: 4 (copied 1, kept 3)
+   ├─ sha256: every file matches its source
+   └─ manifest: refs/role=x/sha256.manifest.txt
+"
+`;
+
+exports[`refs.freeze given: [case2] a destination file that drifted from its source when: [t0] the tree is frozen over it then: it refuses with exit 2 and names the drifted file 1`] = `
+"✋ ConstraintError: 1 file(s) at --into differ from the source
+   ├─ briefs/a.md
+   └─ fix: a frozen snapshot never drifts. freeze into a new dir, or remove the old one first
+"
+`;
+
+exports[`refs.freeze given: [case2a] a destination file the source does not hold when: [t0] the tree is frozen over it then: it refuses with exit 2 and names the extra file 1`] = `
+"✋ ConstraintError: 1 file(s) at --into have no source counterpart
+   ├─ briefs/z.md
+   └─ fix: a frozen snapshot never drifts. freeze into a new dir, or remove the old one first
+"
+`;
+
+exports[`refs.freeze given: [case3] arguments that break a bound when: [t0] --from sits outside ~/.rhx/refs then: it refuses with exit 2 and names the bound 1`] = `
+"✋ ConstraintError: --from must sit under ~/.rhx/refs
+   ├─ from: <repo>
+   └─ fix: name a dir a seat shipped to ~/.rhx/refs/, or pass --tree <org>/<repo>@<branch>
+"
+`;
+
+exports[`refs.freeze given: [case3] arguments that break a bound when: [t1] --into sits outside the repo then: it refuses with exit 2 and writes naught 1`] = `
+"✋ ConstraintError: --into must sit inside this repo
+   ├─ into: <home>/out
+   ├─ repo: <repo>
+   └─ fix: name a dir under the repo root, e.g. --into .behavior/<route>/refs/<name>
+"
+`;
+
+exports[`refs.freeze given: [case3] arguments that break a bound when: [t2] --into is the last token, with no value then: it refuses with exit 2 at once, never a loop on the flag 1`] = `
+"✋ ConstraintError: --into needs a value
+   └─ fix: refs.freeze.sh --from <~/.rhx/refs/...> --into <dir in repo>
+"
+`;
+
+exports[`refs.freeze given: [case4] a host whose sha256sum yields no hash when: [t0] the tree is frozen then: it halts as a malfunction, never reports a verified freeze 1`] = `
+"💥 MalfunctionError: sha256sum gave no hash for: <home>/.rhx/refs/role=x/briefs/.seeds/s.md
+"
+`;
+
+exports[`refs.freeze given: [case4a] a host whose sha256sum fails or lies when: [t0] the tree is frozen, via freeze-hashfail then: it halts as a malfunction, never reports a verified freeze 1`] = `
+"💥 MalfunctionError: sha256sum failed: <home>/.rhx/refs/role=x/briefs/.seeds/s.md
+"
+`;
+
+exports[`refs.freeze given: [case4a] a host whose sha256sum fails or lies when: [t1] the tree is frozen, via freeze-hashlie then: it halts as a malfunction, never reports a verified freeze 1`] = `
+"💥 MalfunctionError: sha256 mismatch after copy: briefs/.seeds/s.md
+"
+`;
+
+exports[`refs.freeze given: [case5] a manifest path that cannot be written when: [t0] the tree is frozen then: it halts as a malfunction, never reports success 1`] = `
+"💥 MalfunctionError: could not write <repo>/refs/role=x/sha256.manifest.txt
+   └─ <repo>/refs/role=x/sha256.manifest.txt: Is a directory
+"
+`;
+
+exports[`refs.freeze given: [case5a] a destination dir that cannot be written when: [t0] the tree is frozen then: it halts as a malfunction and names the file it could not copy 1`] = `
+"💥 MalfunctionError: copy failed: briefs/.seeds/s.md
+   └─ mkdir: cannot create directory ‘<repo>/refs/role=x/briefs/.seeds’: Permission denied
+"
+`;
+
+exports[`refs.freeze given: [case6] arguments the parse or the source check refuses when: [t0] an unknown argument then: it refuses with exit 2, writes naught, and reads as reviewed 1`] = `
+"✋ ConstraintError: unknown argument '--frm'
+   └─ fix: refs.freeze.sh --from <~/.rhx/refs/...> --into <dir in repo>
+"
+`;
+
+exports[`refs.freeze given: [case6] arguments the parse or the source check refuses when: [t1] --from with no --into then: it refuses with exit 2, writes naught, and reads as reviewed 1`] = `
+"✋ ConstraintError: both --from and --into are required
+   └─ fix: refs.freeze.sh --from <~/.rhx/refs/...> --into <dir in repo>
+"
+`;
+
+exports[`refs.freeze given: [case6] arguments the parse or the source check refuses when: [t2] a --from that is a file, not a dir then: it refuses with exit 2, writes naught, and reads as reviewed 1`] = `
+"✋ ConstraintError: --from is not a directory: <home>/.rhx/refs/afile.md
+   └─ fix: name the dir that holds the files, e.g. --from ~/.rhx/refs/role=<role>
+"
+`;
+
+exports[`refs.freeze given: [case6] arguments the parse or the source check refuses when: [t3] a --from dir that holds no files then: it refuses with exit 2, writes naught, and reads as reviewed 1`] = `
+"✋ ConstraintError: no files under <home>/.rhx/refs/role=empty
+   └─ fix: ship the files to that dir first, or name a dir that holds them
+"
+`;
+
+exports[`refs.freeze given: [case6] arguments the parse or the source check refuses when: [t4] a dispatch flag (--repo) as the last token, with no value then: it refuses with exit 2, writes naught, and reads as reviewed 1`] = `
+"✋ ConstraintError: --repo needs a value
+   └─ fix: refs.freeze.sh --from <~/.rhx/refs/...> --into <dir in repo>
+"
+`;
+
+exports[`refs.freeze given: [case7] a caller who asks for help when: [t0] --help is passed then: the help reads as reviewed 1`] = `
+".what = freeze a source dir into a dir inside this repo, each file
+        sha256-verified, with a manifest beside it. the source is a ref tree
+        shipped to ~/.rhx/refs, or a dir inside a named local worktree
+
+.why  = a route keeps a frozen snapshot of what it built from (e.g. a role to
+        promote) as evidence. the source sits outside this repo, in refs a
+        seat shipped or in the live tree of another repo, so cpsafe
+        refuses it. this is the one paved call for that copy
+
+usage:
+  refs.freeze.sh --from ~/.rhx/refs/role=pioneer --into .behavior/<route>/refs/role=pioneer
+  refs.freeze.sh --tree <org>/<repo>@<branch> --from <dir in that tree> --into <dir in repo>
+
+guarantee:
+  - reads only under ~/.rhx/refs, or under the worktree that --tree names by
+    its branch (the clone at ~/git/<org>/<repo>, or one of its worktrees), so a
+    copy never reads whatever branch a checkout happens to hold
+  - writes only inside this repo's git root
+  - copies every file, dotdirs included; symlinks are followed (content frozen)
+  - findsert: a file already at --into with the same sha256 is kept; one with a
+    different sha256 refuses (exit 2) and names it, so a snapshot never drifts
+  - a file at --into with no source counterpart refuses (exit 2) and is named,
+    so the manifest always names every file the snapshot holds
+  - every copied file is re-hashed and must match its source; a hash that
+    cannot be computed halts, never reads as a match
+  - writes <into>/sha256.manifest.txt: one \`<sha256>  <relpath>\` line per file, sorted
+  - exit 0 = frozen · exit 1 = malfunction (list, copy, hash, or manifest write) · exit 2 = constraint
+"
+`;
+
+exports[`refs.freeze given: [case8] a caller whose cwd sits in no git repo when: [t0] the tree is frozen from there then: it refuses with exit 2, writes naught, and reads as reviewed 1`] = `
+"✋ ConstraintError: run inside a git repo
+"
+`;
+
+exports[`refs.freeze given: [case9] a shipped ref tree that holds a symlink when: [t0] the tree is frozen then: the summary reads as reviewed 1`] = `
+"🐢 righteous!
+
+🐚 refs.freeze
+   ├─ from: <home>/.rhx/refs/role=x
+   ├─ into: refs/role=x
+   ├─ files: 4 (copied 4, kept 0)
+   ├─ sha256: every file matches its source
+   └─ manifest: refs/role=x/sha256.manifest.txt
+"
+`;
+
+exports[`refs.freeze given: [case10] a local clone whose worktree holds the source branch when: [t0] a --from relative to the worktree of the branch then: it exits as declared and names what it did 1`] = `
+"🐢 righteous!
+
+🐚 refs.freeze
+   ├─ from: <home>/git/org/src.feat/role=y
+   ├─ into: refs/role=y
+   ├─ files: 1 (copied 1, kept 0)
+   ├─ sha256: every file matches its source
+   └─ manifest: refs/role=y/sha256.manifest.txt
+"
+`;
+
+exports[`refs.freeze given: [case10] a local clone whose worktree holds the source branch when: [t1] a branch no worktree holds then: it exits as declared and names what it did 1`] = `
+"✋ ConstraintError: no worktree of org/src holds branch 'gone'
+   └─ fix: name a branch a worktree holds: git -C <clone> worktree list
+"
+`;
+
+exports[`refs.freeze given: [case10] a local clone whose worktree holds the source branch when: [t2] an org/repo with no local clone then: it exits as declared and names what it did 1`] = `
+"✋ ConstraintError: no local clone at ~/git/org/absent
+   └─ fix: clone it there first, or freeze from ~/.rhx/refs without --tree
+"
+`;
+
+exports[`refs.freeze given: [case10] a local clone whose worktree holds the source branch when: [t3] a --from outside the worktree then: it exits as declared and names what it did 1`] = `
+"✋ ConstraintError: --from must sit under the worktree of org/src@feat
+   ├─ from: <home>/git/org/src
+   └─ fix: name a dir inside that worktree
+"
+`;
+
+exports[`refs.freeze given: [case10] a local clone whose worktree holds the source branch when: [t4] a --tree with no @branch then: it exits as declared and names what it did 1`] = `
+"✋ ConstraintError: --tree must read <org>/<repo>@<branch>
+   ├─ tree: org/src
+   └─ fix: name the branch after an @, e.g. --tree ehmpathy/rhachet@main
+"
+`;

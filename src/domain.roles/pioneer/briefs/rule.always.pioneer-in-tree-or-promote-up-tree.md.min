@@ -1,0 +1,7 @@
+# rule.always.pioneer-in-tree-or-promote-up-tree
+
+> **two routes land a path. in-tree: a seat's subagent edits through the role link (or a pnpm patch), live at once, no new tree, no pr, no merge. up-tree: a pr to the owner package, the owner repo's review. a third path lands naught and proves: trial-install a built commit.**
+
+order: in-tree first, proven, then up-tree. the up-tree task, issue, or pr is filed only once the proof passed; filed mid-build = **blocker** (`howto.promote-a-pioneered-path`). a promote pr is trial-proven at its head sha before the human's review; a pavement too large for a patch is built in its own tree, then trial-installed (`rule.always.trial-a-built-commit-before-review`).
+
+a package role's in-tree edit is a mod (`rule.always.pioneer-a-package-role-change-as-a-mod`). a crew tree sprouted to change a linked role, or an in-tree change held for a merge or review = **blocker**. in-tree skips no quota, credential, or release gate. you own only the route, in-tree or up-tree, and its owner, seam, and switch; a peer role names the owner, layer, repo, and grain of a cure. a defect in your own repo is fixed in-tree this turn, never parked. land a pile by behavior, one small pr each. a carry is byte-equal to the live copy and owns only its patch; a promotion ends at a pr ready for final review (`howto.promote-a-pioneered-path`). full: the `.md`.

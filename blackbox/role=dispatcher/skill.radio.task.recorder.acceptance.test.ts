@@ -7,7 +7,8 @@ import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 import { getTimestampFound } from '../../src/.test/utils/getTimestampFound';
 import {
   genConsumerRepo,
-  getRepoClaudeSettings,
+  getRepoClaudeHooksOfEvent,
+  REPO_CLAUDE_HOOKS_MANIFEST_PATH,
   REPO_CLAUDE_SETTINGS_PATH,
   runRhachetSkill,
   runRolesInit,
@@ -107,25 +108,27 @@ const genConsumerRepoWithDispatcher = (input: {
 };
 
 /**
- * .what = the dispatcher's onStop hook command, as written into the consumer's settings
- * .why = the hook is a contract claude runs from the repo-level claude settings; the test
- *        reads it there rather than from the role's source, so a wire defect in init
- *        surfaces here
+ * .what = the dispatcher's onStop hook command, as init bound it in the consumer repo
+ * .why = the hook is a contract claude runs via the dispatch manifest init writes; the
+ *        test reads it there rather than from the role's source, so a wire defect in
+ *        init surfaces here
  */
 const getOnStopHookCommandFromSettings = (input: {
   repoDir: string;
 }): string => {
-  const settings = getRepoClaudeSettings({ repoDir: input.repoDir });
-  const command = (settings.hooks?.Stop ?? [])
-    .flatMap((entry) => entry.hooks ?? [])
+  const hooks = getRepoClaudeHooksOfEvent({
+    repoDir: input.repoDir,
+    event: 'Stop',
+  });
+  const command = hooks
     .map((hook) => hook.command)
     .find((cmd) => cmd.includes('radioTaskQueue'));
   if (!command)
     throw new MalfunctionError(
-      `dispatcher onStop hook absent from ${REPO_CLAUDE_SETTINGS_PATH}`,
+      `dispatcher onStop hook absent from ${REPO_CLAUDE_SETTINGS_PATH} and ${REPO_CLAUDE_HOOKS_MANIFEST_PATH}`,
       {
         hint: 'rhachet roles init --role dispatcher must bind onBrain.onStop for radio.task.queue get',
-        hooks: settings.hooks,
+        hooks,
       },
     );
   return command;

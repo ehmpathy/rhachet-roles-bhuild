@@ -2,6 +2,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { given, then, useThen, when } from 'test-fns';
 
+import { asHooksOfDispatchManifest } from '../../.test/utils/asHooksOfDispatchManifest';
 import { cli } from './index';
 
 /**
@@ -16,6 +17,15 @@ const PATH_SETTINGS = join(
 );
 
 /**
+ * .what = the committed hook manifest beside the settings
+ * .why = rhachet binds each role hook here; the settings keep only one dispatcher line per event
+ */
+const PATH_MANIFEST = join(
+  __dirname,
+  '../../../.agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest',
+);
+
+/**
  * .what = the package specifiers a hook may import, as package.json `exports` declares them
  */
 const SPECIFIERS_EXPORTED = [
@@ -27,6 +37,7 @@ const SPECIFIERS_EXPORTED = [
  * .what = every command string in the settings file's hooks, of every event
  */
 const getAllHookCommands = (input: { settings: unknown }): string[] => {
+  // .note = a cast at the boundary: rhachet writes this json, and ships no type for it
   const hooks =
     (input.settings as { hooks?: Record<string, unknown> }).hooks ?? {};
   return Object.values(hooks).flatMap((matchers) =>
@@ -39,26 +50,51 @@ const getAllHookCommands = (input: { settings: unknown }): string[] => {
   );
 };
 
+/**
+ * .what = every hook command this tree boots with: the settings' own, plus the manifest's
+ * .why  = rhachet keeps one dispatcher line per event in settings and the role hooks in the
+ *         manifest, so a check of only one file misses half the calls
+ */
+const getAllHookCommandsOfRepo = (input: {
+  settingsPath: string;
+  manifestPath: string;
+}): string[] => {
+  // .note = the settings file is json written by rhachet init; its shape is read loosely
+  const settings: unknown = JSON.parse(
+    readFileSync(input.settingsPath, 'utf8'),
+  );
+  const manifest = readFileSync(input.manifestPath, 'utf8');
+  return [
+    ...getAllHookCommands({ settings }),
+    ...asHooksOfDispatchManifest({ manifest }).map((hook) => hook.command),
+  ];
+};
+
+/**
+ * .what = each `import('<specifier>').then(m => m.cli.<name>())` call in the commands
+ */
+const getAllCliCallsOfCommands = (input: {
+  commands: string[];
+}): { command: string; specifier: string; name: string }[] =>
+  input.commands.flatMap((command) =>
+    [
+      ...command.matchAll(
+        /import\('([^']+)'\)\.then\(m => m\.cli\.(\w+)\(\)\)/g,
+      ),
+    ].flatMap(([, specifier, name]) =>
+      specifier && name ? [{ command, specifier, name }] : [],
+    ),
+  );
+
 describe('cliOfRepoSettingsHooks', () => {
   given('[case1] the committed repo settings', () => {
     when('[t0] each hook that calls this package cli is read', () => {
       const result = useThen('each call is found', () => {
-        // .note = the settings file is json written by rhachet init; its shape is read loosely
-        const settings: unknown = JSON.parse(
-          readFileSync(PATH_SETTINGS, 'utf8'),
-        );
-        const calls = getAllHookCommands({ settings }).flatMap((command) =>
-          [
-            ...command.matchAll(
-              /import\('([^']+)'\)\.then\(m => m\.cli\.(\w+)\(\)\)/g,
-            ),
-          ].map((match) => ({
-            command,
-            specifier: match[1]!,
-            name: match[2]!,
-          })),
-        );
-        return { calls };
+        const commands = getAllHookCommandsOfRepo({
+          settingsPath: PATH_SETTINGS,
+          manifestPath: PATH_MANIFEST,
+        });
+        return { calls: getAllCliCallsOfCommands({ commands }) };
       });
 
       then(

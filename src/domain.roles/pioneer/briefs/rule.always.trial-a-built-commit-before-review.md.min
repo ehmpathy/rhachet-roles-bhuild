@@ -1,0 +1,6 @@
+# rule.always.trial-a-built-commit-before-review
+
+> **a change built apart is proven here before a human reads it: pack its exact built commit, install it into a trial tree, run your proof; revert in one call.**
+
+A, trial a promote: a pioneered fix sent up-tree as a pr is trial-proven at its head sha before it joins the human's queue. B, build apart: a pavement too large for a pnpm patch is built in its own tree of the owner package, then installed the same way. a small diff stays a pnpm patch; a role brief stays a mod or an in-tree edit.
+law: a trial tree, never a live seat · never committed (a pre-commit guard refuses) · pinned to a sha · one call to revert. full: the `.md`, `howto.trial-install-a-built-commit`.

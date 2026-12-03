@@ -1,0 +1,14 @@
+# rule.always.publish-your-state-on-change
+
+> **write your state to its home the moment it changes. never wait to be asked or hold it for a report hour; a superior that must poll you has met a mute producer.**
+
+| when… | then… |
+|---|---|
+| a stone, block, outcome, need, or miss of yours | write it now: goal log, route stone, pr, board |
+| your work awaits work you delegated | mark in flight, say what you await; never idle with state unsaid |
+| you pause, or wake bare | record who, why, the resume act; on wake re-arm the periodic check, run one cycle |
+| a crew seats on a goal | name it on the goal by its full name, never a nickname: a grep for the full name misses a nickname |
+| "status?" arrives | answer with the path to the trace; cure why it was stale |
+
+test: **could my superior learn my state at any minute with no word from me?**
+enforcement: a status ask a fresh trace would answer = **blocker** · a miss left for a superior to find = **blocker**. see: `.md` beside

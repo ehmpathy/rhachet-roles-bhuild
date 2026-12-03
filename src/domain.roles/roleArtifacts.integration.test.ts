@@ -49,6 +49,8 @@ import { join, relative } from 'path';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 import { stripVTControlCharacters } from 'util';
 
+import { getAllRoleDirs } from './.test/getAllRoleDirs';
+import { getPeersByRole } from './.test/getPeersByRole';
 import { getRoleRegistry } from './getRoleRegistry';
 
 const DIR_ROLES = __dirname;
@@ -65,9 +67,11 @@ const MS_BOOT_TIMEOUT = 85_000;
 // every role this package ships, each under a declared budget — no exceptions
 const ROLES_WITH_BUDGET = [
   'behaver',
+  'collaborator',
   'decomposer',
   'dispatcher',
   'dreamer',
+  'pioneer',
   'prioritizer',
   'supervisor',
 ] as const;
@@ -632,8 +636,10 @@ const asBootHaltMasked = (input: { why: string; repoDir: string }): string =>
  */
 const GLYPH_BY_ROLE: Record<string, string> = {
   behaver: '🌲',
+  collaborator: '🤝',
   decomposer: '🍄',
   dreamer: '🌙',
+  pioneer: '🚩',
   prioritizer: '🔦',
   supervisor: '⛺',
 };
@@ -652,21 +658,112 @@ const GLYPH_BY_ROLE: Record<string, string> = {
  */
 const ROLES_WITHOUT_GLYPH = ['dispatcher'];
 
-/** .what = the role dirs on disk — a dir that holds a `get*Role.ts` */
-const getAllRoleDirs = (): string[] =>
-  readdirSync(DIR_ROLES)
-    .filter((entry) => statSync(join(DIR_ROLES, entry)).isDirectory())
-    .filter((entry) =>
-      readdirSync(join(DIR_ROLES, entry)).some(
-        (file) => file.startsWith('get') && file.endsWith('Role.ts'),
-      ),
-    )
-    .sort();
+/**
+ * .what = the role names each role composes with, from its declared peers
+ * .why  = a pair enrolled half-way boots one role and silently lacks the other;
+ *         the composition files name a peer by its role, so the clamp reads that
+ */
+const getPeerRolesByRole = (input: {
+  roles: Parameters<typeof getPeersByRole>[0]['roles'];
+}): Record<string, string[]> =>
+  Object.fromEntries(
+    Object.entries(getPeersByRole({ roles: input.roles })).map(
+      ([slug, peers]) => [slug, peers.map((peer) => peer.role)],
+    ),
+  );
+
+/**
+ * .what = the composition files of one role: the readme, the identity brief, and its `.min`
+ * .why  = the readme a human meets first, the identity brief, and its booted
+ *         `.min` (it boots in place of the `.md`, so a cut from the cue alone
+ *         leaves the seat blind) must each name every peer
+ */
+const getAllCompositionPathsOfRole = (input: { role: string }): string[] => [
+  'readme.md',
+  `briefs/im_a.${input.role}.md`,
+  `briefs/im_a.${input.role}.md.min`,
+];
+
+/**
+ * .what = the text of each composition file of each role, keyed `<role>/<relPath>`; null when absent
+ * .why  = the one read of the disk, so the checks below derive their verdicts from data alone
+ */
+const getAllCompositionTexts = (input: {
+  roles: string[];
+}): Record<string, string | null> =>
+  Object.fromEntries(
+    input.roles.flatMap((role) =>
+      getAllCompositionPathsOfRole({ role }).map((relPath) => {
+        const pathFull = join(DIR_ROLES, role, relPath);
+        const text = existsSync(pathFull)
+          ? readFileSync(pathFull, 'utf8')
+          : null;
+        return [`${role}/${relPath}`, text];
+      }),
+    ),
+  );
+
+/**
+ * .what = each (file, peer) pair where a role's composition file omits a peer
+ * .note = an absent file is a named red, never a raw ENOENT
+ */
+const getAllPeersAbsent = (input: {
+  peersByRole: Record<string, string[]>;
+  textsByFile: Record<string, string | null>;
+}): { role: string; relPath: string; peer: string; fix: string }[] =>
+  Object.entries(input.peersByRole).flatMap(([role, peers]) =>
+    getAllCompositionPathsOfRole({ role }).flatMap((relPath) => {
+      // an absent file names every peer at once, and its fix
+      const text = input.textsByFile[`${role}/${relPath}`] ?? null;
+      if (text === null)
+        return [
+          {
+            role,
+            relPath,
+            peer: peers.join(','),
+            fix: `add ${role}/${relPath}, or teach getAllCompositionPathsOfRole where ${role} names its peers`,
+          },
+        ];
+
+      // each peer the text omits
+      return peers
+        .filter((peer) => !text.includes(peer))
+        .map((peer) => ({
+          role,
+          relPath,
+          peer,
+          fix: `name ${peer} as the peer in ${role}/${relPath}`,
+        }));
+    }),
+  );
+
+/**
+ * .what = each role whose readme omits the enroll command that boots its pair
+ * .why  = rhachet declares no composed role, so the pair rides on an enroll a
+ *         human types by hand; a readme that never shows it leaves the half the
+ *         role leans on unbooted. an absent readme is named by getAllPeersAbsent
+ */
+const getAllPeerPairsUnnamed = (input: {
+  peersByRole: Record<string, string[]>;
+  textsByFile: Record<string, string | null>;
+}): { role: string; pair: string; fix: string }[] =>
+  Object.entries(input.peersByRole)
+    .map(([role, peers]) => ({
+      role,
+      pair: `--roles +${[role, ...peers].join(',+')}`,
+      readme: input.textsByFile[`${role}/readme.md`] ?? '',
+    }))
+    .filter(({ pair, readme }) => !readme.includes(pair))
+    .map(({ role, pair }) => ({
+      role,
+      pair,
+      fix: `show \`rhx enroll claude ${pair}\` in ${role}/readme.md`,
+    }));
 
 describe('roleArtifacts', () => {
   const scene = useBeforeAll(async () => {
     const registry = getRoleRegistry();
-    const dirs = getAllRoleDirs();
+    const dirs = getAllRoleDirs({ dir: DIR_ROLES });
     return {
       registry,
       roles: [...registry.roles].sort((a, b) => (a.slug < b.slug ? -1 : 1)),
@@ -1810,4 +1907,48 @@ describe('roleArtifacts', () => {
       });
     },
   );
+
+  given('[case10] each role that composes with a foreign peer role', () => {
+    // 🔴 a role that composes with a peer is half a pair. the readme a human meets
+    //    first, and the identity brief the seat boots, must each name that peer, or
+    //    the pair is enrolled alone and the half it leans on is never booted
+    when('[t0] its readme and its identity brief are read', () => {
+      // read the peers once; every claim below grades the same map
+      const peers = useBeforeAll(async () => {
+        const byRole = getPeerRolesByRole({ roles: scene.roles });
+        return {
+          byRole,
+          textsByFile: getAllCompositionTexts({ roles: Object.keys(byRole) }),
+        };
+      });
+
+      then('the peers come from the onBoot hooks, one place per role', () => {
+        // ANTI-VACUITY: an empty map would pass the claims below over naught
+        expect(peers.byRole).toEqual({
+          collaborator: ['achiever'],
+          pioneer: ['navigator'],
+        });
+      });
+
+      then('each names every peer it composes with', () => {
+        expect(
+          getAllPeersAbsent({
+            peersByRole: peers.byRole,
+            textsByFile: peers.textsByFile,
+          }),
+        ).toEqual([]);
+      });
+
+      then('the readme names the enroll command that boots the pair', () => {
+        // rhachet declares no composed role, so the pair rides on the enroll by
+        // hand; the readme is where a human meets that command first
+        expect(
+          getAllPeerPairsUnnamed({
+            peersByRole: peers.byRole,
+            textsByFile: peers.textsByFile,
+          }),
+        ).toEqual([]);
+      });
+    });
+  });
 });

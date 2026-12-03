@@ -1,0 +1,11 @@
+# tactic.pioneer-a-measure-via-a-user-timer
+
+> **a measure goes live in minutes: one read verb that puts to the one measure stream with a bound, run by a systemd --user timer. the read is its own verb, first; a sweep is a second verb. a stopgap with its promotion named before the first run.**
+
+steps: read verb (read only, `--put`, total plus substream per axis, bound and breach per row, exit 2 past the bound) · skip held, banned, or closed units · timer verb (`get`/`set`/`del`, plan by default, idempotent, linger on) · unit: oneshot, nice 10, wall bound under the cadence, exit 2 = success (a breach is a row, a failed unit is a broken meter) · sweep after, as its own verb, so it cannot hide a writer that leaks again · close on the series where it runs.
+
+weakness: one grove; sleeps with its grove; a check on the series is the net for a lapse.
+
+promotion: timer to infra code or the target platform scheduler; what to observe to an observer role; removal to an operator role; stream, bound, alarm to a strategy role.
+
+full: the `.md`.

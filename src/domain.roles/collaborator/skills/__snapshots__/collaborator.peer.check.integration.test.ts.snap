@@ -1,0 +1,25 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`collaborator.peer.check given: [case2] a repo where bhrain/achiever is not linked when: [t0] the check runs at boot then: it exits 0 and names the store and the fix 1`] = `
+"🟡 collaborator composes bhrain/achiever, which is not linked here
+   ├─ the collaborator's briefs lean on it; a seat booted without it reads them blind
+   ├─ fix: link the peer, then enroll the pair
+   │  ├─ npm install -D rhachet-roles-bhrain
+   │  ├─ rhx init --roles +achiever
+   │  └─ rhx enroll claude --roles +collaborator,+achiever
+   │     └─ this starts a fresh session
+   └─ re-check: rhx collaborator.peer.check --peer bhrain/achiever
+"
+`;
+
+exports[`collaborator.peer.check given: [case4] a human who runs the check by hand, with no args when: [t1] \`rhx collaborator.peer.check --help\` runs then: its example and default name the collaborator peer, not another role 1`] = `
+"collaborator.peer.check — check that the role's peer roles are linked here
+  usage:   rhx collaborator.peer.check [--peer <repo>/<role> …]
+  inputs:  --peer (repeatable) a peer role, e.g. bhrain/achiever.
+           default: the role's own declared peers (bhrain/achiever).
+           runs onBoot, where the role's hook passes its peers. prints naught
+           when .agent/repo=<repo>/role=<role> exists for each, else prints the
+           install, link, and enroll that fix it. exit 0 either way
+  example: rhx collaborator.peer.check
+"
+`;

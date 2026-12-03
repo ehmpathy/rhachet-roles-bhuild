@@ -1,0 +1,7 @@
+# rule.always.pioneer-a-package-role-change-as-a-mod
+
+> **a role an external repo owns is pioneered as a mod, `.agent/repo=.mods/role=<role>/`, in one of two forms: EXTEND a role its package ships, or PROPOSE a role its installed package does not ship yet. a `.this` role is only for a role with no external owner. never a same-slug `.this` role, never a copy.**
+
+extend (bhrain learner · driver · reviewer, ehmpathy mechanic, ghlitch operator, bhuild dispatcher): same held path = shadow · new path said by a `say:`/`ref:` glob = add · `not:` glob = remove; no `budget:`. propose: the whole tree, every file an add, its `boot.yml` the new role's own spec (budget too); it links, enrolls and boots as `<repo>/<new-role>`. both open `of: <repo>/<role>@<installed version>`, the pin that pesters at upgrade, boot, and stop. a file added, renamed, or removed needs `rhx init --hooks`. a `hooks.yml` or `keyrack.yml` is refused. the lift is a move of the files to the same paths in the owner repo.
+
+enforcement: a same-slug `.this` role over a package role, an externally owned new role in `.this`, or a copy outside `repo=.mods` = **blocker**. how: `howto.pioneer-via-repo-mods.md`.

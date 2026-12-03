@@ -1,0 +1,6 @@
+# rule.require.pioneer-tests-fly-like-jetpacks
+
+> **pioneer tests are rapid, effective, efficient: one case per boundary, never a sweep. a suite file over 60s instafails. the exhaustive suite comes at promotion.**
+
+cut a slow suite: a shared setup, stand-ins for slow deps. no timeout raise, no skip.
+enforcement: a suite over 60s = **blocker** (the gate fails it) · a sweep = **nitpick**. full: the `.md`

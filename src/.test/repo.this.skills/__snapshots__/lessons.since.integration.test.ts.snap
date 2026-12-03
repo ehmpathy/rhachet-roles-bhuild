@@ -1,0 +1,113 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`lessons.since given: [case1] a clone whose two trees share a new lesson, and one tree drafts another when: [t0] the lessons since march are listed then: the list reads as reviewed 1`] = `
+"🐢 far out
+
+🐚 lessons.since --of sandpine/svc-lessons --since 2026-03-01THH:MM:SSZ
+   ├─ trees read: 2
+   ├─ lessons new or changed: 2
+   └─ lessons
+      ├─ .agent/repo=.this/role=any/briefs/rule.forbid.lessons-in-a-riptide.md
+      │  └─ 2 trees: svc-lessons, svc-lessons.coachbook
+      └─ .agent/repo=.this/role=any/briefs/rule.require.a-leash-on-each-board.md
+         └─ 1 tree: svc-lessons.coachbook (uncommitted)
+"
+`;
+
+exports[`lessons.since given: [case2] one lesson path whose content differs per tree when: [t0] the worktree edits the shared lesson and the list is read then: the variant list reads as reviewed 1`] = `
+"🐢 far out
+
+🐚 lessons.since --of sandpine/svc-lessons --since 2026-03-01THH:MM:SSZ
+   ├─ trees read: 2
+   ├─ lessons new or changed: 1
+   └─ lessons
+      └─ .agent/repo=.this/role=any/briefs/rule.forbid.lessons-in-a-riptide.md
+         ├─ 1 tree: svc-lessons
+         └─ 1 tree: svc-lessons.coachbook (uncommitted)
+"
+`;
+
+exports[`lessons.since given: [case4] the refusals of a bad call when: [t0] the call holds no --of then: the refusal reads as reviewed 1`] = `
+"✋ ConstraintError: --of must read <org>/<repo>
+   └─ fix: lessons.since.sh --of <org>/<repo> --since <date|@last>
+"
+`;
+
+exports[`lessons.since given: [case4] the refusals of a bad call when: [t1] the call holds no --since then: the refusal reads as reviewed 1`] = `
+"✋ ConstraintError: --since is required
+   └─ fix: lessons.since.sh --of <org>/<repo> --since <date|@last>
+"
+`;
+
+exports[`lessons.since given: [case4] the refusals of a bad call when: [t2] the call holds a --since that is no date then: the refusal reads as reviewed 1`] = `
+"✋ ConstraintError: --since 'low tide' is no date that date -d can read
+   └─ fix: lessons.since.sh --of <org>/<repo> --since <date|@last>
+"
+`;
+
+exports[`lessons.since given: [case4] the refusals of a bad call when: [t3] the call holds an unknown argument then: the refusal reads as reviewed 1`] = `
+"✋ ConstraintError: unknown argument '--all'
+   └─ fix: lessons.since.sh --of <org>/<repo> --since <date|@last>
+"
+`;
+
+exports[`lessons.since given: [case4] the refusals of a bad call when: [t4] the call holds no local clone then: the refusal reads as reviewed 1`] = `
+"✋ ConstraintError: no local clone at ~/git/sandpine/svc-boards
+   └─ fix: git clone git@github.com:sandpine/svc-boards.git ~/git/sandpine/svc-boards
+"
+`;
+
+exports[`lessons.since given: [case4b] a snapshot of lessons already read, named by --against when: [t0] the snapshot holds one lesson as read, and another under its name but older then: the filtered list reads as reviewed 1`] = `
+"🐢 far out
+
+🐚 lessons.since --of sandpine/svc-lessons --since 2026-03-01THH:MM:SSZ
+   ├─ trees read: 2
+   ├─ against: .temp/read
+   ├─ already read, left out: 1
+   ├─ lessons new or changed: 2
+   └─ lessons
+      ├─ .agent/repo=.this/role=any/briefs/rule.forbid.boards-left-in-the-sun.md (changed)
+      │  └─ 1 tree: svc-lessons.coachbook (uncommitted)
+      └─ .agent/repo=.this/role=any/briefs/rule.forbid.lessons-in-a-riptide.md (new)
+         └─ 2 trees: svc-lessons, svc-lessons.coachbook
+"
+`;
+
+exports[`lessons.since given: [case5] a human asks for help when: [t0] --help is passed then: it prints the header, # stripped, and exits 0 1`] = `
+".what = list, read-only, every lesson (a brief) added or changed since a
+        date, across every worktree of a local clone, each lesson once
+
+.why  = a seat learns from the lessons other seats write in their own
+        trees. one read per tree is a hundred calls, and a check with no
+        record cannot say what is new since the last one. this is the one
+        paved call for "what did the trees learn since I last looked"
+
+usage:
+  lessons.since.sh --of <org>/<repo> --since <date>
+  lessons.since.sh --of <org>/<repo> --since @last
+  lessons.since.sh --of <org>/<repo> --since 2026-11-28T15:23 --paths '.agent/**/briefs/**'
+
+inputs:
+  --of      the local clone, at ~/git/<org>/<repo> (required)
+  --since   a date \`date -d\` reads (\`2026-11-28\`, \`2026-11-28T15:23\`, \`3 days ago\`),
+            or @last: the moment the last check of this clone began
+  --paths   a glob of lesson files, relative to each tree; repeatable
+            (default: \`.agent/**/briefs/**\` and \`src/**/briefs/**\`)
+  --against a dir in this repo that holds lessons already read (e.g. a frozen
+            snapshot); repeatable. a lesson whose content matches a file there
+            is left out; the rest are tagged (new) if no file there has its
+            name, else (changed)
+
+guarantee:
+  - reads each worktree of ~/git/<org>/<repo>; never writes into one
+  - a lesson counts if a commit on the tree's HEAD since --since added or
+    changed it, or if it is uncommitted with a file time after --since
+  - one row per lesson path; trees that hold the same content share a row,
+    and a path whose content differs per tree shows one variant per content
+  - each variant names up to three trees by dir, and counts the rest
+  - records the start of the check in .temp/lessons.since/ (gitignored),
+    which --since @last reads on the next run
+  - exit 0 = listed (zero lessons is a valid list) · 1 = git failed on a
+    tree · 2 = bad args, no clone, or no prior check for @last
+"
+`;

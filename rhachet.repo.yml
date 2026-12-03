@@ -10,6 +10,13 @@ roles:
     inits:
       dirs: dist/domain.roles/behaver/inits
     boot: dist/domain.roles/behaver/boot.yml
+  - slug: collaborator
+    readme: dist/domain.roles/collaborator/readme.md
+    briefs:
+      dirs: dist/domain.roles/collaborator/briefs
+    skills:
+      dirs: dist/domain.roles/collaborator/skills
+    boot: dist/domain.roles/collaborator/boot.yml
   - slug: decomposer
     readme: dist/domain.roles/decomposer/readme.md
     briefs:
@@ -36,6 +43,13 @@ roles:
     skills:
       dirs: dist/domain.roles/dreamer/skills
     boot: dist/domain.roles/dreamer/boot.yml
+  - slug: pioneer
+    readme: dist/domain.roles/pioneer/readme.md
+    briefs:
+      dirs: dist/domain.roles/pioneer/briefs
+    skills:
+      dirs: dist/domain.roles/pioneer/skills
+    boot: dist/domain.roles/pioneer/boot.yml
   - slug: prioritizer
     readme: dist/domain.roles/prioritizer/readme.md
     briefs:

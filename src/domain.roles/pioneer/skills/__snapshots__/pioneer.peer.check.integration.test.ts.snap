@@ -1,0 +1,179 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`pioneer.peer.check given: [case1] a pnpm repo where bhrain/navigator is not linked when: [t0] the check runs at boot, bhrain not installed then: the notice reads as reviewed, under the attention mark 1`] = `
+"🟡 pioneer composes bhrain/navigator, which is not linked here
+   ├─ the pioneer's briefs lean on it; a seat booted without it reads them blind
+   ├─ fix: link the peer, then enroll the pair
+   │  ├─ pnpm add -D rhachet-roles-bhrain
+   │  ├─ rhx init --roles +navigator
+   │  └─ rhx enroll claude --roles +pioneer,+navigator
+   │     └─ this starts a fresh session
+   └─ re-check: rhx pioneer.peer.check --peer bhrain/navigator
+"
+`;
+
+exports[`pioneer.peer.check given: [case1] a pnpm repo where bhrain/navigator is not linked when: [t1] bhrain is declared but navigator is not linked then: it names the link and the enroll, and no install 1`] = `
+"🟡 pioneer composes bhrain/navigator, which is not linked here
+   ├─ the pioneer's briefs lean on it; a seat booted without it reads them blind
+   ├─ fix: link the peer, then enroll the pair
+   │  ├─ rhx init --roles +navigator
+   │  └─ rhx enroll claude --roles +pioneer,+navigator
+   │     └─ this starts a fresh session
+   └─ re-check: rhx pioneer.peer.check --peer bhrain/navigator
+"
+`;
+
+exports[`pioneer.peer.check given: [case1] a pnpm repo where bhrain/navigator is not linked when: [t2] bhrain sits in node_modules, hoisted, but package.json does not declare it then: the notice reads as reviewed 1`] = `
+"🟡 pioneer composes bhrain/navigator, which is not linked here
+   ├─ the pioneer's briefs lean on it; a seat booted without it reads them blind
+   ├─ fix: link the peer, then enroll the pair
+   │  ├─ pnpm add -D rhachet-roles-bhrain
+   │  ├─ rhx init --roles +navigator
+   │  └─ rhx enroll claude --roles +pioneer,+navigator
+   │     └─ this starts a fresh session
+   └─ re-check: rhx pioneer.peer.check --peer bhrain/navigator
+"
+`;
+
+exports[`pioneer.peer.check given: [case1] a pnpm repo where bhrain/navigator is not linked when: [t3] package.json is not readable json then: the stderr reads as reviewed 1`] = `
+"💥 MalfunctionError: <repo>/package.json cannot be read as json (<parse error>)
+   └─ fix: repair that package.json, then re-check; until then its role packages cannot be told
+"
+`;
+
+exports[`pioneer.peer.check given: [case1a] a repo of each package manager, bhrain absent when: [t0] the repo holds yarn.lock then: the notice reads as reviewed 1`] = `
+"🟡 pioneer composes bhrain/navigator, which is not linked here
+   ├─ the pioneer's briefs lean on it; a seat booted without it reads them blind
+   ├─ fix: link the peer, then enroll the pair
+   │  ├─ yarn add -D rhachet-roles-bhrain
+   │  ├─ rhx init --roles +navigator
+   │  └─ rhx enroll claude --roles +pioneer,+navigator
+   │     └─ this starts a fresh session
+   └─ re-check: rhx pioneer.peer.check --peer bhrain/navigator
+"
+`;
+
+exports[`pioneer.peer.check given: [case1a] a repo of each package manager, bhrain absent when: [t1] the repo holds no lockfile then: the notice reads as reviewed 1`] = `
+"🟡 pioneer composes bhrain/navigator, which is not linked here
+   ├─ the pioneer's briefs lean on it; a seat booted without it reads them blind
+   ├─ fix: link the peer, then enroll the pair
+   │  ├─ npm install -D rhachet-roles-bhrain
+   │  ├─ rhx init --roles +navigator
+   │  └─ rhx enroll claude --roles +pioneer,+navigator
+   │     └─ this starts a fresh session
+   └─ re-check: rhx pioneer.peer.check --peer bhrain/navigator
+"
+`;
+
+exports[`pioneer.peer.check given: [case1a] a repo of each package manager, bhrain absent when: [t2] the repo holds pnpm-lock.yaml + pnpm-workspace.yaml then: the notice reads as reviewed 1`] = `
+"🟡 pioneer composes bhrain/navigator, which is not linked here
+   ├─ the pioneer's briefs lean on it; a seat booted without it reads them blind
+   ├─ fix: link the peer, then enroll the pair
+   │  ├─ pnpm add -D -w rhachet-roles-bhrain
+   │  ├─ rhx init --roles +navigator
+   │  └─ rhx enroll claude --roles +pioneer,+navigator
+   │     └─ this starts a fresh session
+   └─ re-check: rhx pioneer.peer.check --peer bhrain/navigator
+"
+`;
+
+exports[`pioneer.peer.check given: [case2a] a role with more than one peer when: [t0] two peers, both absent, at boot then: one notice names both, and one link and enroll carry both 1`] = `
+"🟡 pioneer composes bhrain/navigator and bhuild/dispatcher, which are not linked here
+   ├─ the pioneer's briefs lean on them; a seat booted without them reads them blind
+   ├─ fix: link the peers, then enroll the set
+   │  ├─ npm install -D rhachet-roles-bhrain
+   │  ├─ rhx init --roles +navigator,+dispatcher
+   │  └─ rhx enroll claude --roles +pioneer,+navigator,+dispatcher
+   │     └─ this starts a fresh session
+   └─ re-check: rhx pioneer.peer.check --peer bhrain/navigator --peer bhuild/dispatcher
+"
+`;
+
+exports[`pioneer.peer.check given: [case2a] a role with more than one peer when: [t1] a third peer is absent too then: the three-peer notice reads as reviewed 1`] = `
+"🟡 pioneer composes bhrain/navigator, bhuild/dispatcher and bhrain/achiever, which are not linked here
+   ├─ the pioneer's briefs lean on them; a seat booted without them reads them blind
+   ├─ fix: link the peers, then enroll the set
+   │  ├─ npm install -D rhachet-roles-bhrain
+   │  ├─ rhx init --roles +navigator,+dispatcher,+achiever
+   │  └─ rhx enroll claude --roles +pioneer,+navigator,+dispatcher,+achiever
+   │     └─ this starts a fresh session
+   └─ re-check: rhx pioneer.peer.check --peer bhrain/navigator --peer bhuild/dispatcher --peer bhrain/achiever
+"
+`;
+
+exports[`pioneer.peer.check given: [case2a] a role with more than one peer when: [t2] one peer is linked and one is absent then: the mixed notice reads as reviewed 1`] = `
+"🟡 pioneer composes bhuild/dispatcher, which is not linked here
+   ├─ the pioneer's briefs lean on it; a seat booted without it reads them blind
+   ├─ fix: link the peer, then enroll the set
+   │  ├─ rhx init --roles +dispatcher
+   │  └─ rhx enroll claude --roles +pioneer,+navigator,+dispatcher
+   │     └─ this starts a fresh session
+   └─ re-check: rhx pioneer.peer.check --peer bhrain/navigator --peer bhuild/dispatcher
+"
+`;
+
+exports[`pioneer.peer.check given: [case3] a caller who passes an argument the check does not take when: [t0] the check runs with it then: the refusal reads as reviewed, and stdout stays empty 1`] = `
+"✋ ConstraintError: pioneer.peer.check does not take '--zzz-no-flag'
+   └─ run \`rhx pioneer.peer.check --help\` for its usage
+"
+`;
+
+exports[`pioneer.peer.check given: [case3a] a caller who names a peer badly, or none when: [t0] the check runs with a peer with no repo then: the refusal reads as reviewed 1`] = `
+"✋ ConstraintError: --peer takes <repo>/<role>, got 'navigator'
+   └─ e.g. --peer bhrain/navigator
+"
+`;
+
+exports[`pioneer.peer.check given: [case3a] a caller who names a peer badly, or none when: [t1] the check runs with a default peer with no repo then: the refusal reads as reviewed 1`] = `
+"✋ ConstraintError: --peer-default takes <repo>/<role>, got 'navigator'
+   └─ e.g. --peer-default bhrain/navigator
+"
+`;
+
+exports[`pioneer.peer.check given: [case3a] a caller who names a peer badly, or none when: [t2] the check runs with no peer and no default peer (the shared check, wrapperless) then: the refusal reads as reviewed 1`] = `
+"✋ ConstraintError: pioneer.peer.check needs at least one --peer <repo>/<role>
+   └─ run \`rhx pioneer.peer.check --help\` for its usage
+"
+`;
+
+exports[`pioneer.peer.check given: [case5] a caller who asks for help when: [t0] the check runs with --help then: the help reads as reviewed 1`] = `
+"pioneer.peer.check — check that the role's peer roles are linked here
+  usage:   rhx pioneer.peer.check [--peer <repo>/<role> …]
+  inputs:  --peer (repeatable) a peer role, e.g. bhrain/navigator.
+           default: the role's own declared peers (bhrain/navigator).
+           runs onBoot, where the role's hook passes its peers. prints naught
+           when .agent/repo=<repo>/role=<role> exists for each, else prints the
+           install, link, and enroll that fix it. exit 0 either way
+  example: rhx pioneer.peer.check
+"
+`;
+
+exports[`pioneer.peer.check given: [case6] a caller who passes a dispatch flag with no value when: [t0] the check runs with a bare --repo as its last token then: it refuses with exit 2 and a qualified header, never a raw shift error 1`] = `
+"✋ ConstraintError: --repo needs a value
+   └─ run \`rhx pioneer.peer.check --help\` for its usage
+"
+`;
+
+exports[`pioneer.peer.check given: [case6a] a caller who leaves off --for, or a flag value when: [t0] the check runs with no --for at all (the shared check, wrapperless) then: the refusal reads as reviewed 1`] = `
+"✋ ConstraintError: no --for given; call this through a role's <role>.peer.check
+   └─ fix: rhx <role>.peer.check (e.g. rhx pioneer.peer.check); --help names its usage
+"
+`;
+
+exports[`pioneer.peer.check given: [case6a] a caller who leaves off --for, or a flag value when: [t1] the check runs with a bare --for as its last token then: the refusal reads as reviewed 1`] = `
+"✋ ConstraintError: --for needs a value
+   └─ run \`rhx <role>.peer.check --help\` for its usage
+"
+`;
+
+exports[`pioneer.peer.check given: [case6a] a caller who leaves off --for, or a flag value when: [t2] the check runs with a bare --peer as its last token then: the refusal reads as reviewed 1`] = `
+"✋ ConstraintError: --peer needs a value
+   └─ run \`rhx pioneer.peer.check --help\` for its usage
+"
+`;
+
+exports[`pioneer.peer.check given: [case6a] a caller who leaves off --for, or a flag value when: [t3] the check runs with a bare --peer-default as its last token then: the refusal reads as reviewed 1`] = `
+"✋ ConstraintError: --peer-default needs a value
+   └─ run \`rhx pioneer.peer.check --help\` for its usage
+"
+`;

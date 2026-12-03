@@ -1,0 +1,14 @@
+# rule.forbid.an-ask-held-only-in-context
+
+> **never let an order, ask, or objective live only in your context or report. its home is your goal store; context ends, the store survives.**
+
+| ⛔ forbidden | ✅ instead |
+|---|---|
+| "i'll remember to do that" | a goal set now (e.g. `rhx goal.memory.set --slug <s> …`, bhrain achiever) |
+| open asks, rows, or proposals kept in your reply | each in the goal store; the reply cites slugs |
+| an order dropped at a compaction | every open objective in the goal store before the context fills |
+| an order sent as words alone | a record in the receiver's store; its stop gate holds while it is open |
+| a goal closed on your word | closed only when its gate passes |
+
+enforcement: an objective absent from the goal store, or lost to a session end = **blocker**.
+peer: `rule.always.track-every-ask`

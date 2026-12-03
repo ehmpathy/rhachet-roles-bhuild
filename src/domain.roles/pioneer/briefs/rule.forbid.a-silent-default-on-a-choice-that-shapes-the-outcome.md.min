@@ -1,0 +1,12 @@
+# rule.forbid.a-silent-default-on-a-choice-that-shapes-the-outcome
+
+> **a silent default on a choice that shapes what gets built removes the pit of success. require the choice; refuse a call that omits it, and name the options.**
+
+- a default answers a question the caller never saw: the wrong answer runs with no friction and no signal, and the defect surfaces later in another layer
+- a required choice, refused with each option and its retry, costs one retry and makes the wrong state unreachable
+- a default is fine only for a value that never changes what gets built (an output format, a timeout), and the render says it
+
+> **test: if the caller never knew this flag existed, could the result be wrong and look right? yes → no default.**
+
+kin: `rule.forbid.unexpected-defaults` (ehmpathy/mechanic, a silent fallback in prod code). mechanism: `howto.mechanize-invariants-via-skill-guards`.
+enforcement: a default that passes the test = **blocker**.

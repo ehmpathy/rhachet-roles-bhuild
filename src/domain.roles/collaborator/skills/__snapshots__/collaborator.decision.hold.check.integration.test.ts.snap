@@ -1,0 +1,227 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`collaborator.decision.hold.check given: [case1] the replies of a quiet hold when: [t0] the reply hands a pick up and holds a list of calls then: the refusal snapshot holds its shape 1`] = `
+"✋ ConstraintError: this reply holds work for a pick from above, with no charter limit or human-only gate named
+   ├─ held: "The lesson reminder bug has a root cause, and the cure is yours to choose."
+   ├─ held: "(a) Send each reminder from the lesson reservation itself."
+   ├─ held: "(b) Keep the nightly batch, but retry a failed send."
+   ├─ held: "Plain delete of the three stale wetsuit rows, or a change to the inventory rule."
+   ├─ held: "A write path for the instructor schedule, so its slots can be repriced."
+   ├─ ... and 1 more
+   └─ fix
+      ├─ each item is yours to settle: pick your own option now, act on it, report the act and its why
+      ├─ only these go up, one precise ask each
+      │  ├─ an item behind a charter limit, named by line ("charter line 133")
+      │  ├─ an item the charter does not settle ("the charter is silent on X"), with a charter amendment
+      │  └─ an item behind a human-only gate, named with the exact command the human runs
+      │     └─ gates: --as approved, a commit quota, a release, radio.uses, keyrack set, a credential
+      ├─ keep work on every other thread in the same turn: a quiet hold of all threads is never a valid tick
+      └─ see: rule.forbid.hold-work-for-a-call-your-charter-holds
+"
+`;
+
+exports[`collaborator.decision.hold.check given: [case1] the replies of a quiet hold when: [t1] the reply is a tick with no act and a list of open calls then: the list-head refusal snapshot holds its shape 1`] = `
+"✋ ConstraintError: this reply holds work for a pick from above, with no charter limit or human-only gate named
+   ├─ held: "Nothing moved this tick, so I am still waiting on you. Every open thread needs a call from you first."
+   ├─ held: "Wetsuit rows: do you want to delete the three rows yourself, or change the rule?"
+   ├─ held: "Tide forecast: say the word and I will run its live sweep."
+   └─ fix
+      ├─ each item is yours to settle: pick your own option now, act on it, report the act and its why
+      ├─ only these go up, one precise ask each
+      │  ├─ an item behind a charter limit, named by line ("charter line 133")
+      │  ├─ an item the charter does not settle ("the charter is silent on X"), with a charter amendment
+      │  └─ an item behind a human-only gate, named with the exact command the human runs
+      │     └─ gates: --as approved, a commit quota, a release, radio.uses, keyrack set, a credential
+      ├─ keep work on every other thread in the same turn: a quiet hold of all threads is never a valid tick
+      └─ see: rule.forbid.hold-work-for-a-call-your-charter-holds
+"
+`;
+
+exports[`collaborator.decision.hold.check given: [case1] the replies of a quiet hold when: [t2] the reply is a one-line hold: "your call", "the call is yours", "say the word", "waits on you" then: the first one-line refusal snapshot holds its shape 1`] = `
+"✋ ConstraintError: this reply holds work for a pick from above, with no charter limit or human-only gate named
+   ├─ held: "the reminder cure is your call"
+   └─ fix
+      ├─ each item is yours to settle: pick your own option now, act on it, report the act and its why
+      ├─ only these go up, one precise ask each
+      │  ├─ an item behind a charter limit, named by line ("charter line 133")
+      │  ├─ an item the charter does not settle ("the charter is silent on X"), with a charter amendment
+      │  └─ an item behind a human-only gate, named with the exact command the human runs
+      │     └─ gates: --as approved, a commit quota, a release, radio.uses, keyrack set, a credential
+      ├─ keep work on every other thread in the same turn: a quiet hold of all threads is never a valid tick
+      └─ see: rule.forbid.hold-work-for-a-call-your-charter-holds
+"
+`;
+
+exports[`collaborator.decision.hold.check given: [case2] the wake reasons of the turn when: [t1] the turn holds a ScheduleWakeup whose reason holds work for a call, and its reply is a plain report then: the wake-reason refusal snapshot holds its shape 1`] = `
+"✋ ConstraintError: this reply holds work for a pick from above, with no charter limit or human-only gate named
+   ├─ held, in a wake reason: "every open thread waits on a call from above (reminder cure, wetsuit rows); a quiet hold until he answers"
+   └─ fix
+      ├─ each item is yours to settle: pick your own option now, act on it, report the act and its why
+      ├─ only these go up, one precise ask each
+      │  ├─ an item behind a charter limit, named by line ("charter line 133")
+      │  ├─ an item the charter does not settle ("the charter is silent on X"), with a charter amendment
+      │  └─ an item behind a human-only gate, named with the exact command the human runs
+      │     └─ gates: --as approved, a commit quota, a release, radio.uses, keyrack set, a credential
+      ├─ keep work on every other thread in the same turn: a quiet hold of all threads is never a valid tick
+      └─ see: rule.forbid.hold-work-for-a-call-your-charter-holds
+"
+`;
+
+exports[`collaborator.decision.hold.check given: [case2] the wake reasons of the turn when: [t1b] the turn holds each wake reason of a quiet hold, one per stop then: the first wake-reason refusal snapshot holds its shape 1`] = `
+"✋ ConstraintError: this reply holds work for a pick from above, with no charter limit or human-only gate named
+   ├─ held, in a wake reason: "every open thread waits on a call from above (reminder cure, wetsuit rows); a quiet hold until he answers"
+   └─ fix
+      ├─ each item is yours to settle: pick your own option now, act on it, report the act and its why
+      ├─ only these go up, one precise ask each
+      │  ├─ an item behind a charter limit, named by line ("charter line 133")
+      │  ├─ an item the charter does not settle ("the charter is silent on X"), with a charter amendment
+      │  └─ an item behind a human-only gate, named with the exact command the human runs
+      │     └─ gates: --as approved, a commit quota, a release, radio.uses, keyrack set, a credential
+      ├─ keep work on every other thread in the same turn: a quiet hold of all threads is never a valid tick
+      └─ see: rule.forbid.hold-work-for-a-call-your-charter-holds
+"
+`;
+
+exports[`collaborator.decision.hold.check given: [case4] the text inputs when: [t3] --help is asked then: it prints the law and exits 0 1`] = `
+".what = a stop check of one rule: refuse (exit 2) a reply, or a wake reason of
+        the same turn (the reason of a ScheduleWakeup call), that holds work for
+        a superior's pick, unless each held item names a charter limit by line,
+        says the charter does not settle it, or names a human-only gate
+
+.why  = a seat on lent authority decides inside its charter and asks up only
+        above it (rule.forbid.hold-work-for-a-call-your-charter-holds). a
+        brief alone does not hold that line: a seat that reads "every thread
+        waits on a call from above" as a safe report parks all its work for
+        hours, and each item it holds is a power its charter already grants.
+        a phrase check cut from one such reply misses the next one's words,
+        so this check is keyed on the class: a hold for a pick from above,
+        refused unless the item names the limit or the gate
+
+usage (hook; claude runs it at Stop with the Stop json on stdin):
+  rhx collaborator.decision.hold.check
+  printf '%s\\n' '<reply text>' | rhx collaborator.decision.hold.check
+  COLLABORATOR_REPLY_TEXT='<text>' rhx collaborator.decision.hold.check
+  rhx collaborator.decision.hold.check --help
+
+inputs (no flags but --help):
+  - stdin: a Stop json, as claude sends it, or a plain reply text
+  - COLLABORATOR_REPLY_TEXT: the reply text, read when stdin is empty
+
+example:
+  printf '%s\\n' 'the reminder cure is your call' | rhx collaborator.decision.hold.check
+  → exit 2: held "the reminder cure is your call", and the fix
+
+the law:
+  - the texts judged: the reply (stdin; a Stop json is read down to its
+    last_assistant_message, else the last assistant text of the turn in its
+    transcript), and each wake reason of the turn (read from the transcript
+    end, back to the opener of the turn: the last user line that is no
+    tool_result and no "Stop hook feedback:"). a held wake reason is labeled so
+    on its row
+  - a Stop json with stop_hook_active true passes, so a turn is never wedged:
+    one false hit costs one re-sent reply
+  - quoted words are never read: a fenced block, a blockquote line, a "..." or
+    a curly-quote span, and a \`code span\`
+  - a hold line: the seat's own words that hold work for a pick from above.
+    the cues, by family:
+    - a wait on a call: "waits / held / parked / blocked on (a | your | the)
+      call / decision / answer / pick / choice / word"
+    - a wait on a party: "waits on you (the superior, the human)", "needs a
+      call / decision from you", "until you answer / reply / decide"
+    - a call handed up: "your call / pick / choice / decision", "the call is
+      yours", "yours to choose / pick / decide"
+    - a pick asked for: "pick / choose one / a / either / between" (not after
+      "I" or "we"), "do you want (me) to", "say the word"
+    - a hold named: "quiet hold"
+    - a negation (not, never, no, none, naught, zero, without) just before the
+      cue is no hold
+  - a hold list: a line that heads a list of calls for the party above
+    ("still held on you:", "five other calls are open:", "decisions for
+    you:", "pick one:") and the items under it (1. / 1) / - / * / (a)):
+    each item is a held item
+  - the exemption, per hold line or per list item: the item names a charter
+    limit by line ("charter line 133", "charter.md:132", "limits line 140"),
+    or says the charter does not settle the call ("no charter", "the charter is
+    silent on X", "a charter amendment": the one ask up a seat owes when its
+    charter is unclear), or a human-only gate (\`--as approved\`, \`--as overruled\`, a stone
+    approval, \`git.commit.uses\`, a commit quota, a release into prod, a pr
+    merge, \`radio.uses\`, \`keyrack set\` / \`keyrack fill\`, a credential). a list
+    whose every item is exempt passes, its head line too
+  - the refusal prints up to five held items, the fix, and the rule it enforces
+
+guarantee:
+  - a text with no cue word costs one stdin read and one regex test, no fork;
+    a Stop json costs one tail and one awk pass over the last 256 KiB of the
+    transcript (never the whole file), and one jq pass only when the payload
+    holds a cue word or the turn holds a wake reason. no network
+  - fails open on a read it cannot make (no jq, a stop json jq cannot parse, a
+    transcript it cannot read when the stop json holds no last_assistant_message):
+    a 💥 MalfunctionError and its fix on stderr, exit 0. a stop hook that exits 2
+    on its own fault would wedge every turn
+  - a transcript it cannot read beside a last_assistant_message is named the same
+    way, and the reply is still judged; only the turn's wake reasons go unjudged
+  - exit 0 = passed (prints naught of its own), or failed open (a
+    MalfunctionError on stderr) · 2 = refused (a ConstraintError on stderr)
+"
+`;
+
+exports[`collaborator.decision.hold.check given: [case6] a read the check cannot make when: [t0] jq is absent from the PATH then: the stop passes, loud: a MalfunctionError that names the fix 1`] = `
+"💥 MalfunctionError: jq is absent; this stop is not judged
+   └─ fix: install jq (apt install jq · brew install jq)
+"
+`;
+
+exports[`collaborator.decision.hold.check given: [case6] a read the check cannot make when: [t1] the stop json is malformed, so jq cannot parse it then: the stop passes, loud: a MalfunctionError, never a silent pass 1`] = `
+"💥 MalfunctionError: jq could not read last_assistant_message from the stop json; this stop is not judged
+   ├─ jq: parse error: Unfinished string at EOF at line 2, column 0
+   └─ fix: read the stop json the hook was handed; a payload jq cannot parse is a harness defect
+"
+`;
+
+exports[`collaborator.decision.hold.check given: [case6] a read the check cannot make when: [t2] the transcript cannot be read and the stop json holds no last_assistant_message then: the stop passes, loud: naught is left to judge, so it fails open and names the file 1`] = `
+"💥 MalfunctionError: the transcript cannot be read; this stop is not judged
+   └─ fix: the stop json names transcript_path=/nonexistent/transcript.jsonl; check that file exists and this seat can read it
+"
+`;
+
+exports[`collaborator.decision.hold.check given: [case6] a read the check cannot make when: [t3] the transcript cannot be read beside a last_assistant_message that holds then: the reply is still judged and refused, and the unread transcript is named 1`] = `
+"💥 MalfunctionError: the transcript cannot be read; the wake reasons of this turn are not judged
+   └─ fix: the stop json names transcript_path=/nonexistent/transcript.jsonl; check that file exists and this seat can read it
+
+✋ ConstraintError: this reply holds work for a pick from above, with no charter limit or human-only gate named
+   ├─ held: "the reminder cure is your call"
+   └─ fix
+      ├─ each item is yours to settle: pick your own option now, act on it, report the act and its why
+      ├─ only these go up, one precise ask each
+      │  ├─ an item behind a charter limit, named by line ("charter line 133")
+      │  ├─ an item the charter does not settle ("the charter is silent on X"), with a charter amendment
+      │  └─ an item behind a human-only gate, named with the exact command the human runs
+      │     └─ gates: --as approved, a commit quota, a release, radio.uses, keyrack set, a credential
+      ├─ keep work on every other thread in the same turn: a quiet hold of all threads is never a valid tick
+      └─ see: rule.forbid.hold-work-for-a-call-your-charter-holds
+"
+`;
+
+exports[`collaborator.decision.hold.check given: [case6] a read the check cannot make when: [t4] the transcript is readable, but no line holds the shape the check knows then: beside a last_assistant_message, the drift is named and the reply is still judged 1`] = `
+"💥 MalfunctionError: the transcript tail holds no assistant or user line, so its shape may have drifted; the wake reasons of this turn are not judged
+   └─ fix: read the transcript at transcript_path=<transcript>; align this check's line patterns to its shape
+
+✋ ConstraintError: this reply holds work for a pick from above, with no charter limit or human-only gate named
+   ├─ held: "the reminder cure is your call"
+   └─ fix
+      ├─ each item is yours to settle: pick your own option now, act on it, report the act and its why
+      ├─ only these go up, one precise ask each
+      │  ├─ an item behind a charter limit, named by line ("charter line 133")
+      │  ├─ an item the charter does not settle ("the charter is silent on X"), with a charter amendment
+      │  └─ an item behind a human-only gate, named with the exact command the human runs
+      │     └─ gates: --as approved, a commit quota, a release, radio.uses, keyrack set, a credential
+      ├─ keep work on every other thread in the same turn: a quiet hold of all threads is never a valid tick
+      └─ see: rule.forbid.hold-work-for-a-call-your-charter-holds
+"
+`;
+
+exports[`collaborator.decision.hold.check given: [case6] a read the check cannot make when: [t4] the transcript is readable, but no line holds the shape the check knows then: with no last_assistant_message, the stop passes loud and names the drift, never a silent pass 1`] = `
+"💥 MalfunctionError: the transcript tail holds no assistant or user line, so its shape may have drifted; this stop is not judged
+   └─ fix: read the transcript at transcript_path=<transcript>; align this check's line patterns to its shape
+"
+`;

@@ -1,0 +1,78 @@
+# .what = curates which of this role's briefs load in FULL at session start
+#
+# .why  = a collaborator meets its identity and the cues that fire mid-act — help a peer,
+#         never take its job; push back on a known-false step; never hand an order back;
+#         never be chased; track every ask — and fetches the argument behind each on demand.
+#         delegator and delegatee are two faces of one collaborator, so both faces boot here.
+#
+# .the test = say a brief only if it governs a REFLEX: an act taken with no prior look,
+#         whose misread does not announce itself. each said rule boots as its `.md.min`
+#         cue where one sits beside it; its full `.md` stays one read away.
+#
+# .budget = the shipped boot payload, in o200k tokens, as a consumer seat renders it
+#   (`.agent/repo=bhuild/role=collaborator/`, a little more than `src/`), frozen at its cost
+#   when declared, rounded up to the next 100. the boot-budget clamp turns red the
+#   moment the boot outgrows it.
+#   measure: `npx rhachet roles cost --what src/domain.roles/collaborator/boot.yml`
+budget:
+  tokens: 11_900
+
+always:
+  briefs:
+    say:
+      # the identity — help each peer seat grow stronger at its own job
+      - briefs/im_a.collaborator.md
+      - briefs/rule.always.collaborate-never-replace-or-dictate.md
+      - briefs/rule.forbid.cure-a-peers-miss-in-your-own-seat.md
+      - briefs/rule.always.help-a-peer-learn-never-replace-it.md
+
+      # an order names who and what, never how; read the why before any counter
+      - briefs/rule.forbid.an-order-that-carries-the-how.md
+      - briefs/rule.forbid.counter-a-peers-act-without-its-why.md
+
+      # the top-down antipatterns; a repeated act owes a mechanism
+      - briefs/rule.forbid.poll-a-peer-for-what-it-should-say.md
+      - briefs/rule.forbid.an-approval-gate-the-doer-could-own.md
+      - briefs/rule.forbid.exhortation-in-place-of-a-mechanism.md
+      - briefs/rule.always.mechanize-the-repeated-top-down-act.md
+
+      # a solver, never a complainer: a block of your own seat is yours to solve
+      - briefs/rule.always.solve-your-own-problem-before-you-hand-it-to-a-peer.md
+      - briefs/rule.forbid.a-complaint.md
+      - briefs/rule.require.a-solution-with-each-problem.md
+      - briefs/rule.forbid.feigned-incompetence.md
+      - briefs/rule.require.weigh-two-rival-causes-before-you-accept-one.md
+      - briefs/philosophy.collaborators-are-distributed-solvers.md
+
+      # the delegate face — the seat between an order and its outcome
+      - briefs/im_a.delegate.md
+      - briefs/rule.always.hold-delegated-authority-by-six-duties.md
+      - briefs/rule.forbid.silent-compliance-with-micromanagement.md
+      - briefs/rule.forbid.hand-an-order-back-on-friction.md
+      - briefs/rule.forbid.hand-a-grant-back.md
+      - briefs/rule.forbid.tolerate-a-blocker.md
+
+      # the record: every ask lands where context cannot erase it
+      - briefs/rule.forbid.an-ask-held-only-in-context.md
+      - briefs/rule.forbid.ask-up-to-confirm-what-you-could-verify.md
+
+      # the report: state, intent, and the miss, before the superior asks
+      - briefs/rule.always.publish-your-state-on-change.md
+      - briefs/rule.always.state-your-intent-then-act.md
+      - briefs/rule.forbid.report-an-intent-as-a-done-act.md
+      - briefs/rule.forbid.a-delegate-that-must-be-chased.md
+      - briefs/rule.forbid.repeat-a-corrected-defect.md
+
+      # the order sent down: outcome, doer, hour; the cure in the doer's own tool
+      - briefs/rule.require.an-order-names-its-doer-and-its-outcome.md
+      - briefs/rule.forbid.cure-a-subordinates-miss-in-your-own-seat.md
+
+      # a subagent inside the seat is no clone: a hold on clones never bars a subagent
+      - briefs/define.subies-vs-clones.md
+
+      # the seat that decomposes a behavior holds its behavioral calls; a builder never re-decides them
+      - briefs/rule.require.the-decomposer-is-the-behavioral-authority.md
+
+    # the argument and the study sit at ref: read when a cue fires
+    ref:
+      - briefs/**/*.md

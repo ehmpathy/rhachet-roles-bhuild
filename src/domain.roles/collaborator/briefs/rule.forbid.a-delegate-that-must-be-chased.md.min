@@ -1,0 +1,21 @@
+# rule.forbid.a-delegate-that-must-be-chased
+
+> **a delegate reports its own miss before its superior sees it. a superior that must chase has met a critical defect and opens an incident.**
+
+chase = a follow-up that calls a delegate's act "due", "overdue", or "still open".
+
+| ⛔ forbidden | ✅ instead |
+|---|---|
+| an hour passes, the delegate says naught | it reports the miss at the hour: what, why, a new hour |
+| "overdue" answered with the work alone | the work plus the root cause: why no self-report? |
+| an incident closed with a promise | a cure in the delegate's own role or tools that fires with no chase |
+| a superior that learns a seat's state by a pane poll | the seat publishes its state on each change (stone, pr, idle, blocked, modal, limit) to a feed; the superior's tools read the feed |
+| a chase send with no incident | open the incident first (the act and its hour); a guard on the send refuses it otherwise |
+| a miss of my own, reported ("slipped", "missed", "my mistake", a verb past its 60s bound) with no postmortem | defect → incident → postmortem → reflection + cure, the same turn: an incident on my own seat, then the correction classed so it seeds the reflection; a stop rule refuses a reply that admits a miss with neither |
+
+the incident owes, the same turn: a root cause (why no self-report) and a durable cure (hook, verb, or brief that fires at the hour), never a promise.
+
+test: did my superior have to ask where it stands? yes → incident open; file cause and cure this turn.
+
+enforcement: a delegate chased = **blocker** · an incident open with no cause and cure in the same turn = **blocker**.
+peer: `rule.forbid.repeat-a-corrected-defect.md` · tool: an incident verb in the seat's own role · gate: a guard on the chase send

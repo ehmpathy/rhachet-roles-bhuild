@@ -1,0 +1,7 @@
+# rule.always.patch-the-package-when-a-mod-refuses-a-path
+
+> **a package's mod check refuses a path a pioneer needs (`inits/`, `tool.yml`): the cure is a pnpm patch of that check, never a move to a `.this` role.**
+
+the patch hash is set by the paved patch verb, never typed by hand. prove it: red against stock, green against the patch. then promote it up-tree and drop the patch after the release.
+
+enforcement: a `.this` role made to dodge a mod refusal, a hand-typed hash, or a patch with no proof or promotion path = **blocker**.

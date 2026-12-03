@@ -1,0 +1,59 @@
+# .what = curates which of this role's briefs and skills load in FULL at session start
+#
+# .why  = a pioneer meets its identity and the few reflexes that fire before the first
+#         act — pioneer in tree, promote up tree, never hack — and fetches its howtos,
+#         its catalog, and the argument behind each rule on demand.
+#
+# .the test = say a brief only if it governs a REFLEX: an act taken with no prior look,
+#         whose misread does not announce itself. each said rule with a `.md.min` beside
+#         it boots as that cue; its full `.md` stays one read away.
+#
+# .budget = the shipped boot payload, in o200k tokens, as a consumer seat renders it
+#   (`.agent/repo=bhuild/role=pioneer/`, a little more than `src/`), frozen at its cost
+#   when declared, rounded up to the next 100. the boot-budget clamp turns red the
+#   moment the boot outgrows it.
+#   measure: `npx rhachet roles cost --what src/domain.roles/pioneer/boot.yml`
+budget:
+  tokens: 6_800
+
+always:
+  briefs:
+    say:
+      # the identity, and the stance under every move: experiment first, systemically,
+      # with eyesight on promotion
+      - briefs/im_a.pioneer.md
+      - briefs/rule.always.experiment-first-systemically-with-eyesight-on-promotion.md
+
+      # before the first act: look for pavement, else pave it
+      - briefs/catalog.of=pavement-preflight._.md
+      - briefs/rule.always.find-the-paved-tactic-first-else-pave-it.md
+      - briefs/rule.always.pave-a-skill-when-a-chartered-command-is-refused.md
+      - briefs/rule.always.pave-the-measure-before-the-cure.md
+
+      # the reflexes, each fired before the first act on a new path
+      - briefs/rule.forbid.a-pioneer-path-with-no-promotion-path.md
+      - briefs/rule.forbid.hack-or-workaround-as-pioneer-work.md
+      - briefs/rule.always.pioneer-in-tree-or-promote-up-tree.md
+      - briefs/rule.always.pioneer-a-package-role-change-as-a-mod.md
+      - briefs/rule.always.patch-the-package-when-a-mod-refuses-a-path.md
+      - briefs/rule.always.trial-a-built-commit-before-review.md
+      - briefs/rule.always.read-a-role-name-as-the-pioneered-role.md
+
+      # where a cure lands, and how it climbs the ladder
+      - briefs/rule.always.place-each-cure-by-role-context-and-depth.md
+      - briefs/rule.always.mechanize-each-vital-trait-up-the-ladder.md
+      - briefs/rule.always.mechanize-a-many-unit-operation-before-it-runs.md
+      - briefs/rule.always.upsert-the-brief-of-a-missed-concept.md
+      - briefs/rule.always.upsert-the-skill-of-a-repeated-pattern.md
+      - briefs/rule.require.pioneer-tests-fly-like-jetpacks.md
+
+      # each role disjoint; each brief in the role whose reader needs it
+      - briefs/rule.always.reflect-improve-vs-protect.md
+      - briefs/rule.require.disjoint-roles-in-symbiotic-composition.md
+      - briefs/rule.forbid.blur-a-brief-into-the-wrong-role.md
+
+    ref:
+      - briefs/**/*.md
+
+  skills:
+    say: []

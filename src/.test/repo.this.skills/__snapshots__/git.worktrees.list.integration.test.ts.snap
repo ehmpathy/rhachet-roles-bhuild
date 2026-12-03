@@ -1,0 +1,94 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`git.worktrees.list given: [case1] a clone with two worktrees beside its main tree when: [t0] its trees are listed then: the summary reads as reviewed 1`] = `
+"🐢 far out
+
+🐚 git.worktrees.list --of sandpine/svc-lessons
+   ├─ count: 3
+   └─ worktrees
+      ├─ main  svc-lessons
+      ├─ book-a-lesson  svc-lessons.book-a-lesson
+      └─ coachbook  svc-lessons.coachbook
+"
+`;
+
+exports[`git.worktrees.list given: [case2] a clone with a detached worktree when: [t0] its trees are listed then: the detached summary reads as reviewed 1`] = `
+"🐢 far out
+
+🐚 git.worktrees.list --of sandpine/svc-lessons
+   ├─ count: 2
+   └─ worktrees
+      ├─ main  svc-lessons
+      └─ (detached)  svc-lessons.scratch
+"
+`;
+
+exports[`git.worktrees.list given: [case2b] a plain clone with only its main tree when: [t0] its trees are listed then: the one-tree summary reads as reviewed 1`] = `
+"🐢 far out
+
+🐚 git.worktrees.list --of sandpine/svc-lessons
+   ├─ count: 1
+   └─ worktrees
+      └─ main  svc-lessons
+"
+`;
+
+exports[`git.worktrees.list given: [case3] the refusals of a bad call when: [t0] the call holds no --of then: the refusal reads as reviewed 1`] = `
+"✋ ConstraintError: --of must read <org>/<repo>
+   └─ fix: git.worktrees.list.sh --of ehmpathy/rhachet
+"
+`;
+
+exports[`git.worktrees.list given: [case3] the refusals of a bad call when: [t1] the call holds --of with no value then: the refusal reads as reviewed 1`] = `
+"✋ ConstraintError: --of needs a value
+   └─ fix: git.worktrees.list.sh --of <org>/<repo>
+"
+`;
+
+exports[`git.worktrees.list given: [case3] the refusals of a bad call when: [t2] the call holds --of not shaped <org>/<repo> then: the refusal reads as reviewed 1`] = `
+"✋ ConstraintError: --of must read <org>/<repo>
+   └─ fix: git.worktrees.list.sh --of ehmpathy/rhachet
+"
+`;
+
+exports[`git.worktrees.list given: [case3] the refusals of a bad call when: [t3] the call holds an unknown argument then: the refusal reads as reviewed 1`] = `
+"✋ ConstraintError: unknown argument '--all'
+   └─ fix: git.worktrees.list.sh --of <org>/<repo>
+"
+`;
+
+exports[`git.worktrees.list given: [case3] the refusals of a bad call when: [t4] the call holds no local clone then: the refusal reads as reviewed 1`] = `
+"✋ ConstraintError: no local clone at ~/git/sandpine/svc-boards
+   └─ fix: git clone git@github.com:sandpine/svc-boards.git ~/git/sandpine/svc-boards
+"
+`;
+
+exports[`git.worktrees.list given: [case3] the refusals of a bad call when: [t5] the call holds a dispatch flag (--repo) as the last token, with no value then: the refusal reads as reviewed 1`] = `
+"✋ ConstraintError: --repo needs a value
+   └─ fix: call it via rhx git.worktrees.list --of <org>/<repo>, which passes --repo its value
+"
+`;
+
+exports[`git.worktrees.list given: [case4] a dir at the clone path that git cannot read when: [t0] its trees are listed then: the malfunction reads as reviewed 1`] = `
+"💥 MalfunctionError: git worktree list failed for ~/git/sandpine/svc-lessons
+   ├─ git: fatal: not a git repository (or any of the parent directories): .git
+   └─ fix: ~/git/sandpine/svc-lessons must be a git clone
+"
+`;
+
+exports[`git.worktrees.list given: [case5] a human asks for help when: [t0] --help is passed then: it prints the header, # stripped, and exits 0 1`] = `
+".what = list, read-only, every worktree of a local clone, with a count
+
+.why  = a sweep across another repo's trees must name and count each
+        tree it read; the cross-repo reader prints that list only on a
+        refusal, cut short, so this is the one paved call for it
+
+usage:
+  git.worktrees.list.sh --of <org>/<repo>
+
+guarantee:
+  - reads ~/git/<org>/<repo> only, via \`git worktree list\`; writes naught
+  - one row per worktree: \`<branch or (detached)>  <dir name>\`, then the count
+  - exit 0 = listed · exit 1 = git failed · exit 2 = bad args or no clone
+"
+`;
