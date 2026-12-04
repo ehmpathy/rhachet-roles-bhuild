@@ -751,7 +751,10 @@ exports[`phone skills given: [case10] a director tree and a crew tree on one gro
 
 ✋ ConstraintError: no grove grove-nope is known on bert-laptop
    ├─ this grove: bert-laptop
-   └─ see the known groves: rhx git.grove.list
+   ├─ grove-nope is not in this grove's registry, and has never pulled from here
+   └─ fix, one of
+      ├─ grove-nope takes no ssh (a laptop): on grove-nope, rhx phone.daemon set; it pulls from each grove its forest names, so its forest must name this grove
+      └─ grove-nope takes ssh: register it here, rhx git.grove.wake grove-nope
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
 
@@ -1399,7 +1402,10 @@ exports[`phone skills given: [case12] a director and a crew tree found by the sh
 
 ✋ ConstraintError: no grove grove-nope is known on $GROVE
    ├─ this grove: $GROVE
-   └─ see the known groves: rhx git.grove.list"
+   ├─ grove-nope is not in this grove's registry, and has never pulled from here
+   └─ fix, one of
+      ├─ grove-nope takes no ssh (a laptop): on grove-nope, rhx phone.daemon set; it pulls from each grove its forest names, so its forest must name this grove
+      └─ grove-nope takes ssh: register it here, rhx git.grove.wake grove-nope"
 `;
 
 exports[`phone skills given: [case14] a director on one grove and a crew on another, joined by a stub ssh when: [t0] the director texts the crew mechanic across groves, and the mechanic replies then: every output and every said text matches its snapshot 1`] = `

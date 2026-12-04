@@ -44,8 +44,51 @@ const asRemoteCommand = (input: {
     `if [ "$count" -eq 0 ]; then echo '{"outcome":"NO_TREE"}'; exit 0; fi`,
     `if [ "$count" -gt 1 ]; then echo '{"outcome":"TWO_TREES"}'; exit 0; fi`,
     'cd "$found" || exit 1',
+    // a tree whose package has no phone inbox answers so, with the version it has, rather than fault
+    `if ! node -e "require.resolve('rhachet-roles-bhuild/cli')" >/dev/null 2>&1; then`,
+    `  version="$(node -p "require('rhachet-roles-bhuild/package.json').version" 2>/dev/null || echo absent)"`,
+    `  printf '{"outcome":"NO_INBOX","version":"%s"}\\n' "$version"`,
+    '  exit 0',
+    'fi',
     `exec node -e "import('rhachet-roles-bhuild/cli').then(m => m.cli.phoneInbox())" -- ${input.verb}`,
   ].join('\n');
+
+/**
+ * .what = the one line of a fault a sender's reason may keep: the last line the far side wrote
+ * .why = ssh and the far node write their cause to stderr; the headline alone hid it, so a sender
+ *        could not tell a dead link from a far error (text 37996409)
+ */
+const asStderrTail = (input: { stderr: string }): string | null => {
+  const lineLast = input.stderr
+    .split('\n')
+    .filter((line) => line.trim().length > 0)
+    .pop();
+  return lineLast ? lineLast.trim().slice(0, 300) : null;
+};
+
+/**
+ * .what = the headline of a grove connection fault: its cause, and the cure where ssh itself failed
+ * .note = ssh exits 255 on its own failure (connect, auth, route); any other code is the far side's
+ * .note = a push that can not reach a grove names the other road too: a grove that takes no ssh
+ *         (a laptop) is reached by its own pull. a pull fault never says so; it is that road
+ */
+const asFaultHeadline = (input: {
+  grove: string;
+  exitCode: number;
+  stderrTail: string | null;
+  isTimedOut: boolean;
+  via: 'push' | 'pull';
+}): string => {
+  const cureOfPull =
+    input.via === 'push'
+      ? '; a grove that takes no ssh is reached by its own pull instead'
+      : '';
+  const cure = `is ${input.grove} on the tailnet? tailscale ping ${input.grove}${cureOfPull}`;
+  if (input.isTimedOut) return `ssh to ${input.grove} timed out; ${cure}`;
+  if (input.stderrTail === null) return 'the grove connection gave no answer';
+  if (input.exitCode === 255) return `${input.stderrTail}; ${cure}`;
+  return `the grove answered exit ${input.exitCode}: ${input.stderrTail}`;
+};
 
 /**
  * .what = the ssh alias a grove is reached by, from the grove registry
@@ -107,32 +150,15 @@ const call = async (
     grove: input.grove,
   });
   const command = asRemoteCommand({ tree: input.tree, verb: input.verb });
-  const raw = await new Promise<{
-    exitCode: number;
-    stdout: string;
-    stderr: string;
-  }>((done, fail) => {
-    const child = execFile(
-      context.sshBin,
-      [alias, command],
-      { timeout: 120_000, maxBuffer: 4 * 1024 * 1024, env: process.env },
-      (error, stdout, stderr) => {
-        // a spawn fault carries a string code: no ssh ran, so naught reached the grove
-        if (error && typeof error.code === 'string')
-          return fail(
-            new MalfunctionError('could not run ssh to the grove', {
-              grove: input.grove,
-              code: error.code,
-              spawned: false,
-            }),
-          );
-        const exitCode =
-          error === null ? 0 : typeof error.code === 'number' ? error.code : 1;
-        return done({ exitCode, stdout, stderr });
-      },
-    );
-    child.stdin?.end(JSON.stringify(input.payload));
-  });
+  const raw = await runSsh(
+    {
+      grove: input.grove,
+      args: [...SSH_ARGS_SHARED, alias, command],
+      stdin: JSON.stringify(input.payload),
+      timeoutMs: 120_000,
+    },
+    context,
+  );
 
   // the answer is the last line of stdout, as json; aught else is a fault named with its stderr
   const lineLast = raw.stdout.trim().split('\n').pop() ?? '';
@@ -146,21 +172,208 @@ const call = async (
   })();
   const parsed = schemaOfAnswer.safeParse(answer);
   if (raw.exitCode !== 0 || !parsed.success)
-    throw new MalfunctionError('the grove connection gave no answer', {
-      grove: input.grove,
-      tree: input.tree,
-      verb: input.verb,
-      exitCode: raw.exitCode,
-      stderr: raw.stderr.slice(0, 2000),
-      spawned: true,
-    });
+    throw new MalfunctionError(
+      asFaultHeadline({
+        grove: input.grove,
+        exitCode: raw.exitCode,
+        stderrTail: asStderrTail({ stderr: raw.stderr }),
+        isTimedOut: raw.isTimedOut,
+        via: 'push',
+      }),
+      {
+        grove: input.grove,
+        tree: input.tree,
+        verb: input.verb,
+        exitCode: raw.exitCode,
+        stderr: raw.stderr.slice(0, 2000),
+        spawned: true,
+      },
+    );
+
+  // a tree with no phone inbox is a refusal the caller can fix, never a fault
+  const noInbox = schemaOfNoInbox.safeParse(parsed.data);
+  if (noInbox.success)
+    throw new ConstraintError(
+      `${input.tree} on ${input.grove} has no phone inbox (rhachet-roles-bhuild ${noInbox.data.version}); upgrade it there: rhx set.package.upgrade rhachet-roles-bhuild`,
+      { grove: input.grove, tree: input.tree, verb: input.verb },
+    );
   return parsed.data;
+};
+
+/**
+ * .what = runs ssh once, and returns its exit, its two streams, and whether it timed out
+ * .note = a spawn fault (no ssh bin) is a malfunction at once: naught reached the grove
+ */
+const runSsh = (
+  input: { grove: string; args: string[]; stdin: string; timeoutMs: number },
+  context: { sshBin: string },
+): Promise<{
+  exitCode: number;
+  stdout: string;
+  stderr: string;
+  isTimedOut: boolean;
+}> =>
+  new Promise((done, fail) => {
+    const child = execFile(
+      context.sshBin,
+      input.args,
+      {
+        timeout: input.timeoutMs,
+        maxBuffer: 4 * 1024 * 1024,
+        env: process.env,
+      },
+      (error, stdout, stderr) => {
+        // a spawn fault carries a string code: no ssh ran, so naught reached the grove
+        if (error && typeof error.code === 'string')
+          return fail(
+            new MalfunctionError('could not run ssh to the grove', {
+              grove: input.grove,
+              code: error.code,
+              spawned: false,
+            }),
+          );
+        const exitCode =
+          error === null ? 0 : typeof error.code === 'number' ? error.code : 1;
+        const isTimedOut = error !== null && error.killed === true;
+        return done({ exitCode, stdout, stderr, isTimedOut });
+      },
+    );
+    child.stdin?.end(input.stdin);
+  });
+
+/**
+ * .what = the remote command of a pull: ack the uuids taken last pull, mark this grove a puller,
+ *         then print each entry spooled for this tree as `<uuid>\t<json>`, and a last json line
+ * .why = plain shell, no node: the pull needs no package on the grove, only its spool on disk.
+ *        acks ride stdin, one uuid per line; a line not of uuid shape is skipped, never run
+ * .note = each entry is one line of json, as `daoPhoneSpool.gen` writes it; `tr` drops a stray
+ *         newline so a torn entry still sits on one line, where the reader names it unreadable
+ * .note = the marker is touched twice: before the acks, so a grove that pulls is known even if a
+ *         later step fails. the grove marker proves the route, and it is shared by every tree of
+ *         the puller
+ * .note = the TREE marker, `tree=<t>/.puller`, is touched before each entry is read and once
+ *         after the loop, so it is never older than an entry this tree's pull has read. that is how
+ *         a withdraw tells a pulled entry from an unread one, and a pull of another tree can not
+ *         make it lie. an entry that landed mid-pull reads as pulled: the safe direction, since the
+ *         next pull takes it
+ */
+const asPullCommand = (input: { puller: string; tree: string }): string =>
+  [
+    'spool="${PHONE_SPOOL_DIR:-$HOME/.rhachet/storage/repo=bhuild/role=dispatcher/phone.spool}"',
+    `peer="$spool/grove=${input.puller}"`,
+    `dir="$peer/tree=${input.tree}"`,
+    'mkdir -p "$dir" || exit 1',
+    'touch "$peer/.puller" || exit 1',
+    'while IFS= read -r uuid; do',
+    `  case "$uuid" in ''|*[!A-Za-z0-9-]*) continue ;; esac`,
+    '  rm -f "$dir/$uuid.json"',
+    'done',
+    'for file in "$dir"/*.json; do',
+    '  [ -e "$file" ] || continue',
+    '  touch "$dir/.puller" || exit 1',
+    `  printf '%s\\t%s\\n' "$(basename "$file" .json)" "$(tr -d '\\n' < "$file")"`,
+    'done',
+    'touch "$dir/.puller" || exit 1',
+    `echo '{"outcome":"PULLED"}'`,
+  ].join('\n');
+
+/**
+ * .what = the ssh options of every grove call: one shared connection per grove, kept a minute
+ * .why = a pull runs every tick of every tree's daemon, and a send may burst; a shared connection
+ *        makes each call after the first a few ms, with no new handshake
+ * .note = the socket sits in ~/.ssh, not the phone's dir: a unix socket path caps at ~104 bytes,
+ *         and the phone's storage path plus `%r@%h:%p` can pass it (F08)
+ * .note = BatchMode and a ConnectTimeout, as every supervisor ssh sets them: a prompt can never
+ *         hang the call, and a grove that is down fails in 10s, so the next grove in a pull tick
+ *         waits 10s, not the whole call timeout (C5)
+ */
+const SSH_ARGS_SHARED = [
+  '-o',
+  'BatchMode=yes',
+  '-o',
+  'ConnectTimeout=10',
+  '-o',
+  'ControlMaster=auto',
+  '-o',
+  'ControlPath=~/.ssh/cm-phone-%r@%h:%p',
+  '-o',
+  'ControlPersist=60s',
+];
+
+/**
+ * .what = pulls the texts a grove spooled for one tree of the puller, and acks the last pull's
+ * .why = a laptop takes no inbound port; it reaches out to each grove it knows, and the grove
+ *        answers with what waits for it
+ */
+const pull = async (
+  input: { grove: string; puller: string; tree: string; acks: string[] },
+  context: { sshBin: string; forestDir: string },
+): Promise<{ lines: { uuid: string; json: string }[] }> => {
+  // a name that could break the remote command is refused before any ssh
+  if (!PATTERN_TREE.test(input.tree) || !PATTERN_TREE.test(input.puller))
+    throw new ConstraintError('pull names are not plain names', {
+      tree: input.tree,
+      puller: input.puller,
+    });
+  const alias = await getOneSshAlias({
+    forestDir: context.forestDir,
+    grove: input.grove,
+  });
+  const raw = await runSsh(
+    {
+      grove: input.grove,
+      args: [
+        ...SSH_ARGS_SHARED,
+        alias,
+        asPullCommand({ puller: input.puller, tree: input.tree }),
+      ],
+      stdin: input.acks.length > 0 ? `${input.acks.join('\n')}\n` : '',
+      timeoutMs: 30_000,
+    },
+    context,
+  );
+
+  // the last line must say PULLED; else the pull faulted, named with its stderr
+  const lines = raw.stdout.split('\n').filter((line) => line.length > 0);
+  const lineLast = lines.pop() ?? '';
+  if (raw.exitCode !== 0 || lineLast !== '{"outcome":"PULLED"}')
+    throw new MalfunctionError(
+      asFaultHeadline({
+        grove: input.grove,
+        exitCode: raw.exitCode,
+        stderrTail: asStderrTail({ stderr: raw.stderr }),
+        isTimedOut: raw.isTimedOut,
+        via: 'pull',
+      }),
+      {
+        grove: input.grove,
+        tree: input.tree,
+        verb: 'pull',
+        exitCode: raw.exitCode,
+        stderr: raw.stderr.slice(0, 2000),
+      },
+    );
+  return {
+    lines: lines.flatMap((line) => {
+      const tab = line.indexOf('\t');
+      if (tab < 1) return [];
+      return [{ uuid: line.slice(0, tab), json: line.slice(tab + 1) }];
+    }),
+  };
 };
 
 /**
  * .what = an answer is one json object; each caller parses the shape its verb returns
  */
 const schemaOfAnswer = z.record(z.string(), z.unknown());
+
+/**
+ * .what = the answer of a tree whose installed package has no phone inbox
+ */
+const schemaOfNoInbox = z.object({
+  outcome: z.literal('NO_INBOX'),
+  version: z.string(),
+});
 
 /**
  * .what = the grove connection sdk, bound to one ssh bin and one grove registry
@@ -180,5 +393,11 @@ export const genSdkPhoneGrove = (input: {
       verb: PhoneGroveVerb;
       payload: object;
     }) => call(one, context),
+    pull: (one: {
+      grove: string;
+      puller: string;
+      tree: string;
+      acks: string[];
+    }) => pull(one, context),
   };
 };

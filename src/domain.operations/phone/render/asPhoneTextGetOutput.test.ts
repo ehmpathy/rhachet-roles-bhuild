@@ -35,6 +35,27 @@ const genEntry = (input: {
   }),
 });
 
+/**
+ * .what = a text the director sent to a laptop seat, spooled here until pop-os pulls it
+ */
+const genEntryAwaitsPull = (): PhoneMailboxEntry => {
+  const entry = genEntry({
+    uuid: '0c5e8f1a-41c6-4b0e-9d2a-0c5e8f1a3b77',
+    way: 'out',
+    status: 'QUEUED',
+    reason: 'awaits pull from pop-os',
+    re: null,
+    what: 'text me once the pr is green',
+  });
+  return {
+    ...entry,
+    record: new PhoneTextRecord({
+      ...entry.record,
+      to: 'phone://grove=pop-os/tree=notebook/clone=director',
+    }),
+  };
+};
+
 const TEST_CASES = [
   {
     description: '[case1] an empty thread',
@@ -180,6 +201,92 @@ const TEST_CASES = [
       lacks: 'daemon: DOWN',
     },
   },
+  {
+    description:
+      '[case8] a text spooled for a laptop, whose last pull was moments ago (case=4)',
+    given: {
+      entries: [genEntryAwaitsPull()],
+      unreadable: [],
+      daemon: 'LIVE' as const,
+      pullAges: { 'pop-os': 9 },
+    },
+    expect: {
+      contains: 'last pull from pop-os: 9s ago',
+      lacks: 'rhx phone.daemon set',
+    },
+  },
+  {
+    description:
+      '[case9] a text spooled for a laptop that has gone quiet (case=4, E4)',
+    given: {
+      entries: [genEntryAwaitsPull()],
+      unreadable: [],
+      daemon: 'LIVE' as const,
+      pullAges: { 'pop-os': 2 * 3600 + 120 },
+    },
+    expect: {
+      contains:
+        'last pull from pop-os: 2h ago; if it stays quiet, on pop-os: rhx phone.daemon set',
+    },
+  },
+  {
+    description: '[case10] a text spooled for a laptop with no pull on record',
+    given: {
+      entries: [genEntryAwaitsPull()],
+      unreadable: [],
+      daemon: 'LIVE' as const,
+      pullAges: { 'pop-os': null },
+    },
+    expect: {
+      contains:
+        'no pull from pop-os on record; on pop-os: rhx phone.daemon set',
+    },
+  },
+  {
+    description:
+      '[case11] a text FAULTED at a grove link that timed out (E21), read in the thread',
+    given: {
+      entries: [
+        genEntry({
+          uuid: '1d6f9a2b-52d7-4c1f-8e3b-1d6f9a2b4c88',
+          way: 'out',
+          status: 'FAULTED',
+          reason:
+            'ssh: connect to host grove-sandpine-v20260901 port 22: Connection timed out; is grove-sandpine-v20260901 on the tailnet? tailscale ping grove-sandpine-v20260901; a grove that takes no ssh is reached by its own pull instead',
+          re: null,
+          what: 'is the lesson booked?',
+        }),
+      ],
+      unreadable: [],
+      daemon: 'LIVE' as const,
+    },
+    expect: {
+      contains:
+        'is grove-sandpine-v20260901 on the tailnet? tailscale ping grove-sandpine-v20260901',
+    },
+  },
+  {
+    description:
+      '[case12] a text REFUSED by a grove whose tree has no phone inbox (E20), read in the thread',
+    given: {
+      entries: [
+        genEntry({
+          uuid: '2e70ab3c-63e8-4d20-9f4c-2e70ab3c5d99',
+          way: 'out',
+          status: 'REFUSED',
+          reason:
+            'svc-lessons.beav.feat-book-a-lesson on grove-sandpine-v20260901 has no phone inbox (rhachet-roles-bhuild 0.24.0); upgrade it there: rhx set.package.upgrade rhachet-roles-bhuild',
+          re: null,
+          what: 'is the lesson booked?',
+        }),
+      ],
+      unreadable: [],
+      daemon: 'LIVE' as const,
+    },
+    expect: {
+      contains: 'has no phone inbox (rhachet-roles-bhuild 0.24.0)',
+    },
+  },
 ];
 
 describe('asPhoneTextGetOutput', () => {
@@ -187,17 +294,22 @@ describe('asPhoneTextGetOutput', () => {
     given(thisCase.description, () => {
       when('[t0] the output is rendered', () => {
         const rendered = useThen('it renders', () => ({
-          output: asPhoneTextGetOutput({ ...thisCase.given, self: DIRECTOR }),
+          output: asPhoneTextGetOutput({
+            pullAges: {},
+            ...thisCase.given,
+            self: DIRECTOR,
+          }),
         }));
 
         then('it names the fact the reader needs', () => {
           expect(rendered.output).toContain(thisCase.expect.contains);
         });
 
-        then('it names no stall that is not this clone to fix', () => {
-          if (thisCase.expect.lacks)
+        // a case that names a stall that is not this clone's to fix owes the absence of it
+        if (thisCase.expect.lacks)
+          then('it names no stall that is not this clone to fix', () => {
             expect(rendered.output).not.toContain(thisCase.expect.lacks);
-        });
+          });
 
         then('it names whose thread it shows', () => {
           expect(rendered.output).toContain(`you: ${DIRECTOR}`);

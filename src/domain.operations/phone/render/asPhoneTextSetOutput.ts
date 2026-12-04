@@ -2,6 +2,7 @@ import type { PhoneMailboxEntry } from '@src/access/daos/daoPhoneMailbox';
 import type { PhoneGroup } from '@src/domain.objects/phone/PhoneGroup';
 
 import { asPhoneTextAlias } from '../text/asPhoneTextAlias';
+import { asPhoneTextPullGrove } from '../text/asPhoneTextPullGrove';
 import { asPhoneOutput } from './asPhoneOutput';
 import type { PhoneTreeNode } from './asPhoneTreeLines';
 
@@ -12,6 +13,8 @@ import type { PhoneTreeNode } from './asPhoneTreeLines';
  *         the line says so and names the cure, rather than promise a say no daemon is there to make
  * .note = a send whose every peer is on another grove names NONE: each such grove wakes its own
  *         daemon. a text the grove refused or faulted on is named with its status at once
+ * .note = a send whose every QUEUED text awaits one grove's pull (a laptop) names that grove, never
+ *         an inbox the text is not in
  * .note = a peer named twice is one peer; the drop is named, never silent
  */
 export const asPhoneTextSetOutput = (input: {
@@ -34,9 +37,20 @@ export const asPhoneTextSetOutput = (input: {
     text: `status: naught QUEUED; the fate of each is named above`,
     children: [{ text: 'read it again: rhx phone.text get' }],
   };
+
+  // a text spooled for a grove that pulls (a laptop) sits on this grove, in no inbox, until that
+  // grove pulls it; the status must say so, never promise an inbox the text is not in
+  const groveOfPull = asPullGroveOfAll({ entries: input.entries });
+  const statusNodeOfPull: PhoneTreeNode | null = groveOfPull
+    ? {
+        text: `status: QUEUED → ${groveOfPull} pulls ${pronoun}; this grove does not reach ${groveOfPull}`,
+        children: [nodeOfLand],
+      }
+    : null;
   const statusNode: PhoneTreeNode = !isAnyQueued
     ? statusNodeOfNoneQueued
-    : {
+    : (statusNodeOfPull ??
+      {
         FOUND: {
           text: `status: QUEUED → the receiver's daemon says ${pronoun}`,
           children: [nodeOfLand],
@@ -57,7 +71,7 @@ export const asPhoneTextSetOutput = (input: {
           text: `status: QUEUED → into the inbox on its grove; that grove's daemon says ${pronoun}`,
           children: [nodeOfLand],
         },
-      }[input.daemon];
+      }[input.daemon]);
   const duplicateNodes: PhoneTreeNode[] =
     input.duplicates > 0
       ? [
@@ -117,4 +131,19 @@ export const asPhoneTextSetOutput = (input: {
       statusNode,
     ],
   });
+};
+
+/**
+ * .what = the one grove every QUEUED text of this send awaits a pull from; null if any QUEUED text
+ *         awaits none, or they await two groves
+ */
+const asPullGroveOfAll = (input: {
+  entries: PhoneMailboxEntry[];
+}): string | null => {
+  const groves = input.entries
+    .filter((entry) => entry.record.status === 'QUEUED')
+    .map((entry) => asPhoneTextPullGrove({ record: entry.record }));
+  const [first] = groves;
+  if (!first || groves.some((grove) => grove !== first)) return null;
+  return first;
 };

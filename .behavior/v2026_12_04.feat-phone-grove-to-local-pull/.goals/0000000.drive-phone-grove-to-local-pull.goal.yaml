@@ -1,0 +1,14 @@
+slug: 'drive-phone-grove-to-local-pull'
+source: 'peer:human'
+status:
+  choice: 'inflight'
+  reason: 'start now'
+why:
+  ask: 'hi, please drive'
+  purpose: 'commander wants grove-to-laptop phone texts with no inbound laptop port'
+  benefit: 'bhuild phone works across grove boundaries both ways'
+what:
+  outcome: 'route driven: vision, execution (pr green with clamps), verification (live poc ids quoted)'
+how:
+  task: 'drive stones 1.vision, 5.1.execution, 5.3.verification in order'
+  gate: 'rhx route.drive reports no next stone'

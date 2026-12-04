@@ -30,6 +30,7 @@ import { asPhoneTextGetOutput } from '@src/domain.operations/phone/render/asPhon
 import { asPhoneTextSetOutput } from '@src/domain.operations/phone/render/asPhoneTextSetOutput';
 import { getOnePhoneSelf } from '@src/domain.operations/phone/self/getOnePhoneSelf';
 import { delPhoneText } from '@src/domain.operations/phone/text/delPhoneText';
+import { getAllPhonePullAges } from '@src/domain.operations/phone/text/getAllPhonePullAges';
 import { getAllPhoneTexts } from '@src/domain.operations/phone/text/getAllPhoneTexts';
 import { getOnePhoneTextByRef } from '@src/domain.operations/phone/text/getOnePhoneTextByRef';
 import { setPhoneText } from '@src/domain.operations/phone/text/setPhoneText';
@@ -221,12 +222,17 @@ const _cliPhoneText = async (): Promise<void> => {
         }
       : await getAllPhoneTexts({ self });
   const { lock } = await getOnePhoneDaemon({ treeDir: self.treeDir });
+  const pullAges = await getAllPhonePullAges(
+    { entries },
+    { spoolDir: context.spoolDir },
+  );
   console.log(
     asPhoneTextGetOutput({
       entries,
       unreadable,
       daemon: lock?.state === 'LIVE' ? 'LIVE' : 'DOWN',
       self: asPhoneAddressString(self.address),
+      pullAges,
     }),
   );
 };
