@@ -2,13 +2,13 @@ import { PhoneAddress } from '@src/domain.objects/phone/PhoneAddress';
 import { PhonePeer } from '@src/domain.objects/phone/PhonePeer';
 import type { PhoneSelf } from '@src/domain.objects/phone/PhoneSelf';
 import type { PhoneTreeClone } from '@src/domain.objects/phone/PhoneTreeClone';
-import { isGitGroveKnown } from '@src/infra/git/isGitGroveKnown';
 
 import { asPhoneAddressString } from '../address/asPhoneAddressString';
 import type { PhoneContext } from '../PhoneContext';
 import { genPhoneRefusal } from '../render/genPhoneRefusal';
 import { getOnePhoneTreeDir } from '../tree/getOnePhoneTreeDir';
 import { isPhoneCloneNamed } from './isPhoneCloneNamed';
+import { isPhoneGroveKnown } from './isPhoneGroveKnown';
 import { isPhoneShortSerial } from './isPhoneShortSerial';
 
 /**
@@ -50,19 +50,29 @@ const getOnePeer = async (
 ): Promise<PhonePeer> => {
   const { address, self } = input;
 
-  // a peer on another grove: the grove must be known here
+  // a peer on another grove: this grove reaches it (registry), or it pulls from here (spool)
   if (address.grove !== context.groveSelf) {
-    const isKnown = await isGitGroveKnown({
-      forestDir: context.forestDir,
-      grove: address.grove,
-    });
+    const isKnown = await isPhoneGroveKnown({ grove: address.grove }, context);
     if (!isKnown)
       throw genPhoneRefusal({
         vibe: 'bummer, no such grove',
         headline: `no grove ${address.grove} is known on ${context.groveSelf}`,
         nodes: [
           { text: `this grove: ${context.groveSelf}` },
-          { text: 'see the known groves: rhx git.grove.list' },
+          {
+            text: `${address.grove} is not in this grove's registry, and has never pulled from here`,
+          },
+          {
+            text: 'fix, one of',
+            children: [
+              {
+                text: `${address.grove} takes no ssh (a laptop): on ${address.grove}, rhx phone.daemon set; it pulls from each grove its forest names, so its forest must name this grove`,
+              },
+              {
+                text: `${address.grove} takes ssh: register it here, rhx git.grove.wake ${address.grove}`,
+              },
+            ],
+          },
         ],
       });
     return new PhonePeer({

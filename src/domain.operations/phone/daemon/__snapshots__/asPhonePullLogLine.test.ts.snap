@@ -1,0 +1,7 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asPhonePullLogLine every offered entry taken 1`] = `"pull from grove-sandpine: 3 taken"`;
+
+exports[`asPhonePullLogLine some entries left in place 1`] = `"pull from grove-sandpine: 1 taken, 2 unreadable left in place"`;
+
+exports[`asPhoneSpoolEntryHint names the spool path of an entry 1`] = `"phone.spool/grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/7f3e9a02-41c6-4b0e-9d2a-0c5e8f1a3b77.json"`;

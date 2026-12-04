@@ -1117,10 +1117,11 @@ describe('phone skills', () => {
         expect(result.toOtherGrove.output).not.toContain('no river');
       });
 
-      then('a peer on an unknown grove is refused, exit 2, and names the grove list', () => {
+      then('a peer on an unknown grove is refused, exit 2, and names both cures (E3)', () => {
         expect(result.toUnknownGrove.exitCode).toEqual(2);
         expect(result.toUnknownGrove.output).toContain('no grove grove-nope is known');
-        expect(result.toUnknownGrove.output).toContain('rhx git.grove.list');
+        expect(result.toUnknownGrove.output).toContain('on grove-nope, rhx phone.daemon set');
+        expect(result.toUnknownGrove.output).toContain('rhx git.grove.wake grove-nope');
       });
 
       then('a grant to a tree not on this grove is refused, exit 2', () => {
@@ -2129,7 +2130,8 @@ describe('phone skills', () => {
           path.join(forestDir, 'groves', `${input.peer.name}.json`),
           `${JSON.stringify({ name: input.peer.name, sshAlias: input.peer.alias })}\n`,
         );
-        return { gitRoot, forestDir };
+        const spoolDir = genTempDir({ slug: `${input.slug}-phone-spool` });
+        return { gitRoot, forestDir, spoolDir };
       };
       const groveDirector = asGrove({
         slug: 'phone-grove-a',
@@ -2150,10 +2152,12 @@ describe('phone skills', () => {
         sshBin,
         [
           '#!/usr/bin/env bash',
+          // a pull leads with its ssh options; the stub takes none of them
+          'while [ "$1" = "-o" ]; do shift 2; done',
           'alias="$1"; shift',
           'case "$alias" in',
-          `  alias-a) export PHONE_GROVE=bert-laptop PHONE_GIT_ROOT='${groveDirector.gitRoot}' GIT_FOREST_DIR='${groveDirector.forestDir}' ;;`,
-          `  alias-b) export PHONE_GROVE='${GROVE_OTHER}' PHONE_GIT_ROOT='${groveCrew.gitRoot}' GIT_FOREST_DIR='${groveCrew.forestDir}' ;;`,
+          `  alias-a) export PHONE_GROVE=bert-laptop PHONE_GIT_ROOT='${groveDirector.gitRoot}' GIT_FOREST_DIR='${groveDirector.forestDir}' PHONE_SPOOL_DIR='${groveDirector.spoolDir}' ;;`,
+          `  alias-b) export PHONE_GROVE='${GROVE_OTHER}' PHONE_GIT_ROOT='${groveCrew.gitRoot}' GIT_FOREST_DIR='${groveCrew.forestDir}' PHONE_SPOOL_DIR='${groveCrew.spoolDir}' ;;`,
           '  *) echo "ssh: no host named $alias" >&2; exit 255 ;;',
           'esac',
           'export RHACHET_CLONE_SERIAL=',
@@ -2209,6 +2213,7 @@ describe('phone skills', () => {
           PHONE_GROVE: input.side === 'director' ? 'bert-laptop' : GROVE_OTHER,
           PHONE_GIT_ROOT: grove.gitRoot,
           GIT_FOREST_DIR: grove.forestDir,
+          PHONE_SPOOL_DIR: grove.spoolDir,
           PHONE_SSH_BIN: groves.sshBin,
           RHACHET_CLONE_SERIAL: input.side === 'director' ? SERIAL_DIRECTOR : SERIAL_MECHANIC,
           __I_AM_HUMAN: input.isHuman ? 'true' : '',
@@ -2339,6 +2344,228 @@ describe('phone skills', () => {
             ),
           }),
         ).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case15] a director on a laptop no grove can reach, and a crew on a grove it pulls from', () => {
+    // the laptop's registry names the crew grove; the crew grove's registry names no laptop. the
+    // stub ssh carries only laptop → grove calls, as a laptop with no inbound port would
+    const groves = useBeforeAll(async () => {
+      const crew = genConsumerRepo({ prefix: 'phone-pull-crew', branchName: 'main' });
+      const director = genConsumerRepo({ prefix: 'phone-pull-director', branchName: 'main' });
+      const asGrove = (input: { slug: string; repoDir: string; peer: { name: string; alias: string } | null }) => {
+        const gitRoot = genTempDir({ slug: `${input.slug}-git-root` });
+        fs.mkdirSync(path.join(gitRoot, 'sandpine'), { recursive: true });
+        fs.symlinkSync(input.repoDir, path.join(gitRoot, 'sandpine', basename(input.repoDir)));
+        const forestDir = genTempDir({ slug: `${input.slug}-git-forest` });
+        fs.mkdirSync(path.join(forestDir, 'groves'), { recursive: true });
+        if (input.peer)
+          fs.writeFileSync(
+            path.join(forestDir, 'groves', `${input.peer.name}.json`),
+            `${JSON.stringify({ name: input.peer.name, sshAlias: input.peer.alias })}\n`,
+          );
+        const spoolDir = genTempDir({ slug: `${input.slug}-phone-spool` });
+        return { gitRoot, forestDir, spoolDir };
+      };
+      const groveLaptop = asGrove({
+        slug: 'phone-pull-laptop',
+        repoDir: director.repoDir,
+        peer: { name: GROVE_OTHER, alias: 'alias-b' },
+      });
+      const groveCrew = asGrove({ slug: 'phone-pull-grove', repoDir: crew.repoDir, peer: null });
+
+      // the stub ssh: reaches the crew grove only; a pull leads with options the stub skips
+      const binDir = genTempDir({ slug: 'phone-pull-stub-ssh' });
+      const sshBin = path.join(binDir, 'ssh');
+      fs.writeFileSync(
+        sshBin,
+        [
+          '#!/usr/bin/env bash',
+          'while [ "$1" = "-o" ]; do shift 2; done',
+          'alias="$1"; shift',
+          'case "$alias" in',
+          `  alias-b) export PHONE_GROVE='${GROVE_OTHER}' PHONE_GIT_ROOT='${groveCrew.gitRoot}' GIT_FOREST_DIR='${groveCrew.forestDir}' PHONE_SPOOL_DIR='${groveCrew.spoolDir}' ;;`,
+          '  *) echo "ssh: connect to host $alias port 22: Connection refused" >&2; exit 255 ;;',
+          'esac',
+          'export RHACHET_CLONE_SERIAL=',
+          'errfile="$(mktemp)"',
+          'bash -c "$1" 2>"$errfile"',
+          'code=$?',
+          'cat "$errfile" >&2',
+          'rm -f "$errfile"',
+          'exit "$code"',
+          '',
+        ].join('\n'),
+      );
+      fs.chmodSync(sshBin, 0o755);
+      return {
+        sshBin,
+        groveLaptop,
+        groveCrew,
+        crewDir: crew.repoDir,
+        crewTree: basename(crew.repoDir),
+        directorDir: director.repoDir,
+        directorTree: basename(director.repoDir),
+      };
+    });
+    const stub = useBeforeAll(async () =>
+      genRhachetStubBin({
+        slug: 'phone-stub-rhachet-pull',
+        rosters: {
+          [groves.crewTree]: [{ serial: SERIAL_MECHANIC, slug: 'mechanic' }],
+          [groves.directorTree]: [{ serial: SERIAL_DIRECTOR, slug: 'director' }],
+        },
+      }),
+    );
+    const runOn = (input: { side: 'director' | 'crew'; args: string; isHuman?: boolean }) => {
+      const grove = input.side === 'director' ? groves.groveLaptop : groves.groveCrew;
+      return runPhoneCli({
+        repo: 'bhuild',
+        role: 'dispatcher',
+        skill: input.args.split(' ')[0]!,
+        args: input.args.split(' ').slice(1).join(' '),
+        repoDir: input.side === 'director' ? groves.directorDir : groves.crewDir,
+        env: {
+          ...stub.env,
+          PHONE_GROVE: input.side === 'director' ? 'pop-os' : GROVE_OTHER,
+          PHONE_GIT_ROOT: grove.gitRoot,
+          GIT_FOREST_DIR: grove.forestDir,
+          PHONE_SPOOL_DIR: grove.spoolDir,
+          PHONE_SSH_BIN: groves.sshBin,
+          RHACHET_CLONE_SERIAL: input.side === 'director' ? SERIAL_DIRECTOR : SERIAL_MECHANIC,
+          __I_AM_HUMAN: input.isHuman ? 'true' : '',
+        },
+        timeout: 90000,
+      });
+    };
+
+    // the laptop daemon never rests while its forest names a grove; stop both, however it ends
+    afterAll(() => {
+      runOn({ side: 'director', args: 'phone.daemon del' });
+      runOn({ side: 'crew', args: 'phone.daemon del' });
+    });
+
+    when('[t0] the crew texts the laptop before and after its daemon first pulls, and the director replies', () => {
+      const result = useThen('the text is pulled, said, and answered over push', async () => {
+        const director = `phone://grove=pop-os/tree=${groves.directorTree}/clone=director`;
+
+        // before first contact: no route from the grove to the laptop (E3)
+        const beforeContact = runOn({
+          side: 'crew',
+          args: `phone.text set --into ${director} --what 'are you there?'`,
+        });
+
+        // the laptop starts its daemon; its first pull marks it a puller on the grove (E12)
+        const daemon = runOn({ side: 'director', args: 'phone.daemon set' });
+        const markerPath = path.join(groves.groveCrew.spoolDir, 'grove=pop-os', '.puller');
+        for (let attempt = 0; attempt < 100 && !fs.existsSync(markerPath); attempt++)
+          await new Promise((done) => setTimeout(done, 100));
+
+        // after first contact: the laptop is a known peer, so a human grants it
+        const granted = runOn({
+          side: 'crew',
+          args: `phone.contacts set --address ${director}`,
+          isHuman: true,
+        });
+
+        // the laptop sleeps: its daemon stops, and the send spools and waits, never FAULTED (E4)
+        runOn({ side: 'director', args: 'phone.daemon del' });
+        await getThreadWhen({
+          run: () => runOn({ side: 'director', args: 'phone.daemon get' }),
+          has: 'state: DOWN',
+        });
+        const sent = runOn({
+          side: 'crew',
+          args: `phone.text set --into ${director} --what 'pr is green'`,
+        });
+        const threadAsleep = runOn({ side: 'crew', args: 'phone.text get' });
+
+        // the laptop wakes: its first pull says the text, once (E1, E4)
+        const woken = runOn({ side: 'director', args: 'phone.daemon set' });
+        const alias = sent.output.match(/text: ([0-9a-f]{8})/)?.[1] ?? null;
+        const asJourneyState = () =>
+          [
+            `before contact:\n${beforeContact.output}`,
+            `daemon:\n${daemon.output}`,
+            `granted:\n${granted.output}`,
+            `sent:\n${sent.output}`,
+            `thread asleep:\n${threadAsleep.output}`,
+            `woken:\n${woken.output}`,
+            `crew thread:\n${runOn({ side: 'crew', args: 'phone.text get' }).output}`,
+          ].join('\n');
+        await getSaidOfWhen({ stub, has: 'pr is green', context: asJourneyState });
+        const threadDelivered = await getThreadWhen({
+          run: () => runOn({ side: 'crew', args: 'phone.text get' }),
+          has: 'DELIVERED',
+        });
+
+        // the director replies over push, to the grove it pulls from (E2)
+        const replied = runOn({
+          side: 'director',
+          args: `phone.text set --into phone://grove=${GROVE_OTHER}/tree=${groves.crewTree}/clone=mechanic --re ${alias} --what 'nice, ship it'`,
+        });
+        await getSaidOfWhen({
+          stub,
+          has: 'nice, ship it',
+          context: () => [`replied:\n${replied.output}`, asJourneyState()].join('\n'),
+        });
+        return {
+          beforeContact,
+          daemon,
+          granted,
+          sent,
+          threadAsleep,
+          woken,
+          threadDelivered,
+          replied,
+          isMarked: fs.existsSync(markerPath),
+          said: stub.getAllSaid(),
+        };
+      });
+
+      then('before the laptop ever pulls, the send is refused with both cures (E3)', () => {
+        expect(result.beforeContact.exitCode).toEqual(2);
+        expect(result.beforeContact.output).toContain('no grove pop-os is known');
+        expect(result.beforeContact.output).toContain('on pop-os, rhx phone.daemon set');
+      });
+
+      then('the laptop daemon marks itself a puller on the grove, and the crew may grant it (E12)', () => {
+        expect(result.daemon.exitCode).toEqual(0);
+        expect(result.isMarked).toBe(true);
+        expect(result.granted.exitCode).toEqual(0);
+      });
+
+      then('while the laptop sleeps, the send spools and waits QUEUED, never FAULTED (E4)', () => {
+        expect(result.sent.exitCode).toEqual(0);
+        expect(result.sent.output).toContain(
+          'status: QUEUED → pop-os pulls it; this grove does not reach pop-os',
+        );
+        expect(result.threadAsleep.output).toContain('QUEUED · awaits pull from pop-os');
+        expect(result.threadAsleep.output).not.toContain('FAULTED');
+      });
+
+      then("the sender's thread names how long ago the laptop last pulled (case=4)", () => {
+        expect(result.threadAsleep.output).toMatch(/last pull from pop-os: \d+s ago/);
+      });
+
+      then('once the laptop wakes, its daemon says the text, once (E1, E4)', () => {
+        expect(result.woken.exitCode).toEqual(0);
+        const saidGreen = result.said.filter((one) => one.what.includes('pr is green'));
+        expect(saidGreen).toHaveLength(1);
+        expect(saidGreen[0]?.to).toEqual('director');
+        expect(saidGreen[0]?.cwd).toEqual(groves.directorTree);
+      });
+
+      then("the laptop's settle mirrors back onto the crew's thread", () => {
+        expect(result.threadDelivered.stdout).toContain('DELIVERED');
+      });
+
+      then('the director reply crosses by push, and the crew hears it (E2)', () => {
+        expect(result.replied.exitCode).toEqual(0);
+        const saidReply = result.said.find((one) => one.what.includes('nice, ship it'));
+        expect(saidReply?.to).toEqual('mechanic');
+        expect(saidReply?.cwd).toEqual(groves.crewTree);
       });
     });
   });

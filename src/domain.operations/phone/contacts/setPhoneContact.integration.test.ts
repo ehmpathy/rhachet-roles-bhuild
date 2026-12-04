@@ -45,6 +45,7 @@ const genScene = async (input: { slug: string }) => {
   const context: PhoneContext = {
     gitRoot,
     forestDir: join(gitRoot, '.git.forest'),
+    spoolDir: join(gitRoot, '.phone.spool'),
     groveSelf: GROVE,
     sdkClone: {
       getAllClones: async (call) => rosters[call.treeDir] ?? [],
@@ -54,6 +55,9 @@ const genScene = async (input: { slug: string }) => {
     sdkGrove: {
       call: async () => {
         throw new MalfunctionError('this grove must not be called');
+      },
+      pull: async () => {
+        throw new MalfunctionError('this grove must not be pulled');
       },
     },
   };

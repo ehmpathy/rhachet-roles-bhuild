@@ -35,10 +35,20 @@ exports[`setPhoneText given: [case2] a mechanic with no contacts when: [t5] it c
    └─ pass words: --what '...', or pipe them: --what @stdin"
 `;
 
-exports[`setPhoneText given: [case2] a mechanic with no contacts when: [t7] it texts a peer on an unknown grove then: the refusal names the grove, and how to list the known ones 1`] = `
+exports[`setPhoneText given: [case2] a mechanic with no contacts when: [t7] it texts a peer on an unknown grove then: the refusal names the grove, and both cures: a pull from there, or a registry entry here 1`] = `
 "✋ ConstraintError: no grove nowhere is known on bert-laptop
    ├─ this grove: bert-laptop
-   └─ see the known groves: rhx git.grove.list"
+   ├─ nowhere is not in this grove's registry, and has never pulled from here
+   └─ fix, one of
+      ├─ nowhere takes no ssh (a laptop): on nowhere, rhx phone.daemon set; it pulls from each grove its forest names, so its forest must name this grove
+      └─ nowhere takes ssh: register it here, rhx git.grove.wake nowhere"
+`;
+
+exports[`setPhoneText given: [case2] a mechanic with no contacts when: [t7d] it withdraws a spooled text after the pull took it (E8) then: the refusal reads as its snapshot, the alias masked 1`] = `
+"✋ ConstraintError: text d03e6f91 was already pulled by grove-sandpine-v20260901
+   ├─ grove-sandpine-v20260901 has it now; its fate mirrors back here once said
+   └─ read its fate
+      └─ rhx phone.text get --text d03e6f91"
 `;
 
 exports[`setPhoneText given: [case2] a mechanic with no contacts when: [t8] it carries more words than a text may hold then: the refusal names the bound and the size, and how 1`] = `
