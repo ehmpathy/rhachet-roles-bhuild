@@ -42,3 +42,18 @@ fix
   "auth": "as-ehmpath-via-ambient"
 }"
 `;
+
+exports[`getEhmpathTokenFromAmbient.integration given: [case7] an ehmpath email, but the stub gh is logged in as a human when: [t0] as-ehmpath-via-ambient derives a token then: refuses through the real shell, names the human login; the token never shows 1`] = `
+"✋ ConstraintError: --auth as-ehmpath-via-ambient found no ehmpath token
+
+checked
+└─ ambient: ehmpath email, but gh login = bert-surfs, neither a seaturtle bot nor a listed robot user
+
+fix
+├─ log gh in as the ehmpath account: gh auth login
+└─ or send as yourself, on purpose: --auth as-human
+
+{
+  "auth": "as-ehmpath-via-ambient"
+}"
+`;

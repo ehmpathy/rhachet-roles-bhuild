@@ -23,7 +23,11 @@ export const STUB_GH_TOKEN = 'gho_stub_never_real_0000';
 export const withAmbientStub = async <T>(
   input: {
     slug: string;
-    gh: { login: 'token' | 'none' | 'fault'; envToken?: string };
+    gh: {
+      login: 'token' | 'none' | 'fault';
+      envToken?: string;
+      viewer?: string;
+    };
     git: { email: string | null };
   },
   run: (scene: {
@@ -56,6 +60,10 @@ export const withAmbientStub = async <T>(
     fault: `echo "stub gh: config unreadable" >&2; exit 3`,
   };
   const answer = answerByLogin[input.gh.login];
+
+  // the graphql viewer read names the login that owns the stored session; the default is the
+  // ehmpath clone bot, so a test names a human login only where it means to
+  const viewer = input.gh.viewer ?? 'ehm-seaturtle';
   fs.writeFileSync(
     stubPath,
     [
@@ -63,6 +71,7 @@ export const withAmbientStub = async <T>(
       // as the real gh does, an env token answers `gh auth token` before the stored login
       'if [ "$1" = "auth" ] && [ "$2" = "token" ] && [ -n "$GH_TOKEN" ]; then echo "$GH_TOKEN"; exit 0; fi',
       `if [ "$1" = "auth" ] && [ "$2" = "token" ]; then ${answer}; fi`,
+      `if [ "$1" = "api" ] && [ "$2" = "graphql" ]; then echo "${viewer}"; exit 0; fi`,
       `if [ "$1" = "issue" ]; then echo "\${GH_TOKEN:-(none)}" >> "${tokensLogPath}"; fi`,
       'if [ "$1" = "issue" ] && [ "$2" = "list" ]; then echo "[]"; exit 0; fi',
       'if [ "$1" = "issue" ] && [ "$2" = "create" ]; then echo "https://github.com/stub/stub/issues/7"; exit 0; fi',

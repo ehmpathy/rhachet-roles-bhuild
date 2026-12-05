@@ -3,6 +3,7 @@ import { ConstraintError } from 'helpful-errors';
 import { asExecErrorMessage } from '../../../infra/shell/asExecErrorMessage';
 import { asExecExitCode } from '../../../infra/shell/asExecExitCode';
 import type { AMBIENT_READ_GH_LOGIN } from './AMBIENT_READ_GH_LOGIN';
+import type { AMBIENT_READ_GH_VIEWER_LOGIN } from './AMBIENT_READ_GH_VIEWER_LOGIN';
 import { AmbientReadFaultError } from './AmbientReadFaultError';
 import { isAmbientReadAllowed } from './isAmbientReadAllowed';
 
@@ -12,8 +13,10 @@ import { isAmbientReadAllowed } from './isAmbientReadAllowed';
  *        `gh auth token` exits 1 with no login. every other exit is a fault, never "none":
  *        git exits 3 on an invalid config file, and a shell exits 127 when gh is not installed
  *
- * .note = both reads are local: `gh auth token` prints the token gh stored at login and
- *         makes no network call, so no transient network fault can surface as its exit 1
+ * .note = the email and token reads are local: `gh auth token` prints the token gh stored at
+ *         login and makes no network call. the viewer login read is the one network call; its
+ *         exit 1 (any api error) reads as "none", and the spot refuses an unnamed login, so a
+ *         network fault there can only refuse the ambient spot, never pass it
  */
 const EXIT_CODE_FOR_NONE = 1;
 
@@ -39,7 +42,12 @@ const EXIT_CODE_FOR_NONE = 1;
  *         as `upstream:auth` and sends the rest, and a spot walk reads it as that spot's miss
  */
 export const getAmbientReadOrNone = async (
-  input: { command: 'git config user.email' | typeof AMBIENT_READ_GH_LOGIN },
+  input: {
+    command:
+      | 'git config user.email'
+      | typeof AMBIENT_READ_GH_LOGIN
+      | typeof AMBIENT_READ_GH_VIEWER_LOGIN;
+  },
   context: {
     env: NodeJS.ProcessEnv;
     shx: (command: string) => Promise<{ stdout: string; stderr: string }>;

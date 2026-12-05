@@ -1,0 +1,14 @@
+slug: 'green-pr-712'
+source: 'peer:human'
+status:
+  choice: 'fulfilled'
+  reason: 'b9452fc: 26 of 27 pass, 1 skipped (github / apply)'
+why:
+  ask: 'commit, push --auth as-human, watch #712 to its final count; report head sha and check count'
+  purpose: 'the director tracks the pr by its green count'
+  benefit: 'the radio auth change is ready for review'
+what:
+  outcome: '#712 green on the head that carries the 5.3 work'
+how:
+  task: 'commit within quota, push as-human, watch only, no merge, no --apply, no rerun'
+  gate: 'gh pr checks 712 all terminal with 0 failed'

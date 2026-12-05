@@ -40,9 +40,9 @@ exports[`getGithubTokenByAuthArg given: [case6] unrecognized auth mode when: [t0
 "✋ ConstraintError: unrecognized --auth mode: some-unknown-mode
 
 supported modes
-├─ as-ehmpath                    keyrack, then the gh login (ehmpath email only)
+├─ as-ehmpath                    keyrack, then the gh login (ehmpath email + robot login)
 ├─ as-ehmpath-via-keyrack        keyrack only
-├─ as-ehmpath-via-ambient        the gh login only (ehmpath email only)
+├─ as-ehmpath-via-ambient        the gh login only (ehmpath email + robot login)
 ├─ as-robot:via-keyrack(owner)   token from keyrack (default owner: ehmpath)
 ├─ as-robot:shx(command)         token from the stdout of a shell command
 ├─ as-robot:env(VAR)             token from an environment variable

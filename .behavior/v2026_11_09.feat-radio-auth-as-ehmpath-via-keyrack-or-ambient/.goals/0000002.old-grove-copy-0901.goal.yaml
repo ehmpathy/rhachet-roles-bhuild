@@ -1,0 +1,14 @@
+slug: 'old-grove-copy-0901'
+source: 'peer:human'
+status:
+  choice: 'fulfilled'
+  reason: 'declined by direction: 708e79a keeps the twin whole as the director task, no diff owed'
+why:
+  ask: 'verdict per file on the old copy of this tree on grove 0901, then fell it'
+  purpose: 'no work lost when the old copy is felled'
+  benefit: 'the grove sheds a stale tree safely'
+what:
+  outcome: 'the old copy is kept whole or felled with a verdict'
+how:
+  task: 'none owed by this tree: the director took the twin copy as the director task'
+  gate: 'director directive 708e79a'

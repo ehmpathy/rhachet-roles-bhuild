@@ -54,7 +54,8 @@ describe('radio.task.push via the ambient default, through the real skill', () =
     // the repo-local email wins over any global one, so the identity is the test's alone
     execSync(`git config user.email ${input.email}`, { cwd: consumer.repoDir });
 
-    // the stub gh: the stored login (env tokens stripped by the probe), an empty list, a create
+    // the stub gh: the stored login (env tokens stripped by the probe), the ehmpath clone bot as
+    // its viewer, an empty list, a create
     const tokensLogPath = path.join(consumer.repoDir, '.gh.tokens.log');
     fs.writeFileSync(
       path.join(binDir, 'gh'),
@@ -62,6 +63,7 @@ describe('radio.task.push via the ambient default, through the real skill', () =
         '#!/bin/sh',
         'if [ "$1" = "auth" ] && [ "$2" = "token" ] && [ -n "$GH_TOKEN" ]; then echo "$GH_TOKEN"; exit 0; fi',
         `if [ "$1" = "auth" ] && [ "$2" = "token" ]; then echo "${STUB_GH_TOKEN}"; exit 0; fi`,
+        'if [ "$1" = "api" ] && [ "$2" = "graphql" ]; then echo "ehm-seaturtle"; exit 0; fi',
         `if [ "$1" = "issue" ]; then echo "\${GH_TOKEN:-(none)}" >> "${tokensLogPath}"; fi`,
         'if [ "$1" = "issue" ] && [ "$2" = "list" ]; then echo "[]"; exit 0; fi',
         'if [ "$1" = "issue" ] && [ "$2" = "create" ]; then echo "https://github.com/stub/stub/issues/7"; exit 0; fi',

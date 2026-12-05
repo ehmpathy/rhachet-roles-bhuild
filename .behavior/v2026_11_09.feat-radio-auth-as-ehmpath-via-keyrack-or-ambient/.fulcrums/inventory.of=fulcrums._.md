@@ -22,7 +22,7 @@
 | F18 | an ambient read fault is a ConstraintError, so the drain holds it rather than abort | clean | best-guessed | 85% |
 | F19 | a record with no `--auth` replays box-relative, named; its identity is not pinned | clean | best-guessed | 75% |
 | F20 | the default on a human box checks the gh login before it sends | clean | best-guessed | 80% |
-| F21 | the git email stays the identity bar; the gh-login match stays a follow-up | clean | best-guessed | 70% |
+| F21 | the git email stays the identity bar; the gh-login match stays a follow-up | clean | overturned: gh login must be a seaturtle bot or a listed robot user | 70% |
 | F22 | the structural radio auth refactors are dreams, not this stone | dirty (size) | best-guessed | 70% |
 | F23 | the wish text stays as said; seed S1 carries the default's change | clean | best-guessed | 80% |
 | F24 | an ambient read fault is the ambient spot's miss; the walk goes on | clean | best-guessed; refines F18 | 85% |

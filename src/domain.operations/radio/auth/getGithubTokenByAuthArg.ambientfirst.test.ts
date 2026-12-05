@@ -2,6 +2,7 @@ import { ConstraintError } from 'helpful-errors';
 import { getError, given, then, when } from 'test-fns';
 
 import { AMBIENT_READ_GH_LOGIN } from './AMBIENT_READ_GH_LOGIN';
+import { AMBIENT_READ_GH_VIEWER_LOGIN } from './AMBIENT_READ_GH_VIEWER_LOGIN';
 import { AmbientReadFaultError } from './AmbientReadFaultError';
 import { getGithubTokenByAuthArg } from './getGithubTokenByAuthArg';
 
@@ -18,20 +19,28 @@ describe('getGithubTokenByAuthArg.ambientfirst', () => {
   const EMAIL_HUMAN = 'bert@example.com';
   const TOKEN_KEYRACK = 'ghp_fake_from_keyrack';
   const TOKEN_AMBIENT = 'gho_fake_from_gh_login';
+  const LOGIN_BOT = 'ehm-seaturtle';
 
   // a value of { exit: N } stands in for a command that ran and exited N. each key matches the
-  // start of a command; the 'gh auth token' key stands for the exact read the code must run
-  // (env tokens stripped), so a read that skips the strip meets no answer
+  // start of a command; the 'gh auth token' and 'gh viewer login' keys stand for the exact reads
+  // the code must run (env tokens stripped), so a read that skips the strip meets no answer.
+  // the viewer read answers the ehmpath clone bot unless a case names another login
   const genFakeShx = (input: {
     answers: Record<string, string | { exit: number }>;
   }) => {
     const calls: string[] = [];
+    const commandByKey: Record<string, string> = {
+      'gh auth token': AMBIENT_READ_GH_LOGIN,
+      'gh viewer login': AMBIENT_READ_GH_VIEWER_LOGIN,
+    };
+    const answers: Record<string, string | { exit: number }> = {
+      'gh viewer login': LOGIN_BOT,
+      ...input.answers,
+    };
     const shx = async (command: string) => {
       calls.push(command);
-      const answer = Object.entries(input.answers).find(([key]) =>
-        command.startsWith(
-          key === 'gh auth token' ? AMBIENT_READ_GH_LOGIN : key,
-        ),
+      const answer = Object.entries(answers).find(([key]) =>
+        command.startsWith(commandByKey[key] ?? key),
       )?.[1];
       if (answer === undefined) return { stdout: '', stderr: '' };
       if (typeof answer === 'string') return { stdout: answer, stderr: '' };
@@ -496,17 +505,80 @@ describe('getGithubTokenByAuthArg.ambientfirst', () => {
   given(
     '[case8] an ehmpath email, but gh holds a human login (a mislabeled box)',
     () => {
-      when('[t0] a send names no --auth', () => {
+      // the box claims ehmpath; its gh login is a human's, so it holds no ehmpath token. the
+      // ambient spot names the login and refuses it, and the human's token never rides out
+      // under the robot label (the clamp for the gh-login bar: red under the email-only bar)
+      const answersMislabeled = {
+        'git config user.email': EMAIL_EHMPATH,
+        'gh auth token': 'gho_fake_token_of_a_human_login',
+        'gh viewer login': 'bert-surfs',
+      };
+
+      when('[t0] a send names no --auth, and keyrack is granted', () => {
         then(
-          'it sends with that login, labeled as-ehmpath (via ambient): the email is the identity bar, and no read can check whose the login is',
+          'the ambient spot refuses the human login, and keyrack pays',
           async () => {
-            // the box declares ehmpath; gh answers a token whose owner no ambient read can name.
-            // the label trusts the box's declaration (fulcrum F21). this pins that contract, so
-            // a future owner check lands as a deliberate change, never a silent one
+            const fake = genFakeShx({ answers: answersMislabeled });
+            const result = await getGithubTokenByAuthArg(
+              { auth: null },
+              {
+                env: envStubbed,
+                shx: fake.shx,
+                keyrackGet: genFakeKeyrackGet({ status: 'granted' }),
+              },
+            );
+            expect(result).toEqual({
+              token: TOKEN_KEYRACK,
+              role: 'as-robot',
+              authSource: { auth: 'as-ehmpath', spot: 'keyrack' },
+            });
+            expect(fake.calls).toContain(AMBIENT_READ_GH_VIEWER_LOGIN);
+          },
+        );
+      });
+
+      when('[t1] a send names no --auth, and keyrack is locked', () => {
+        then(
+          'it refuses, names the human login and both fixes; the token never shows',
+          async () => {
+            const fake = genFakeShx({ answers: answersMislabeled });
+            const error = await getError(
+              getGithubTokenByAuthArg(
+                { auth: null },
+                {
+                  env: envStubbed,
+                  shx: fake.shx,
+                  keyrackGet: genFakeKeyrackGet({ status: 'locked' }),
+                },
+              ),
+            );
+            expect(error).toBeInstanceOf(ConstraintError);
+            expect(error.message).toContain(
+              'ambient: ehmpath email, but gh login = bert-surfs, neither a seaturtle bot nor a listed robot user',
+            );
+            expect(error.message).toContain('--auth as-human');
+            expect(error.message).not.toContain(
+              'gho_fake_token_of_a_human_login',
+            );
+            expect(error.message).toMatchSnapshot();
+          },
+        );
+      });
+    },
+  );
+
+  given('[case9] an ehmpath email, but gh cannot name its login', () => {
+    when(
+      '[t0] a send names no --auth, the viewer read fails, and keyrack is granted',
+      () => {
+        then(
+          'an unnamed login never passes: the ambient spot misses, and keyrack pays',
+          async () => {
             const fake = genFakeShx({
               answers: {
                 'git config user.email': EMAIL_EHMPATH,
-                'gh auth token': 'gho_fake_token_of_a_human_login',
+                'gh auth token': TOKEN_AMBIENT,
+                'gh viewer login': { exit: 1 },
               },
             });
             const result = await getGithubTokenByAuthArg(
@@ -518,13 +590,13 @@ describe('getGithubTokenByAuthArg.ambientfirst', () => {
               },
             );
             expect(result).toEqual({
-              token: 'gho_fake_token_of_a_human_login',
+              token: TOKEN_KEYRACK,
               role: 'as-robot',
-              authSource: { auth: 'as-ehmpath', spot: 'ambient' },
+              authSource: { auth: 'as-ehmpath', spot: 'keyrack' },
             });
           },
         );
-      });
-    },
-  );
+      },
+    );
+  });
 });

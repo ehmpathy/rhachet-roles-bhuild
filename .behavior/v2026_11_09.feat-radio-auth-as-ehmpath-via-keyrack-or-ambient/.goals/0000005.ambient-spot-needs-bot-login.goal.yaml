@@ -1,0 +1,15 @@
+slug: 'ambient-spot-needs-bot-login'
+source: 'peer:human'
+status:
+  choice: 'blocked'
+  reason: 'done in the worktree (robot-login rule; all checks green save the two keyrack credential walls); waits on the global commit switch to push'
+updatedAt: '2026-12-04'
+why:
+  ask: 'the ambient spot counts only where the gh login itself is an ehmpath bot; test the human-login case; align with the eco row and the roles-ehmpathy twin; hold for the global commit switch to push'
+  purpose: 'an ehmpath email beside a human gh login holds no ehmpath token, yet sent under the robot label'
+  benefit: 'a human token never rides out as the robot'
+what:
+  outcome: 'ambient pays only for an ehmpath email and a robot gh login (a seaturtle bot, or a listed robot user that starts with ehm-seaturtle; a human login never), clamped, pushed to #712'
+how:
+  task: 'viewer login read, bot roster from the twin, miss named with the fix, clamps; then commit and push once the global switch opens'
+  gate: 'clamp red without the fix and green with it; #712 green on the new head'

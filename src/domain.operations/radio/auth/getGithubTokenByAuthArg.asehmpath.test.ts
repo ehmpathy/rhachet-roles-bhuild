@@ -2,6 +2,7 @@ import { ConstraintError } from 'helpful-errors';
 import { getError, given, then, when } from 'test-fns';
 
 import { AMBIENT_READ_GH_LOGIN } from './AMBIENT_READ_GH_LOGIN';
+import { AMBIENT_READ_GH_VIEWER_LOGIN } from './AMBIENT_READ_GH_VIEWER_LOGIN';
 import { getGithubTokenByAuthArg } from './getGithubTokenByAuthArg';
 
 /**
@@ -19,24 +20,32 @@ describe('getGithubTokenByAuthArg.asehmpath', () => {
   const EMAIL_HUMAN = 'bert@example.com';
   const TOKEN_KEYRACK = 'ghp_fake_from_keyrack';
   const TOKEN_AMBIENT = 'gho_fake_from_gh_login';
+  const LOGIN_BOT = 'ehm-seaturtle';
 
   /**
    * .what = a fake shx that answers each command from a table, and records each call
    * .why  = a value of { exit: N } stands in for a command that ran and exited N
-   * .note = each key matches the start of a command; the 'gh auth token' key stands for the
-   *         exact read the code must run (env tokens stripped), so a read that skips the strip
-   *         meets no answer
+   * .note = each key matches the start of a command; the 'gh auth token' and 'gh viewer login'
+   *         keys stand for the exact reads the code must run (env tokens stripped), so a read
+   *         that skips the strip meets no answer
+   * .note = the viewer read answers the ehmpath clone bot unless a case names another login
    */
   const genFakeShx = (input: {
     answers: Record<string, string | { exit: number }>;
   }) => {
     const calls: string[] = [];
+    const commandByKey: Record<string, string> = {
+      'gh auth token': AMBIENT_READ_GH_LOGIN,
+      'gh viewer login': AMBIENT_READ_GH_VIEWER_LOGIN,
+    };
+    const answers: Record<string, string | { exit: number }> = {
+      'gh viewer login': LOGIN_BOT,
+      ...input.answers,
+    };
     const shx = async (command: string) => {
       calls.push(command);
-      const answer = Object.entries(input.answers).find(([key]) =>
-        command.startsWith(
-          key === 'gh auth token' ? AMBIENT_READ_GH_LOGIN : key,
-        ),
+      const answer = Object.entries(answers).find(([key]) =>
+        command.startsWith(commandByKey[key] ?? key),
       )?.[1];
       if (answer === undefined) return { stdout: '', stderr: '' };
       if (typeof answer === 'string') return { stdout: answer, stderr: '' };
@@ -529,6 +538,115 @@ describe('getGithubTokenByAuthArg.asehmpath', () => {
           expect(error.message).toEqual('vault socket closed');
           expect(error).not.toBeInstanceOf(ConstraintError);
           expect(fake.calls).toEqual([]);
+        },
+      );
+    });
+  });
+
+  given(
+    '[case12] an ehmpath email, but gh holds a human login (a mislabeled box)',
+    () => {
+      // the box claims ehmpath; its gh login is a human's, so it holds no ehmpath token
+      const answersMislabeled = {
+        'git config user.email': EMAIL_EHMPATH,
+        'gh auth token': 'gho_fake_token_of_a_human_login',
+        'gh viewer login': 'bert-surfs\n',
+      };
+
+      when('[t0] as-ehmpath-via-ambient derives a token', () => {
+        then(
+          'refuses, names the human login and both fixes; the token never shows',
+          async () => {
+            const fake = genFakeShx({ answers: answersMislabeled });
+            const error = await getError(
+              getGithubTokenByAuthArg(
+                { auth: 'as-ehmpath-via-ambient' },
+                { env: envStubbed, shx: fake.shx },
+              ),
+            );
+            expect(error).toBeInstanceOf(ConstraintError);
+            expect(error.message).toContain(
+              'ambient: ehmpath email, but gh login = bert-surfs, neither a seaturtle bot nor a listed robot user',
+            );
+            expect(error.message).toContain('gh auth login');
+            expect(error.message).toContain('--auth as-human');
+            expect(error.message).not.toContain(
+              'gho_fake_token_of_a_human_login',
+            );
+            expect(error.message).toMatchSnapshot();
+          },
+        );
+      });
+
+      when('[t1] as-ehmpath derives a token, and keyrack is locked', () => {
+        then(
+          'refuses, and names both spots: keyrack, then the human login',
+          async () => {
+            const fake = genFakeShx({ answers: answersMislabeled });
+            const error = await getError(
+              getGithubTokenByAuthArg(
+                { auth: 'as-ehmpath' },
+                {
+                  env: envStubbed,
+                  shx: fake.shx,
+                  keyrackGet: genFakeKeyrackGet({ status: 'locked' }),
+                },
+              ),
+            );
+            expect(error).toBeInstanceOf(ConstraintError);
+            expect(error.message).toContain(
+              'keyrack: not granted (status: locked)',
+            );
+            expect(error.message).toContain(
+              'ambient: ehmpath email, but gh login = bert-surfs, neither a seaturtle bot nor a listed robot user',
+            );
+          },
+        );
+      });
+
+      when('[t2] as-ehmpath derives a token, and keyrack is granted', () => {
+        then('keyrack pays before the ambient spot is read', async () => {
+          const fake = genFakeShx({ answers: answersMislabeled });
+          const result = await getGithubTokenByAuthArg(
+            { auth: 'as-ehmpath' },
+            {
+              env: envStubbed,
+              shx: fake.shx,
+              keyrackGet: genFakeKeyrackGet({ status: 'granted' }),
+            },
+          );
+          expect(result).toEqual({
+            token: TOKEN_KEYRACK,
+            role: 'as-robot',
+            authSource: { auth: 'as-ehmpath', spot: 'keyrack' },
+          });
+          expect(fake.calls).toEqual([]);
+        });
+      });
+    },
+  );
+
+  given('[case13] the gh login is the ehmpath app bot', () => {
+    when('[t0] as-ehmpath-via-ambient derives a token', () => {
+      then(
+        'the app bot login passes, whatever its case, and the gh token pays',
+        async () => {
+          const fake = genFakeShx({
+            answers: {
+              'git config user.email': EMAIL_EHMPATH,
+              'gh auth token': TOKEN_AMBIENT,
+              'gh viewer login': 'EHM-A-SEATURTLE[bot]\n',
+            },
+          });
+          const result = await getGithubTokenByAuthArg(
+            { auth: 'as-ehmpath-via-ambient' },
+            { env: envStubbed, shx: fake.shx },
+          );
+          expect(result).toEqual({
+            token: TOKEN_AMBIENT,
+            role: 'as-robot',
+            authSource: { auth: 'as-ehmpath', spot: 'ambient' },
+          });
         },
       );
     });
