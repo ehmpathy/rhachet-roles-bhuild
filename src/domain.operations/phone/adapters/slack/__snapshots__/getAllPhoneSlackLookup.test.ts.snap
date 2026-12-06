@@ -1,0 +1,28 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`getAllPhoneSlackLookup given: [case1] a workspace with members, a deactivated one, and two bots when: [t0] the members are listed with no search then: it matches the snapshot 1`] = `
+{
+  "found": [
+    {
+      "address": "phone://slack=sandpine/member=bert",
+      "facts": [
+        "display name Bertie",
+      ],
+      "id": "U0FAKEBERT",
+      "isInviteOwed": false,
+      "name": "bert",
+      "title": "Bert Rivers",
+    },
+    {
+      "address": "phone://slack=sandpine/member=mina",
+      "facts": [],
+      "id": "U0FAKEMINA",
+      "isInviteOwed": false,
+      "name": "mina",
+      "title": "Mina Reef",
+    },
+  ],
+  "kind": "members",
+  "total": 2,
+}
+`;

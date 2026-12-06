@@ -14,18 +14,24 @@ const MECHANIC =
 const genRecord = (input: {
   group: string | null;
   re: string | null;
+  from?: string;
+  exid?: string;
 }): PhoneTextRecord =>
   new PhoneTextRecord({
     uuid: '7f3e9a02-d9b8-4e15-a6c3-71f20e4d9c05',
     way: 'in',
     group: input.group,
     re: input.re,
-    from: DIRECTOR,
+    from: input.from ?? DIRECTOR,
     to: MECHANIC,
     what: 'where is book-a-lesson?\nblocked on aught?',
     status: 'QUEUED',
     reason: null,
+    exid: input.exid ?? null,
   });
+
+// a human who replies on slack: the receiver lands his line as an `in` text, re the seat's own text
+const BERT = 'phone://slack=sandpine/member=bert';
 
 const TEST_CASES: {
   description: string;
@@ -73,6 +79,24 @@ const TEST_CASES: {
     expect: {
       contains: [`to group:0c5e8f1a (re a1b2c3d4)`],
       lacks: [],
+    },
+  },
+  {
+    description:
+      '[case5] a human replies on slack, in the thread of the seat text',
+    given: {
+      group: null,
+      re: 'a1b2c3d4-6e0f-4b9a-8c27-5d31f90e7a46',
+      from: BERT,
+      exid: '1764461000.000100',
+    },
+    expect: {
+      contains: [
+        `from ${BERT} (re a1b2c3d4)`,
+        `rhx phone.text set --into ${BERT} --re 7f3e9a02 --what '...'`,
+        'where is book-a-lesson?',
+      ],
+      lacks: ['to group:', '1764461000.000100'],
     },
   },
 ];

@@ -4,36 +4,48 @@ exports[`asPhoneDaemon*Output given: [case1] get, with a live daemon when: [t0] 
 "🦫 the daemon swims
 
 💧 phone.daemon
+   ├─ grove: bert-laptop
    ├─ state: LIVE
    ├─ pid: 4242
-   └─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log"
+   ├─ version: 0.27.0
+   ├─ trees: 2 registered
+   │  ├─ svc-lessons.beav.feat-book-a-lesson
+   │  └─ infrastructure.beav.fix-wetsuit-sizes
+   └─ log: /home/bert/.rhachet/storage/repo=bhuild/role=dispatcher/phone.daemon/grove.log"
 `;
 
 exports[`asPhoneDaemon*Output given: [case2] get, with no daemon when: [t0] the output is rendered then: it matches the snapshot 1`] = `
 "🦫 the daemon rests
 
 💧 phone.daemon
+   ├─ grove: bert-laptop
    ├─ state: DOWN
    ├─ start it: rhx phone.daemon set
-   └─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log"
+   └─ log: /home/bert/.rhachet/storage/repo=bhuild/role=dispatcher/phone.daemon/grove.log"
 `;
 
 exports[`asPhoneDaemon*Output given: [case3] set, a live daemon found when: [t0] the output is rendered then: it matches the snapshot 1`] = `
 "🦫 the daemon already swims
 
 💧 phone.daemon set
+   ├─ grove: bert-laptop
    ├─ state: LIVE
    ├─ pid: 4242
-   └─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log"
+   ├─ version: 0.27.0
+   ├─ trees: 4 registered
+   └─ log: /home/bert/.rhachet/storage/repo=bhuild/role=dispatcher/phone.daemon/grove.log"
 `;
 
 exports[`asPhoneDaemon*Output given: [case4] set, a daemon started when: [t0] the output is rendered then: it matches the snapshot 1`] = `
 "🦫 the daemon dives in
 
 💧 phone.daemon set
+   ├─ grove: bert-laptop
    ├─ state: LIVE
    ├─ pid: 4242
-   └─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log"
+   ├─ version: 0.27.0
+   ├─ trees: 4 registered
+   └─ log: /home/bert/.rhachet/storage/repo=bhuild/role=dispatcher/phone.daemon/grove.log"
 `;
 
 exports[`asPhoneDaemon*Output given: [case5] set, a daemon spawned that never showed a live lock when: [t0] the output is rendered then: it matches the snapshot 1`] = `
@@ -42,7 +54,7 @@ exports[`asPhoneDaemon*Output given: [case5] set, a daemon spawned that never sh
 💥 MalfunctionError: the daemon did not surface
    ├─ state: DOWN
    ├─ no lock was seen LIVE within the wait
-   ├─ read why in its log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   ├─ read why in its log: /home/bert/.rhachet/storage/repo=bhuild/role=dispatcher/phone.daemon/grove.log
    └─ then try again: rhx phone.daemon set"
 `;
 
@@ -74,7 +86,65 @@ exports[`asPhoneDaemon*Output given: [case9] get, a stale lock a dead daemon lef
 "🦫 the daemon rests
 
 💧 phone.daemon
+   ├─ grove: bert-laptop
    ├─ state: DOWN
    ├─ start it: rhx phone.daemon set
-   └─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log"
+   └─ log: /home/bert/.rhachet/storage/repo=bhuild/role=dispatcher/phone.daemon/grove.log"
+`;
+
+exports[`asPhoneDaemon*Output given: [case10] set, a start that took over an older release when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 the daemon dives in
+
+💧 phone.daemon set
+   ├─ grove: bert-laptop
+   ├─ state: LIVE
+   ├─ pid: 4242
+   ├─ version: 0.27.0
+   ├─ trees: 4 registered
+   ├─ took over: pid 3131, version 0.26.0
+   └─ log: /home/bert/.rhachet/storage/repo=bhuild/role=dispatcher/phone.daemon/grove.log"
+`;
+
+exports[`asPhoneDaemon*Output given: [case11] get, a live daemon with one receiver heard and one at rest with its fix when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 the daemon swims
+
+💧 phone.daemon
+   ├─ grove: bert-laptop
+   ├─ state: LIVE
+   ├─ pid: 4242
+   ├─ version: 0.27.0
+   ├─ trees: 1 registered
+   │  └─ svc-lessons.beav.feat-book-a-lesson
+   ├─ receivers: 2 registered
+   │  ├─ phone://slack=sandpine: replies heard
+   │  └─ phone://slack=tidepool: RESTING; replies not heard
+   │     ├─ why: no slack app token for phone://slack=tidepool
+   │     └─ fix: a human runs: rhx phone.auth gen --reach phone://slack=tidepool
+   └─ log: /home/bert/.rhachet/storage/repo=bhuild/role=dispatcher/phone.daemon/grove.log"
+`;
+
+exports[`asPhoneDaemon*Output given: [case12] get, a down daemon with a receiver registered when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 the daemon rests
+
+💧 phone.daemon
+   ├─ grove: bert-laptop
+   ├─ state: DOWN
+   ├─ start it: rhx phone.daemon set
+   ├─ receivers: 1 registered
+   │  └─ phone://slack=sandpine: not heard; the daemon is down
+   └─ log: /home/bert/.rhachet/storage/repo=bhuild/role=dispatcher/phone.daemon/grove.log"
+`;
+
+exports[`asPhoneDaemon*Output given: [case13] get, a live daemon yet to start a receiver when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 the daemon swims
+
+💧 phone.daemon
+   ├─ grove: bert-laptop
+   ├─ state: LIVE
+   ├─ pid: 4242
+   ├─ version: 0.27.0
+   ├─ trees: 0 registered
+   ├─ receivers: 1 registered
+   │  └─ phone://slack=sandpine: not yet started
+   └─ log: /home/bert/.rhachet/storage/repo=bhuild/role=dispatcher/phone.daemon/grove.log"
 `;

@@ -7,9 +7,9 @@ import { openSync } from 'fs';
  *        the only place its output can go once the caller has exited
  *
  * .note = `program` is node source run via `node -e`; `args` follow it after `--`
- * .note = `cwd` is the dir the worker serves, by design (fulcrum F1, as `sdkRhachetClone`): a
- *         phone daemon serves the tree its cwd names, and loads that tree's own installed
- *         package, so a sender that wakes a receiver tree's daemon starts it as that tree would
+ * .note = `cwd` is the dir the worker serves, by design: the grove daemon runs in its grove dir,
+ *         never in one tree, so a tree removed under it cannot take its cwd away; each say it
+ *         runs carries its own tree's cwd
  */
 export const genProcessDetached = (input: {
   program: string;

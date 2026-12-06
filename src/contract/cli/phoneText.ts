@@ -27,12 +27,14 @@ import { getOnePhoneDaemon } from '@src/domain.operations/phone/daemon/getOnePho
 import { asPhoneDaemonOutcomeOfAll } from '@src/domain.operations/phone/render/asPhoneDaemonOutcomeOfAll';
 import { asPhoneTextDelOutput } from '@src/domain.operations/phone/render/asPhoneTextDelOutput';
 import { asPhoneTextGetOutput } from '@src/domain.operations/phone/render/asPhoneTextGetOutput';
+import { asPhoneTextSetExitCode } from '@src/domain.operations/phone/render/asPhoneTextSetExitCode';
 import { asPhoneTextSetOutput } from '@src/domain.operations/phone/render/asPhoneTextSetOutput';
 import { getOnePhoneSelf } from '@src/domain.operations/phone/self/getOnePhoneSelf';
 import { delPhoneText } from '@src/domain.operations/phone/text/delPhoneText';
 import { getAllPhoneTexts } from '@src/domain.operations/phone/text/getAllPhoneTexts';
 import { getOnePhoneTextByRef } from '@src/domain.operations/phone/text/getOnePhoneTextByRef';
 import { setPhoneText } from '@src/domain.operations/phone/text/setPhoneText';
+import { setPhoneTextsViaAdapterFaultedIfStale } from '@src/domain.operations/phone/text/setPhoneTextsViaAdapterFaultedIfStale';
 import { getCliArgs } from '@src/infra/cli';
 import { getAllCliArgValuesOrOne } from '@src/infra/cli/getAllCliArgValuesOrOne';
 import { getOneStdinText } from '@src/infra/cli/getOneStdinText';
@@ -40,6 +42,8 @@ import { getOneStdinText } from '@src/infra/cli/getOneStdinText';
 import { asPhoneFlagValue } from './phone/asPhoneFlagValue';
 import { assertPhoneFlagGiven } from './phone/assertPhoneFlagGiven';
 import { assertPhoneVerbKnown } from './phone/assertPhoneVerbKnown';
+import { getOnePhoneDaemonDir } from './phone/getOnePhoneDaemonDir';
+import { getOnePhoneDaemonVersion } from './phone/getOnePhoneDaemonVersion';
 import { getPhoneContextFromEnv } from './phone/getPhoneContextFromEnv';
 import { getPhoneDaemonProgram } from './phone/getPhoneDaemonProgram';
 import { withPhoneRefusalVibe } from './phone/withPhoneRefusalVibe';
@@ -90,7 +94,10 @@ const HELP_TEXT = `
    │  ├─ phone://grove=<grove>/tree=<tree>/clone=<clone>
    │  ├─ phone://grove=local/tree=<tree>/clone=<clone>   (local = this grove)
    │  ├─ @:<clone>                                       (a clone in your own tree)
-   │  └─ group:<id>                                      (a group you are in)
+   │  ├─ group:<id>                                      (a group you are in)
+   │  ├─ phone://slack=<workspace>/member=<name>         (a human, by slack dm)
+   │  └─ phone://slack=<workspace>/channel=<name>        (a slack channel)
+   │     └─ a human sets each up first: rhx phone.auth gen, then rhx phone.contacts set
    │
    └─ the text's name
       └─ its uuid: the first 8 chars (7f3e9a02) or the whole
@@ -141,7 +148,11 @@ const _cliPhoneText = async (): Promise<void> => {
     log: (line: string) => console.error(line),
   };
   const self = await getOnePhoneSelf(
-    { serial: process.env.RHACHET_CLONE_SERIAL || null, pitch: null },
+    {
+      serial: process.env.RHACHET_CLONE_SERIAL || null,
+      forClone: null,
+      pitch: null,
+    },
     context,
   );
 
@@ -183,21 +194,36 @@ const _cliPhoneText = async (): Promise<void> => {
       },
       context,
     );
+    const daemonDir = getOnePhoneDaemonDir({ env: process.env });
+
     // .note = deliberate mutation: one wake per tree, in turn
     const outcomes: ('FOUND' | 'STARTED' | 'UNCONFIRMED')[] = [];
     for (const treeDir of treeDirsToWake)
       outcomes.push(
-        (await genPhoneDaemon({ treeDir, spawn: getPhoneDaemonProgram() }))
-          .outcome,
+        (
+          await genPhoneDaemon({
+            daemonDir,
+            treeDir,
+            version: getOnePhoneDaemonVersion(),
+            spawn: getPhoneDaemonProgram(),
+          })
+        ).outcome,
       );
-    console.log(
-      asPhoneTextSetOutput({
+    // a text an outside app turned away exits 2 (the caller fixes it); a fault exits 1. a failed
+    // fate goes to stderr, as every other phone refusal does, so stdout stays empty on a failure
+    const output = asPhoneTextSetOutput(
+      {
         entries,
         daemon: asPhoneDaemonOutcomeOfAll({ outcomes }),
         duplicates,
         group,
-      }),
+      },
+      context,
     );
+    const exitCode = asPhoneTextSetExitCode({ entries });
+    if (exitCode === 0) console.log(output);
+    if (exitCode !== 0) console.error(output);
+    process.exitCode = exitCode;
     return;
   }
 
@@ -213,6 +239,11 @@ const _cliPhoneText = async (): Promise<void> => {
           takes: "the text's uuid (its first 8 chars, or the whole)",
           usage: 'get --text <uuid>',
         });
+  // a text to an outside app whose sender died mid-send is settled FAULTED first, so the read
+  // never shows a send that will never finish as one still under way
+  // .note = so `get` writes: it settles such strays in the mailbox, under each text's claim. the
+  //         write is idempotent and touches only a send whose sender is gone
+  await setPhoneTextsViaAdapterFaultedIfStale({ self });
   const { entries, unreadable } =
     textToRead !== null
       ? {
@@ -220,7 +251,9 @@ const _cliPhoneText = async (): Promise<void> => {
           unreadable: [],
         }
       : await getAllPhoneTexts({ self });
-  const { lock } = await getOnePhoneDaemon({ treeDir: self.treeDir });
+  const { lock } = await getOnePhoneDaemon({
+    daemonDir: getOnePhoneDaemonDir({ env: process.env }),
+  });
   console.log(
     asPhoneTextGetOutput({
       entries,

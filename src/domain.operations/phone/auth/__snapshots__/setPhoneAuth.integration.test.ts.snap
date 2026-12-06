@@ -1,0 +1,33 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`setPhoneAuth given: [case1] a workspace whose token was rotated in slack when: [t0] the human runs set for the token then: the output reads well 1`] = `
+"🦫 tail slapped! the key is replaced
+
+💧 phone.auth set --reach phone://slack=sandpine --key PHONE_SLACK_BOT_TOKEN
+   ├─ PHONE_SLACK_BOT_TOKEN: overwritten, on os.daemon
+   └─ proof: workspace sandpine (https://sandpine.slack.com/); the app token opens a socket"
+`;
+
+exports[`setPhoneAuth given: [case2] a set that can not proceed when: [t0] no human is at the terminal then: the refusal a human reads matches the snapshot 1`] = `
+"✋ ConstraintError: phone.auth set needs a human at the terminal
+   └─ a human runs, in a terminal: rhx phone.auth set --reach phone://slack=sandpine --key PHONE_SLACK_BOT_TOKEN"
+`;
+
+exports[`setPhoneAuth given: [case2] a set that can not proceed when: [t1] the key is not set yet then: the refusal a human reads matches the snapshot 1`] = `
+"✋ ConstraintError: PHONE_SLACK_BOT_TOKEN is not set, so there is naught to overwrite
+   └─ a human sets it up first: rhx phone.auth gen --reach phone://slack=sandpine --vault <vault>"
+`;
+
+exports[`setPhoneAuth given: [case2] a set that can not proceed when: [t2] the key is not one the workspace needs then: the refusal a human reads matches the snapshot 1`] = `
+"✋ ConstraintError: --key PHONE_SLACK_TYPO is not a key of phone://slack=sandpine
+   └─ pick one
+      ├─ PHONE_SLACK_BOT_TOKEN — the bot user oauth token (xoxb-…)
+      └─ PHONE_SLACK_APP_TOKEN — the app-level token (xapp-…)"
+`;
+
+exports[`setPhoneAuth given: [case2] a set that can not proceed when: [t3] slack refuses the new token too then: the refusal names set again, to paste a right one 1`] = `
+"✋ ConstraintError: slack did not accept the token for phone://slack=sandpine: invalid_auth
+   ├─ the token is not valid; a human reruns: rhx phone.auth set --reach phone://slack=sandpine --key PHONE_SLACK_BOT_TOKEN
+   └─ the key is overwritten; a wrong one is set anew by a rerun
+      └─ rhx phone.auth set --reach phone://slack=sandpine --key PHONE_SLACK_BOT_TOKEN"
+`;

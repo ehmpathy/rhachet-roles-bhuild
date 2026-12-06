@@ -2,6 +2,7 @@ import { MalfunctionError } from 'helpful-errors';
 import { getError, given, then, when } from 'test-fns';
 
 import { PhoneGroup } from '@src/domain.objects/phone/PhoneGroup';
+import { PhoneInboundText } from '@src/domain.objects/phone/PhoneInboundText';
 import { PhoneTextRecord } from '@src/domain.objects/phone/PhoneTextRecord';
 
 import { asPhoneInboxPayload } from './asPhoneInboxPayload';
@@ -89,6 +90,38 @@ describe('asPhoneInboxPayload', () => {
         expect(set).toMatchObject({ verb: 'set', status: 'DELIVERED' });
       });
     });
+
+    when(
+      '[t3] a put of an inbound text is parsed, as a peer grove relays it',
+      () => {
+        then(
+          'it returns the text, cast to an inbound text, its home kept',
+          () => {
+            const text = new PhoneInboundText({
+              adapter: 'slack',
+              reach: 'phone://slack=sandpine',
+              thread: { exid: '1764460800.000100' },
+              home: {
+                grove: 'tidepool',
+                tree: 'svc-lessons',
+                clone: 'mechanic',
+              },
+              writer: { exid: 'U0FAKE0001' },
+              what: 'six surfers, two boards',
+              exid: '1764460900.000200',
+            });
+            const payload = asPhoneInboxPayload({
+              verb: 'put',
+              raw: JSON.stringify({ kind: 'inbound', grove: 'tidepool', text }),
+            });
+            expect('text' in payload && payload.text).toBeInstanceOf(
+              PhoneInboundText,
+            );
+            expect('text' in payload && payload.text).toEqual(text);
+          },
+        );
+      },
+    );
   });
 
   given('[case2] a payload this phone does not know', () => {

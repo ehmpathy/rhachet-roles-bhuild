@@ -1,6 +1,7 @@
 import type { PhoneContactsUsesState } from '@src/access/daos/daoPhoneContactsUses';
 import type { PhonePeer } from '@src/domain.objects/phone/PhonePeer';
 import type { PhoneSelf } from '@src/domain.objects/phone/PhoneSelf';
+import { asPhoneContactsSetCommand } from '@src/domain.operations/phone/contacts/asPhoneContactsSetCommand';
 
 import { asPhoneAddressString } from '../address/asPhoneAddressString';
 import { genPhoneRefusal, type PhoneRefusal } from '../render/genPhoneRefusal';
@@ -53,7 +54,10 @@ export const asPhonePeerRefusal = (input: {
   if (isPhonePeerInReach({ peer, reach })) return null;
 
   // refuse, show who this clone may reach, and name only the grant steps still owed
-  const stepGrant = `rhx phone.contacts set --address ${peerString}`;
+  const stepGrant = asPhoneContactsSetCommand({
+    address: peerString,
+    forClone: null,
+  });
   const nodeGrant =
     input.meter === 'allowed'
       ? { text: `grant it, as this clone: ${stepGrant}` }

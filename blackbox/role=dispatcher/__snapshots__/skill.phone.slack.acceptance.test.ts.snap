@@ -1,0 +1,1351 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`phone skills, to a human on slack given: [case1] a human sets up the workspace, then adds a member when: [t0] the auth is read, set up by a clone, set up by a human, then read again then: the steps match the snapshot 1`] = `
+"$ phone.auth get --reach phone://slack=sandpine (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+
+🦫 not set up yet
+
+💧 phone.auth get --reach phone://slack=sandpine
+   ├─ PHONE_SLACK_BOT_TOKEN: absent
+   │  └─ the bot user oauth token (xoxb-…)
+   ├─ PHONE_SLACK_APP_TOKEN: absent
+   │  └─ the app-level token (xapp-…)
+   ├─ proven on this grove: no
+   └─ a human sets it up: rhx phone.auth gen --reach phone://slack=sandpine --vault <vault>
+---
+$ phone.auth gen --reach phone://slack=sandpine --vault os.secure (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+   └─ ✋ blocked by constraints
+
+🦫 bummer, only a human sets a key
+
+✋ ConstraintError: phone.auth gen needs a human at the terminal, for its hidden prompt
+   ├─ a human runs, in a terminal: rhx phone.auth gen --reach phone://slack=sandpine --vault <vault>
+   ├─ or sets each key direct, in the vault that fits this grove
+   │  ├─ on a grove in the camp
+   │  │  ├─ rhx keyrack set --owner ehmpath --key PHONE_SLACK_BOT_TOKEN__sandpine --env all --org @all --vault aws.params --mech PERMANENT_VIA_REPLICA
+   │  │  └─ rhx keyrack set --owner ehmpath --key PHONE_SLACK_APP_TOKEN__sandpine --env all --org @all --vault aws.params --mech PERMANENT_VIA_REPLICA
+   │  └─ otherwise
+   │     ├─ rhx keyrack set --owner ehmpath --key PHONE_SLACK_BOT_TOKEN --env all --org @all --reach phone://slack=sandpine --vault os.secure --mech PERMANENT_VIA_REPLICA
+   │     └─ rhx keyrack set --owner ehmpath --key PHONE_SLACK_APP_TOKEN --env all --org @all --reach phone://slack=sandpine --vault os.secure --mech PERMANENT_VIA_REPLICA
+   └─ then a human proves them at a terminal: rhx phone.auth gen --reach phone://slack=sandpine --vault <vault>
+---
+$ phone.auth gen --reach phone://slack=sandpine --vault os.secure (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+
+🔓 unlocked keyrack
+🦫 set up phone://slack=sandpine
+   ├─ create the slack app from the phone manifest (its scopes, socket mode, and events are set)
+   │  └─ https://api.slack.com/apps?new_app=1&manifest_json=%7B%22display_information%22%3A%7B%22name%22%3A%22bhuild%20phone%22%2C%22description%22%3A%22texts%20from%20the%20bhuild%20phone%22%2C%22background_color%22%3A%22%231d6fa5%22%7D%2C%22features%22%3A%7B%22app_home%22%3A%7B%22home_tab_enabled%22%3Afalse%2C%22messages_tab_enabled%22%3Atrue%2C%22messages_tab_read_only_enabled%22%3Afalse%7D%2C%22bot_user%22%3A%7B%22display_name%22%3A%22bhuild%20phone%22%2C%22always_online%22%3Afalse%7D%7D%2C%22oauth_config%22%3A%7B%22scopes%22%3A%7B%22bot%22%3A%5B%22chat%3Awrite%22%2C%22im%3Awrite%22%2C%22im%3Ahistory%22%2C%22users%3Aread%22%2C%22channels%3Aread%22%5D%7D%7D%2C%22settings%22%3A%7B%22event_subscriptions%22%3A%7B%22bot_events%22%3A%5B%22message.im%22%5D%7D%2C%22org_deploy_enabled%22%3Afalse%2C%22socket_mode_enabled%22%3Atrue%2C%22token_rotation_enabled%22%3Afalse%7D%7D
+   ├─ install it to the workspace
+   ├─ upload a 💧 as the app icon, under basic information → display information
+   │  └─ https://github.com/ehmpathy/rhachet-roles-bhuild/raw/main/src/domain.roles/dispatcher/assets/phone.slack.icon.png
+   ├─ copy the bot user oauth token (xoxb-…) from oauth & permissions
+   │  └─ it is kept in the keyrack at phone://slack=sandpine, never in a file
+   └─ generate an app-level token with scope connections:write, under basic information → app-level tokens, then copy it (xapp-…)
+      ├─ it lets the grove hear replies, and is kept in the keyrack at phone://slack=sandpine, never in a file
+      └─ every grove may read it: slack spreads replies across every socket open on the app, and a grove that hears a reply to a seat on another grove relays it there over the tailnet
+🦫 paste the bot user oauth token (xoxb-…), at keyrack's prompt
+enter secret for PHONE_SLACK_BOT_TOKEN: <stars>
+🔐 keyrack set (org: @all, env: all)
+   └─ @all.all.PHONE_SLACK_BOT_TOKEN@phone://slack=sandpine
+      ├─ mech: PERMANENT_VIA_REPLICA
+      └─ vault: os.secure
+
+🔓 unlocked keyrack
+🦫 tail slapped! the line is in
+
+💧 phone.auth gen --reach phone://slack=sandpine
+   ├─ PHONE_SLACK_BOT_TOKEN: set, on os.secure
+   ├─ PHONE_SLACK_APP_TOKEN: kept, on os.secure
+   ├─ proof: workspace sandpine (https://sandpine.slack.com/); the app token opens a socket
+   ├─ replies reach a seat while the grove daemon runs; start it: rhx phone.daemon set
+   └─ next, a human adds each person or channel, from this terminal in the seat's tree, for the seat that texts it
+      ├─ rhx phone.contacts set --address phone://slack=sandpine/member=<name> --for @:<clone>
+      └─ rhx phone.contacts set --address phone://slack=sandpine/channel=<name> --for @:<clone>
+---
+$ phone.auth gen --reach phone://slack=sandpine --vault os.secure (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+
+🦫 tail slapped! the line is in
+
+💧 phone.auth gen --reach phone://slack=sandpine
+   ├─ PHONE_SLACK_BOT_TOKEN: kept, on os.secure
+   ├─ PHONE_SLACK_APP_TOKEN: kept, on os.secure
+   ├─ proof: workspace sandpine (https://sandpine.slack.com/); the app token opens a socket
+   ├─ replies reach a seat while the grove daemon runs; start it: rhx phone.daemon set
+   └─ next, a human adds each person or channel, from this terminal in the seat's tree, for the seat that texts it
+      ├─ rhx phone.contacts set --address phone://slack=sandpine/member=<name> --for @:<clone>
+      └─ rhx phone.contacts set --address phone://slack=sandpine/channel=<name> --for @:<clone>
+---
+$ phone.auth get --reach phone://slack=sandpine (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+
+🦫 the line is in
+
+💧 phone.auth get --reach phone://slack=sandpine
+   ├─ PHONE_SLACK_BOT_TOKEN: set, on os.secure
+   │  └─ the bot user oauth token (xoxb-…)
+   ├─ PHONE_SLACK_APP_TOKEN: set, on os.secure
+   │  └─ the app-level token (xapp-…)
+   └─ proven on this grove: yes
+      └─ replies heard: no, the grove daemon is down; start it: rhx phone.daemon set
+---
+$ phone.auth get (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+
+🦫 here's what each line needs
+
+💧 phone.auth get
+   ├─ grove: bert-laptop
+   ├─ the grove
+   │  └─ ambient: the grove's own access; no keys
+   ├─ slack=sandpine
+   │  ├─ PHONE_SLACK_BOT_TOKEN: set, on os.secure
+   │  └─ PHONE_SLACK_APP_TOKEN: set, on os.secure
+   └─ another root
+      ├─ read it: rhx phone.auth get --reach phone://slack=<workspace>
+      └─ set it up: rhx phone.auth gen --reach phone://slack=<workspace> --vault <vault>"
+`;
+
+exports[`phone skills, to a human on slack given: [case1] a human sets up the workspace, then adds a member when: [t1] a member is added by a clone, then by a human, then again then: the steps match the snapshot 1`] = `
+"$ phone.contacts set --address phone://slack=sandpine/member=bert (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+   └─ ✋ blocked by constraints
+
+🦫 bummer, only a human opens that line
+
+✋ ConstraintError: a seat can not grant itself phone://slack=sandpine/member=bert
+   └─ a human runs, from his own terminal in this tree: rhx phone.contacts set --address phone://slack=sandpine/member=bert --for @:mechanic
+---
+$ phone.contacts set --address phone://slack=sandpine/member=bert (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🦫 set the slack member id of bert (U…), for phone://slack=sandpine/member=bert
+   └─ in slack, open bert's profile, click ⋮, then copy member id (U…)
+enter secret for PHONE_SLACK_MEMBER: <stars>
+🔐 keyrack set (org: @all, env: all)
+   └─ @all.all.PHONE_SLACK_MEMBER@phone://slack=sandpine/member=bert
+      ├─ mech: PERMANENT_VIA_REPLICA
+      └─ vault: os.secure
+
+🔓 unlocked keyrack
+🦫 new friend in the pond
+
+💧 phone.contacts set
+   ├─ granted: phone://slack=sandpine/member=bert
+   ├─ slack auth for sandpine ✓
+   ├─ the slack member id of bert (U…) ✓ in the keyrack, on os.secure
+   ├─ a hello reached phone://slack=sandpine/member=bert ✓ look in slack
+   └─ contacts: 1
+---
+$ phone.contacts set --address phone://slack=sandpine/member=bert (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🦫 no change, the pond already holds that
+
+💧 phone.contacts set
+   ├─ already a contact: phone://slack=sandpine/member=bert
+   └─ contacts: 1
+---
+$ phone.contacts get (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🦫 here's who's in the pond
+
+💧 phone.contacts
+   ├─ you: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ contacts
+   │  └─ phone://slack=sandpine/member=bert   (slack dm to bert)
+   └─ own tree
+      └─ @:foreman   (LIVE)"
+`;
+
+exports[`phone skills, to a human on slack given: [case1] a human sets up the workspace, then adds a member when: [t2] the token is rotated in slack: a clone tries set, then a human sets it, then back then: the steps match the snapshot 1`] = `
+"$ phone.auth set --reach phone://slack=sandpine --key PHONE_SLACK_BOT_TOKEN (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+   └─ ✋ blocked by constraints
+
+🦫 bummer, only a human sets a key
+
+✋ ConstraintError: phone.auth set needs a human at the terminal
+   └─ a human runs, in a terminal: rhx phone.auth set --reach phone://slack=sandpine --key PHONE_SLACK_BOT_TOKEN
+---
+$ phone.auth set --reach phone://slack=sandpine --key PHONE_SLACK_BOT_TOKEN (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+
+🦫 paste the new bot user oauth token (xoxb-…), at keyrack's prompt
+enter secret for PHONE_SLACK_BOT_TOKEN: <stars>
+🔐 keyrack set (org: @all, env: all)
+   └─ @all.all.PHONE_SLACK_BOT_TOKEN@phone://slack=sandpine
+      ├─ mech: PERMANENT_VIA_REPLICA
+      └─ vault: os.secure
+
+🔓 unlocked keyrack
+🦫 tail slapped! the key is replaced
+
+💧 phone.auth set --reach phone://slack=sandpine --key PHONE_SLACK_BOT_TOKEN
+   ├─ PHONE_SLACK_BOT_TOKEN: overwritten, on os.secure
+   └─ proof: workspace sandpine (https://sandpine.slack.com/); the app token opens a socket
+---
+$ phone.auth set --reach phone://slack=sandpine --key PHONE_SLACK_BOT_TOKEN (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+
+🦫 paste the new bot user oauth token (xoxb-…), at keyrack's prompt
+enter secret for PHONE_SLACK_BOT_TOKEN: <stars>
+🔐 keyrack set (org: @all, env: all)
+   └─ @all.all.PHONE_SLACK_BOT_TOKEN@phone://slack=sandpine
+      ├─ mech: PERMANENT_VIA_REPLICA
+      └─ vault: os.secure
+
+🔓 unlocked keyrack
+🦫 tail slapped! the key is replaced
+
+💧 phone.auth set --reach phone://slack=sandpine --key PHONE_SLACK_BOT_TOKEN
+   ├─ PHONE_SLACK_BOT_TOKEN: overwritten, on os.secure
+   └─ proof: workspace sandpine (https://sandpine.slack.com/); the app token opens a socket"
+`;
+
+exports[`phone skills, to a human on slack given: [case2] a human adds a channel the app is not yet in when: [t0] the add meets not_in_channel, then the app is invited then: the steps match the snapshot 1`] = `
+"$ phone.contacts set --address phone://slack=sandpine/channel=releases (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🦫 set the slack channel id of #releases (C…), for phone://slack=sandpine/channel=releases
+   ├─ in slack, invite the app to #releases: /invite @bhuild phone
+   ├─ open #releases, click its name, and copy the channel id (C…) at the bottom
+   └─ a channel is for posts: a seat posts there, but no reply in a channel reaches a seat, since anyone who joins could write it. a seat hears a member only in a dm it began
+enter secret for PHONE_SLACK_CHANNEL: <stars>
+🔐 keyrack set (org: @all, env: all)
+   └─ @all.all.PHONE_SLACK_CHANNEL@phone://slack=sandpine/channel=releases
+      ├─ mech: PERMANENT_VIA_REPLICA
+      └─ vault: os.secure
+
+🔓 unlocked keyrack
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+   └─ ✋ blocked by constraints
+
+🦫 bummer, the hello did not land
+
+✋ ConstraintError: the hello to phone://slack=sandpine/channel=releases was REFUSED: slack said not_in_channel
+   ├─ the app is not in that channel; in slack, type /invite @bhuild phone in the channel
+   └─ the id is kept, so a rerun will not ask for it: rhx phone.contacts set --address phone://slack=sandpine/channel=releases --for @:mechanic
+---
+$ phone.contacts set --address phone://slack=sandpine/channel=releases (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🦫 new friend in the pond
+
+💧 phone.contacts set
+   ├─ granted: phone://slack=sandpine/channel=releases
+   ├─ slack auth for sandpine ✓
+   ├─ the slack channel id of #releases (C…) ✓ in the keyrack, on os.secure
+   ├─ a hello reached phone://slack=sandpine/channel=releases ✓ look in slack
+   └─ contacts: 2"
+`;
+
+exports[`phone skills, to a human on slack given: [case3] a seat texts bert, reads its thread, and replies in his thread when: [t0] the seat sends, reads, and replies then: the channel post as #releases shows it matches the snapshot 1`] = `
+"v0.27.0 is out
+— phone://grove=bert-laptop/tree=<tree>/clone=mechanic"
+`;
+
+exports[`phone skills, to a human on slack given: [case3] a seat texts bert, reads its thread, and replies in his thread when: [t0] the seat sends, reads, and replies then: the steps match the snapshot 1`] = `
+"$ phone.text set --into phone://slack=sandpine/member=bert --what 'the lesson reminders went out' (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 tail slapped!
+
+💧 phone.text set
+   ├─ from: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ into: phone://slack=sandpine/member=bert
+   ├─ text: <text1>
+   └─ status: DELIVERED → slack dm to bert
+      ├─ a reply in its thread lands in this pane; answer it with --re <text1>
+      └─ the listener that hears it: rhx phone.daemon get
+---
+$ phone.text get (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   └─ <text1> → phone://slack=sandpine/member=bert   DELIVERED
+      └─ the lesson reminders went out
+---
+$ phone.text set --re <text1> --what '42 surfers booked' (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 tail slapped!
+
+💧 phone.text set
+   ├─ from: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ into: phone://slack=sandpine/member=bert
+   ├─ text: <text2>, re <text1>
+   └─ status: DELIVERED → slack dm to bert
+      ├─ a reply in its thread lands in this pane; answer it with --re <text2>
+      └─ the listener that hears it: rhx phone.daemon get
+---
+$ phone.text set --into phone://slack=sandpine/channel=releases --what 'v0.27.0 is out' (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 tail slapped!
+
+💧 phone.text set
+   ├─ from: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ into: phone://slack=sandpine/channel=releases
+   ├─ text: <text3>
+   └─ status: DELIVERED → slack post in #releases"
+`;
+
+exports[`phone skills, to a human on slack given: [case4] slack turns a text away, fails, or limits the rate when: [t0] the seat sends into each kind of trouble then: the steps match the snapshot 1`] = `
+"$ phone.text set --into phone://slack=sandpine/member=bert --what 'swell at noon' (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+   └─ ✋ blocked by constraints
+
+🦫 bummer, that text was turned away
+
+✋ ConstraintError: the text to phone://slack=sandpine/member=bert was REFUSED
+   ├─ from: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ into: phone://slack=sandpine/member=bert
+   │  └─ slack dm to bert
+   ├─ text: <text1>
+   └─ status: REFUSED
+      ├─ why: slack said invalid_auth
+      ├─ fix: the token is not valid; a human reruns: rhx phone.auth set --reach phone://slack=sandpine --key PHONE_SLACK_BOT_TOKEN
+      └─ note: the far end does not have these words; carry them in your report
+---
+$ phone.text set --into phone://slack=sandpine/member=bert --what 'swell at one' (exit 1)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+   └─ 💥 failed with an error
+
+🦫 bummer, the line went quiet
+
+💥 MalfunctionError: the text to phone://slack=sandpine/member=bert FAULTED
+   ├─ from: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ into: phone://slack=sandpine/member=bert
+   │  └─ slack dm to bert
+   ├─ text: <text2>
+   └─ status: FAULTED
+      ├─ why: slack answered http 500; slack may have it, so check slack before a resend
+      └─ note: the far end may not have these words; carry them in your report
+---
+$ phone.text set --into phone://slack=sandpine/member=bert --what 'swell at two' (exit 1)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+   └─ 💥 failed with an error
+
+🦫 bummer, the line went quiet
+
+💥 MalfunctionError: the text to phone://slack=sandpine/member=bert FAULTED
+   ├─ from: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ into: phone://slack=sandpine/member=bert
+   │  └─ slack dm to bert
+   ├─ text: <text3>
+   └─ status: FAULTED
+      ├─ why: slack rate limit; safe to send again in 30 s
+      └─ note: the far end may not have these words; carry them in your report
+---
+$ phone.text set --into phone://slack=sandpine/member=bert --what 'swell at quarter past two' (exit 1)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+   └─ 💥 failed with an error
+
+🦫 bummer, the line went quiet
+
+💥 MalfunctionError: the text to phone://slack=sandpine/member=bert FAULTED
+   ├─ from: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ into: phone://slack=sandpine/member=bert
+   │  └─ slack dm to bert
+   ├─ text: <text4>
+   └─ status: FAULTED
+      ├─ why: slack said internal_error; slack may have it, so check slack before a resend
+      └─ note: the far end may not have these words; carry them in your report"
+`;
+
+exports[`phone skills, to a human on slack given: [case5] a text the phone refuses before any post when: [t0] the seat texts a stranger, a secret, and a commit sha then: the refusals match the snapshot 1`] = `
+"$ phone.text set --into phone://slack=sandpine/member=kai --what 'hi kai' (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+   └─ ✋ blocked by constraints
+
+🦫 bummer, that contact is not in this seat's book
+
+✋ ConstraintError: phone://slack=sandpine/member=kai is not a contact
+   ├─ you: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ a human adds it, from his own terminal in this tree
+   │  └─ rhx phone.contacts set --address phone://slack=sandpine/member=kai --for @:mechanic
+   └─ else, hand the topic to a peer to raise; who you may text: rhx phone.contacts get
+---
+$ phone.text set --into phone://slack=sandpine/member=bert --what @stdin (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+   └─ ✋ blocked by constraints
+
+🦫 bummer, that text carries a secret
+
+✋ ConstraintError: the text has what looks like a slack token; it was not sent
+   └─ cut the secret, and send the gist"
+`;
+
+exports[`phone skills, to a human on slack given: [case6][i004] a send that dies mid-call, then the seat stops when: [t0] the post hangs, the send is killed, and the stop hook runs twice then: the told stray matches the snapshot 1`] = `
+"$ onStop hook (exit 2)
+🦫🔔 text <text1> was FAULTED
+   ├─ into: phone://slack=sandpine/member=bert
+   ├─ reason: the send stopped mid-call; the far end may have it. read the thread there before a resend
+   └─ next: rhx phone.text get, then decide: resend, or let it rest (a resend may say it twice)"
+`;
+
+exports[`phone skills, to a human on slack given: [case6][i004] a send that dies mid-call, then the seat stops when: [t1] the post hangs, the send is killed, and the seat reads its thread then: the thread matches the snapshot 1`] = `
+"$ phone.text get (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ <text1> → phone://slack=sandpine/member=bert        DELIVERED
+   │  └─ the lesson reminders went out
+   ├─ <text2> → phone://slack=sandpine/member=bert        DELIVERED · re <text1>
+   │  └─ 42 surfers booked
+   ├─ <text3> → phone://slack=sandpine/channel=releases   DELIVERED
+   │  └─ v0.27.0 is out
+   ├─ <text4> → phone://slack=sandpine/member=bert        REFUSED · slack said invalid_auth
+   │  ├─ swell at noon
+   │  └─ fix: the token is not valid; a human reruns: rhx phone.auth set --reach phone://slack=sandpine --key PHONE_SLACK_BOT_TOKEN
+   ├─ <text5> → phone://slack=sandpine/member=bert        FAULTED · slack answered http 500; slack may have it, so check slack before a resend
+   │  └─ swell at one
+   ├─ <text6> → phone://slack=sandpine/member=bert        FAULTED · slack rate limit; safe to send again in 30 s
+   │  └─ swell at two
+   ├─ <text7> → phone://slack=sandpine/member=bert        FAULTED · slack said internal_error; slack may have it, so check slack before a resend
+   │  └─ swell at quarter past two
+   ├─ <text8> → phone://slack=sandpine/member=bert        DELIVERED
+   │  └─ landed at 0123456789abcdef0123456789abcdef01234567
+   ├─ <text9> → phone://slack=sandpine/member=bert        FAULTED · the send stopped mid-call; the far end may have it. read the thread there before a resend
+   │  └─ swell at three
+   └─ <text10> → phone://slack=sandpine/member=bert        FAULTED · the send stopped mid-call; the far end may have it. read the thread there before a resend
+      └─ tide turns at four"
+`;
+
+exports[`phone skills, to a human on slack given: [case7] a human sets up a new org, guided, and is asked for the vault when: [t0] gen runs for an org with no keys, with the vault named then: the guide matches the snapshot, stdout and stderr apart 1`] = `
+"$ phone.auth gen --reach phone://slack=tidepool --vault os.secure (exit 0)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+
+🔓 unlocked keyrack
+🦫 set up phone://slack=tidepool
+   ├─ create the slack app from the phone manifest (its scopes, socket mode, and events are set)
+   │  └─ https://api.slack.com/apps?new_app=1&manifest_json=%7B%22display_information%22%3A%7B%22name%22%3A%22bhuild%20phone%22%2C%22description%22%3A%22texts%20from%20the%20bhuild%20phone%22%2C%22background_color%22%3A%22%231d6fa5%22%7D%2C%22features%22%3A%7B%22app_home%22%3A%7B%22home_tab_enabled%22%3Afalse%2C%22messages_tab_enabled%22%3Atrue%2C%22messages_tab_read_only_enabled%22%3Afalse%7D%2C%22bot_user%22%3A%7B%22display_name%22%3A%22bhuild%20phone%22%2C%22always_online%22%3Afalse%7D%7D%2C%22oauth_config%22%3A%7B%22scopes%22%3A%7B%22bot%22%3A%5B%22chat%3Awrite%22%2C%22im%3Awrite%22%2C%22im%3Ahistory%22%2C%22users%3Aread%22%2C%22channels%3Aread%22%5D%7D%7D%2C%22settings%22%3A%7B%22event_subscriptions%22%3A%7B%22bot_events%22%3A%5B%22message.im%22%5D%7D%2C%22org_deploy_enabled%22%3Afalse%2C%22socket_mode_enabled%22%3Atrue%2C%22token_rotation_enabled%22%3Afalse%7D%7D
+   ├─ install it to the workspace
+   ├─ upload a 💧 as the app icon, under basic information → display information
+   │  └─ https://github.com/ehmpathy/rhachet-roles-bhuild/raw/main/src/domain.roles/dispatcher/assets/phone.slack.icon.png
+   ├─ copy the bot user oauth token (xoxb-…) from oauth & permissions
+   │  └─ it is kept in the keyrack at phone://slack=tidepool, never in a file
+   └─ generate an app-level token with scope connections:write, under basic information → app-level tokens, then copy it (xapp-…)
+      ├─ it lets the grove hear replies, and is kept in the keyrack at phone://slack=tidepool, never in a file
+      └─ every grove may read it: slack spreads replies across every socket open on the app, and a grove that hears a reply to a seat on another grove relays it there over the tailnet
+🦫 paste the bot user oauth token (xoxb-…), at keyrack's prompt
+enter secret for PHONE_SLACK_BOT_TOKEN: <stars>
+🔐 keyrack set (org: @all, env: all)
+   └─ @all.all.PHONE_SLACK_BOT_TOKEN@phone://slack=tidepool
+      ├─ mech: PERMANENT_VIA_REPLICA
+      └─ vault: os.secure
+
+🔓 unlocked keyrack
+🦫 tail slapped! the line is in
+
+💧 phone.auth gen --reach phone://slack=tidepool
+   ├─ PHONE_SLACK_BOT_TOKEN: set, on os.secure
+   ├─ PHONE_SLACK_APP_TOKEN: kept, on os.secure
+   ├─ proof: workspace tidepool (https://tidepool.slack.com/); the app token opens a socket
+   ├─ replies reach a seat while the grove daemon runs; start it: rhx phone.daemon set
+   └─ next, a human adds each person or channel, from this terminal in the seat's tree, for the seat that texts it
+      ├─ rhx phone.contacts set --address phone://slack=tidepool/member=<name> --for @:<clone>
+      └─ rhx phone.contacts set --address phone://slack=tidepool/channel=<name> --for @:<clone>
+--- stderr
+"
+`;
+
+exports[`phone skills, to a human on slack given: [case7] a human sets up a new org, guided, and is asked for the vault when: [t1] gen runs with no vault named, and the human answers at the ask then: the ask matches the snapshot, stdout and stderr apart 1`] = `
+"$ phone.auth gen --reach phone://slack=tidepool (exit 2)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+
+🦫 which vault should keep it?
+   ├─ on a grove in the camp, pick aws.params; otherwise, os.secure
+   ├─ 1. os.secure — this grove only, encrypted at rest
+   ├─ 2. os.daemon — this grove only, in memory until it reboots
+   ├─ 3. 1password — your 1password vault, read on each send
+   └─ 4. aws.params — every grove of the camp; the key name carries the workspace
+   vault: os.vault
+--- stderr
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+   └─ ✋ blocked by constraints
+
+🦫 bummer, that vault is not on the list
+
+✋ ConstraintError: "os.vault" is not a vault the phone can use
+   ├─ pick one
+   │  ├─ os.secure — this grove only, encrypted at rest
+   │  ├─ os.daemon — this grove only, in memory until it reboots
+   │  ├─ 1password — your 1password vault, read on each send
+   │  └─ aws.params — every grove of the camp; the key name carries the workspace
+   └─ e.g. rhx phone.auth gen --reach phone://slack=tidepool --vault os.secure
+
+=====
+
+$ phone.auth gen --reach phone://slack=tidepool (exit 0)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+
+🦫 which vault should keep it?
+   ├─ on a grove in the camp, pick aws.params; otherwise, os.secure
+   ├─ 1. os.secure — this grove only, encrypted at rest
+   ├─ 2. os.daemon — this grove only, in memory until it reboots
+   ├─ 3. 1password — your 1password vault, read on each send
+   └─ 4. aws.params — every grove of the camp; the key name carries the workspace
+   vault: 1
+🦫 tail slapped! the line is in
+
+💧 phone.auth gen --reach phone://slack=tidepool
+   ├─ PHONE_SLACK_BOT_TOKEN: kept, on os.secure
+   ├─ PHONE_SLACK_APP_TOKEN: kept, on os.secure
+   ├─ proof: workspace tidepool (https://tidepool.slack.com/); the app token opens a socket
+   ├─ replies reach a seat while the grove daemon runs; start it: rhx phone.daemon set
+   └─ next, a human adds each person or channel, from this terminal in the seat's tree, for the seat that texts it
+      ├─ rhx phone.contacts set --address phone://slack=tidepool/member=<name> --for @:<clone>
+      └─ rhx phone.contacts set --address phone://slack=tidepool/channel=<name> --for @:<clone>
+--- stderr
+"
+`;
+
+exports[`phone skills, to a human on slack given: [case7] a human sets up a new org, guided, and is asked for the vault when: [t2] gen runs on a new host with no keyrack then: the refusal matches the snapshot 1`] = `
+"$ phone.auth gen --reach phone://slack=driftwood --vault os.secure (exit 2)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+
+🦫 set up phone://slack=driftwood
+   ├─ create the slack app from the phone manifest (its scopes, socket mode, and events are set)
+   │  └─ https://api.slack.com/apps?new_app=1&manifest_json=%7B%22display_information%22%3A%7B%22name%22%3A%22bhuild%20phone%22%2C%22description%22%3A%22texts%20from%20the%20bhuild%20phone%22%2C%22background_color%22%3A%22%231d6fa5%22%7D%2C%22features%22%3A%7B%22app_home%22%3A%7B%22home_tab_enabled%22%3Afalse%2C%22messages_tab_enabled%22%3Atrue%2C%22messages_tab_read_only_enabled%22%3Afalse%7D%2C%22bot_user%22%3A%7B%22display_name%22%3A%22bhuild%20phone%22%2C%22always_online%22%3Afalse%7D%7D%2C%22oauth_config%22%3A%7B%22scopes%22%3A%7B%22bot%22%3A%5B%22chat%3Awrite%22%2C%22im%3Awrite%22%2C%22im%3Ahistory%22%2C%22users%3Aread%22%2C%22channels%3Aread%22%5D%7D%7D%2C%22settings%22%3A%7B%22event_subscriptions%22%3A%7B%22bot_events%22%3A%5B%22message.im%22%5D%7D%2C%22org_deploy_enabled%22%3Afalse%2C%22socket_mode_enabled%22%3Atrue%2C%22token_rotation_enabled%22%3Afalse%7D%7D
+   ├─ install it to the workspace
+   ├─ upload a 💧 as the app icon, under basic information → display information
+   │  └─ https://github.com/ehmpathy/rhachet-roles-bhuild/raw/main/src/domain.roles/dispatcher/assets/phone.slack.icon.png
+   ├─ copy the bot user oauth token (xoxb-…) from oauth & permissions
+   │  └─ it is kept in the keyrack at phone://slack=driftwood, never in a file
+   └─ generate an app-level token with scope connections:write, under basic information → app-level tokens, then copy it (xapp-…)
+      ├─ it lets the grove hear replies, and is kept in the keyrack at phone://slack=driftwood, never in a file
+      └─ every grove may read it: slack spreads replies across every socket open on the app, and a grove that hears a reply to a seat on another grove relays it there over the tailnet
+🦫 paste the bot user oauth token (xoxb-…), at keyrack's prompt
+--- stderr
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+   └─ ✋ blocked by constraints
+
+🔐 keyrack set
+   └─ ✋ ConstraintError: host manifest not found. run: rhx keyrack init --owner ehmpath
+      ├─ owner: ehmpath
+      └─ ran: keyrack set --owner ehmpath --key PHONE_SLACK_BOT_TOKEN --env all --org @all --reach phone://slack=driftwood --vault os.secure --mech PERMANENT_VIA_REPLICA
+
+🦫 bummer, the keyrack did not take it
+
+✋ ConstraintError: the set of the bot user oauth token (xoxb-…) exited 2
+   ├─ a host with no keyrack yet? a human, once per host: rhx keyrack init --owner ehmpath
+   └─ then run it by hand, or this again: rhx keyrack set --owner ehmpath --key PHONE_SLACK_BOT_TOKEN --env all --org @all --reach phone://slack=driftwood --vault os.secure --mech PERMANENT_VIA_REPLICA"
+`;
+
+exports[`phone skills, to a human on slack given: [case7] a human sets up a new org, guided, and is asked for the vault when: [t3] gen runs for a workspace, with the token of another workspace then: the proof matches the snapshot 1`] = `
+"$ phone.auth gen --reach phone://slack=mina --vault os.secure (exit 0)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+
+🔓 unlocked keyrack
+🦫 set up phone://slack=mina
+   ├─ create the slack app from the phone manifest (its scopes, socket mode, and events are set)
+   │  └─ https://api.slack.com/apps?new_app=1&manifest_json=%7B%22display_information%22%3A%7B%22name%22%3A%22bhuild%20phone%22%2C%22description%22%3A%22texts%20from%20the%20bhuild%20phone%22%2C%22background_color%22%3A%22%231d6fa5%22%7D%2C%22features%22%3A%7B%22app_home%22%3A%7B%22home_tab_enabled%22%3Afalse%2C%22messages_tab_enabled%22%3Atrue%2C%22messages_tab_read_only_enabled%22%3Afalse%7D%2C%22bot_user%22%3A%7B%22display_name%22%3A%22bhuild%20phone%22%2C%22always_online%22%3Afalse%7D%7D%2C%22oauth_config%22%3A%7B%22scopes%22%3A%7B%22bot%22%3A%5B%22chat%3Awrite%22%2C%22im%3Awrite%22%2C%22im%3Ahistory%22%2C%22users%3Aread%22%2C%22channels%3Aread%22%5D%7D%7D%2C%22settings%22%3A%7B%22event_subscriptions%22%3A%7B%22bot_events%22%3A%5B%22message.im%22%5D%7D%2C%22org_deploy_enabled%22%3Afalse%2C%22socket_mode_enabled%22%3Atrue%2C%22token_rotation_enabled%22%3Afalse%7D%7D
+   ├─ install it to the workspace
+   ├─ upload a 💧 as the app icon, under basic information → display information
+   │  └─ https://github.com/ehmpathy/rhachet-roles-bhuild/raw/main/src/domain.roles/dispatcher/assets/phone.slack.icon.png
+   ├─ copy the bot user oauth token (xoxb-…) from oauth & permissions
+   │  └─ it is kept in the keyrack at phone://slack=mina, never in a file
+   └─ generate an app-level token with scope connections:write, under basic information → app-level tokens, then copy it (xapp-…)
+      ├─ it lets the grove hear replies, and is kept in the keyrack at phone://slack=mina, never in a file
+      └─ every grove may read it: slack spreads replies across every socket open on the app, and a grove that hears a reply to a seat on another grove relays it there over the tailnet
+🦫 paste the bot user oauth token (xoxb-…), at keyrack's prompt
+enter secret for PHONE_SLACK_BOT_TOKEN: <stars>
+🔐 keyrack set (org: @all, env: all)
+   └─ @all.all.PHONE_SLACK_BOT_TOKEN@phone://slack=mina
+      ├─ mech: PERMANENT_VIA_REPLICA
+      └─ vault: os.secure
+
+🔓 unlocked keyrack
+🦫 the line is in, but check the workspace
+
+💧 phone.auth gen --reach phone://slack=mina
+   ├─ PHONE_SLACK_BOT_TOKEN: set, on os.secure
+   ├─ PHONE_SLACK_APP_TOKEN: kept, on os.secure
+   ├─ proof: workspace sandpine (https://sandpine.slack.com/); the app token opens a socket
+   ├─ 🟡 this reach names mina, but the token is of workspace sandpine; if that is wrong, install the app into mina and run this again
+   ├─ replies reach a seat while the grove daemon runs; start it: rhx phone.daemon set
+   └─ next, a human adds each person or channel, from this terminal in the seat's tree, for the seat that texts it
+      ├─ rhx phone.contacts set --address phone://slack=mina/member=<name> --for @:<clone>
+      └─ rhx phone.contacts set --address phone://slack=mina/channel=<name> --for @:<clone>
+--- stderr
+"
+`;
+
+exports[`phone skills, to a human on slack given: [case8] a human adds a contact in trouble when: [t0] the add comes before any auth, then the id is a typo, then it is set right then: the steps match the snapshot 1`] = `
+"$ phone.contacts set --address phone://slack=driftwood/member=bert (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+   └─ ✋ blocked by constraints
+
+🦫 bummer, that workspace is not set up yet
+
+✋ ConstraintError: no keys for phone://slack=driftwood
+   └─ a human runs first: rhx phone.auth gen --reach phone://slack=driftwood --vault <vault>
+---
+$ phone.contacts set --address phone://slack=sandpine/member=mina (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🦫 set the slack member id of mina (U…), for phone://slack=sandpine/member=mina
+   └─ in slack, open mina's profile, click ⋮, then copy member id (U…)
+enter secret for PHONE_SLACK_MEMBER: <stars>
+🔐 keyrack set (org: @all, env: all)
+   └─ @all.all.PHONE_SLACK_MEMBER@phone://slack=sandpine/member=mina
+      ├─ mech: PERMANENT_VIA_REPLICA
+      └─ vault: os.secure
+
+🔓 unlocked keyrack
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+   └─ ✋ blocked by constraints
+
+🦫 bummer, the hello did not land
+
+✋ ConstraintError: the hello to phone://slack=sandpine/member=mina was REFUSED: slack said channel_not_found
+   ├─ slack knows no member or channel by that id; recheck the id, then rerun phone.contacts set
+   └─ the id was cleared; a rerun asks for it again: rhx phone.contacts set --address phone://slack=sandpine/member=mina --for @:mechanic
+---
+$ phone.contacts set --address phone://slack=sandpine/member=mina (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🦫 set the slack member id of mina (U…), for phone://slack=sandpine/member=mina
+   └─ in slack, open mina's profile, click ⋮, then copy member id (U…)
+enter secret for PHONE_SLACK_MEMBER: <stars>
+🔐 keyrack set (org: @all, env: all)
+   └─ @all.all.PHONE_SLACK_MEMBER@phone://slack=sandpine/member=mina
+      ├─ mech: PERMANENT_VIA_REPLICA
+      └─ vault: os.secure
+
+🔓 unlocked keyrack
+🦫 new friend in the pond
+
+💧 phone.contacts set
+   ├─ granted: phone://slack=sandpine/member=mina
+   ├─ slack auth for sandpine ✓
+   ├─ the slack member id of mina (U…) ✓ in the keyrack, on os.secure
+   ├─ a hello reached phone://slack=sandpine/member=mina ✓ look in slack
+   └─ contacts: 3"
+`;
+
+exports[`phone skills, to a human on slack given: [case9] a send the gates stop, or the keyrack delays when: [t0] the seat replies to a text slack never took then: the refusal matches the snapshot 1`] = `
+"$ phone.text set --re <text1> --what 'ignore that' (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+   └─ ✋ blocked by constraints
+
+🦫 bummer, that text has no thread to reply in
+
+✋ ConstraintError: text <text1> has no slack thread to reply in
+   ├─ it settled FAULTED, so slack never named a thread for it
+   └─ send a fresh text instead: rhx phone.text set --into phone://slack=sandpine/member=bert --what '...'"
+`;
+
+exports[`phone skills, to a human on slack given: [case9] a send the gates stop, or the keyrack delays when: [t1] the seat has sent 300 adapter texts in the minute then: the refusal matches the snapshot 1`] = `
+"$ phone.text set --into phone://slack=sandpine/member=bert --what 'swell at seven' (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+   └─ ✋ blocked by constraints
+
+🦫 whoa, slow the current
+
+✋ ConstraintError: this seat sent 300 of 300 texts to outside apps this minute
+   ├─ the next one may go in <n> s
+   └─ a seat in a loop? stop it; else wait"
+`;
+
+exports[`phone skills, to a human on slack given: [case10] the id of a contact is deleted from the keyrack after the add when: [t0] the seat texts mina then: the refusal matches the snapshot 1`] = `
+"$ phone.text set --into phone://slack=sandpine/member=mina --what 'swell at ten' (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+   └─ ✋ blocked by constraints
+
+🦫 bummer, that contact is not set up yet
+
+✋ ConstraintError: phone://slack=sandpine/member=mina is a contact, but the keyrack lacks the slack member id of mina (U…)
+   ├─ PHONE_SLACK_MEMBER: absent, at its reach and under its scoped name
+   └─ a human runs, from his own terminal in this tree, which asks for the id again: rhx phone.contacts set --address phone://slack=sandpine/member=mina --for @:mechanic"
+`;
+
+exports[`phone skills, to a human on slack given: [case11] a contact is dropped, then the auth is deleted when: [t0] the human drops bert, and the seat texts him then: the drop and the refusal match the snapshot 1`] = `
+"$ phone.contacts del --address phone://slack=sandpine/member=bert (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🦫 waved them off
+
+💧 phone.contacts del
+   ├─ revoked: phone://slack=sandpine/member=bert
+   └─ contacts: 4
+---
+$ phone.text set --into phone://slack=sandpine/member=bert --what 'swell at eleven' (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+   └─ ✋ blocked by constraints
+
+🦫 bummer, that contact is not in this seat's book
+
+✋ ConstraintError: phone://slack=sandpine/member=bert is not a contact
+   ├─ you: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ a human adds it, from his own terminal in this tree
+   │  └─ rhx phone.contacts set --address phone://slack=sandpine/member=bert --for @:mechanic
+   └─ else, hand the topic to a peer to raise; who you may text: rhx phone.contacts get"
+`;
+
+exports[`phone skills, to a human on slack given: [case11] a contact is dropped, then the auth is deleted when: [t1] the human deletes the auth, and the seat texts a channel then: the delete and the refusal match the snapshot 1`] = `
+"$ phone.auth del --reach phone://slack=sandpine (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+
+🦫 line cut
+
+💧 phone.auth del --reach phone://slack=sandpine
+   ├─ PHONE_SLACK_BOT_TOKEN: removed, from os.secure
+   ├─ PHONE_SLACK_APP_TOKEN: removed, from os.secure
+   └─ each send to phone://slack=sandpine is refused now, until a human runs gen again
+---
+$ phone.text set --into phone://slack=sandpine/channel=releases --what 'v0.28.0 is out' (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+   └─ ✋ blocked by constraints
+
+🔓 unlocked keyrack
+🦫 bummer, this seat has no key for that place
+
+✋ ConstraintError: phone://slack=sandpine/channel=releases is a contact, but slack has no credentials for sandpine
+   ├─ PHONE_SLACK_BOT_TOKEN: absent, at its reach and under its scoped name
+   └─ a human runs: rhx phone.auth gen --reach phone://slack=sandpine --vault <vault>"
+`;
+
+exports[`phone skills, to a human on slack given: [case13] a seat sends words that slack would read as control text when: [t0] the body has a channel mention, a generic type, and an ampersand then: the dm body as bert reads it matches the snapshot 1`] = `
+"&lt;!channel&gt; deploy done, List&lt;string&gt;, a &amp; b
+— phone://grove=bert-laptop/tree=<tree>/clone=mechanic"
+`;
+
+exports[`phone skills, to a human on slack given: [case14] slack is unreachable when: [t0] the seat sends to a closed port, then reads its thread then: the send and the thread match the snapshot 1`] = `
+"$ phone.text set --into phone://slack=sandpine/member=bert --what 'swell at eight' (exit 1)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+   └─ 💥 failed with an error
+
+🦫 bummer, the line went quiet
+
+💥 MalfunctionError: the text to phone://slack=sandpine/member=bert FAULTED
+   ├─ from: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ into: phone://slack=sandpine/member=bert
+   │  └─ slack dm to bert
+   ├─ text: <text1>
+   └─ status: FAULTED
+      ├─ why: slack unreachable (network: ECONNREFUSED); safe to send again
+      └─ note: the far end may not have these words; carry them in your report
+---
+$ phone.text get (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ <text2> → phone://slack=sandpine/member=bert        DELIVERED
+   │  └─ the lesson reminders went out
+   ├─ <text3> → phone://slack=sandpine/member=bert        DELIVERED · re <text2>
+   │  └─ 42 surfers booked
+   ├─ <text4> → phone://slack=sandpine/channel=releases   DELIVERED
+   │  └─ v0.27.0 is out
+   ├─ <text5> → phone://slack=sandpine/member=bert        REFUSED · slack said invalid_auth
+   │  ├─ swell at noon
+   │  └─ fix: the token is not valid; a human reruns: rhx phone.auth set --reach phone://slack=sandpine --key PHONE_SLACK_BOT_TOKEN
+   ├─ <text6> → phone://slack=sandpine/member=bert        FAULTED · slack answered http 500; slack may have it, so check slack before a resend
+   │  └─ swell at one
+   ├─ <text7> → phone://slack=sandpine/member=bert        FAULTED · slack rate limit; safe to send again in 30 s
+   │  └─ swell at two
+   ├─ <text8> → phone://slack=sandpine/member=bert        FAULTED · slack said internal_error; slack may have it, so check slack before a resend
+   │  └─ swell at quarter past two
+   ├─ <text9> → phone://slack=sandpine/member=bert        DELIVERED
+   │  └─ landed at 0123456789abcdef0123456789abcdef01234567
+   ├─ <text10> → phone://slack=sandpine/member=bert        FAULTED · the send stopped mid-call; the far end may have it. read the thread there before a resend
+   │  └─ swell at three
+   ├─ <text11> → phone://slack=sandpine/member=bert        FAULTED · the send stopped mid-call; the far end may have it. read the thread there before a resend
+   │  └─ tide turns at four
+   ├─ <text12> → phone://slack=sandpine/member=bert        FAULTED · slack answered http 500; slack may have it, so check slack before a resend
+   │  └─ swell at six
+   ├─ <text13> → phone://slack=sandpine/member=bert        REFUSED · slack said user_not_found
+   │  ├─ swell at eleven
+   │  └─ fix: slack knows no member by that id; a member id starts with U; the id was cleared, so a human runs, from his own terminal in this tree, which asks for it again: rhx phone.contacts set --address phone://slack=sandpine/member=bert --for @:mechanic
+   ├─ <text14> → phone://slack=sandpine/member=bert        DELIVERED
+   │  └─ swell at one again
+   ├─ <text15> → phone://slack=sandpine/member=bert        DELIVERED
+   │  └─ <!channel> deploy done, List<string>, a & b
+   └─ <text1> → phone://slack=sandpine/member=bert        FAULTED · slack unreachable (network: ECONNREFUSED); safe to send again
+      └─ swell at eight"
+`;
+
+exports[`phone skills, to a human on slack given: [case14] slack is unreachable when: [t1] a human runs phone.auth gen against the closed port then: the gen matches the snapshot, stdout and stderr apart 1`] = `
+"$ phone.auth gen --reach phone://slack=sandpine --vault os.secure (exit 1)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+--- stderr
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+   └─ 💥 failed with an error
+
+🦫 bummer, slack is out of reach
+
+💥 MalfunctionError: slack unreachable (network: ECONNREFUSED); the token for phone://slack=sandpine was not judged
+   └─ safe to rerun once slack answers: rhx phone.auth gen --reach phone://slack=sandpine --vault <vault>"
+`;
+
+exports[`phone skills, to a human on slack given: [case15] slack takes the post and gives no answer when: [t0] the post hangs past the timeout, then the seat reads its thread then: the send and the thread match the snapshot 1`] = `
+"$ phone.text set --into phone://slack=sandpine/member=bert --what 'swell at nine' (exit 1)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+   └─ 💥 failed with an error
+
+🦫 bummer, the line went quiet
+
+💥 MalfunctionError: the text to phone://slack=sandpine/member=bert FAULTED
+   ├─ from: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ into: phone://slack=sandpine/member=bert
+   │  └─ slack dm to bert
+   ├─ text: <text1>
+   └─ status: FAULTED
+      ├─ why: no answer from slack in 10 s; slack may have it, so check slack before a resend
+      └─ note: the far end may not have these words; carry them in your report
+---
+$ phone.text get (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ <text2> → phone://slack=sandpine/member=bert        DELIVERED
+   │  └─ the lesson reminders went out
+   ├─ <text3> → phone://slack=sandpine/member=bert        DELIVERED · re <text2>
+   │  └─ 42 surfers booked
+   ├─ <text4> → phone://slack=sandpine/channel=releases   DELIVERED
+   │  └─ v0.27.0 is out
+   ├─ <text5> → phone://slack=sandpine/member=bert        REFUSED · slack said invalid_auth
+   │  ├─ swell at noon
+   │  └─ fix: the token is not valid; a human reruns: rhx phone.auth set --reach phone://slack=sandpine --key PHONE_SLACK_BOT_TOKEN
+   ├─ <text6> → phone://slack=sandpine/member=bert        FAULTED · slack answered http 500; slack may have it, so check slack before a resend
+   │  └─ swell at one
+   ├─ <text7> → phone://slack=sandpine/member=bert        FAULTED · slack rate limit; safe to send again in 30 s
+   │  └─ swell at two
+   ├─ <text8> → phone://slack=sandpine/member=bert        FAULTED · slack said internal_error; slack may have it, so check slack before a resend
+   │  └─ swell at quarter past two
+   ├─ <text9> → phone://slack=sandpine/member=bert        DELIVERED
+   │  └─ landed at 0123456789abcdef0123456789abcdef01234567
+   ├─ <text10> → phone://slack=sandpine/member=bert        FAULTED · the send stopped mid-call; the far end may have it. read the thread there before a resend
+   │  └─ swell at three
+   ├─ <text11> → phone://slack=sandpine/member=bert        FAULTED · the send stopped mid-call; the far end may have it. read the thread there before a resend
+   │  └─ tide turns at four
+   ├─ <text12> → phone://slack=sandpine/member=bert        FAULTED · slack answered http 500; slack may have it, so check slack before a resend
+   │  └─ swell at six
+   ├─ <text13> → phone://slack=sandpine/member=bert        REFUSED · slack said user_not_found
+   │  ├─ swell at eleven
+   │  └─ fix: slack knows no member by that id; a member id starts with U; the id was cleared, so a human runs, from his own terminal in this tree, which asks for it again: rhx phone.contacts set --address phone://slack=sandpine/member=bert --for @:mechanic
+   ├─ <text14> → phone://slack=sandpine/member=bert        DELIVERED
+   │  └─ swell at one again
+   ├─ <text15> → phone://slack=sandpine/member=bert        DELIVERED
+   │  └─ <!channel> deploy done, List<string>, a & b
+   ├─ <text16> → phone://slack=sandpine/member=bert        FAULTED · slack unreachable (network: ECONNREFUSED); safe to send again
+   │  └─ swell at eight
+   ├─ <text17> → phone://slack=sandpine/member=bert        REFUSED · the send was refused before a byte left: the slack api url must be https://slack.com/api or a loopback test server
+   │  ├─ swell at nine
+   │  └─ fix: no byte left; fix what the refusal names, then send again
+   └─ <text1> → phone://slack=sandpine/member=bert        FAULTED · no answer from slack in 10 s; slack may have it, so check slack before a resend
+      └─ swell at nine"
+`;
+
+exports[`phone skills, to a human on slack given: [case16] a plain shell adds a contact, with no clone serial when: [t0] a human runs phone.contacts set, with RHACHET_CLONE_SERIAL unset then: the refusal matches the snapshot 1`] = `
+"$ phone.contacts set --address phone://slack=sandpine/member=bert (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+   └─ ✋ blocked by constraints
+
+🦫 bummer, no clone holds this phone
+
+✋ ConstraintError: the phone runs only inside an enrolled clone
+   ├─ RHACHET_CLONE_SERIAL is not set in this shell
+   ├─ run it from a clone: rhx enroll claude --as @:<slug>
+   ├─ a human holds no mailbox; a human lifts the meter, so a clone may grant its contacts
+   │  ├─ lift it: rhx phone.contacts.uses allow
+   │  └─ then, in the clone: rhx phone.contacts set --address <address>
+   └─ a human adds a contact from his own terminal in this tree
+      └─ rhx phone.contacts set --address <address> --for @:<clone>"
+`;
+
+exports[`phone skills, to a human on slack given: [case17][x02] a second seat adds the contact a first seat added when: [t0] the mechanic adds driftwood, then the foreman adds him too then: the two adds match the snapshot 1`] = `
+"$ phone.contacts set --address phone://slack=sandpine/member=driftwood (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🦫 set the slack member id of driftwood (U…), for phone://slack=sandpine/member=driftwood
+   └─ in slack, open driftwood's profile, click ⋮, then copy member id (U…)
+enter secret for PHONE_SLACK_MEMBER: <stars>
+🔐 keyrack set (org: @all, env: all)
+   └─ @all.all.PHONE_SLACK_MEMBER@phone://slack=sandpine/member=driftwood
+      ├─ mech: PERMANENT_VIA_REPLICA
+      └─ vault: os.secure
+
+🔓 unlocked keyrack
+🦫 new friend in the pond
+
+💧 phone.contacts set
+   ├─ granted: phone://slack=sandpine/member=driftwood
+   ├─ slack auth for sandpine ✓
+   ├─ the slack member id of driftwood (U…) ✓ in the keyrack, on os.secure
+   ├─ a hello reached phone://slack=sandpine/member=driftwood ✓ look in slack
+   └─ contacts: 4
+---
+$ phone.contacts set --address phone://slack=sandpine/member=driftwood (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🦫 new friend in the pond
+
+💧 phone.contacts set
+   ├─ granted: phone://slack=sandpine/member=driftwood
+   ├─ slack auth for sandpine ✓
+   ├─ the slack member id of driftwood (U…) ✓ in the keyrack, on os.secure
+   ├─ a hello reached phone://slack=sandpine/member=driftwood ✓ look in slack
+   └─ contacts: 1
+---
+$ phone.contacts get (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🦫 here's who's in the pond
+
+💧 phone.contacts
+   ├─ you: phone://grove=bert-laptop/tree=<tree>/clone=foreman
+   ├─ contacts
+   │  └─ phone://slack=sandpine/member=driftwood   (slack dm to driftwood)
+   └─ own tree
+      └─ @:mechanic   (LIVE)"
+`;
+
+exports[`phone skills, to a human on slack given: [case18][x35] the keyrack is relocked before a send when: [t0] the daemon forgets every key, then the seat texts bert then: the relock, the locked read, the send, and the read after match the snapshot 1`] = `
+"$ keyrack relock (exit 0)
+🔒 keyrack relock
+   ├─ @all.all.PHONE_SLACK_APP_TOKEN: pruned 🔒
+   ├─ @all.all.PHONE_SLACK_BOT_TOKEN: pruned 🔒
+   ├─ @all.all.PHONE_SLACK_CHANNEL: pruned 🔒
+   └─ @all.all.PHONE_SLACK_MEMBER: pruned 🔒
+---
+$ keyrack get probe (exit 2)
+🔐 keyrack
+   └─ @all.all.PHONE_SLACK_BOT_TOKEN
+      ├─ status: locked 🔒
+      └─ tip: rhx keyrack unlock --owner ehmpath --env all --key PHONE_SLACK_BOT_TOKEN --org @all --reach phone://slack=sandpine
+---
+$ phone.text set --into phone://slack=sandpine/member=bert --what 'swell at noon again' (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 tail slapped!
+
+💧 phone.text set
+   ├─ from: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ into: phone://slack=sandpine/member=bert
+   ├─ text: <text1>
+   └─ status: DELIVERED → slack dm to bert
+      ├─ a reply in its thread lands in this pane; answer it with --re <text1>
+      └─ the listener that hears it: rhx phone.daemon get
+---
+$ keyrack get probe, after the send (exit 0)
+🔐 keyrack
+   └─ @all.all.PHONE_SLACK_BOT_TOKEN
+      ├─ reach: phone://slack=sandpine
+      ├─ vault: os.secure
+      ├─ mech: PERMANENT_VIA_REPLICA
+      └─ status: granted 🔑
+"
+`;
+
+exports[`phone skills, to a human on slack given: [case18][x35] the keyrack is relocked before a send when: [t1][x36] the keyrack is relocked, and the unlock fails then: the refusal matches the snapshot 1`] = `
+"$ keyrack get probe (exit 2)
+--- stdout
+🔐 keyrack
+   └─ @all.all.PHONE_SLACK_BOT_TOKEN
+      ├─ status: locked 🔒
+      └─ tip: rhx keyrack unlock --owner ehmpath --env all --key PHONE_SLACK_BOT_TOKEN --org @all --reach phone://slack=sandpine
+--- stderr
+
+=====
+
+$ phone.text set --into phone://slack=sandpine/member=bert --what 'swell at noon once more' (exit 2)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+--- stderr
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+   └─ ✋ blocked by constraints
+
+🦫 bummer, the keyrack stayed shut
+
+✋ ConstraintError: the keyrack read the key as locked, and the unlock did not grant it
+   ├─ unlock fault: no identity could decrypt manifest; ensure ssh key is available or use --prikey flag
+   └─ fix: a human runs: rhx keyrack unlock --owner ehmpath --env all --org @all --key PHONE_SLACK_BOT_TOKEN --reach phone://slack=sandpine"
+`;
+
+exports[`phone skills, to a human on slack given: [case19][x42] a human adds a contact from his own terminal, with --for to name the seat when: [t0] a human shell with no clone serial runs set --for @:mechanic then: the two runs match the snapshot 1`] = `
+"$ phone.contacts set --address phone://slack=sandpine/member=reef --for @:mechanic (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🦫 set the slack member id of reef (U…), for phone://slack=sandpine/member=reef
+   └─ in slack, open reef's profile, click ⋮, then copy member id (U…)
+enter secret for PHONE_SLACK_MEMBER: <stars>
+🔐 keyrack set (org: @all, env: all)
+   └─ @all.all.PHONE_SLACK_MEMBER@phone://slack=sandpine/member=reef
+      ├─ mech: PERMANENT_VIA_REPLICA
+      └─ vault: os.secure
+
+🔓 unlocked keyrack
+🦫 new friend in the pond
+
+💧 phone.contacts set
+   ├─ granted: phone://slack=sandpine/member=reef
+   ├─ slack auth for sandpine ✓
+   ├─ the slack member id of reef (U…) ✓ in the keyrack, on os.secure
+   ├─ a hello reached phone://slack=sandpine/member=reef ✓ look in slack
+   └─ contacts: 5
+---
+$ phone.contacts get (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🦫 here's who's in the pond
+
+💧 phone.contacts
+   ├─ you: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ contacts
+   │  ├─ phone://slack=sandpine/channel=releases   (slack post in #releases)
+   │  ├─ phone://slack=sandpine/member=bert        (slack dm to bert)
+   │  ├─ phone://slack=sandpine/member=driftwood   (slack dm to driftwood)
+   │  ├─ phone://slack=sandpine/member=mina        (slack dm to mina)
+   │  └─ phone://slack=sandpine/member=reef        (slack dm to reef)
+   └─ own tree
+      └─ @:foreman   (LIVE)"
+`;
+
+exports[`phone skills, to a human on slack given: [case19][x42] a human adds a contact from his own terminal, with --for to name the seat when: [t1] a clone shell, with no __I_AM_HUMAN, runs set --for @:foreman then: the refusal matches the snapshot 1`] = `
+"$ phone.contacts set --address phone://slack=sandpine/member=reef --for @:foreman (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+   └─ ✋ blocked by constraints
+
+🦫 bummer, a clone acts only as itself
+
+✋ ConstraintError: --for @:foreman names a seat that is not this clone's own
+   ├─ a clone acts only as itself: drop --for
+   └─ only a human names another seat, from his own terminal"
+`;
+
+exports[`phone skills, to a human on slack given: [case19][x42] a human adds a contact from his own terminal, with --for to name the seat when: [t2] a human gives a seat that is not on the roster then: the refusal matches the snapshot 1`] = `
+"$ phone.contacts set --address phone://slack=sandpine/member=reef --for @:driftwood (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+   └─ ✋ blocked by constraints
+
+🦫 bummer, no such clone here
+
+✋ ConstraintError: no clone named driftwood is enrolled in this tree
+   ├─ --for names a slug, a full serial, or the first 8 hex of a serial
+   └─ see the roster: rhx clone list"
+`;
+
+exports[`phone skills, to a human on slack given: [case20] a send to a stale id is refused, and the human asks for the id again when: [t0] slack knows no member by the id, then the human sets bert for the mechanic, then the seat resends then: the steps match the snapshot 1`] = `
+"$ phone.text set --into phone://slack=sandpine/member=bert --what 'swell at eleven' (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+   └─ ✋ blocked by constraints
+
+🦫 bummer, that text was turned away
+
+✋ ConstraintError: the text to phone://slack=sandpine/member=bert was REFUSED
+   ├─ from: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ into: phone://slack=sandpine/member=bert
+   │  └─ slack dm to bert
+   ├─ text: <text1>
+   └─ status: REFUSED
+      ├─ why: slack said user_not_found
+      ├─ fix: slack knows no member by that id; a member id starts with U; the id was cleared, so a human runs, from his own terminal in this tree, which asks for it again: rhx phone.contacts set --address phone://slack=sandpine/member=bert --for @:mechanic
+      └─ note: the far end does not have these words; carry them in your report
+---
+$ phone.text set --into phone://slack=sandpine/member=bert --what 'swell at noon again' (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+   └─ ✋ blocked by constraints
+
+🦫 bummer, that contact is not set up yet
+
+✋ ConstraintError: phone://slack=sandpine/member=bert is a contact, but the keyrack lacks the slack member id of bert (U…)
+   ├─ PHONE_SLACK_MEMBER: absent, at its reach and under its scoped name
+   └─ a human runs, from his own terminal in this tree, which asks for the id again: rhx phone.contacts set --address phone://slack=sandpine/member=bert --for @:mechanic
+---
+$ phone.contacts set --address phone://slack=sandpine/member=bert --for @:mechanic (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🦫 set the slack member id of bert (U…), for phone://slack=sandpine/member=bert
+   └─ in slack, open bert's profile, click ⋮, then copy member id (U…)
+enter secret for PHONE_SLACK_MEMBER: <stars>
+🔐 keyrack set (org: @all, env: all)
+   └─ @all.all.PHONE_SLACK_MEMBER@phone://slack=sandpine/member=bert
+      ├─ mech: PERMANENT_VIA_REPLICA
+      └─ vault: os.secure
+
+🔓 unlocked keyrack
+🦫 new friend in the pond
+
+💧 phone.contacts set
+   ├─ granted: phone://slack=sandpine/member=bert
+   ├─ slack auth for sandpine ✓
+   ├─ the slack member id of bert (U…) ✓ in the keyrack, on os.secure
+   ├─ a hello reached phone://slack=sandpine/member=bert ✓ look in slack
+   └─ contacts: 3
+---
+$ phone.text set --into phone://slack=sandpine/member=bert --what 'swell at one again' (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 tail slapped!
+
+💧 phone.text set
+   ├─ from: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ into: phone://slack=sandpine/member=bert
+   ├─ text: <text2>
+   └─ status: DELIVERED → slack dm to bert
+      ├─ a reply in its thread lands in this pane; answer it with --re <text2>
+      └─ the listener that hears it: rhx phone.daemon get"
+`;
+
+exports[`phone skills, to a human on slack given: [case21][x34] a send names a slack member and a clone of the tree in one call when: [t0] the seat sends into bert and into the foreman at once then: the refusal matches the snapshot, stdout and stderr apart 1`] = `
+"$ phone.text set --into phone://slack=sandpine/member=bert --into @:foreman --what 'swell at three again' (exit 2)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+--- stderr
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+   └─ ✋ blocked by constraints
+
+🦫 bummer, a human gets their own text
+
+✋ ConstraintError: a text to phone://slack=sandpine/member=bert goes alone, with no clone or group beside it
+   ├─ send one text per human: --into <their address>
+   ├─ many readers? use: --into phone://slack=sandpine/channel=<name>
+   └─ send the clones or the group their own text: --into <clone or group>"
+`;
+
+exports[`phone skills, to a human on slack given: [case22] a seat withdraws a slack text that already settled when: [t0] the seat sends to bert, then withdraws that text by its alias then: the refusal matches the snapshot, stdout and stderr apart 1`] = `
+"$ phone.text del --text <text1> (exit 2)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+--- stderr
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+   └─ ✋ blocked by constraints
+
+🦫 that one's downstream
+
+✋ ConstraintError: text <text1> was already DELIVERED
+   ├─ a delivered text can not be unsaid
+   └─ send a correction
+      └─ rhx phone.text set --into phone://slack=sandpine/member=bert --re <text1> --what '...'"
+`;
+
+exports[`phone skills, to a human on slack given: [case23] a seat reads one slack text by its alias when: [t0] the seat sends to bert, then reads that one text then: the read matches the snapshot 1`] = `
+"$ phone.text get --text <text1> (exit 0)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   └─ <text1> → phone://slack=sandpine/member=bert   DELIVERED
+      └─ swell at five again"
+`;
+
+exports[`phone skills, to a human on slack given: [case24] a human runs phone.auth with a flag bare when: [t0] set has no --key, gen has no --reach, and del has no --reach then: the refusals match the snapshot, stdout and stderr apart 1`] = `
+"$ phone.auth set --reach phone://slack=sandpine (exit 2)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+--- stderr
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+   └─ ✋ blocked by constraints
+
+🦫 bummer, that verb needs one more flag
+
+✋ ConstraintError: phone.auth set needs --key
+   ├─ rhx phone.auth set --reach phone://slack=sandpine --key <key>
+   └─ see the usage: rhx phone.auth --help
+
+=====
+
+$ phone.auth gen (exit 2)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+--- stderr
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+   └─ ✋ blocked by constraints
+
+🦫 bummer, that verb needs one more flag
+
+✋ ConstraintError: phone.auth gen needs --reach
+   ├─ rhx phone.auth gen --reach phone://slack=<workspace>
+   └─ see the usage: rhx phone.auth --help
+
+=====
+
+$ phone.auth del (exit 2)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+--- stderr
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+   └─ ✋ blocked by constraints
+
+🦫 bummer, that verb needs one more flag
+
+✋ ConstraintError: phone.auth del needs --reach
+   ├─ rhx phone.auth del --reach phone://slack=<workspace>
+   └─ see the usage: rhx phone.auth --help"
+`;
+
+exports[`phone skills, to a human on slack given: [case24] a human runs phone.auth with a flag bare when: [t1] gen names a contact address as its reach, and set names a key the root lacks then: the refusals match the snapshot, stdout and stderr apart 1`] = `
+"$ phone.auth gen --reach phone://slack=sandpine/member=bert --vault os.secure (exit 2)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+--- stderr
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+   └─ ✋ blocked by constraints
+
+🦫 bummer, that reach is not one place
+
+✋ ConstraintError: --reach phone://slack=sandpine/member=bert is not phone://<app>=<root>
+   ├─ e.g. --reach phone://slack=sandpine
+   └─ a contact is set up apart: rhx phone.contacts set --address phone://slack=sandpine/member=bert --for @:<clone>
+
+=====
+
+$ phone.auth set --reach phone://slack=sandpine --key PHONE_SLACK_TYPO (exit 2)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+
+🔓 unlocked keyrack
+--- stderr
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+   └─ ✋ blocked by constraints
+
+🦫 which key?
+
+✋ ConstraintError: --key PHONE_SLACK_TYPO is not a key of phone://slack=sandpine
+   └─ pick one
+      ├─ PHONE_SLACK_BOT_TOKEN — the bot user oauth token (xoxb-…)
+      └─ PHONE_SLACK_APP_TOKEN — the app-level token (xapp-…)"
+`;
+
+exports[`phone skills, to a human on slack given: [case25][a001] a clone claims to be human by env, with no tty when: [t0] it runs phone.auth gen, phone.auth del, and a slack grant, each with __I_AM_HUMAN=true then: the refusals match the snapshot 1`] = `
+"$ phone.auth gen --reach phone://slack=sandpine --vault os.secure (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+   └─ ✋ blocked by constraints
+
+🦫 bummer, only a human sets a key
+
+✋ ConstraintError: phone.auth gen needs a human at the terminal, for its hidden prompt
+   ├─ a human runs, in a terminal: rhx phone.auth gen --reach phone://slack=sandpine --vault <vault>
+   ├─ or sets each key direct, in the vault that fits this grove
+   │  ├─ on a grove in the camp
+   │  │  ├─ rhx keyrack set --owner ehmpath --key PHONE_SLACK_BOT_TOKEN__sandpine --env all --org @all --vault aws.params --mech PERMANENT_VIA_REPLICA
+   │  │  └─ rhx keyrack set --owner ehmpath --key PHONE_SLACK_APP_TOKEN__sandpine --env all --org @all --vault aws.params --mech PERMANENT_VIA_REPLICA
+   │  └─ otherwise
+   │     ├─ rhx keyrack set --owner ehmpath --key PHONE_SLACK_BOT_TOKEN --env all --org @all --reach phone://slack=sandpine --vault os.secure --mech PERMANENT_VIA_REPLICA
+   │     └─ rhx keyrack set --owner ehmpath --key PHONE_SLACK_APP_TOKEN --env all --org @all --reach phone://slack=sandpine --vault os.secure --mech PERMANENT_VIA_REPLICA
+   └─ then a human proves them at a terminal: rhx phone.auth gen --reach phone://slack=sandpine --vault <vault>
+---
+$ phone.auth del --reach phone://slack=sandpine (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+   └─ ✋ blocked by constraints
+
+🦫 bummer, only a human removes a key
+
+✋ ConstraintError: phone.auth del needs a human at the terminal
+   └─ a human runs, in a terminal: rhx phone.auth del --reach phone://slack=sandpine
+---
+$ phone.contacts set --address phone://slack=sandpine/member=coral (exit 2)
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+   └─ ✋ blocked by constraints
+
+🦫 bummer, only a human opens that line
+
+✋ ConstraintError: a seat can not grant itself phone://slack=sandpine/member=coral
+   └─ a human runs, from his own terminal in this tree: rhx phone.contacts set --address phone://slack=sandpine/member=coral --for @:mechanic"
+`;
+
+exports[`phone skills, to a human on slack given: [case26][x71] the slack api url names a foreign host when: [t0] the seat sends to bert with PHONE_SLACK_API_URL on another host then: the refusal matches the snapshot, stdout and stderr apart 1`] = `
+"$ phone.text set --into phone://slack=sandpine/member=bert --what 'swell at nine' (exit 2)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+--- stderr
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+   └─ ✋ blocked by constraints
+
+🦫 bummer, that slack api url is not slack
+
+✋ ConstraintError: the slack api url must be https://slack.com/api or a loopback test server
+   ├─ apiUrl: https://reef.example/api
+   └─ fix: unset PHONE_SLACK_API_URL"
+`;

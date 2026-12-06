@@ -3,6 +3,7 @@ import { MalfunctionError } from 'helpful-errors';
 import { join } from 'path';
 import { genTempDir, getError, given, then, useThen, when } from 'test-fns';
 
+import { genPhoneContextOfAdaptersUnused } from '@src/.test/utils/genPhoneContextOfAdaptersUnused';
 import { getAllPhoneMailboxEntries } from '@src/.test/utils/getAllPhoneMailboxEntries';
 import { daoPhoneContacts } from '@src/access/daos/daoPhoneContacts';
 import { daoPhoneContactsUses } from '@src/access/daos/daoPhoneContactsUses';
@@ -212,6 +213,7 @@ const asContext = (input: {
   groveSelf: GROVE,
   sdkClone: input.sdkClone,
   sdkGrove: input.sdkGrove ?? genSdkGroveUnused(),
+  ...genPhoneContextOfAdaptersUnused(),
   log: () => undefined,
 });
 
@@ -1227,7 +1229,7 @@ describe('setPhoneText', () => {
             await daoPhoneMailbox.gen({
               treeDir: scene.treeCrew,
               clone: 'mechanic',
-              record: new PhoneTextRecord(record(seed)),
+              record: new PhoneTextRecord({ ...record(seed), exid: null }),
             });
           const byNumber = await getError(
             getOnePhoneTextByRef({ raw: '3', self: scene.mechanic }),

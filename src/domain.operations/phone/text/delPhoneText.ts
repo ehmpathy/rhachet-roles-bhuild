@@ -11,6 +11,7 @@ import {
 } from '@src/domain.objects/phone/PhoneTextStatus';
 
 import { asPhoneAddressFromInput } from '../address/asPhoneAddressFromInput';
+import { isPhoneAddressOfAdapter } from '../address/isPhoneAddressOfAdapter';
 import type { PhoneContext } from '../PhoneContext';
 import { asPhoneTextSettledNodes } from '../render/asPhoneTextSettledNodes';
 import { genPhoneRefusal } from '../render/genPhoneRefusal';
@@ -18,6 +19,7 @@ import { getOnePhoneTreeDir } from '../tree/getOnePhoneTreeDir';
 import { asPhoneTextAlias } from './asPhoneTextAlias';
 import { delPhoneTextInCopy } from './delPhoneTextInCopy';
 import { getOnePhoneTextByRef } from './getOnePhoneTextByRef';
+import { setPhoneTextsViaAdapterFaultedIfStale } from './setPhoneTextsViaAdapterFaultedIfStale';
 
 const schemaOfDelAnswer = z.object({
   outcome: z.enum(['WITHDRAWN', 'SETTLED', 'HELD', 'ABSENT']),
@@ -62,6 +64,22 @@ export const delPhoneText = async (
       status: found.record.status,
       to: found.record.to,
     });
+
+  // an adapter text settles in its send: a QUEUED one is mid-emit, or a stray of a crash, which
+  // settles FAULTED; neither can be withdrawn, since the far end may have it
+  if (isPhoneAddressOfAdapter({ raw: found.record.to })) {
+    await setPhoneTextsViaAdapterFaultedIfStale({ self: input.self });
+    const fresh = await daoPhoneMailbox.getOne({ path: found.path });
+    if (fresh.record.status === 'QUEUED')
+      throw genPhoneRefusalOfHeld({ alias, act: 'say' });
+    if (fresh.record.status === 'WITHDRAWN')
+      return { entry: fresh, statusBefore: 'WITHDRAWN' };
+    throw genPhoneRefusalOfSettled({
+      alias,
+      status: fresh.record.status,
+      to: fresh.record.to,
+    });
+  }
 
   // withdraw the `in` copy where it waits, then mirror the outcome onto the `out` copy
   const answer = await delPhoneTextAtPeer(

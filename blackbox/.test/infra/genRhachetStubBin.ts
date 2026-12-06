@@ -127,6 +127,8 @@ export const genRhachetStubBin = (input: {
   return {
     env: {
       PHONE_RHACHET_BIN: binPath,
+      // each scene's grove daemon says through this stub alone, never through a peer scene's
+      PHONE_DAEMON_DIR: path.join(dir, 'phone.daemon'),
       STUB_RHACHET_ROSTER: rosterPath,
       STUB_RHACHET_SAID: saidPath,
       STUB_RHACHET_LISTED: listedPath,

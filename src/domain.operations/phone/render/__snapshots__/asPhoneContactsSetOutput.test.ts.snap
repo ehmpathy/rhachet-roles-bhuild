@@ -40,3 +40,14 @@ exports[`asPhoneContactsSetOutput given: [case5] a revoke names one peer twice w
    ├─ contacts: 1
    └─ 1 repeated --address dropped; each peer is one revoke"
 `;
+
+exports[`asPhoneContactsSetOutput given: [case6] a slack contact is granted, with the checks it passed when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 new friend in the pond
+
+💧 phone.contacts set
+   ├─ granted: phone://slack=sandpine/member=bert
+   ├─ slack auth for sandpine ✓
+   ├─ the slack member id of bert ✓ in the keyrack, on os.secure
+   ├─ a hello reached phone://slack=sandpine/member=bert ✓ look in slack
+   └─ contacts: 1"
+`;

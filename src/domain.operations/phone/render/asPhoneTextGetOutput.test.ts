@@ -32,6 +32,7 @@ const genEntry = (input: {
     what: input.what,
     status: input.status,
     reason: input.reason,
+    exid: null,
   }),
 });
 
@@ -160,7 +161,7 @@ const TEST_CASES = [
   },
   {
     description:
-      '[case7] a QUEUED text this clone sent, and no daemon in its own tree',
+      '[case7] a QUEUED text this clone sent to another tree of its grove, and no daemon live',
     given: {
       entries: [
         genEntry({
@@ -176,6 +177,36 @@ const TEST_CASES = [
       daemon: 'DOWN' as const,
     },
     expect: {
+      // one daemon serves every tree of the grove, so this text waits on it too
+      contains: 'daemon: DOWN — the QUEUED texts to this grove wait for it',
+    },
+  },
+  {
+    description:
+      '[case8] a QUEUED text this clone sent to another grove, and no daemon live here',
+    given: {
+      entries: [
+        {
+          path: '/mailbox/text.0001.out.json',
+          record: new PhoneTextRecord({
+            uuid: '0c5e8f1a-41c6-4b0e-9d2a-0c5e8f1a3b77',
+            way: 'out',
+            group: null,
+            re: null,
+            from: DIRECTOR,
+            to: 'phone://grove=tidepool/tree=notebook/clone=mechanic',
+            what: 'text me when green',
+            status: 'QUEUED',
+            reason: null,
+            exid: null,
+          }),
+        },
+      ],
+      unreadable: [],
+      daemon: 'DOWN' as const,
+    },
+    expect: {
+      // that grove's own daemon says it, so no stall here is this clone's to fix
       contains: 'QUEUED',
       lacks: 'daemon: DOWN',
     },

@@ -65,6 +65,15 @@ interface PhoneTextRecord {
    * why it waits, or why it settled as it did (null once delivered clean)
    */
   reason: string | null;
+
+  /**
+   * the far end's own id of this text (slack: the message `ts`), or null where the far end gave
+   * none
+   *
+   * .note = a clone-to-clone text never has one; a text an adapter delivered has the id it got
+   *         back, so a reply can thread on it and an inbound answer can be routed to its sender
+   */
+  exid: string | null;
 }
 
 class PhoneTextRecord
@@ -72,7 +81,7 @@ class PhoneTextRecord
   implements PhoneTextRecord
 {
   public static unique = ['uuid', 'way'] as const;
-  public static updatable = ['status', 'reason'] as const;
+  public static updatable = ['status', 'reason', 'exid'] as const;
 }
 
 export { PhoneTextRecord };

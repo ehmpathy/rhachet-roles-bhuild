@@ -17,6 +17,7 @@ const ENTRY: PhoneMailboxEntry = {
     what: 'where is book-a-lesson?',
     status: 'WITHDRAWN',
     reason: null,
+    exid: null,
   }),
 };
 

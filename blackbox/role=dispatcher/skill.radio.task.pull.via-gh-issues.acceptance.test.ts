@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 
-import { BadRequestError } from 'helpful-errors';
+import { BadRequestError, UnexpectedCodePathError } from 'helpful-errors';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import {
@@ -60,12 +60,12 @@ const runRadioTaskPush = (input: {
   into: string;
   title: string;
   description: string;
+  homeDir: string;
 }) => {
   const args = [
     `--via ${input.via}`,
-    input.auth
-      ? `--auth "${input.auth.replace(/\(/g, '\\(').replace(/\)/g, '\\)')}"`
-      : '',
+    // the auth is double-quoted, so its parens need no escape; an escape reaches the parser literally
+    input.auth ? `--auth "${input.auth}"` : '',
     `--into "${input.into}"`,
     `--title "${input.title}"`,
     `--description "${input.description}"`,
@@ -79,6 +79,7 @@ const runRadioTaskPush = (input: {
     skill: 'radio.task.push',
     args,
     repoDir: input.repoDir,
+    env: { HOME: input.homeDir },
     timeout: 60000,
   });
 };
@@ -128,31 +129,63 @@ const runRadioTaskPull = (input: {
   });
 };
 
-// TODO: unskip once keyrack provides BHUILD_DEMO_REPO_ACCESS_GITHUB_TOKEN
-describe.skip('radio.task.pull via gh.issues', () => {
+/**
+ * .what = the issue number a push printed, as `exid: <n>`
+ * .why = a later pull reads it; a push that printed none fails here, loud, never as a pull of undefined
+ */
+const asIssueNumberOfPush = (input: { output: string }): string => {
+  const match = input.output.match(/exid: (\d+)/);
+  if (!match?.[1])
+    throw new BadRequestError('the push printed no exid; read its output', {
+      output: input.output,
+    });
+  return match[1];
+};
 
-  // shared consumer repo for all test cases (pnpm install is expensive)
-  const sharedRepo = useBeforeAll(async () =>
-    genConsumerRepo({ prefix: 'radio-gh-pull-acpt-' }),
-  );
+// never skipped: until a human fills BHUILD_DEMO_REPO_ACCESS_GITHUB_TOKEN (declared in .agent/keyrack.yml),
+// each case fails loud, and the skill names the absent env var
+describe('radio.task.pull via gh.issues', () => {
+
+  // shared consumer repo for all test cases (pnpm install is expensive), under its own HOME,
+  // so the radio meter it reads is the one this scene grants, never the host's
+  const sharedRepo = useBeforeAll(async () => {
+    const consumer = await genConsumerRepo({ prefix: 'radio-gh-pull-acpt-' });
+    const homeDir = path.join(consumer.repoDir, '.home');
+    fs.mkdirSync(homeDir);
+
+    // allow radio usage for @all orgs; a failed grant fails here, not as a later QUEUED push
+    const allowed = runRadioUses({
+      repoDir: consumer.repoDir,
+      args: '--org @all allow',
+      homeDir,
+    });
+    if (allowed.exitCode !== 0)
+      throw new UnexpectedCodePathError('radio.uses allow failed in the scene', {
+        exitCode: allowed.exitCode,
+      });
+
+    return { repoDir: consumer.repoDir, homeDir };
+  });
 
   given('[case1] list tasks from gh.issues', () => {
     // create a task first to ensure there is content to list
-    useBeforeAll(async () =>
-      runRadioTaskPush({
-        repoDir: sharedRepo.repoDir,
+    const pushed = useBeforeAll(async () => {
+      const title = `pull list test ${Date.now()}`;
+      const result = runRadioTaskPush({
+        repoDir: sharedRepo.repoDir, homeDir: sharedRepo.homeDir,
         via: 'gh.issues',
         auth: 'as-robot:env(BHUILD_DEMO_REPO_ACCESS_GITHUB_TOKEN)',
         into: GITHUB_DEMO_REPO,
-        title: `pull list test ${Date.now()}`,
+        title,
         description: 'for list verification',
-      }),
-    );
+      });
+      return { title, issueNumber: asIssueNumberOfPush({ output: result.output }) };
+    });
 
     when('[t0] pull --list from gh.issues', () => {
       const result = useBeforeAll(async () =>
         runRadioTaskPull({
-          repoDir: sharedRepo.repoDir,
+          repoDir: sharedRepo.repoDir, homeDir: sharedRepo.homeDir,
           via: 'gh.issues',
           auth: 'as-robot:env(BHUILD_DEMO_REPO_ACCESS_GITHUB_TOKEN)',
           from: GITHUB_DEMO_REPO,
@@ -164,39 +197,36 @@ describe.skip('radio.task.pull via gh.issues', () => {
         expect(result.exitCode).toBe(0);
       });
 
-      then('output shows tasks', () => {
-        // should show at least the task we created
-        expect(result.output.length).toBeGreaterThan(0);
+      then('output lists the task just pushed, as a QUEUED line', () => {
+        expect(result.output).toContain(
+          `[QUEUED] ${pushed.issueNumber}: ${pushed.title}`,
+        );
       });
     });
   });
 
   given('[case2] pull specific task from gh.issues', () => {
-    let issueNumber: string;
-
     // create a task to pull
-    useBeforeAll(async () => {
+    const pushed = useBeforeAll(async () => {
       const result = runRadioTaskPush({
-        repoDir: sharedRepo.repoDir,
+        repoDir: sharedRepo.repoDir, homeDir: sharedRepo.homeDir,
         via: 'gh.issues',
         auth: 'as-robot:env(BHUILD_DEMO_REPO_ACCESS_GITHUB_TOKEN)',
         into: GITHUB_DEMO_REPO,
         title: `pull one test ${Date.now()}`,
         description: 'for specific pull',
       });
-      const match = result.output.match(/exid: (\d+)/);
-      if (match) issueNumber = match[1]!;
-      return { result };
+      return { issueNumber: asIssueNumberOfPush({ output: result.output }) };
     });
 
     when('[t0] pull by exid', () => {
       then('returns the task', () => {
         const result = runRadioTaskPull({
-          repoDir: sharedRepo.repoDir,
+          repoDir: sharedRepo.repoDir, homeDir: sharedRepo.homeDir,
           via: 'gh.issues',
           auth: 'as-robot:env(BHUILD_DEMO_REPO_ACCESS_GITHUB_TOKEN)',
           from: GITHUB_DEMO_REPO,
-          exid: issueNumber,
+          exid: pushed.issueNumber,
         });
         expect(result.exitCode).toBe(0);
         expect(result.output).toContain('pull one test');
@@ -206,7 +236,7 @@ describe.skip('radio.task.pull via gh.issues', () => {
     when('[t1] pull nonexistent issue', () => {
       then('fails with not found', () => {
         const result = runRadioTaskPull({
-          repoDir: sharedRepo.repoDir,
+          repoDir: sharedRepo.repoDir, homeDir: sharedRepo.homeDir,
           via: 'gh.issues',
           auth: 'as-robot:env(BHUILD_DEMO_REPO_ACCESS_GITHUB_TOKEN)',
           from: GITHUB_DEMO_REPO,
@@ -219,31 +249,27 @@ describe.skip('radio.task.pull via gh.issues', () => {
   });
 
   given('[case3] auto-cache on remote pull', () => {
-    let issueNumber: string;
-
     // create a task to pull
-    useBeforeAll(async () => {
+    const pushed = useBeforeAll(async () => {
       const result = runRadioTaskPush({
-        repoDir: sharedRepo.repoDir,
+        repoDir: sharedRepo.repoDir, homeDir: sharedRepo.homeDir,
         via: 'gh.issues',
         auth: 'as-robot:env(BHUILD_DEMO_REPO_ACCESS_GITHUB_TOKEN)',
         into: GITHUB_DEMO_REPO,
         title: `cache test ${Date.now()}`,
         description: 'for cache verification',
       });
-      const match = result.output.match(/exid: (\d+)/);
-      if (match) issueNumber = match[1]!;
-      return { result };
+      return { issueNumber: asIssueNumberOfPush({ output: result.output }) };
     });
 
     when('[t0] pull from gh.issues', () => {
       const result = useBeforeAll(async () =>
         runRadioTaskPull({
-          repoDir: sharedRepo.repoDir,
+          repoDir: sharedRepo.repoDir, homeDir: sharedRepo.homeDir,
           via: 'gh.issues',
           auth: 'as-robot:env(BHUILD_DEMO_REPO_ACCESS_GITHUB_TOKEN)',
           from: GITHUB_DEMO_REPO,
-          exid: issueNumber,
+          exid: pushed.issueNumber,
         }),
       );
 
@@ -259,7 +285,7 @@ describe.skip('radio.task.pull via gh.issues', () => {
     when('[t0] pull --list with status=QUEUED', () => {
       const result = useBeforeAll(async () =>
         runRadioTaskPull({
-          repoDir: sharedRepo.repoDir,
+          repoDir: sharedRepo.repoDir, homeDir: sharedRepo.homeDir,
           via: 'gh.issues',
           auth: 'as-robot:env(BHUILD_DEMO_REPO_ACCESS_GITHUB_TOKEN)',
           from: GITHUB_DEMO_REPO,
@@ -272,11 +298,11 @@ describe.skip('radio.task.pull via gh.issues', () => {
         expect(result.exitCode).toBe(0);
       });
 
-      then('only shows QUEUED tasks', () => {
-        // if there are results, they should all be QUEUED
-        if (result.output.includes('CLAIMED')) {
-          fail('should not show CLAIMED tasks when filter is QUEUED');
-        }
+      then('only shows QUEUED tasks, and at least one', () => {
+        // [case1] pushed a QUEUED task, so the filter has one to show
+        expect(result.output).toContain('[QUEUED]');
+        expect(result.output).not.toContain('[CLAIMED]');
+        expect(result.output).not.toContain('[DELIVERED]');
       });
     });
   });
@@ -358,7 +384,7 @@ describe('radio.task.pull via gh.issues — github auth failure nudge', () => {
           via: 'gh.issues',
           auth: 'as-robot:env(RADIO_ACCEPT_BOGUS_TOKEN)',
           env: {
-            RADIO_ACCEPT_BOGUS_TOKEN: 'ghp_bogusInvalidToken0000000000000000000000',
+            RADIO_ACCEPT_BOGUS_TOKEN: 'fake-github-token-bogus',
           },
           from: GITHUB_DEMO_REPO,
           list: true,

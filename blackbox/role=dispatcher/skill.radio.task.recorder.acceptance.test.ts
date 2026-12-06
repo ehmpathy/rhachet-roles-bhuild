@@ -7,7 +7,8 @@ import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 import { getTimestampFound } from '../../src/.test/utils/getTimestampFound';
 import {
   genConsumerRepo,
-  getRepoClaudeSettings,
+  getRepoClaudeHooks,
+  REPO_CLAUDE_MANIFEST_PATH,
   REPO_CLAUDE_SETTINGS_PATH,
   runRhachetSkill,
   runRolesInit,
@@ -115,17 +116,17 @@ const genConsumerRepoWithDispatcher = (input: {
 const getOnStopHookCommandFromSettings = (input: {
   repoDir: string;
 }): string => {
-  const settings = getRepoClaudeSettings({ repoDir: input.repoDir });
-  const command = (settings.hooks?.Stop ?? [])
-    .flatMap((entry) => entry.hooks ?? [])
-    .map((hook) => hook.command)
+  const hooks = getRepoClaudeHooks({ repoDir: input.repoDir });
+  const command = hooks
+    .filter((hook) => hook.event === 'Stop')
+    .flatMap((hook) => [hook.command])
     .find((cmd) => cmd.includes('radioTaskQueue'));
   if (!command)
     throw new MalfunctionError(
-      `dispatcher onStop hook absent from ${REPO_CLAUDE_SETTINGS_PATH}`,
+      `dispatcher onStop hook absent from ${REPO_CLAUDE_MANIFEST_PATH} and ${REPO_CLAUDE_SETTINGS_PATH}`,
       {
         hint: 'rhachet roles init --role dispatcher must bind onBrain.onStop for radio.task.queue get',
-        hooks: settings.hooks,
+        hooks,
       },
     );
   return command;

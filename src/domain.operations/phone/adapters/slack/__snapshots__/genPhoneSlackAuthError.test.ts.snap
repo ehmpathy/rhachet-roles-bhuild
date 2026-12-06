@@ -1,0 +1,42 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`genPhoneSlackAuthError given: [case1] slack gave its own no when: [t0] the token is rejected then: the message a human reads matches the snapshot 1`] = `
+"✋ ConstraintError: slack did not accept the token for phone://slack=sandpine: invalid_auth
+
+{
+  "hint": "the token is not valid; a human reruns: rhx phone.auth set --reach phone://slack=sandpine --key PHONE_SLACK_BOT_TOKEN"
+}"
+`;
+
+exports[`genPhoneSlackAuthError given: [case2] slack gave no verdict when: [t0] slack is unreachable then: the message a human reads matches the snapshot 1`] = `
+"💥 MalfunctionError: slack unreachable (network: ECONNREFUSED); the token for phone://slack=sandpine was not judged
+   └─ safe to rerun once slack answers: rhx phone.auth gen --reach phone://slack=sandpine --vault <vault>"
+`;
+
+exports[`genPhoneSlackAuthError given: [case2] slack gave no verdict when: [t1] slack gives no answer then: the message a human reads matches the snapshot 1`] = `
+"💥 MalfunctionError: no answer from slack in 10 s; the token for phone://slack=sandpine was not judged
+   └─ safe to rerun once slack answers: rhx phone.auth gen --reach phone://slack=sandpine --vault <vault>"
+`;
+
+exports[`genPhoneSlackAuthError given: [case2] slack gave no verdict when: [t2] slack answers http 503, or http 404 then: each message a human reads matches the snapshot 1`] = `
+{
+  "http404": "💥 MalfunctionError: slack answered http 404; the token for phone://slack=sandpine was not judged
+   └─ safe to rerun once slack answers: rhx phone.auth gen --reach phone://slack=sandpine --vault <vault>",
+  "http503": "💥 MalfunctionError: slack answered http 503; the token for phone://slack=sandpine was not judged
+   └─ safe to rerun once slack answers: rhx phone.auth gen --reach phone://slack=sandpine --vault <vault>",
+}
+`;
+
+exports[`genPhoneSlackAuthError given: [case2] slack gave no verdict when: [t3] slack limits the rate then: the message a human reads matches the snapshot 1`] = `
+"💥 MalfunctionError: slack rate limit; the token for phone://slack=sandpine was not judged
+   └─ wait 30 s, then rerun: rhx phone.auth gen --reach phone://slack=sandpine --vault <vault>"
+`;
+
+exports[`genPhoneSlackAuthError given: [case2] slack gave no verdict when: [t4] slack says internal_error or ratelimited as ok:false then: each message a human reads matches the snapshot 1`] = `
+{
+  "internalError": "💥 MalfunctionError: slack said internal_error; the token for phone://slack=sandpine was not judged
+   └─ safe to rerun once slack answers: rhx phone.auth gen --reach phone://slack=sandpine --vault <vault>",
+  "ratelimited": "💥 MalfunctionError: slack said ratelimited; the token for phone://slack=sandpine was not judged
+   └─ wait 30 s, then rerun: rhx phone.auth gen --reach phone://slack=sandpine --vault <vault>",
+}
+`;

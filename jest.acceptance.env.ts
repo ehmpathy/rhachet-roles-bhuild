@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from 'fs';
+import { existsSync, mkdtempSync, readFileSync } from 'fs';
+import { tmpdir } from 'os';
 import { join } from 'path';
 import util from 'util';
 
@@ -33,6 +34,17 @@ if (
 )
   throw new Error(
     'no aws credentials present. please authenticate with aws to run acceptance tests',
+  );
+
+/**
+ * .what = point the phone's grove daemon at a temp dir per test file
+ * .why = the default dir sits under $HOME, where the human's own daemon lives; a test must never
+ *        take over, stop, or say through it
+ */
+if (!process.env.PHONE_DAEMON_DIR)
+  process.env.PHONE_DAEMON_DIR = join(
+    mkdtempSync(join(tmpdir(), 'phone-test-')),
+    'phone.daemon',
   );
 
 /**

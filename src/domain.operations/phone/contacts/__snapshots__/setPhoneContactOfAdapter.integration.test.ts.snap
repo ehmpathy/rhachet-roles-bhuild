@@ -1,0 +1,34 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`setPhoneContact via the slack adapter given: [case3] a grant whose setup is not complete when: [t1] the hello is refused by slack, then the human reruns then: the id is cleared, so the rerun asks for it again 1`] = `
+"✋ ConstraintError: the hello to phone://slack=sandpine/member=bert was REFUSED: slack said channel_not_found
+   ├─ slack knows no member or channel by that id; recheck the id, then rerun phone.contacts set
+   └─ the id was cleared; a rerun asks for it again: rhx phone.contacts set --address phone://slack=sandpine/member=bert --for @:mechanic"
+`;
+
+exports[`setPhoneContact via the slack adapter given: [case3b] a hello that slack faults when: [t0] slack gives no answer to the hello, then the human reruns then: the render matches the snapshot 1`] = `
+"💥 MalfunctionError: the hello to phone://slack=sandpine/member=bert FAULTED: no answer from slack in 10 s; slack may have it, so check slack before a resend
+   ├─ slack may have the hello: look in slack before a rerun, since a rerun may post a second hello
+   └─ the contact was not added; the id is kept, so a rerun will not ask for it: rhx phone.contacts set --address phone://slack=sandpine/member=bert --for @:mechanic"
+`;
+
+exports[`setPhoneContact via the slack adapter given: [case3b] a hello that slack faults when: [t1] slack is unreachable for the hello then: the render matches the snapshot 1`] = `
+"💥 MalfunctionError: the hello to phone://slack=sandpine/member=bert FAULTED: slack unreachable (network: ECONNREFUSED); safe to send again
+   ├─ slack has no hello, so a rerun is safe
+   └─ the contact was not added; the id is kept, so a rerun will not ask for it: rhx phone.contacts set --address phone://slack=sandpine/member=bert --for @:mechanic"
+`;
+
+exports[`setPhoneContact via the slack adapter given: [case5] a contact in the book whose id is gone from the keyrack when: [t0] the human grants bert, the id is deleted, then he grants again then: the second grant matches the snapshot 1`] = `
+{
+  "address": "phone://slack=sandpine/member=bert",
+  "checks": [
+    "slack auth for sandpine ✓",
+    "the slack member id of bert (U…) ✓ in the keyrack, on os.secure",
+    "a hello reached phone://slack=sandpine/member=bert ✓ look in slack",
+  ],
+  "contacts": [
+    "phone://slack=sandpine/member=bert",
+  ],
+  "isChanged": true,
+}
+`;

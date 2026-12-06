@@ -1,0 +1,50 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asPhoneTextSetOutput, for a text into slack given: [case1] a text settled in the call when: [t0] a dm slack took then: it names the far end in its own words, and never waits on a daemon 1`] = `
+"🦫 tail slapped!
+
+💧 phone.text set
+   ├─ from: phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic
+   ├─ into: phone://slack=sandpine/member=bert
+   ├─ text: 7f3e9a02
+   └─ status: DELIVERED → slack dm to bert
+      ├─ a reply in its thread lands in this pane; answer it with --re 7f3e9a02
+      └─ the listener that hears it: rhx phone.daemon get"
+`;
+
+exports[`asPhoneTextSetOutput, for a text into slack given: [case1] a text settled in the call when: [t1] a channel post slack took then: it names the far end in its own words, and never waits on a daemon 1`] = `
+"🦫 tail slapped!
+
+💧 phone.text set
+   ├─ from: phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic
+   ├─ into: phone://slack=sandpine/channel=releases
+   ├─ text: 7f3e9a02
+   └─ status: DELIVERED → slack post in #releases"
+`;
+
+exports[`asPhoneTextSetOutput, for a text into slack given: [case1] a text settled in the call when: [t2] a channel post slack turned away then: it names the far end in its own words, and never waits on a daemon 1`] = `
+"🦫 bummer, that text was turned away
+
+✋ ConstraintError: the text to phone://slack=sandpine/channel=releases was REFUSED
+   ├─ from: phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic
+   ├─ into: phone://slack=sandpine/channel=releases
+   │  └─ slack post in #releases
+   ├─ text: 7f3e9a02
+   └─ status: REFUSED
+      ├─ why: slack said not_in_channel
+      ├─ fix: invite the app to #releases: /invite @<app>, then send again
+      └─ note: the far end does not have these words; carry them in your report"
+`;
+
+exports[`asPhoneTextSetOutput, for a text into slack given: [case1] a text settled in the call when: [t3] a dm that timed out then: it names the far end in its own words, and never waits on a daemon 1`] = `
+"🦫 bummer, the line went quiet
+
+💥 MalfunctionError: the text to phone://slack=sandpine/member=bert FAULTED
+   ├─ from: phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic
+   ├─ into: phone://slack=sandpine/member=bert
+   │  └─ slack dm to bert
+   ├─ text: 7f3e9a02
+   └─ status: FAULTED
+      ├─ why: slack did not answer in 10 s; it may have it. read the dm before a resend
+      └─ note: the far end may not have these words; carry them in your report"
+`;

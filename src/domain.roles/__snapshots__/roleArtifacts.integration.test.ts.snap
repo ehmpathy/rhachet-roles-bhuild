@@ -305,20 +305,44 @@ between clones via the phone.
 - \`radio.task.pull\` - receive tasks from a channel
 - \`radio.task.queue\` - read, amend, drop, and drain the tasks held for the radio: \`get | set | del | drain\` (a blocked push is held, then delivered by the next push or drain that gets through; a record that upstream refuses or faults on is set aside and the rest still deliver; a record file that cannot be read fails loud, named, with its fix, and is never skipped)
 
-### phone — text peer clones
+### phone — text peer clones, and humans on slack
 
-- \`phone.text\` - send a text to a peer clone or a group (\`--into group:<id>\`), read this clone's thread, or withdraw a QUEUED text; the text is written into the receiver's inbox, on this grove or across one
-- \`phone.contacts\` - read, grant, or revoke the peers this clone may text beyond its own tree
+- \`phone.text\` - send a text to a peer clone or a group (\`--into group:<id>\`), read this clone's thread, or withdraw a QUEUED text; the text is written into the receiver's inbox, on this grove or across one. a text to \`phone://slack=<w>/member=<name>\` or \`/channel=<name>\` settles at once: DELIVERED, REFUSED, or FAULTED
+  - a slack dm reply reaches the seat whose thread it is in (else the newest post's seat) while the daemon runs; answer with \`--re\`. a channel reply reaches none
+- \`phone.contacts\` - read, grant, or revoke the peers this clone may text beyond its own tree; only a human grants a slack contact. \`get --reach <workspace> --members|--channels\` lists who to add
+- \`phone.auth\` - a human sets up a slack workspace's keys, or overwrites a rotated one, into the keyrack only
 - \`phone.contacts.uses\` - the meter on whether this tree's clones may manage their own contacts (a human sets it)
-- \`phone.daemon\` - check, start, or stop the tree's daemon, which says each text held for its clones over \`rhx clone say\`
+- \`phone.daemon\` - check, start, or stop the grove's one daemon, which says each queued text to its clone, for every tree here over \`rhx clone say\`
 - the onStop hook tells a clone of each text held for it, so a text reaches its clone even when the daemon has failed
 
 ## purpose
 
-enables distributed coordination between humans and clones: tasks via broadcast channels, and
-direct text between a director and its crews, both ways, with no pane keystroke.
+coordination between humans and clones: tasks via broadcast channels, and direct text both ways,
+with no pane keystroke.
 
 </readme>
+
+<skill.say path="src/domain.roles/dispatcher/skills/phone.auth.sh">
+#!/usr/bin/env bash
+######################################################################
+# .what = a human sets up, reads, rotates, or removes a slack workspace's keys
+#
+# .why  = a seat texts a human on slack only once a human sets it up;
+#         each secret goes into the keyrack, never a file or a log
+#
+# usage:
+#   phone.auth.sh get --reach phone://slack=<workspace>
+#   phone.auth.sh gen --reach phone://slack=<workspace> --vault <vault>
+#   phone.auth.sh set --reach phone://slack=<workspace> --key <key>
+#   phone.auth.sh del --reach phone://slack=<workspace>
+#
+# guarantee:
+#   - gen, set, del need a human at a terminal; gen and set prove the keys
+######################################################################
+
+
+# [implementation hidden - use skill to execute]
+</skill.say>
 
 <skill.say path="src/domain.roles/dispatcher/skills/phone.contacts.sh">
 #!/usr/bin/env bash
@@ -333,8 +357,10 @@ direct text between a director and its crews, both ways, with no pane keystroke.
 #   phone.contacts.sh get
 #   phone.contacts.sh set --address phone://grove=local/tree=<tree>/clone=<clone>
 #   phone.contacts.sh del --address phone://grove=local/tree=<tree>/clone=<clone>
+#   phone.contacts.sh get --reach phone://slack=<workspace> --members|--channels [--search <words>]
 #
 # guarantee:
+#   - the lookup needs a human, or a clone whose meter is allowed, else exit 2; names print only
 #   - changes the contacts of the clone that runs it, and no other
 #   - set checks the peer's grove and tree exist; set and del are idempotent
 #   - a clone's set or del needs its tree meter allowed (phone.contacts.uses),
@@ -370,18 +396,20 @@ direct text between a director and its crews, both ways, with no pane keystroke.
 <skill.say path="src/domain.roles/dispatcher/skills/phone.daemon.sh">
 #!/usr/bin/env bash
 ######################################################################
-# .what = check, start, or stop this tree's phone daemon
+# .what = check, start, or stop this grove's phone daemon
 #
-# .why  = one daemon per tree says each text held for its clones over
-#         \`rhx clone say\`; a sender's \`phone.text set\` wakes it
+# .why  = one daemon per grove says each queued text to its clone over
+#         \`rhx clone say\`, for every tree here; a sender's
+#         \`phone.text set\` wakes it
 #
 # usage:
-#   phone.daemon.sh get     # is a daemon live here?
+#   phone.daemon.sh get     # is a daemon live on this grove?
 #   phone.daemon.sh set     # find the live daemon, or start one
 #   phone.daemon.sh del     # stop it; no text is lost
 #
 # guarantee:
-#   - one daemon per tree, held by a lock; a second start is a no-op
+#   - one daemon per grove, kept to one by a lock; a second start is a no-op
+#   - a newer release takes over an older daemon; an older one never stops a newer
 #   - the files are the queue: a stop or a crash loses no text
 ######################################################################
 
@@ -645,6 +673,8 @@ direct text between a director and its crews, both ways, with no pane keystroke.
 exports[`roleArtifacts given: [case5] each declared boot, against the budget it declares when: [t1] each declared boot is booted at the src layout then: the dispatcher manifest reads as reviewed 1`] = `
 "<readme path="src/domain.roles/dispatcher/readme.md">
 </readme>
+<skill.say path="src/domain.roles/dispatcher/skills/phone.auth.sh">
+</skill.say>
 <skill.say path="src/domain.roles/dispatcher/skills/phone.contacts.sh">
 </skill.say>
 <skill.say path="src/domain.roles/dispatcher/skills/phone.contacts.uses.sh">

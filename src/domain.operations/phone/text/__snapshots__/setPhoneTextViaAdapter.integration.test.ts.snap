@@ -1,0 +1,41 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`setPhoneText via the slack adapter given: [case2] a send that a gate stops before a byte leaves when: [t4] a human and a clone in one send then: the refusal says a human gets their own text 1`] = `
+"✋ ConstraintError: a text to phone://slack=sandpine/member=bert goes alone, with no clone or group beside it
+   ├─ send one text per human: --into <their address>
+   ├─ many readers? use: --into phone://slack=sandpine/channel=<name>
+   └─ send the clones or the group their own text: --into <clone or group>"
+`;
+
+exports[`setPhoneText via the slack adapter given: [case3][i005] slack answers with a fault when: [t0b] slack refuses the id as no member by it then: the record is REFUSED, and its reason names the set command 1`] = `"slack said user_not_found; fix: slack knows no member by that id; a member id starts with U; the id was cleared, so a human runs, from his own terminal in this tree, which asks for it again: rhx phone.contacts set --address phone://slack=sandpine/member=bert --for @:mechanic"`;
+
+exports[`setPhoneText via the slack adapter given: [case3][i005] slack answers with a fault when: [t0c] slack refuses the member as deactivated then: the record is REFUSED, and the fix names the del 1`] = `"slack said user_disabled; fix: that member is deactivated in slack, so the id is right and is kept; drop the contact: rhx phone.contacts del --address phone://slack=sandpine/member=bert --for @:<clone>, or ask a slack admin to reactivate the member"`;
+
+exports[`setPhoneText via the slack adapter given: [case6][i002] a text that carries a credential of each kind when: [t0] the seat sends each to bert then: the refusals match the snapshot 1`] = `
+"✋ ConstraintError: the text has what looks like a slack token; it was not sent
+   └─ cut the secret, and send the gist
+---
+✋ ConstraintError: the text has what looks like a github token; it was not sent
+   └─ cut the secret, and send the gist
+---
+✋ ConstraintError: the text has what looks like an aws access key; it was not sent
+   └─ cut the secret, and send the gist
+---
+✋ ConstraintError: the text has what looks like an openai or anthropic key; it was not sent
+   └─ cut the secret, and send the gist
+---
+✋ ConstraintError: the text has what looks like a private key; it was not sent
+   └─ cut the secret, and send the gist
+---
+✋ ConstraintError: the text has what looks like a bearer token; it was not sent
+   └─ cut the secret, and send the gist
+---
+✋ ConstraintError: the text has what looks like a jwt; it was not sent
+   └─ cut the secret, and send the gist"
+`;
+
+exports[`setPhoneText via the slack adapter given: [case9] the keyrack reads the token as locked when: [t0] the seat texts bert, and the unlock does not grant it then: the refusal matches the snapshot 1`] = `
+"✋ ConstraintError: the keyrack read the key as locked, and the unlock did not grant it
+   ├─ unlock fault: keyrack unlock: the vault is out of reach
+   └─ fix: a human runs: rhx keyrack unlock --owner ehmpath --env all --org @all --key PHONE_SLACK_BOT_TOKEN --reach phone://slack=sandpine"
+`;

@@ -1,0 +1,90 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asPhoneAuthOutput given: [case1] get, the key absent when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 not set up yet
+
+💧 phone.auth get --reach phone://slack=sandpine
+   ├─ PHONE_SLACK_BOT_TOKEN: absent
+   │  └─ the slack bot token
+   ├─ proven on this grove: no
+   └─ a human sets it up: rhx phone.auth gen --reach phone://slack=sandpine --vault <vault>"
+`;
+
+exports[`asPhoneAuthOutput given: [case2] get, the key set and proven, the daemon live when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 the line is in
+
+💧 phone.auth get --reach phone://slack=sandpine
+   ├─ PHONE_SLACK_BOT_TOKEN: set, on os.secure
+   │  └─ the slack bot token
+   └─ proven on this grove: yes
+      └─ replies heard: yes, the grove daemon is live"
+`;
+
+exports[`asPhoneAuthOutput given: [case2b] get, the key locked, the daemon down when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 set up, but the vault is locked
+
+💧 phone.auth get --reach phone://slack=sandpine
+   ├─ PHONE_SLACK_BOT_TOKEN: locked
+   │  └─ the slack bot token
+   ├─ proven on this grove: yes
+   │  └─ replies heard: no, the grove daemon is down; start it: rhx phone.daemon set
+   └─ a human unlocks it: rhx keyrack unlock --owner ehmpath --env all"
+`;
+
+exports[`asPhoneAuthOutput given: [case3] gen, the key new, then proven when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 tail slapped! the line is in
+
+💧 phone.auth gen --reach phone://slack=sandpine
+   ├─ PHONE_SLACK_BOT_TOKEN: set, on os.secure
+   ├─ proof: workspace sandpine (https://sandpine.slack.com/)
+   ├─ replies reach a seat while the grove daemon runs; start it: rhx phone.daemon set
+   └─ next, a human adds each person or channel, from this terminal in the seat's tree, for the seat that texts it
+      ├─ rhx phone.contacts set --address phone://slack=sandpine/member=<name> --for @:<clone>
+      └─ rhx phone.contacts set --address phone://slack=sandpine/channel=<name> --for @:<clone>"
+`;
+
+exports[`asPhoneAuthOutput given: [case4] set, the key overwritten, then proven when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 tail slapped! the key is replaced
+
+💧 phone.auth set --reach phone://slack=sandpine --key PHONE_SLACK_BOT_TOKEN
+   ├─ PHONE_SLACK_BOT_TOKEN: overwritten, on os.secure
+   └─ proof: workspace sandpine (https://sandpine.slack.com/)"
+`;
+
+exports[`asPhoneAuthOutput given: [case5] del, on one grove when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 line cut
+
+💧 phone.auth del --reach phone://slack=sandpine
+   ├─ PHONE_SLACK_BOT_TOKEN: removed, from os.secure
+   └─ each send to phone://slack=sandpine is refused now, until a human runs gen again"
+`;
+
+exports[`asPhoneAuthOutput given: [case6] del, from the camp vault when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 line cut
+
+💧 phone.auth del --reach phone://slack=sandpine
+   ├─ PHONE_SLACK_BOT_TOKEN: removed, from aws.params
+   ├─ aws.params is the camp vault: every grove lost it
+   └─ each send to phone://slack=sandpine is refused now, until a human runs gen again"
+`;
+
+exports[`asPhoneAuthOutput given: [case7] del, of a reach whose key was never set when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 line cut
+
+💧 phone.auth del --reach phone://slack=sandpine
+   ├─ PHONE_SLACK_BOT_TOKEN: already absent
+   └─ each send to phone://slack=sandpine is refused now, until a human runs gen again"
+`;
+
+exports[`asPhoneAuthOutput given: [case8] gen and set, with a token of another workspace than the reach names when: [t0] gen renders with the warn then: it matches the snapshot 1`] = `
+"🦫 the line is in, but check the workspace
+
+💧 phone.auth gen --reach phone://slack=tidepool
+   ├─ PHONE_SLACK_BOT_TOKEN: set, on os.secure
+   ├─ proof: workspace sandpine (https://sandpine.slack.com/)
+   ├─ 🟡 this reach names tidepool, but the token is of workspace sandpine; if that is wrong, install the app into tidepool and run this again
+   ├─ replies reach a seat while the grove daemon runs; start it: rhx phone.daemon set
+   └─ next, a human adds each person or channel, from this terminal in the seat's tree, for the seat that texts it
+      ├─ rhx phone.contacts set --address phone://slack=tidepool/member=<name> --for @:<clone>
+      └─ rhx phone.contacts set --address phone://slack=tidepool/channel=<name> --for @:<clone>"
+`;

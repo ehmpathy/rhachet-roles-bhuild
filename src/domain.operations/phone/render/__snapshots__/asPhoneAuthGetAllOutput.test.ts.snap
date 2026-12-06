@@ -1,0 +1,41 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asPhoneAuthGetAllOutput given: [case1] a grove with no root set up yet when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's what each line needs
+
+💧 phone.auth get
+   ├─ grove: bert-laptop
+   ├─ the grove
+   │  └─ ambient: the grove's own access; no keys
+   └─ another root
+      ├─ read it: rhx phone.auth get --reach phone://slack=<workspace>
+      └─ set it up: rhx phone.auth gen --reach phone://slack=<workspace> --vault <vault>"
+`;
+
+exports[`asPhoneAuthGetAllOutput given: [case2] a grove with one workspace proven when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's what each line needs
+
+💧 phone.auth get
+   ├─ grove: bert-laptop
+   ├─ the grove
+   │  └─ ambient: the grove's own access; no keys
+   ├─ slack=sandpine
+   │  └─ PHONE_SLACK_BOT_TOKEN: set, on aws.params
+   └─ another root
+      ├─ read it: rhx phone.auth get --reach phone://slack=<workspace>
+      └─ set it up: rhx phone.auth gen --reach phone://slack=<workspace> --vault <vault>"
+`;
+
+exports[`asPhoneAuthGetAllOutput given: [case3] a grove whose proven workspace sits on a locked vault when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's what each line needs
+
+💧 phone.auth get
+   ├─ grove: bert-laptop
+   ├─ the grove
+   │  └─ ambient: the grove's own access; no keys
+   ├─ slack=sandpine
+   │  └─ PHONE_SLACK_BOT_TOKEN: locked
+   └─ another root
+      ├─ read it: rhx phone.auth get --reach phone://slack=<workspace>
+      └─ set it up: rhx phone.auth gen --reach phone://slack=<workspace> --vault <vault>"
+`;

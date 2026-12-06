@@ -1,0 +1,10 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`check.timestamps.lock given: [case2] a drifted timestamp gate, staged when: [t0] the lock runs then: the words a human reads are pinned 1`] = `
+"✋ ConstraintError: .husky/check.timestamps.sh was changed. revert the hook
+   ├─ why: the timestamp hook never takes an exemption. a timestamp is a privacy leak
+   ├─ expected: <blob id>
+   ├─ found: <blob id> (on disk)
+   └─ fix: npx declapract apply --practice husky
+"
+`;

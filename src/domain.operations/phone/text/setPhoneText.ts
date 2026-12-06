@@ -1,25 +1,25 @@
 import { randomUUID } from 'crypto';
-import { MalfunctionError } from 'helpful-errors';
 
-import type { PhoneContactsUsesState } from '@src/access/daos/daoPhoneContactsUses';
 import type { PhoneMailboxEntry } from '@src/access/daos/daoPhoneMailbox';
-import { PhoneGroup } from '@src/domain.objects/phone/PhoneGroup';
-import type { PhonePeer } from '@src/domain.objects/phone/PhonePeer';
+import type { PhoneGroup } from '@src/domain.objects/phone/PhoneGroup';
 import type { PhoneSelf } from '@src/domain.objects/phone/PhoneSelf';
 import { PhoneTextRecord } from '@src/domain.objects/phone/PhoneTextRecord';
 
 import { asPhoneAddressesUnique } from '../address/asPhoneAddressesUnique';
 import { asPhoneAddressFromInput } from '../address/asPhoneAddressFromInput';
 import { asPhoneAddressString } from '../address/asPhoneAddressString';
-import { getOnePhoneContactsUses } from '../contacts/getOnePhoneContactsUses';
+import { asPhoneTargetFromInput } from '../address/asPhoneTargetFromInput';
 import { setPhoneGroupCopies } from '../group/setPhoneGroupCopies';
 import type { PhoneContext } from '../PhoneContext';
-import { asPhonePeerRefusal } from '../peer/asPhonePeerRefusal';
 import { getAllPhonePeers } from '../peer/getAllPhonePeers';
-import { getOnePhoneReach } from '../peer/getOnePhoneReach';
 import { genPhoneRefusal } from '../render/genPhoneRefusal';
+import { asPhoneGroupNew } from './asPhoneGroupNew';
+import { asPhoneTargetOfAdapterAlone } from './asPhoneTargetOfAdapterAlone';
+import { assertPhonePeersAdmitted } from './assertPhonePeersAdmitted';
+import { genPhoneRefusalOfNoPeer } from './genPhoneRefusalOfNoPeer';
 import { getOnePhoneTextTargets } from './getOnePhoneTextTargets';
 import { setPhoneTextCopies } from './setPhoneTextCopies';
+import { setPhoneTextViaAdapter } from './setPhoneTextViaAdapter';
 
 /**
  * .what = the most chars one text may carry
@@ -39,6 +39,9 @@ const PHONE_TEXT_CHARS_MAX = 8000;
  * .note = the send keeps no daemon of its own. it returns the dir of each receiver tree on this
  *         grove, so the caller can wake that tree's daemon; a peer on another grove is written
  *         through the grove connection, and its grove's inbox wakes its own daemon
+ * .note = a text into an app that hears replies files the sender's own tree on the replies roll
+ *         before the post, and returns it to wake, so this grove's daemon listens for the answer
+ *         the far end may send, however late
  */
 export const setPhoneText = async (
   input: { into: string[]; what: string; re: string | null; self: PhoneSelf },
@@ -85,6 +88,51 @@ export const setPhoneText = async (
   // a reply to a one-to-one text must still name its peer
   if (targets.raws.length === 0) throw genPhoneRefusalOfNoPeer();
 
+  // an address into an outside app (slack) goes alone, and settles in the call
+  const castsOfTarget = targets.raws.map((raw) =>
+    asPhoneTargetFromInput(
+      {
+        raw,
+        self: { grove: context.groveSelf, tree: self.address.tree },
+      },
+      context,
+    ),
+  );
+  const targetOfAdapter = asPhoneTargetOfAdapterAlone({
+    targets: castsOfTarget,
+    group: targets.group,
+  });
+  if (targetOfAdapter) {
+    // an app that hears replies files this tree on the replies roll BEFORE the post, so a kill
+    // between the post and the return can not leave a delivered text whose reply finds no seat;
+    // a filed tree whose text then fails costs one empty read per inbound text
+    const treeDirsOfReplies = targetOfAdapter.adapter.receive
+      ? [self.treeDir]
+      : [];
+    for (const treeDir of treeDirsOfReplies)
+      await context.daemonRegistry.findsertOfReplies({ treeDir });
+
+    const { entry } = await setPhoneTextViaAdapter(
+      {
+        adapter: targetOfAdapter.adapter,
+        address: targetOfAdapter.address,
+        what: input.what,
+        re: targets.re,
+        self,
+      },
+      context,
+    );
+
+    // an app that hears replies needs this grove's daemon up, else the reply the hello invites
+    // finds no seat (F18); the wake is idempotent, so it rides every send
+    return {
+      entries: [entry],
+      duplicates: 0,
+      group: null,
+      treeDirsToWake: treeDirsOfReplies,
+    };
+  }
+
   // cast each address, and look each peer up; a repeated peer is one peer
   const addresses = targets.raws.map((raw) =>
     asPhoneAddressFromInput({
@@ -126,6 +174,7 @@ export const setPhoneText = async (
             what: input.what,
             status: 'QUEUED',
             reason: null,
+            exid: null,
           }),
           peer,
           self,
@@ -142,78 +191,4 @@ export const setPhoneText = async (
     group,
     treeDirsToWake,
   };
-};
-
-/**
- * .what = the refusal of a text that names no one
- */
-const genPhoneRefusalOfNoPeer = () =>
-  genPhoneRefusal({
-    vibe: 'bummer, that text has no one to go to',
-    headline: 'a text must name a peer',
-    nodes: [
-      {
-        text: 'pass one or more: --into <address>, or a group: --into group:<id>; see who: rhx phone.contacts get',
-      },
-    ],
-  });
-
-/**
- * .what = a new group of the sender and its peers, for a text to two or more; null for one peer
- */
-const asPhoneGroupNew = (input: {
-  peers: PhonePeer[];
-  self: PhoneSelf;
-}): PhoneGroup | null =>
-  input.peers.length > 1
-    ? new PhoneGroup({
-        uuid: randomUUID(),
-        members: [
-          asPhoneAddressString(input.self.address),
-          ...input.peers.map((peer) => asPhoneAddressString(peer.address)),
-        ],
-      })
-    : null;
-
-/**
- * .what = admits every peer, or throws the refusal of the first one refused
- * .note = the meter is read only for a refusal, so its grant names just the steps still owed
- * .note = a group mate is reached by its group alone, as the daemon checks at delivery: only the
- *         members of the group this text goes to are admitted as mates; a lone text admits none
- */
-const assertPhonePeersAdmitted = async (
-  input: { peers: PhonePeer[]; self: PhoneSelf; group: PhoneGroup | null },
-  context: PhoneContext,
-): Promise<void> => {
-  const { peers, self } = input;
-  const reachAll = await getOnePhoneReach({ self }, context);
-  const reach = {
-    ...reachAll,
-    groupMates: reachAll.groupMates.filter(
-      (mate) => input.group?.members.includes(mate) ?? false,
-    ),
-  };
-  const asRefusalOf = (one: {
-    peer: PhonePeer;
-    meter: PhoneContactsUsesState | null;
-  }) =>
-    asPhonePeerRefusal({
-      peer: one.peer,
-      self,
-      reach,
-      meter: one.meter,
-      group: peers.length,
-    });
-  const peerRefused = peers.find(
-    (peer) => asRefusalOf({ peer, meter: null }) !== null,
-  );
-  if (!peerRefused) return;
-  const meter = await getOnePhoneContactsUses({ treeDir: self.treeDir });
-  throw (
-    asRefusalOf({ peer: peerRefused, meter }) ??
-    new MalfunctionError(
-      'a refused peer read as admitted once the meter was read',
-      { peer: asPhoneAddressString(peerRefused.address) },
-    )
-  );
 };

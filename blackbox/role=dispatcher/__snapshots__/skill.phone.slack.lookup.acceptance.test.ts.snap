@@ -1,0 +1,235 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`phone skills, a lookup of a slack workspace given: [case1] a human sets up the workspace, and a clone is under an unset meter when: [t0] the token is set, then a clone and a human look up the members then: the steps match the snapshot 1`] = `
+"$ phone.contacts get --reach phone://slack=sandpine --members (exit 2)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+--- stderr
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+   └─ ✋ blocked by constraints
+
+🦫 the dam is shut
+
+✋ ConstraintError: this clone may not look up members or channels
+   ├─ meter: phone.contacts.uses = blocked (default)
+   ├─ lift it (human), from any shell in this tree: rhx phone.contacts.uses allow
+   └─ then run this lookup again, or ask a human to run it
+
+=====
+
+$ phone.contacts get --reach phone://slack=sandpine --members (exit 0)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🔓 unlocked keyrack
+🦫 here's who is in the pond
+
+💧 phone.contacts get
+   ├─ reach: phone://slack=sandpine
+   └─ members: 2
+      ├─ bert · Bert Rivers · U0FAKEBERT1 · display name Bertie
+      │  └─ rhx phone.contacts set --address phone://slack=sandpine/member=bert --for @:<clone>
+      └─ mina · Mina Reef · U0FAKEMINA1
+         └─ rhx phone.contacts set --address phone://slack=sandpine/member=mina --for @:<clone>
+--- stderr
+"
+`;
+
+exports[`phone skills, a lookup of a slack workspace given: [case1] a human sets up the workspace, and a clone is under an unset meter when: [t1] a search finds one member, then none then: the steps match the snapshot 1`] = `
+"$ phone.contacts get --reach phone://slack=sandpine --members --search RIVERS (exit 0)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🦫 here's who is in the pond
+
+💧 phone.contacts get
+   ├─ reach: phone://slack=sandpine
+   └─ members: 1 of 2 match 'RIVERS'
+      └─ bert · Bert Rivers · U0FAKEBERT1 · display name Bertie
+         └─ rhx phone.contacts set --address phone://slack=sandpine/member=bert --for @:<clone>
+--- stderr
+
+
+=====
+
+$ phone.contacts get --reach phone://slack=sandpine --members --search zed (exit 0)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🦫 the pond is still there, with no match
+
+💧 phone.contacts get
+   ├─ reach: phone://slack=sandpine
+   └─ members: 0 of 2 match 'zed'
+      └─ (none) no member matches 'zed'; 2 in the workspace, search other words
+--- stderr
+"
+`;
+
+exports[`phone skills, a lookup of a slack workspace given: [case2] a clone whose meter a human lifts when: [t0] the clone looks up the channels, before and after the lift then: the steps match the snapshot 1`] = `
+"$ phone.contacts get --reach phone://slack=sandpine --channels (exit 2)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+--- stderr
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+   └─ ✋ blocked by constraints
+
+🦫 the dam is shut
+
+✋ ConstraintError: this clone may not look up members or channels
+   ├─ meter: phone.contacts.uses = blocked (default)
+   ├─ lift it (human), from any shell in this tree: rhx phone.contacts.uses allow
+   └─ then run this lookup again, or ask a human to run it
+
+=====
+
+$ phone.contacts get --reach phone://slack=sandpine --channels (exit 0)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🦫 here's who is in the pond
+
+💧 phone.contacts get
+   ├─ reach: phone://slack=sandpine
+   ├─ channels: 2
+   │  ├─ #lessons · the lesson board · C0FAKELSNS1 · 4 members · app is not in it: invite it before a send
+   │  │  └─ rhx phone.contacts set --address phone://slack=sandpine/channel=lessons --for @:<clone>
+   │  └─ #releases · ship notes · C0FAKERELS1 · 12 members · app is in it
+   │     └─ rhx phone.contacts set --address phone://slack=sandpine/channel=releases --for @:<clone>
+   └─ a channel the app is not in needs an invite before a send: in slack, /invite @bhuild phone
+--- stderr
+"
+`;
+
+exports[`phone skills, a lookup of a slack workspace given: [case2] a clone whose meter a human lifts when: [t1] a channels search hits a purpose, as a clone under an allowed meter then: the steps match the snapshot 1`] = `
+"$ phone.contacts get --reach phone://slack=sandpine --channels --search "lesson board" (exit 0)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🦫 here's who is in the pond
+
+💧 phone.contacts get
+   ├─ reach: phone://slack=sandpine
+   ├─ channels: 1 of 2 match 'lesson board'
+   │  └─ #lessons · the lesson board · C0FAKELSNS1 · 4 members · app is not in it: invite it before a send
+   │     └─ rhx phone.contacts set --address phone://slack=sandpine/channel=lessons --for @:<clone>
+   └─ a channel the app is not in needs an invite before a send: in slack, /invite @bhuild phone
+--- stderr
+"
+`;
+
+exports[`phone skills, a lookup of a slack workspace given: [case3] a roster of two pages when: [t0] the members are listed then: the steps match the snapshot 1`] = `
+"$ phone.contacts get --reach phone://slack=sandpine --members (exit 0)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🦫 here's who is in the pond
+
+💧 phone.contacts get
+   ├─ reach: phone://slack=sandpine
+   └─ members: 2
+      ├─ bert · Bert Rivers · U0FAKEBERT1 · display name Bertie
+      │  └─ rhx phone.contacts set --address phone://slack=sandpine/member=bert --for @:<clone>
+      └─ mina · Mina Reef · U0FAKEMINA1
+         └─ rhx phone.contacts set --address phone://slack=sandpine/member=mina --for @:<clone>
+--- stderr
+"
+`;
+
+exports[`phone skills, a lookup of a slack workspace given: [case4] a workspace with no token, and an app that lacks a scope when: [t0] a human looks up a workspace whose token was never set then: the steps match the snapshot 1`] = `
+"$ phone.contacts get --reach phone://slack=tidepool --members (exit 2)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+--- stderr
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+   └─ ✋ blocked by constraints
+
+🦫 bummer, the phone has no slack token yet
+
+✋ ConstraintError: no slack token for phone://slack=tidepool
+   └─ a human runs: rhx phone.auth gen --reach phone://slack=tidepool --vault <vault>"
+`;
+
+exports[`phone skills, a lookup of a slack workspace given: [case4] a workspace with no token, and an app that lacks a scope when: [t1] slack answers missing_scope, for the members and for the channels then: the steps match the snapshot 1`] = `
+"$ phone.contacts get --reach phone://slack=sandpine --members (exit 2)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+--- stderr
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+   └─ ✋ blocked by constraints
+
+🦫 bummer, slack refused the list
+
+✋ ConstraintError: slack did not list the members of phone://slack=sandpine: missing_scope
+   ├─ the app lacks a scope; add users:read under oauth & permissions, then reinstall the app
+   └─ then rerun: rhx phone.contacts get --reach phone://slack=sandpine --members
+
+=====
+
+$ phone.contacts get --reach phone://slack=sandpine --channels (exit 2)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+--- stderr
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+   └─ ✋ blocked by constraints
+
+🦫 bummer, slack refused the list
+
+✋ ConstraintError: slack did not list the channels of phone://slack=sandpine: missing_scope
+   ├─ the app lacks a scope; add channels:read under oauth & permissions, then reinstall the app
+   └─ then rerun: rhx phone.contacts get --reach phone://slack=sandpine --channels"
+`;
+
+exports[`phone skills, a lookup of a slack workspace given: [case5] the flags are misused, and the plain read stays as it was when: [t0] both lists are asked, a search stands alone, and no flag is given then: the three refusals match the snapshot 1`] = `
+"$ phone.contacts get --reach phone://slack=sandpine --members --channels (exit 2)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+--- stderr
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+   └─ ✋ blocked by constraints
+
+🦫 bummer, one lookup at a time
+
+✋ ConstraintError: --members and --channels are exclusive
+   ├─ run one, then the other
+   ├─ rhx phone.contacts get --reach phone://slack=<workspace> --members [--search <words>]
+   └─ rhx phone.contacts get --reach phone://slack=<workspace> --channels [--search <words>]
+
+=====
+
+$ phone.contacts get --reach phone://slack=sandpine --search bert (exit 2)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+--- stderr
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+   └─ ✋ blocked by constraints
+
+🦫 bummer, a search needs a list to search
+
+✋ ConstraintError: --search needs --members or --channels
+   ├─ rhx phone.contacts get --reach phone://slack=<workspace> --members [--search <words>]
+   └─ rhx phone.contacts get --reach phone://slack=<workspace> --channels [--search <words>]
+
+=====
+
+$ phone.contacts get --members (exit 2)
+--- stdout
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+--- stderr
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+   └─ ✋ blocked by constraints
+
+🦫 bummer, that verb needs one more flag
+
+✋ ConstraintError: phone.contacts get needs --reach
+   ├─ rhx phone.contacts get --reach phone://slack=<workspace> --members
+   └─ see the usage: rhx phone.contacts --help"
+`;

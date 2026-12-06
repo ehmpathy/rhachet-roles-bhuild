@@ -5,6 +5,7 @@ import path, { basename } from 'path';
 import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import {
+  asMaskedOfTempDirNames,
   genConsumerRepo,
   genRhachetStubBin,
   type RhachetStubClone,
@@ -87,7 +88,8 @@ const runPhoneSkill = (input: {
     skill: input.skill,
     args: input.args,
     repoDir: input.repoDir,
-    env: { RHACHET_CLONE_SERIAL: '', __I_AM_HUMAN: '', ...input.env },
+    // the grove is pinned, so no output names the grove the suite runs on; a case may pass its own
+    env: { RHACHET_CLONE_SERIAL: '', __I_AM_HUMAN: '', PHONE_GROVE: 'bert-laptop', ...input.env },
     timeout: 90000,
   });
 
@@ -333,10 +335,14 @@ describe('phone skills', () => {
             result.down.stdout,
           ]
             .map((stdout) =>
-              asMaskedOfRepoDir({
-                output: sanitizeOutput(stdout),
-                repoDir: scene.repoDir,
-              }).replace(/pid: \d+/g, 'pid: <pid>'),
+              asMaskedOfTempDirNames({
+                output: asMaskedOfRepoDir({
+                  output: sanitizeOutput(stdout),
+                  repoDir: scene.repoDir,
+                })
+                  .replace(/pid: \d+/g, 'pid: <pid>')
+                  .replace(/version: \d+\.\d+\.\d+/g, 'version: <version>'),
+              }),
             )
             .join('\n---\n'),
         ).toMatchSnapshot();
@@ -468,7 +474,7 @@ describe('phone skills', () => {
   given('[case8] the --help of each other phone skill', () => {
     when('[t0] each runs with --help', () => {
       const result = useThen('each prints its usage', async () => ({
-        steps: ['phone.contacts', 'phone.contacts.uses', 'phone.daemon'].map((skill) =>
+        steps: ['phone.contacts', 'phone.contacts.uses', 'phone.daemon', 'phone.auth'].map((skill) =>
           runPhoneSkill({ repoDir: scene.repoDir, skill, args: '--help' }),
         ),
       }));
@@ -485,12 +491,16 @@ describe('phone skills', () => {
     });
 
     when('[t1] each runs with a typo, with -h, and with no verb', () => {
-      const skills = ['phone.text', 'phone.contacts', 'phone.contacts.uses', 'phone.daemon'];
+      const skills = ['phone.text', 'phone.contacts', 'phone.contacts.uses', 'phone.daemon', 'phone.auth'];
       const result = useThen('each settles as expected', async () => {
         const run = (skill: string, args: string) =>
           runPhoneSkill({ repoDir: scene.repoDir, skill, args });
         return {
-          typos: [run('phone.contacts', 'add'), run('phone.contacts.uses', 'lift')],
+          typos: [
+            run('phone.contacts', 'add'),
+            run('phone.contacts.uses', 'lift'),
+            run('phone.auth', 'login'),
+          ],
           helps: skills.map((skill) => run(skill, '--help')),
           shorts: skills.map((skill) => run(skill, '-h')),
           bares: skills.map((skill) => run(skill, '')),
@@ -502,6 +512,8 @@ describe('phone skills', () => {
         expect(result.typos[0]!.output).toContain("phone.contacts has no verb 'add'");
         expect(result.typos[1]!.exitCode).toEqual(2);
         expect(result.typos[1]!.output).toContain("phone.contacts.uses has no verb 'lift'");
+        expect(result.typos[2]!.exitCode).toEqual(2);
+        expect(result.typos[2]!.output).toContain("phone.auth has no verb 'login'");
       });
 
       then('-h and a bare call each print the --help usage, exit 0', () => {
@@ -1659,11 +1671,8 @@ describe('phone skills', () => {
         // a daemon that crashed leaves its lock, with a pid no process holds
         const pidDead = spawnSync(process.execPath, ['-e', '0']).pid;
         fs.writeFileSync(
-          path.join(
-            repo.repoDir,
-            '.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.lock',
-          ),
-          `${pidDead}\nprotocol: 1\n`,
+          path.join(stub.env.PHONE_DAEMON_DIR!, 'daemon.lock'),
+          `${pidDead}\nprotocol: 2\nversion: 0.0.0\n`,
         );
         const downStale = daemon('get');
 
@@ -1703,7 +1712,7 @@ describe('phone skills', () => {
       then('while it is down, the text waits QUEUED, never said, and the thread says why', () => {
         expect(result.saidWhileDown).toEqual(0);
         expect(result.threadWaits.output).toContain('QUEUED');
-        expect(result.threadWaits.output).toContain('daemon: DOWN — the QUEUED texts to this tree wait for it');
+        expect(result.threadWaits.output).toContain('daemon: DOWN — the QUEUED texts to this grove wait for it');
       });
 
       then('a lock left by a crashed daemon reads DOWN, never LIVE', () => {
@@ -1733,7 +1742,9 @@ describe('phone skills', () => {
               asMaskedOfTree({
                 output: asMaskedOfRepoDir({ output: sanitizeOutput(output), repoDir: repo.repoDir }),
                 repoDir: repo.repoDir,
-              }).replace(/pid: \d+/g, 'pid: <pid>'),
+              })
+                .replace(/pid: \d+/g, 'pid: <pid>')
+                .replace(/version: \d+\.\d+\.\d+/g, 'version: <version>'),
             ),
           }),
         ).toMatchSnapshot();
@@ -2152,8 +2163,8 @@ describe('phone skills', () => {
           '#!/usr/bin/env bash',
           'alias="$1"; shift',
           'case "$alias" in',
-          `  alias-a) export PHONE_GROVE=bert-laptop PHONE_GIT_ROOT='${groveDirector.gitRoot}' GIT_FOREST_DIR='${groveDirector.forestDir}' ;;`,
-          `  alias-b) export PHONE_GROVE='${GROVE_OTHER}' PHONE_GIT_ROOT='${groveCrew.gitRoot}' GIT_FOREST_DIR='${groveCrew.forestDir}' ;;`,
+          `  alias-a) export PHONE_GROVE=bert-laptop PHONE_GIT_ROOT='${groveDirector.gitRoot}' GIT_FOREST_DIR='${groveDirector.forestDir}' PHONE_DAEMON_DIR='${path.join(groveDirector.gitRoot, '.home', 'phone.daemon')}' ;;`,
+          `  alias-b) export PHONE_GROVE='${GROVE_OTHER}' PHONE_GIT_ROOT='${groveCrew.gitRoot}' GIT_FOREST_DIR='${groveCrew.forestDir}' PHONE_DAEMON_DIR='${path.join(groveCrew.gitRoot, '.home', 'phone.daemon')}' ;;`,
           '  *) echo "ssh: no host named $alias" >&2; exit 255 ;;',
           'esac',
           'export RHACHET_CLONE_SERIAL=',
@@ -2210,6 +2221,8 @@ describe('phone skills', () => {
           PHONE_GIT_ROOT: grove.gitRoot,
           GIT_FOREST_DIR: grove.forestDir,
           PHONE_SSH_BIN: groves.sshBin,
+          // each grove has its own home, so its own daemon
+          PHONE_DAEMON_DIR: path.join(grove.gitRoot, '.home', 'phone.daemon'),
           RHACHET_CLONE_SERIAL: input.side === 'director' ? SERIAL_DIRECTOR : SERIAL_MECHANIC,
           __I_AM_HUMAN: input.isHuman ? 'true' : '',
         },
@@ -2313,7 +2326,11 @@ describe('phone skills', () => {
       });
 
       then('a seat the far tree has no clone for settles REFUSED, with the far reason', () => {
-        expect(result.toGhost.exitCode).toEqual(0);
+        // the stderr rides along, so a failed send names its own cause
+        expect({ exitCode: result.toGhost.exitCode, stderr: result.toGhost.stderr }).toEqual({
+          exitCode: 0,
+          stderr: '',
+        });
         expect(result.toGhost.stdout).toContain('REFUSED');
         expect(result.toGhost.stdout).toContain('no clone answers to @:ghost');
       });
@@ -2339,6 +2356,52 @@ describe('phone skills', () => {
             ),
           }),
         ).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] a slack reply heard on the director grove is relayed to the crew grove', () => {
+      const result = useThen('the crew grove inbox takes it over the grove connection', async () => {
+        // the same remote command the grove connection runs: find the tree, run its inbox there
+        const remote = [
+          `cd '${groves.crewDir}' || exit 1`,
+          `exec node -e "import('rhachet-roles-bhuild/cli').then(m => m.cli.phoneInbox())" -- put`,
+        ].join('\n');
+        const payload = {
+          kind: 'inbound',
+          grove: GROVE_OTHER,
+          text: {
+            adapter: 'slack',
+            reach: 'phone://slack=sandpine',
+            // a thread no seat of the crew tree began
+            thread: { exid: '1764460800.000999' },
+            home: { grove: GROVE_OTHER, tree: groves.crewTree, clone: 'mechanic' },
+            writer: { exid: 'U0FAKE0001' },
+            what: 'six surfers, two boards',
+            exid: '1764460900.000999',
+          },
+        };
+        const relayed = spawnSync(groves.sshBin, ['alias-b', remote], {
+          input: JSON.stringify(payload),
+          encoding: 'utf8',
+          env: { ...process.env, ...stub.env },
+          timeout: 90000,
+        });
+        return {
+          relayed,
+          answer: relayed.stdout.trim().split('\n').pop() ?? '',
+          said: stub.getAllSaid(),
+        };
+      });
+
+      then('the crew grove answers unrouted, as a json line the relay reads', () => {
+        expect({ status: result.relayed.status, answer: result.answer }).toEqual({
+          status: 0,
+          answer: JSON.stringify({ outcome: 'UNROUTED' }),
+        });
+      });
+
+      then('no seat is told of a reply it never asked for', () => {
+        expect(result.said.filter((one) => one.what.includes('six surfers'))).toEqual([]);
       });
     });
   });
@@ -2427,7 +2490,7 @@ const runPhoneStopHook = (input: {
 const getHookToldWhen = async (input: {
   run: () => SkillResult;
 }): Promise<SkillResult> => {
-  for (let attempt = 0; attempt < 30; attempt++) {
+  for (const _attempt of Array.from({ length: 30 })) {
     const ran = input.run();
     if (ran.exitCode === 2) return ran;
     if (ran.exitCode !== 0) throw new Error(`the stop hook failed: ${ran.output}`);
@@ -2444,7 +2507,7 @@ const getSaidOfWhen = async (input: {
   has: string;
   context?: () => string;
 }): Promise<void> => {
-  for (let attempt = 0; attempt < 120; attempt++) {
+  for (const _attempt of Array.from({ length: 120 })) {
     if (input.stub.getAllSaid().some((one) => one.what.includes(input.has))) return;
     await new Promise((done) => setTimeout(done, 500));
   }
@@ -2459,7 +2522,7 @@ const getWithheldWhen = async (input: {
   stub: ReturnType<typeof genRhachetStubBin>;
   count: number;
 }): Promise<void> => {
-  for (let attempt = 0; attempt < 120; attempt++) {
+  for (const _attempt of Array.from({ length: 120 })) {
     if (input.stub.getAllWithheld().length >= input.count) return;
     await new Promise((done) => setTimeout(done, 500));
   }
@@ -2474,7 +2537,7 @@ const getThreadWhen = async (input: {
   run: () => ReturnType<typeof runRhachetSkill>;
   has: string;
 }): Promise<ReturnType<typeof runRhachetSkill>> => {
-  for (let attempt = 0; attempt < 60; attempt++) {
+  for (const _attempt of Array.from({ length: 60 })) {
     const thread = input.run();
     if (thread.output.includes(input.has)) return thread;
     await new Promise((done) => setTimeout(done, 1000));
@@ -2491,7 +2554,7 @@ const getThreadWhen = async (input: {
 const getWithdrawnWhen = async (input: {
   run: () => ReturnType<typeof runRhachetSkill>;
 }): Promise<ReturnType<typeof runRhachetSkill>> => {
-  for (let attempt = 0; attempt < 60; attempt++) {
+  for (const _attempt of Array.from({ length: 60 })) {
     const withdrawn = input.run();
     if (!withdrawn.output.includes('is mid-say right now')) return withdrawn;
     await new Promise((done) => setTimeout(done, 250));
@@ -2515,7 +2578,7 @@ const getSaidWhen = async (input: {
   stub: ReturnType<typeof genRhachetStubBin>;
   count: number;
 }): Promise<void> => {
-  for (let attempt = 0; attempt < 120; attempt++) {
+  for (const _attempt of Array.from({ length: 120 })) {
     if (input.stub.getAllSaid().length >= input.count) return;
     await new Promise((done) => setTimeout(done, 500));
   }

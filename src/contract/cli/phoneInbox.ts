@@ -5,7 +5,8 @@
  *         would write it
  *
  * usage (run by the grove connection, never by hand; the payload rides stdin as json):
- *   phone.inbox put    take a text, or a group record, into a seat's inbox; wake this tree's daemon
+ *   phone.inbox put    take a text, a group record, or a relayed inbound text, into a seat's
+ *                      inbox; wake this tree's daemon
  *   phone.inbox del    withdraw a QUEUED text in a seat's inbox
  *   phone.inbox set    mirror a settle onto a sender's `out` copy in this tree
  *
@@ -19,12 +20,15 @@ import { getOnePhonePeerOfTree } from '@src/domain.operations/phone/daemon/getOn
 import { setPhoneInboxGroup } from '@src/domain.operations/phone/inbox/setPhoneInboxGroup';
 import { setPhoneInboxText } from '@src/domain.operations/phone/inbox/setPhoneInboxText';
 import { delPhoneTextInCopy } from '@src/domain.operations/phone/text/delPhoneTextInCopy';
+import { setPhoneTextFromInbound } from '@src/domain.operations/phone/text/setPhoneTextFromInbound';
 import { setPhoneTextOutMirrorOnDisk } from '@src/domain.operations/phone/text/setPhoneTextOutMirrorOnDisk';
 import { getOnePhoneTreeDirOfCwd } from '@src/domain.operations/phone/tree/getOnePhoneTreeDirOfCwd';
 import { getCliArgvTail } from '@src/infra/cli/getCliArgvTail';
 import { getOneStdinText } from '@src/infra/cli/getOneStdinText';
 
 import { asPhoneInboxPayload } from './phone/asPhoneInboxPayload';
+import { getOnePhoneDaemonDir } from './phone/getOnePhoneDaemonDir';
+import { getOnePhoneDaemonVersion } from './phone/getOnePhoneDaemonVersion';
 import { getPhoneContextFromEnv } from './phone/getPhoneContextFromEnv';
 import { getPhoneDaemonProgram } from './phone/getPhoneDaemonProgram';
 
@@ -53,6 +57,33 @@ export const cliPhoneInbox = async (): Promise<void> => {
     return seat ? (seat.slug ?? seat.serial) : clone;
   };
 
+  // take an inbound text another grove's receiver heard, for a seat of this tree; this grove routes
+  // it as its own receiver would, then wakes its daemon to say it (define.phone-reply-relay)
+  if (payload.verb === 'put' && payload.kind === 'inbound') {
+    const landed = await setPhoneTextFromInbound(
+      { treeDirs: [treeDir], text: payload.text },
+      context,
+    );
+    if (landed.outcome !== 'ROUTED') {
+      console.log(JSON.stringify({ outcome: 'UNROUTED' }));
+      return;
+    }
+    const { outcome: daemon } = await genPhoneDaemon({
+      daemonDir: getOnePhoneDaemonDir({ env: process.env }),
+      treeDir,
+      version: getOnePhoneDaemonVersion(),
+      spawn: getPhoneDaemonProgram(),
+    });
+    console.log(
+      JSON.stringify({
+        outcome: 'ROUTED',
+        seat: landed.entry.record.to,
+        daemon,
+      }),
+    );
+    return;
+  }
+
   // take a group record onto a seat
   if (payload.verb === 'put' && payload.kind === 'group') {
     const answer = await setPhoneInboxGroup(
@@ -63,7 +94,7 @@ export const cliPhoneInbox = async (): Promise<void> => {
     return;
   }
 
-  // take a text into a seat's inbox, then wake this tree's daemon to say it
+  // take a text into a seat's inbox, then wake this grove's daemon with this tree to say it
   if (payload.verb === 'put') {
     const answer = await setPhoneInboxText(
       { record: payload.record, treeDir },
@@ -71,7 +102,12 @@ export const cliPhoneInbox = async (): Promise<void> => {
     );
     const { outcome: daemon } =
       answer.outcome === 'QUEUED'
-        ? await genPhoneDaemon({ treeDir, spawn: getPhoneDaemonProgram() })
+        ? await genPhoneDaemon({
+            daemonDir: getOnePhoneDaemonDir({ env: process.env }),
+            treeDir,
+            version: getOnePhoneDaemonVersion(),
+            spawn: getPhoneDaemonProgram(),
+          })
         : { outcome: null };
     console.log(JSON.stringify({ ...answer, daemon }));
     return;

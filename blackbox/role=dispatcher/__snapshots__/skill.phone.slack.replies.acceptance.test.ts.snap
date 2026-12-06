@@ -1,0 +1,185 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`phone skills, a human replies in slack given: [case1] a human sets up the workspace and two contacts, and the daemon listens when: [t0] the receiver starts then: the healthy daemon read, replies heard, matches the snapshot 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
+
+🦫 the daemon swims
+
+💧 phone.daemon
+   ├─ grove: bert-laptop
+   ├─ state: LIVE
+   ├─ pid: <pid>
+   ├─ version: <version>
+   ├─ trees: 1 registered
+   │  └─ <tree>
+   ├─ receivers: 1 registered
+   │  └─ phone://slack=sandpine: replies heard
+   └─ log: <log>"
+`;
+
+exports[`phone skills, a human replies in slack given: [case1] a human sets up the workspace and two contacts, and the daemon listens when: [t1] bert replies in the thread of the dm text then: what the seat is told and what its thread shows match the snapshot 1`] = `
+"--- told to the seat
+🦫🔔 text <text1> from phone://slack=sandpine/member=bert (re <text2>)
+
+nice & how many <surfers>?
+
+💧 reply
+   ├─ rhx phone.text set --into phone://slack=sandpine/member=bert --re <text1> --what '...'
+   └─ words with quotes or newlines? pipe them in: --what @stdin
+--- phone.text get
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ <text2> → phone://slack=sandpine/member=bert        DELIVERED
+   │  └─ swell at noon
+   ├─ <text3> → phone://slack=sandpine/channel=releases   DELIVERED
+   │  └─ the build is out
+   └─ <text1> ← phone://slack=sandpine/member=bert        DELIVERED · re <text2>
+      └─ nice & how many <surfers>?"
+`;
+
+exports[`phone skills, a human replies in slack given: [case1] a human sets up the workspace and two contacts, and the daemon listens when: [t1b] bert replies an hour later, after the tree went quiet and dropped off the say roll then: what the seat is told of the late reply, and what its thread shows, match the snapshot 1`] = `
+"--- told to the seat
+🦫🔔 text <text1> from phone://slack=sandpine/member=bert (re <text2>)
+
+back from the beach, six surfers
+
+💧 reply
+   ├─ rhx phone.text set --into phone://slack=sandpine/member=bert --re <text1> --what '...'
+   └─ words with quotes or newlines? pipe them in: --what @stdin
+--- phone.text get
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ <text2> → phone://slack=sandpine/member=bert        DELIVERED
+   │  └─ swell at noon
+   ├─ <text3> → phone://slack=sandpine/channel=releases   DELIVERED
+   │  └─ the build is out
+   ├─ <text4> ← phone://slack=sandpine/member=bert        DELIVERED · re <text2>
+   │  └─ nice & how many <surfers>?
+   └─ <text1> ← phone://slack=sandpine/member=bert        DELIVERED · re <text2>
+      └─ back from the beach, six surfers"
+`;
+
+exports[`phone skills, a human replies in slack given: [case1] a human sets up the workspace and two contacts, and the daemon listens when: [t2] bert types a fresh line in the dm then: what the seat is told of the fresh line, and what its thread shows, match the snapshot 1`] = `
+"--- told to the seat
+🦫🔔 text <text1> from phone://slack=sandpine/member=bert (re <text2>)
+
+ship it friday
+
+💧 reply
+   ├─ rhx phone.text set --into phone://slack=sandpine/member=bert --re <text1> --what '...'
+   └─ words with quotes or newlines? pipe them in: --what @stdin
+--- phone.text get
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ <text2> → phone://slack=sandpine/member=bert        DELIVERED
+   │  └─ swell at noon
+   ├─ <text3> → phone://slack=sandpine/channel=releases   DELIVERED
+   │  └─ the build is out
+   ├─ <text4> ← phone://slack=sandpine/member=bert        DELIVERED · re <text2>
+   │  └─ nice & how many <surfers>?
+   ├─ <text5> ← phone://slack=sandpine/member=bert        DELIVERED · re <text2>
+   │  └─ back from the beach, six surfers
+   └─ <text1> ← phone://slack=sandpine/member=bert        DELIVERED · re <text2>
+      └─ ship it friday"
+`;
+
+exports[`phone skills, a human replies in slack given: [case1] a human sets up the workspace and two contacts, and the daemon listens when: [t3] bert types a fresh line, and the dm has no post of the app before it then: the notice bert sees matches the snapshot 1`] = `
+{
+  "channel": "D0FAKEBERT1",
+  "mrkdwn": false,
+  "text": "no seat heard this line. to reach a seat, reply in the thread of its text.",
+  "thread_ts": "<ts of his line>",
+  "unfurl_links": false,
+  "unfurl_media": false,
+}
+`;
+
+exports[`phone skills, a human replies in slack given: [case1] a human sets up the workspace and two contacts, and the daemon listens when: [t7] the seat answers bert by --re of his thread reply, and bert answers back then: the reply send, what the seat is told next, and its thread match the snapshot 1`] = `
+"--- told to the seat
+🦫🔔 text <text1> from phone://slack=sandpine/member=bert (re <text2>)
+
+see you out there
+
+💧 reply
+   ├─ rhx phone.text set --into phone://slack=sandpine/member=bert --re <text1> --what '...'
+   └─ words with quotes or newlines? pipe them in: --what @stdin
+--- phone.text set --re (output), then phone.text get
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 tail slapped!
+
+💧 phone.text set
+   ├─ from: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ into: phone://slack=sandpine/member=bert
+   ├─ text: <text3>, re <text4>
+   └─ status: DELIVERED → slack dm to bert
+      ├─ a reply in its thread lands in this pane; answer it with --re <text3>
+      └─ the listener that hears it: rhx phone.daemon get
+--- phone.text get
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=<tree>/clone=mechanic
+   ├─ <text2> → phone://slack=sandpine/member=bert        DELIVERED
+   │  └─ swell at noon
+   ├─ <text5> → phone://slack=sandpine/channel=releases   DELIVERED
+   │  └─ the build is out
+   ├─ <text4> ← phone://slack=sandpine/member=bert        DELIVERED · re <text2>
+   │  └─ nice & how many <surfers>?
+   ├─ <text6> ← phone://slack=sandpine/member=bert        DELIVERED · re <text2>
+   │  └─ back from the beach, six surfers
+   ├─ <text7> ← phone://slack=sandpine/member=bert        DELIVERED · re <text2>
+   │  └─ ship it friday
+   ├─ <text8> ← phone://slack=sandpine/member=bert        DELIVERED · re <text2>
+   │  └─ sentinel-orphan
+   ├─ <text9> ← phone://slack=sandpine/member=bert        DELIVERED · re <text2>
+   │  └─ sentinel-ch-thread
+   ├─ <text10> ← phone://slack=sandpine/member=bert        DELIVERED · re <text2>
+   │  └─ sentinel-channel
+   ├─ <text11> ← phone://slack=sandpine/member=bert        DELIVERED · re <text2>
+   │  └─ sentinel-skip
+   ├─ <text3> → phone://slack=sandpine/member=bert        DELIVERED · re <text4>
+   │  └─ twelve so far
+   └─ <text1> ← phone://slack=sandpine/member=bert        DELIVERED · re <text2>
+      └─ see you out there"
+`;
+
+exports[`phone skills, a human replies in slack given: [case1] a human sets up the workspace and two contacts, and the daemon listens when: [t9] a second seat texts bert, then bert types a fresh line then: the notice bert sees matches the snapshot 1`] = `
+{
+  "text": "heard by foreman, in tree <tree>. to answer another seat, reply in the thread of its text.",
+  "thread_ts": "<ts of his line>",
+}
+`;
+
+exports[`phone skills, a human replies in slack given: [case1] a human sets up the workspace and two contacts, and the daemon listens when: [t10][x88] the app token is gone, and slack drops the socket then: what the human reads matches the snapshot 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
+
+🦫 the daemon swims
+
+💧 phone.daemon
+   ├─ grove: bert-laptop
+   ├─ state: LIVE
+   ├─ pid: <pid>
+   ├─ version: <version>
+   ├─ trees: 1 registered
+   │  └─ <tree>
+   ├─ receivers: 1 registered
+   │  └─ phone://slack=sandpine: RESTING; replies not heard
+   │     ├─ why: no slack app token for phone://slack=sandpine
+   │     └─ fix: a human runs: rhx phone.auth gen --reach phone://slack=sandpine --vault <vault>
+   └─ log: <log>"
+`;

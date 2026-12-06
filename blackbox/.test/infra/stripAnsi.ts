@@ -27,5 +27,8 @@ export const sanitizeOutput = (str: string): string => {
     (line) =>
       !line.includes('.bash_aliases:') && !line.includes('.bashrc:'),
   );
-  return filtered.join('\n');
+  // the grove daemon dir is a temp dir per scene, its name stamped by the clock
+  return filtered
+    .join('\n')
+    .replace(/[^\s"']*\/phone\.daemon\//g, '$PHONE_DAEMON_DIR/');
 };

@@ -18,6 +18,8 @@ always:
     ref:
       - briefs/domain.terms/**
       - briefs/evidence/**
+      # phone designs, read when the phone is touched; the top-level say glob skips subdirs
+      - briefs/phone/**
     # .why not: each reason and example path is one ref line, ~70 of them, and they
     #      pushed this boot past its 30k budget. no path is lost: every
     #      `term=*._.choice._.md` names its own reason file under `## .reason`, so a

@@ -10,8 +10,10 @@
 #   phone.contacts.sh get
 #   phone.contacts.sh set --address phone://grove=local/tree=<tree>/clone=<clone>
 #   phone.contacts.sh del --address phone://grove=local/tree=<tree>/clone=<clone>
+#   phone.contacts.sh get --reach phone://slack=<workspace> --members|--channels [--search <words>]
 #
 # guarantee:
+#   - the lookup needs a human, or a clone whose meter is allowed, else exit 2; names print only
 #   - changes the contacts of the clone that runs it, and no other
 #   - set checks the peer's grove and tree exist; set and del are idempotent
 #   - a clone's set or del needs its tree meter allowed (phone.contacts.uses),

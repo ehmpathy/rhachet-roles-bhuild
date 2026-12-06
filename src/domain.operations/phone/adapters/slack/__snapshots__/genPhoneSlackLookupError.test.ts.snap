@@ -1,0 +1,44 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`genPhoneSlackLookupError given: [case1] missing_scope on members when: [t0] the error is built then: it matches the snapshot 1`] = `
+"✋ ConstraintError: slack did not list the members of phone://slack=sandpine: missing_scope
+   ├─ the app lacks a scope; add users:read under oauth & permissions, then reinstall the app
+   └─ then rerun: rhx phone.contacts get --reach phone://slack=sandpine --members"
+`;
+
+exports[`genPhoneSlackLookupError given: [case2] missing_scope on channels when: [t0] the error is built then: it matches the snapshot 1`] = `
+"✋ ConstraintError: slack did not list the channels of phone://slack=sandpine: missing_scope
+   ├─ the app lacks a scope; add channels:read under oauth & permissions, then reinstall the app
+   └─ then rerun: rhx phone.contacts get --reach phone://slack=sandpine --channels"
+`;
+
+exports[`genPhoneSlackLookupError given: [case3] invalid_auth names the set command when: [t0] the error is built then: it matches the snapshot 1`] = `
+"✋ ConstraintError: slack did not list the members of phone://slack=sandpine: invalid_auth
+   ├─ the token is not valid; a human reruns: rhx phone.auth set --reach phone://slack=sandpine --key PHONE_SLACK_BOT_TOKEN
+   └─ then rerun: rhx phone.contacts get --reach phone://slack=sandpine --members"
+`;
+
+exports[`genPhoneSlackLookupError given: [case4] a rate limit word of the body is a fault when: [t0] the error is built then: it matches the snapshot 1`] = `
+"💥 MalfunctionError: slack said ratelimited; the members of phone://slack=sandpine were not read
+   └─ wait 30 s, then rerun: rhx phone.contacts get --reach phone://slack=sandpine --members"
+`;
+
+exports[`genPhoneSlackLookupError given: [case5] a 429 when: [t0] the error is built then: it matches the snapshot 1`] = `
+"💥 MalfunctionError: slack rate limit; the members of phone://slack=sandpine were not read
+   └─ wait 12 s, then rerun: rhx phone.contacts get --reach phone://slack=sandpine --members"
+`;
+
+exports[`genPhoneSlackLookupError given: [case6] a slack that is out of reach when: [t0] the error is built then: it matches the snapshot 1`] = `
+"💥 MalfunctionError: slack unreachable (network: ECONNREFUSED); the members of phone://slack=sandpine were not read
+   └─ safe to rerun once slack answers: rhx phone.contacts get --reach phone://slack=sandpine --members"
+`;
+
+exports[`genPhoneSlackLookupError given: [case7] a slack that never answers when: [t0] the error is built then: it matches the snapshot 1`] = `
+"💥 MalfunctionError: no answer from slack in 10 s; the members of phone://slack=sandpine were not read
+   └─ safe to rerun once slack answers: rhx phone.contacts get --reach phone://slack=sandpine --members"
+`;
+
+exports[`genPhoneSlackLookupError given: [case8] an http fault when: [t0] the error is built then: it matches the snapshot 1`] = `
+"💥 MalfunctionError: slack answered http 502; the members of phone://slack=sandpine were not read
+   └─ safe to rerun once slack answers: rhx phone.contacts get --reach phone://slack=sandpine --members"
+`;

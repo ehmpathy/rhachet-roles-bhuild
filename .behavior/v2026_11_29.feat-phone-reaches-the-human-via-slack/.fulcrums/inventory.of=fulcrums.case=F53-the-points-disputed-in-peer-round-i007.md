@@ -1,0 +1,15 @@
+# F53 · the points disputed in peer round i007
+
+- **fork**: fix each point below this round · leave each as it stands, with its reason
+- **taken**: leave them, each `better`; no shipped harm is named that the i007 repairs left open:
+  - **r11 blocker.2, split the receiver's lifecycle from slack policy**: one receiver exists. a `genPhoneReceiverQueue` built now would be shaped by one caller and guessed for the next; the second adapter's receiver is where the seam shows itself (wet over dry). the one-at-a-time rule is kept where every frame passes, `queue.tail` in `genPhoneSlackReceiver.ts`, and proven at unit (`genPhoneSlackReceiver.test.ts`) and at acceptance (`skill.phone.slack.replies` [t1]–[t9])
+  - **r10 nitpick.2, `gen` proves no scopes**: an org that lacks `im:history` meets a receiver at rest, and `phone.daemon get` names why and the fix (`asPhoneReceiverRestReason`, unit-proven on `missing_scope`). a scope read at `auth.test` needs slack's `x-oauth-scopes` header threaded through `sdkSlack`, a change to the sdk contract and every gen snapshot; it rides a follow-up
+  - **r10 nitpick.3, a channel-thread reply is acked silent**: the channel hello says it at the add: "a reply here does not reach the seat". a footer on each channel post would add a line to every release note for a rule the room already read once; a notice per channel reply would post into a room on a stranger's words, the noise [i007] closes
+  - **r10 nitpick.5, the sender footer names the tree**: F36 kept the signature the vision specified, so a reader can tell which seat spoke. the pr body names that the footer carries the grove and the tree
+  - **r11 nitpick.3, notices pass no cap**: a notice goes only into a dm with the app, threaded on the line the member just typed, one per line, never to a channel and never to a third party (`genPhoneSlackReceiver.ts`, `channelType !== 'im'` returns first). the member who reads it is the one who typed; slack's own per-workspace rate limit bounds the bot
+  - **r11 nitpick.4, the send orchestrator's id-clear loop and claim order**: the seams are real and internal; no caller sees them, and the ledger-before-claim order is proven by the cap tests (`setPhoneTextViaAdapter.integration.test.ts`). an extract is a clean rework with no behavior change
+  - **r11 nitpick.5, the out-copy scan per inbound line**: inbound lines arrive at the pace a human types; a scan of each tree's out copies is bounded by the texts this grove sent. an index is a second record to keep in step with the mailbox, which is the drift risk an index adds; owed when volume says so
+- **rework**: clean. each is additive or internal; no caller is hardened against today's shape
+- **confidence**: 75%. lowest on r10 nitpick.2: an org that installed before replies shipped learns of its absent scope from `phone.daemon get`, not from `gen`
+- **where**: `genPhoneSlackReceiver.ts` · `genPhoneAdapterSlack.ts` · `sdkSlack.ts` · `setPhoneTextViaAdapter.ts` · `setPhoneTextFromInbound.ts` · F36
+- **verdict**: open, for the commander

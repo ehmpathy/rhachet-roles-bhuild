@@ -29,8 +29,14 @@ const SKILL_DIR = join(
   'dist/domain.roles/mechanic/skills/git.branch.rebase',
 );
 
+// the skill reads the global commit block at $HOME/.rhachet/storage/.../.meter,
+// so a real HOME makes every case depend on the grove's meter. a temp HOME
+// keeps the suite hermetic: it reads a meter that is never blocked
+const HOME_TEMP = genTempDir({ slug: 'rebase-patch-home' });
+
 const ENV_GIT = {
   ...process.env,
+  HOME: HOME_TEMP,
   GIT_AUTHOR_NAME: 'Test Human',
   GIT_AUTHOR_EMAIL: 'human@test.com',
   GIT_COMMITTER_NAME: 'Test Human',

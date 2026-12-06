@@ -2,6 +2,7 @@ import { MalfunctionError } from 'helpful-errors';
 import { z } from 'zod';
 
 import { PhoneGroup } from '@src/domain.objects/phone/PhoneGroup';
+import { PhoneInboundText } from '@src/domain.objects/phone/PhoneInboundText';
 import { PhoneTextRecord } from '@src/domain.objects/phone/PhoneTextRecord';
 import { PHONE_TEXT_STATUSES } from '@src/domain.objects/phone/PhoneTextStatus';
 
@@ -15,11 +16,32 @@ const schemaOfRecord = z.object({
   what: z.string(),
   status: z.enum(PHONE_TEXT_STATUSES),
   reason: z.string().nullable(),
+  // an older grove sends no exid; a clone-to-clone text has none
+  exid: z.string().nullable().default(null),
 });
 
-// a plain union: two shapes share the verb `put`, told apart by `kind`, and a discriminated
+// an inbound text one grove's receiver heard, relayed to the grove of the seat it answers
+const schemaOfInbound = z.object({
+  adapter: z.string(),
+  reach: z.string(),
+  thread: z.object({ exid: z.string() }),
+  home: z
+    .object({ grove: z.string(), tree: z.string(), clone: z.string() })
+    .nullable(),
+  writer: z.object({ exid: z.string() }),
+  what: z.string(),
+  exid: z.string(),
+});
+
+// a plain union: three shapes share the verb `put`, told apart by `kind`, and a discriminated
 // union refuses a repeated discriminator value at its first parse
 const schemaOfPayload = z.union([
+  z.object({
+    verb: z.literal('put'),
+    kind: z.literal('inbound'),
+    grove: z.string(),
+    text: schemaOfInbound,
+  }),
   z.object({
     verb: z.literal('put'),
     kind: z.literal('text'),
@@ -72,6 +94,8 @@ export const asPhoneInboxPayload = (input: { verb: string; raw: string }) => {
       issues: parsed.error.issues.map((issue) => issue.message),
     });
   const payload = parsed.data;
+  if (payload.verb === 'put' && payload.kind === 'inbound')
+    return { ...payload, text: new PhoneInboundText(payload.text) };
   if (payload.verb === 'put' && payload.kind === 'text')
     return { ...payload, record: new PhoneTextRecord(payload.record) };
   if (payload.verb === 'put')

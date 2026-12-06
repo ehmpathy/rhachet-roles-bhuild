@@ -39,6 +39,27 @@ const getAllHookCommands = (input: { settings: unknown }): string[] => {
   );
 };
 
+/**
+ * .what = the dispatch manifest rhachet init writes beside the repo settings
+ * .why = rhachet >= 1.54 moves the hooks out of the settings file into this manifest, which
+ *        ./node_modules/rhachet/bin/hooks.dispatch.sh dispatches from
+ */
+const PATH_MANIFEST = join(
+  __dirname,
+  '../../../.agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest',
+);
+
+/**
+ * .what = the command of each hook in the dispatch manifest
+ * .why = each record is one line of fields split by \x1f, with the command among them;
+ *        lines that lead with # are comments that echo a record for the human reader
+ */
+const getManifestCommands = (input: { manifest: string }): string[] =>
+  input.manifest
+    .split('\n')
+    .filter((line) => line.length > 0 && !line.startsWith('#'))
+    .flatMap((line) => line.split('\x1f'));
+
 describe('cliOfRepoSettingsHooks', () => {
   given('[case1] the committed repo settings', () => {
     when('[t0] each hook that calls this package cli is read', () => {
@@ -47,7 +68,12 @@ describe('cliOfRepoSettingsHooks', () => {
         const settings: unknown = JSON.parse(
           readFileSync(PATH_SETTINGS, 'utf8'),
         );
-        const calls = getAllHookCommands({ settings }).flatMap((command) =>
+        const manifest = readFileSync(PATH_MANIFEST, 'utf8');
+        const commands = [
+          ...getAllHookCommands({ settings }),
+          ...getManifestCommands({ manifest }),
+        ];
+        const calls = commands.flatMap((command) =>
           [
             ...command.matchAll(
               /import\('([^']+)'\)\.then\(m => m\.cli\.(\w+)\(\)\)/g,

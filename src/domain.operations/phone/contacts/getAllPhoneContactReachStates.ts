@@ -1,6 +1,7 @@
 import type { PhoneSelf } from '@src/domain.objects/phone/PhoneSelf';
 
 import { asPhoneAddressFromInput } from '../address/asPhoneAddressFromInput';
+import { asPhoneTargetFromInput } from '../address/asPhoneTargetFromInput';
 import type { PhoneContext } from '../PhoneContext';
 import { getAllPhonePeers } from '../peer/getAllPhonePeers';
 import { isPhoneRefusal } from '../render/isPhoneRefusal';
@@ -31,6 +32,17 @@ const getOnePhoneContactReachState = async (
   input: { contact: string; self: PhoneSelf },
   context: PhoneContext,
 ): Promise<string> => {
+  // a contact in an outside app has no seat to read; its line is the app's own label
+  const target = asPhoneTargetFromInput(
+    {
+      raw: input.contact,
+      self: { grove: context.groveSelf, tree: input.self.address.tree },
+    },
+    context,
+  );
+  if (target.adapter !== 'grove')
+    return target.adapter.label({ address: target.address });
+
   const address = asPhoneAddressFromInput({
     raw: input.contact,
     self: { grove: context.groveSelf, tree: input.self.address.tree },

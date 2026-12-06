@@ -1,4 +1,4 @@
-import { BadRequestError, ConstraintError } from 'helpful-errors';
+import { ConstraintError } from 'helpful-errors';
 import type { IsoDateStamp } from 'iso-time';
 import { getError, given, then, useBeforeAll, when } from 'test-fns';
 
@@ -39,12 +39,12 @@ const BHUILD_DEMO_REPO_ACCESS_GITHUB_TOKEN =
  * .note = these tests require BHUILD_DEMO_REPO_ACCESS_GITHUB_TOKEN
  * .note = uses ehmpathy/rhachet-roles-bhuild-demo as test repo (NEVER this repo)
  *
+ * .note = never skipped: until a human fills the key, each case fails loud with the command
+ *
  * .usage:
- *   source .agent/repo=.this/role=any/skills/use.apikeys.sh
- *   npm run test:integration -- daoRadioTaskViaGhIssues
+ *   rhx git.repo.test --what integration --mode apply --scope path://daoRadioTaskViaGhIssues
  */
-// TODO: unskip once keyrack provides BHUILD_DEMO_REPO_ACCESS_GITHUB_TOKEN
-describe.skip('daoRadioTaskViaGhIssues', () => {
+describe('daoRadioTaskViaGhIssues', () => {
   // use the demo repo for tests (NEVER this repo)
   const testRepo = GITHUB_DEMO_REPO;
 
@@ -54,7 +54,12 @@ describe.skip('daoRadioTaskViaGhIssues', () => {
    */
   const getContext = (): ContextGithubAuth & ContextGitRepo => {
     if (!BHUILD_DEMO_REPO_ACCESS_GITHUB_TOKEN)
-      throw new BadRequestError('BHUILD_DEMO_REPO_ACCESS_GITHUB_TOKEN not set');
+      throw new ConstraintError(
+        'BHUILD_DEMO_REPO_ACCESS_GITHUB_TOKEN is required for the gh.issues dao test',
+        {
+          hint: 'a human runs: rhx keyrack set --owner ehmpath --env test --key BHUILD_DEMO_REPO_ACCESS_GITHUB_TOKEN (a token with issue write on ehmpathy/rhachet-roles-bhuild-demo)',
+        },
+      );
     return {
       github: {
         auth: { token: BHUILD_DEMO_REPO_ACCESS_GITHUB_TOKEN, role: 'as-robot' },
@@ -219,7 +224,8 @@ describe.skip('daoRadioTaskViaGhIssues', () => {
           { repo: testRepo, limit: 5 },
           getContext(),
         );
-        expect(Array.isArray(result)).toBe(true);
+        // the earlier cases created tasks in this repo, so there is at least one to list
+        expect(result.length).toBeGreaterThan(0);
         // each result should be a RadioTask
         for (const task of result) {
           expect(task).toBeInstanceOf(RadioTask);
@@ -251,7 +257,7 @@ describe('daoRadioTaskViaGhIssues — github auth failure nudge', () => {
     github: {
       auth: {
         // an invalid token — github will reject this with HTTP 401
-        token: 'ghp_bogusInvalidToken0000000000000000000000',
+        token: 'fake-github-token-bogus',
         role: 'as-robot',
       },
     },

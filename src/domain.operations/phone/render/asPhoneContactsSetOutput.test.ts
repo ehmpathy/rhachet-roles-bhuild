@@ -19,6 +19,7 @@ const TEST_CASES: {
       address: MECHANIC,
       contacts: [FOREMAN, MECHANIC],
       isChanged: true,
+      checks: [],
       duplicates: 0,
     },
     expect: {
@@ -33,6 +34,7 @@ const TEST_CASES: {
       address: MECHANIC,
       contacts: [MECHANIC],
       isChanged: false,
+      checks: [],
       duplicates: 0,
     },
     expect: {
@@ -47,6 +49,7 @@ const TEST_CASES: {
       address: MECHANIC,
       contacts: [FOREMAN],
       isChanged: true,
+      checks: [],
       duplicates: 0,
     },
     expect: { contains: 'waved them off', label: `revoked: ${MECHANIC}` },
@@ -58,6 +61,7 @@ const TEST_CASES: {
       address: MECHANIC,
       contacts: [FOREMAN],
       isChanged: false,
+      checks: [],
       duplicates: 0,
     },
     expect: {
@@ -72,11 +76,33 @@ const TEST_CASES: {
       address: MECHANIC,
       contacts: [FOREMAN],
       isChanged: true,
+      checks: [],
       duplicates: 1,
     },
     expect: {
       contains: '1 repeated --address dropped; each peer is one revoke',
       label: `revoked: ${MECHANIC}`,
+    },
+  },
+  {
+    description:
+      '[case6] a slack contact is granted, with the checks it passed',
+    given: {
+      mode: 'grant',
+      address: 'phone://slack=sandpine/member=bert',
+      contacts: ['phone://slack=sandpine/member=bert'],
+      isChanged: true,
+      checks: [
+        'slack auth for sandpine ✓',
+        'the slack member id of bert ✓ in the keyrack, on os.secure',
+        'a hello reached phone://slack=sandpine/member=bert ✓ look in slack',
+      ],
+      duplicates: 0,
+    },
+    expect: {
+      contains:
+        'a hello reached phone://slack=sandpine/member=bert ✓ look in slack',
+      label: 'granted: phone://slack=sandpine/member=bert',
     },
   },
 ];

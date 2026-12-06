@@ -45,3 +45,14 @@ blocked on aught?
    ├─ the sender alone: rhx phone.text set --into phone://grove=bert-laptop/tree=notebook/clone=director --re 7f3e9a02 --what '...'
    └─ words with quotes or newlines? pipe them in: --what @stdin"
 `;
+
+exports[`asPhoneTextSaid given: [case5] a human replies on slack, in the thread of the seat text when: [t0] the text is rendered for the peer pane then: it matches the snapshot 1`] = `
+"🦫🔔 text 7f3e9a02 from phone://slack=sandpine/member=bert (re a1b2c3d4)
+
+where is book-a-lesson?
+blocked on aught?
+
+💧 reply
+   ├─ rhx phone.text set --into phone://slack=sandpine/member=bert --re 7f3e9a02 --what '...'
+   └─ words with quotes or newlines? pipe them in: --what @stdin"
+`;

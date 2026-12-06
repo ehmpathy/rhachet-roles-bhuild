@@ -43,10 +43,24 @@ const runCommitOnStaged = (input: {
   const dirHooks = path.join(cwd, '.husky');
   fs.mkdirSync(path.join(dirHooks, '_'), { recursive: true });
   fs.writeFileSync(path.join(dirHooks, '_', 'husky.sh'), '');
-  ['pre-commit', 'check.yalc.sh', 'check.timestamps.sh'].forEach((name) => {
+  // every gate pre-commit sources comes along, as this repo tracks them
+  [
+    'pre-commit',
+    'check.yalc.sh',
+    'check.timestamps.lock.sh',
+    'check.timestamps.sh',
+    'check.secrets.sh',
+  ].forEach((name) => {
     fs.copyFileSync(path.join(__dirname, name), path.join(dirHooks, name));
     fs.chmodSync(path.join(dirHooks, name), 0o755);
   });
+
+  // the hooks are tracked before the commit under test, as in this repo: the lock reads the gate from the index
+  execSync('git add .husky', { cwd });
+  execSync(
+    'git -c user.name=bert -c user.email=bert@example.com commit --no-verify -m "the hooks"',
+    { cwd },
+  );
   execSync('git config core.hooksPath .husky', { cwd });
 
   // stage the one file under test, then commit it as a human would

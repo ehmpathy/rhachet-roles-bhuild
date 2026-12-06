@@ -36,3 +36,53 @@ export const getRepoClaudeSettings = (input: {
     );
   return JSON.parse(fs.readFileSync(settingsPath, 'utf-8'));
 };
+
+/**
+ * .what = the dispatch manifest rhachet writes beside the repo-level claude settings
+ * .why  = rhachet >= 1.54 moves role hooks out of settings.of.repo.json into this manifest,
+ *         which ./node_modules/rhachet/bin/hooks.dispatch.sh runs per event
+ */
+export const REPO_CLAUDE_MANIFEST_PATH = path.join(
+  '.claude',
+  'hooks.dispatch.manifest',
+);
+
+/**
+ * .what = every role hook a consumer repo's claude would run, from the manifest and the settings
+ * .why  = one read site for hooks wherever rhachet writes them; the manifest record is
+ *         event, matcher, timeout, author, kind, path, frame, args, command, when
+ *         split by \x1f, and lines that lead with # are comments
+ */
+export const getRepoClaudeHooks = (input: {
+  repoDir: string;
+}): { event: string; command: string; author?: string }[] => {
+  const manifestPath = path.join(input.repoDir, REPO_CLAUDE_MANIFEST_PATH);
+  const fromManifest = fs.existsSync(manifestPath)
+    ? fs
+        .readFileSync(manifestPath, 'utf-8')
+        .split('\n')
+        .filter((line) => line.length > 0 && !line.startsWith('#'))
+        .flatMap((line) => {
+          const fields = line.split('\x1f');
+          return [
+            {
+              event: fields[0]!,
+              author: fields[3],
+              command: fields[8] ?? '',
+            },
+          ];
+        })
+    : [];
+  const settings = fs.existsSync(
+    path.join(input.repoDir, REPO_CLAUDE_SETTINGS_PATH),
+  )
+    ? getRepoClaudeSettings({ repoDir: input.repoDir })
+    : {};
+  const fromSettings = Object.entries(settings.hooks ?? {}).flatMap(
+    ([event, matchers]) =>
+      matchers
+        .flatMap((matcher) => matcher.hooks ?? [])
+        .flatMap((hook) => [{ event, ...hook }]),
+  );
+  return [...fromManifest, ...fromSettings];
+};

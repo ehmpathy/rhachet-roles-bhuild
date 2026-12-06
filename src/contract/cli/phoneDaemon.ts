@@ -1,23 +1,25 @@
 /**
  * .what = cli entry point for the phone.daemon skill
- * .why  = one daemon per tree carries every clone's texts; a human may check it, start it, or
- *         stop it, and `phone.text set` starts it on its own
+ * .why  = one daemon per grove carries every clone's texts on it; a human may check it, start it,
+ *         or stop it, and `phone.text set` starts it on its own
  *
  * usage:
- *   phone.daemon get     is a daemon live in this tree?
- *   phone.daemon set     find the live daemon, or start one
+ *   phone.daemon get     is a daemon live on this grove?
+ *   phone.daemon set     find the live daemon, or start one; it serves this tree too
  *   phone.daemon del     stop it; no text is lost
  *   phone.daemon run     the loop itself (what `set` starts, detached)
  *
  * guarantee:
- *   - one daemon per tree, held by a lock; a second start is a no-op
+ *   - one daemon per grove, behind a lock; a second start is a no-op
  *   - the files are the queue: a stop or a crash loses no text
  */
 import type { IsoDuration } from 'iso-time';
 import { z } from 'zod';
 
+import { daoPhoneDaemonRegistry } from '@src/access/daos/daoPhoneDaemonRegistry';
 import { delPhoneDaemon } from '@src/domain.operations/phone/daemon/delPhoneDaemon';
 import { genPhoneDaemon } from '@src/domain.operations/phone/daemon/genPhoneDaemon';
+import { getAllPhoneReceiverStatuses } from '@src/domain.operations/phone/daemon/getAllPhoneReceiverStatuses';
 import { getOnePhoneDaemon } from '@src/domain.operations/phone/daemon/getOnePhoneDaemon';
 import { runPhoneDaemon } from '@src/domain.operations/phone/daemon/runPhoneDaemon';
 import { asPhoneDaemonDelOutput } from '@src/domain.operations/phone/render/asPhoneDaemonDelOutput';
@@ -27,6 +29,8 @@ import { getOnePhoneTreeDirOfCwd } from '@src/domain.operations/phone/tree/getOn
 import { getCliArgs } from '@src/infra/cli';
 
 import { assertPhoneVerbKnown } from './phone/assertPhoneVerbKnown';
+import { getOnePhoneDaemonDir } from './phone/getOnePhoneDaemonDir';
+import { getOnePhoneDaemonVersion } from './phone/getOnePhoneDaemonVersion';
 import { getPhoneContextFromEnv } from './phone/getPhoneContextFromEnv';
 import { getPhoneDaemonProgram } from './phone/getPhoneDaemonProgram';
 import { withPhoneRefusalVibe } from './phone/withPhoneRefusalVibe';
@@ -50,7 +54,7 @@ const HELP_TEXT = `
 
 💧 phone.daemon --help
    └─ usage
-      ├─ phone.daemon get   is a daemon live in this tree?
+      ├─ phone.daemon get   is a daemon live on this grove?
       ├─ phone.daemon set   find the live daemon, or start one
       └─ phone.daemon del   stop it; no text is lost
 `.trim();
@@ -73,42 +77,80 @@ const _cliPhoneDaemon = async (): Promise<void> => {
     known: ['get', 'set', 'del', 'run'],
     usage: ['get', 'set', 'del'],
   });
-  const treeDir = getOnePhoneTreeDirOfCwd();
+  const daemonDir = getOnePhoneDaemonDir({ env: process.env });
 
-  // the loop itself, as the detached start runs it
+  // the loop itself, as the detached start runs it; it serves the grove, never one tree
   if (verb === 'run') {
+    const context = getPhoneContextFromEnv({
+      env: process.env,
+      roster: 'live',
+    });
     await runPhoneDaemon(
-      { treeDir, tick: DAEMON_TICK, idleExit: DAEMON_IDLE_EXIT },
-      getPhoneContextFromEnv({ env: process.env, roster: 'live' }),
+      {
+        daemonDir,
+        version: getOnePhoneDaemonVersion(),
+        adapters: context.adapters,
+        tick: DAEMON_TICK,
+        idleExit: DAEMON_IDLE_EXIT,
+      },
+      context,
     );
     return;
   }
 
+  // a human runs the verbs from a tree, as before; each names the grove it reads
+  const treeDir = getOnePhoneTreeDirOfCwd();
+  const grove = getPhoneContextFromEnv({
+    env: process.env,
+    roster: 'memo',
+  }).groveSelf;
+
   // read
   if (verb === 'get') {
-    console.log(asPhoneDaemonGetOutput(await getOnePhoneDaemon({ treeDir })));
+    const { lock, logPath } = await getOnePhoneDaemon({ daemonDir });
+    console.log(
+      asPhoneDaemonGetOutput({
+        lock,
+        logPath,
+        grove,
+        treeDirs: await daoPhoneDaemonRegistry.getAll({ daemonDir }),
+        receivers: await getAllPhoneReceiverStatuses({ daemonDir }),
+      }),
+    );
     return;
   }
 
   // find or start, and say what was seen; an unconfirmed start is a malfunction, exit 1
   if (verb === 'set') {
-    const { lock, outcome } = await genPhoneDaemon({
+    const { lock, outcome, tookOver } = await genPhoneDaemon({
+      daemonDir,
       treeDir,
+      version: getOnePhoneDaemonVersion(),
       spawn: getPhoneDaemonProgram(),
     });
-    const { logPath } = await getOnePhoneDaemon({ treeDir });
-    console.log(asPhoneDaemonSetOutput({ lock, outcome, logPath }));
-    if (outcome === 'UNCONFIRMED') process.exitCode = 1;
+    const { logPath } = await getOnePhoneDaemon({ daemonDir });
+    const output = asPhoneDaemonSetOutput({
+      lock,
+      outcome,
+      logPath,
+      grove,
+      trees: (await daoPhoneDaemonRegistry.getAll({ daemonDir })).length,
+      tookOver,
+    });
+    // a failed fate goes to stderr, as every other phone malfunction does
+    if (outcome !== 'UNCONFIRMED') return console.log(output);
+    console.error(output);
+    process.exitCode = 1;
     return;
   }
 
   // stop, and say whether it is gone yet
-  const { outcome } = await delPhoneDaemon({ treeDir });
+  const { outcome } = await delPhoneDaemon({ daemonDir });
   console.log(asPhoneDaemonDelOutput({ outcome }));
 };
 
 /**
- * .what = the daemon's poll span, and the quiet span before it exits (F15)
+ * .what = the daemon's poll span, and the quiet span after which a tree drops out (F15)
  */
 const DAEMON_TICK: IsoDuration = { seconds: 3 };
 const DAEMON_IDLE_EXIT: IsoDuration = { minutes: 30 };

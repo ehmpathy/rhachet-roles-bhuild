@@ -1,6 +1,7 @@
 import type { PhoneSelf } from '@src/domain.objects/phone/PhoneSelf';
 
 import { asPhoneAddressString } from '../address/asPhoneAddressString';
+import { asPhoneContactsSetCommand } from '../contacts/asPhoneContactsSetCommand';
 import type { PhoneReach } from '../peer/getOnePhoneReach';
 import { asPhoneOutput } from './asPhoneOutput';
 import type { PhoneTreeNode } from './asPhoneTreeLines';
@@ -35,7 +36,7 @@ export const asPhoneContactsGetOutput = (input: {
       : [
           { text: '(none)' },
           {
-            text: 'grant one: rhx phone.contacts set --address phone://grove=local/tree=<tree>/clone=<clone>',
+            text: `grant one: ${asPhoneContactsSetCommand({ address: 'phone://grove=local/tree=<tree>/clone=<clone>', forClone: null })}`,
           },
           {
             text: 'a clone may grant its own only where the tree meter allows: rhx phone.contacts.uses get',
@@ -75,7 +76,7 @@ export const asPhoneContactsGetOutput = (input: {
           children: [
             { text: input.reach.contactsUnreadable.path },
             {
-              text: 'a grant rewrites it: rhx phone.contacts set --address <address>',
+              text: `a grant rewrites it: ${asPhoneContactsSetCommand({ address: '<address>', forClone: null })}`,
             },
           ],
         },

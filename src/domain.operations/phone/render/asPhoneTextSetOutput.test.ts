@@ -1,5 +1,6 @@
 import { given, then, useThen, when } from 'test-fns';
 
+import { genPhoneContextOfAdaptersUnused } from '@src/.test/utils/genPhoneContextOfAdaptersUnused';
 import type { PhoneMailboxEntry } from '@src/access/daos/daoPhoneMailbox';
 import { PhoneGroup } from '@src/domain.objects/phone/PhoneGroup';
 import { PhoneTextRecord } from '@src/domain.objects/phone/PhoneTextRecord';
@@ -37,6 +38,7 @@ const genEntry = (input: {
     what: 'where is book-a-lesson?',
     status: input.status ?? 'QUEUED',
     reason: input.reason ?? null,
+    exid: null,
   }),
 });
 
@@ -218,7 +220,10 @@ describe('asPhoneTextSetOutput', () => {
     given(thisCase.description, () => {
       when('[t0] the output is rendered', () => {
         const rendered = useThen('it renders', () => ({
-          output: asPhoneTextSetOutput(thisCase.given),
+          output: asPhoneTextSetOutput(
+            thisCase.given,
+            genPhoneContextOfAdaptersUnused(),
+          ),
         }));
 
         then('it names the fact the sender needs', () => {

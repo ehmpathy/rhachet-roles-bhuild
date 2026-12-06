@@ -4,6 +4,7 @@ import type { PhoneSelf } from '@src/domain.objects/phone/PhoneSelf';
 
 import { asPhoneAddressFromInput } from '../address/asPhoneAddressFromInput';
 import { asPhoneAddressString } from '../address/asPhoneAddressString';
+import { asPhoneTargetFromInput } from '../address/asPhoneTargetFromInput';
 import type { PhoneContext } from '../PhoneContext';
 import { getAllPhonePeers } from '../peer/getAllPhonePeers';
 import { isPhoneShortSerial } from '../peer/isPhoneShortSerial';
@@ -11,10 +12,10 @@ import { genPhoneContactsMeterRefusal } from '../render/genPhoneContactsMeterRef
 import { genPhoneRefusal } from '../render/genPhoneRefusal';
 import { isPhoneRefusal } from '../render/isPhoneRefusal';
 import { asPhoneContactFormsOfPeer } from './asPhoneContactFormsOfPeer';
-import { asPhoneContactsWithout } from './asPhoneContactsWithout';
 import { getOnePhoneContactsUses } from './getOnePhoneContactsUses';
 import { isPhoneContactOfShortSerial } from './isPhoneContactOfShortSerial';
 import { isPhoneContactsMutable } from './isPhoneContactsMutable';
+import { setPhoneContactOfAdapter } from './setPhoneContactOfAdapter';
 
 /**
  * .what = grants this clone a contact, or revokes one; idempotent either way
@@ -30,9 +31,29 @@ export const setPhoneContact = async (
     self: PhoneSelf;
     isHuman: boolean;
   },
-  context: PhoneContext,
-): Promise<{ address: string; contacts: string[]; isChanged: boolean }> => {
+  context: PhoneContext & { log?: (line: string) => void },
+): Promise<{
+  address: string;
+  contacts: string[];
+  isChanged: boolean;
+  checks: string[];
+}> => {
   const { self } = input;
+
+  // an address into an outside app (a human on slack) reads no meter: its grant is human only,
+  // and its revoke only narrows the book, which any clone may do for itself (i001)
+  const target = asPhoneTargetFromInput(
+    {
+      raw: input.address,
+      self: { grove: context.groveSelf, tree: self.address.tree },
+    },
+    context,
+  );
+  if (target.adapter !== 'grove')
+    return setPhoneContactOfAdapter(
+      { ...input, adapter: target.adapter, address: target.address },
+      context,
+    );
 
   // only a human, or a clone whose meter is allowed, may change contacts; a human needs no meter
   // read, so a meter file no reader can parse never blocks the human who repairs it
@@ -59,18 +80,13 @@ export const setPhoneContact = async (
       { parsed, self, contacts: contactsBefore },
       context,
     );
-    const contacts = asPhoneContactsWithout({
-      contacts: contactsBefore,
-      forms,
+    const { addresses: contacts, isChanged } = await daoPhoneContacts.setDelta({
+      treeDir: self.treeDir,
+      clone: self.address.clone,
+      add: [],
+      del: forms,
     });
-    const isChanged = contacts.length !== contactsBefore.length;
-    if (isChanged)
-      await daoPhoneContacts.set({
-        treeDir: self.treeDir,
-        clone: self.address.clone,
-        addresses: contacts,
-      });
-    return { address: forms[0]!, contacts, isChanged };
+    return { address: forms[0]!, contacts, isChanged, checks: [] };
   }
 
   // a grant checks the peer's grove and tree, and expands a short serial
@@ -89,15 +105,13 @@ export const setPhoneContact = async (
       ],
     });
 
-  const isChanged = !contactsBefore.includes(address);
-  const contacts = isChanged
-    ? await daoPhoneContacts.set({
-        treeDir: self.treeDir,
-        clone: self.address.clone,
-        addresses: [...contactsBefore, address],
-      })
-    : contactsBefore;
-  return { address, contacts, isChanged };
+  const { addresses: contacts, isChanged } = await daoPhoneContacts.setDelta({
+    treeDir: self.treeDir,
+    clone: self.address.clone,
+    add: [address],
+    del: [],
+  });
+  return { address, contacts, isChanged, checks: [] };
 };
 
 /**

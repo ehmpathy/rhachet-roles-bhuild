@@ -15,6 +15,9 @@ export const asPhoneDaemonSetOutput = (input: {
   lock: PhoneDaemonLock | null;
   outcome: 'FOUND' | 'STARTED' | 'UNCONFIRMED';
   logPath: string;
+  grove: string;
+  trees: number;
+  tookOver: { pid: number | null; version: string | null } | null;
 }): string => {
   // no live lock showed: a malfunction, with the log that holds the why
   if (input.outcome === 'UNCONFIRMED')
@@ -32,13 +35,23 @@ export const asPhoneDaemonSetOutput = (input: {
       }),
     ].join('\n');
 
-  // a live daemon, found or just started
+  // a live daemon, found or just started; a start that took over an older one names it
   return asPhoneOutput({
     vibe: VIBE_OF_SET[input.outcome],
     root: 'phone.daemon set',
     nodes: [
+      { text: `grove: ${input.grove}` },
       { text: 'state: LIVE' },
       { text: `pid: ${input.lock?.pid ?? 'unknown'}` },
+      { text: `version: ${input.lock?.version ?? 'unknown'}` },
+      { text: `trees: ${input.trees} registered` },
+      ...(input.tookOver
+        ? [
+            {
+              text: `took over: pid ${input.tookOver.pid ?? 'unknown'}, version ${input.tookOver.version ?? 'unknown'}`,
+            },
+          ]
+        : []),
       { text: `log: ${input.logPath}` },
     ],
   });

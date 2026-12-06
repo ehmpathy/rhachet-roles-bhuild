@@ -3,6 +3,7 @@ import { MalfunctionError } from 'helpful-errors';
 import { join } from 'path';
 import { genTempDir, getError, given, then, useThen, when } from 'test-fns';
 
+import { genPhoneContextOfAdaptersUnused } from '@src/.test/utils/genPhoneContextOfAdaptersUnused';
 import { daoPhoneContactsUses } from '@src/access/daos/daoPhoneContactsUses';
 import { PhoneAddress } from '@src/domain.objects/phone/PhoneAddress';
 import { PhoneSelf } from '@src/domain.objects/phone/PhoneSelf';
@@ -43,6 +44,7 @@ const genScene = async (input: { slug: string }) => {
     ],
   };
   const context: PhoneContext = {
+    ...genPhoneContextOfAdaptersUnused(),
     gitRoot,
     forestDir: join(gitRoot, '.git.forest'),
     groveSelf: GROVE,
@@ -90,6 +92,26 @@ describe('setPhoneContact', () => {
 
       then('the refusal names the meter and who may lift it', () => {
         expect(result.message).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] the clone revokes an outside contact', () => {
+      const result = useThen('the revoke goes through', async () => {
+        const scene = await genScene({ slug: 'phone-contacts-case1-t1' });
+        return setPhoneContact(
+          {
+            mode: 'revoke',
+            address: 'phone://slack=sandpine/member=bert',
+            self: scene.director,
+            isHuman: false,
+          },
+          scene.context,
+        );
+      });
+
+      then('no meter is read, since a revoke only narrows the book', () => {
+        expect(result.address).toEqual('phone://slack=sandpine/member=bert');
+        expect(result.contacts).toEqual([]);
       });
     });
   });

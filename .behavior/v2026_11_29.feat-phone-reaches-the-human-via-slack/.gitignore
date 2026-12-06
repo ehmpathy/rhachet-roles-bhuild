@@ -1,0 +1,3 @@
+# the asks inventory keeps each human message verbatim, pastes of private hosts and names
+# among them; it stays on this grove and never enters the public repo
+.goals/asks.inventory.jsonl

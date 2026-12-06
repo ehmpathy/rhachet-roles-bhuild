@@ -2,6 +2,7 @@ import { asPhoneOutput } from './asPhoneOutput';
 
 /**
  * .what = the `phone.contacts set | del` output: what changed, and how many contacts remain
+ * .why = a human must see if a grant or revoke took effect, which checks passed, and the book size
  * .note = a peer named twice is one peer; the drop is named, never silent, as `phone.text set`
  *         names a repeated --into
  */
@@ -10,6 +11,7 @@ export const asPhoneContactsSetOutput = (input: {
   address: string;
   contacts: string[];
   isChanged: boolean;
+  checks: string[];
   duplicates: number;
 }): string =>
   asPhoneOutput({
@@ -21,6 +23,7 @@ export const asPhoneContactsSetOutput = (input: {
       {
         text: `${input.isChanged ? LABEL_OF_CHANGE[input.mode] : LABEL_OF_NO_CHANGE[input.mode]}: ${input.address}`,
       },
+      ...input.checks.map((check) => ({ text: check })),
       { text: `contacts: ${input.contacts.length}` },
       ...(input.duplicates > 0
         ? [

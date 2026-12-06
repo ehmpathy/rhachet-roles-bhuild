@@ -40,6 +40,8 @@ const schemaOfRecord = z.object({
   what: z.string(),
   status: z.enum(PHONE_TEXT_STATUSES),
   reason: z.string().nullable(),
+  // absent on every record that has no far-end id, so a clone-to-clone record keeps its bytes
+  exid: z.string().optional(),
 });
 
 const PATTERN_FILE = /^text\.(\d+)\.(out|in)\.json$/;
@@ -183,8 +185,12 @@ const getOneRecordReadFromPath = async (input: {
       reason: 'phone text record has an unknown shape',
       issues: parsed.error.issues.map((issue) => issue.message),
     };
-  const { v: _version, ...record } = parsed.data;
-  return { record: new PhoneTextRecord(record), reason: null, issues: null };
+  const { v: _version, exid, ...record } = parsed.data;
+  return {
+    record: new PhoneTextRecord({ ...record, exid: exid ?? null }),
+    reason: null,
+    issues: null,
+  };
 };
 
 /**
@@ -204,6 +210,8 @@ const asRecordJson = (record: PhoneTextRecord): string => {
     what: record.what,
     status: record.status,
     reason: record.reason,
+    // written only when set, so a record with no far-end id keeps the bytes it always had
+    ...(record.exid === null ? {} : { exid: record.exid }),
   };
   const parsed = schemaOfRecord.safeParse(shape);
   if (!parsed.success)
@@ -245,11 +253,64 @@ const gen = async (input: {
     ),
   );
   const bytes = asRecordJson(input.record);
-  for (let attempt = 1; attempt <= 64; attempt++) {
+  for (const attempt of Array.from({ length: 64 }, (_, at) => at + 1)) {
     const ordinal = String(ordinalMax + attempt).padStart(4, '0');
     const path = join(dir, `text.${ordinal}.${input.record.way}.json`);
     const claimed = await genFileExclusive({ path, bytes });
     if (claimed) return { path, record: input.record };
+  }
+  throw new MalfunctionError('could not claim a mailbox ordinal', {
+    dir,
+    attempts: 64,
+  });
+};
+
+/**
+ * .what = writes a new record into one clone's mailbox already claimed by this process
+ * .why = a send that writes its copy, then claims it, leaves a gap where the copy reads QUEUED with
+ *        no claim; a stray sweep in that gap would settle a live send FAULTED. here the claim file
+ *        lands first, then the record, so no reader ever sees the copy unclaimed; a send that dies
+ *        leaves a claim with a dead pid, which `genClaim` reclaims as stale
+ *
+ * .note = for a fresh record only (a new uuid); a re-run that must find an extant copy uses `gen`
+ * .note = an ordinal whose claim or record another writer won is skipped; a claim left on an
+ *         ordinal whose record another writer won is removed, and only if it is still ours
+ */
+const genClaimed = async (input: {
+  treeDir: string;
+  clone: string;
+  record: PhoneTextRecord;
+  act: PhoneMailboxClaimAct;
+}): Promise<PhoneMailboxEntry> => {
+  await genPhoneCacheDir({ treeDir: input.treeDir });
+  const dir = getMailboxDir(input);
+  await fs.mkdir(dir, { recursive: true });
+  const ordinalMax = Math.max(
+    0,
+    ...(await getAllRecordPaths(input)).map((path) =>
+      asMailboxOrdinal({ path }),
+    ),
+  );
+  const bytes = asRecordJson(input.record);
+  const bytesOfClaim = `${process.pid} ${input.act}\n`;
+  for (const attempt of Array.from({ length: 64 }, (_, at) => at + 1)) {
+    const ordinal = String(ordinalMax + attempt).padStart(4, '0');
+    const path = join(dir, `text.${ordinal}.${input.record.way}.json`);
+
+    // the claim first: a lost claim means another writer owns this ordinal
+    const isClaimed = await genFileExclusive({
+      path: `${path}.claim`,
+      bytes: bytesOfClaim,
+    });
+    if (!isClaimed) continue;
+
+    // then the record, under the claim; a lost record means a writer that takes no claim won it
+    const isWritten = await genFileExclusive({ path, bytes });
+    if (isWritten) return { path, record: input.record };
+    await delFileIfUnchanged({
+      path: `${path}.claim`,
+      bytesExpected: bytesOfClaim,
+    });
   }
   throw new MalfunctionError('could not claim a mailbox ordinal', {
     dir,
@@ -268,11 +329,26 @@ const set = async (input: {
   entry: PhoneMailboxEntry;
   status: PhoneTextRecord['status'];
   reason: string | null;
+}): Promise<PhoneMailboxEntry> =>
+  setSettled({ ...input, exid: input.entry.record.exid });
+
+/**
+ * .what = overwrites the status, reason, and far-end id of a record, in one write
+ * .why = an adapter settle lands the fate and the id slack gave back together, so a reader never
+ *        sees a DELIVERED text with no id to reply on
+ * .note = the same claim contract as `set`
+ */
+const setSettled = async (input: {
+  entry: PhoneMailboxEntry;
+  status: PhoneTextRecord['status'];
+  reason: string | null;
+  exid: string | null;
 }): Promise<PhoneMailboxEntry> => {
   const record = new PhoneTextRecord({
     ...input.entry.record,
     status: input.status,
     reason: input.reason,
+    exid: input.exid,
   });
   const temp = `${input.entry.path}.tmp.${process.pid}`;
   await fs.writeFile(temp, asRecordJson(record));
@@ -308,6 +384,38 @@ const getOneByUuid = async (input: {
         entry.record.uuid === input.uuid && entry.record.way === input.way,
     ) ?? null
   );
+};
+
+/**
+ * .what = every `out` copy whose far-end id is `exid`, across each mailbox of each tree named
+ * .why = an inbound reply names only the far end's thread id; the seat that sent it is found by
+ *        this one read, so the mailbox layout (a dir per clone, a file per text) stays in the dao
+ *
+ * .note = the walk reads every mailbox at once; a grove of many trees pays one read per mailbox per
+ *         inbound text. an index by exid would cut that, and is not built until a grove needs it
+ */
+const getAllOutByExid = async (input: {
+  treeDirs: string[];
+  exid: string;
+}): Promise<{ treeDir: string; clone: string; entry: PhoneMailboxEntry }[]> => {
+  const perTree = await Promise.all(
+    input.treeDirs.map(async (treeDir) => {
+      const clones = await getAllMailboxClones({ treeDir });
+      const perClone = await Promise.all(
+        clones.map(async (clone) => {
+          const { entries } = await getAllReadable({ treeDir, clone });
+          return entries
+            .filter(
+              (entry) =>
+                entry.record.way === 'out' && entry.record.exid === input.exid,
+            )
+            .map((entry) => ({ treeDir, clone, entry }));
+        }),
+      );
+      return perClone.flat();
+    }),
+  );
+  return perTree.flat();
 };
 
 /**
@@ -455,10 +563,13 @@ const delClaim = async (input: { path: string }): Promise<void> => {
 export const daoPhoneMailbox = {
   getOne,
   getOneByUuid,
+  getAllOutByExid,
   getAllReadable,
   getAllMailboxClones,
   gen,
+  genClaimed,
   set,
+  setSettled,
   genClaim,
   getClaimAct,
   getClaimActOfHolder,

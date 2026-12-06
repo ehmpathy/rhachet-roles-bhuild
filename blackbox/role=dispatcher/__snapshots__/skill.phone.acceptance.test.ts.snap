@@ -43,7 +43,10 @@ exports[`phone skills given: [case1] a shell with no enrolled clone when: [t1] p
    │  ├─ phone://grove=<grove>/tree=<tree>/clone=<clone>
    │  ├─ phone://grove=local/tree=<tree>/clone=<clone>   (local = this grove)
    │  ├─ @:<clone>                                       (a clone in your own tree)
-   │  └─ group:<id>                                      (a group you are in)
+   │  ├─ group:<id>                                      (a group you are in)
+   │  ├─ phone://slack=<workspace>/member=<name>         (a human, by slack dm)
+   │  └─ phone://slack=<workspace>/channel=<name>        (a slack channel)
+   │     └─ a human sets each up first: rhx phone.auth gen, then rhx phone.contacts set
    │
    └─ the text's name
       └─ its uuid: the first 8 chars (7f3e9a02) or the whole"
@@ -140,7 +143,6 @@ exports[`phone skills given: [case2] the phone.contacts.uses meter, unset when: 
 💥 MalfunctionError: phone.contacts.uses meter has an unknown shape
    ├─ file: $REPO/.meter/phone.contacts.uses.jsonc
    └─ a human rewrites it: rhx phone.contacts.uses block (or allow)
-    at <frame>
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts.uses
 
@@ -163,9 +165,10 @@ exports[`phone skills given: [case3] the phone.daemon, never started when: [t0] 
 🦫 the daemon rests
 
 💧 phone.daemon
+   ├─ grove: bert-laptop
    ├─ state: DOWN
    ├─ start it: rhx phone.daemon set
-   └─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log"
+   └─ log: $PHONE_DAEMON_DIR/grove.log"
 `;
 
 exports[`phone skills given: [case4] the phone.daemon, started and stopped by a human when: [t0] it is started twice, read, stopped, and read again then: the set, get, del, and DOWN get outputs match their snapshots 1`] = `
@@ -174,27 +177,37 @@ exports[`phone skills given: [case4] the phone.daemon, started and stopped by a 
 🦫 the daemon dives in
 
 💧 phone.daemon set
+   ├─ grove: bert-laptop
    ├─ state: LIVE
    ├─ pid: <pid>
-   └─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   ├─ version: <version>
+   ├─ trees: 1 registered
+   └─ log: $PHONE_DAEMON_DIR/grove.log
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
 
 🦫 the daemon already swims
 
 💧 phone.daemon set
+   ├─ grove: bert-laptop
    ├─ state: LIVE
    ├─ pid: <pid>
-   └─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   ├─ version: <version>
+   ├─ trees: 1 registered
+   └─ log: $PHONE_DAEMON_DIR/grove.log
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
 
 🦫 the daemon swims
 
 💧 phone.daemon
+   ├─ grove: bert-laptop
    ├─ state: LIVE
    ├─ pid: <pid>
-   └─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   ├─ version: <version>
+   ├─ trees: 1 registered
+   │  └─ <when>.phone-skills.<hash>
+   └─ log: $PHONE_DAEMON_DIR/grove.log
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
 
@@ -209,9 +222,10 @@ exports[`phone skills given: [case4] the phone.daemon, started and stopped by a 
 🦫 the daemon rests
 
 💧 phone.daemon
+   ├─ grove: bert-laptop
    ├─ state: DOWN
    ├─ start it: rhx phone.daemon set
-   └─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log"
+   └─ log: $PHONE_DAEMON_DIR/grove.log"
 `;
 
 exports[`phone skills given: [case5] a verb the phone does not know when: [t0] phone.daemon runs with it then: it exits 2 with a constraint header that names the verbs 1`] = `
@@ -269,9 +283,11 @@ exports[`phone skills given: [case6] phone.contacts, in a shell with no enrolled
 ✋ ConstraintError: the phone runs only inside an enrolled clone
    ├─ RHACHET_CLONE_SERIAL is not set in this shell
    ├─ run it from a clone: rhx enroll claude --as @:<slug>
-   └─ a human holds no mailbox; a human lifts the meter, so a clone may grant its contacts
-      ├─ lift it: rhx phone.contacts.uses allow
-      └─ then, in the clone: rhx phone.contacts set --address <address>
+   ├─ a human holds no mailbox; a human lifts the meter, so a clone may grant its contacts
+   │  ├─ lift it: rhx phone.contacts.uses allow
+   │  └─ then, in the clone: rhx phone.contacts set --address <address>
+   └─ a human adds a contact from his own terminal in this tree
+      └─ rhx phone.contacts set --address <address> --for @:<clone>
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
 
@@ -283,9 +299,11 @@ exports[`phone skills given: [case6] phone.contacts, in a shell with no enrolled
 ✋ ConstraintError: the phone runs only inside an enrolled clone
    ├─ RHACHET_CLONE_SERIAL is not set in this shell
    ├─ run it from a clone: rhx enroll claude --as @:<slug>
-   └─ a human holds no mailbox; a human lifts the meter, so a clone may grant its contacts
-      ├─ lift it: rhx phone.contacts.uses allow
-      └─ then, in the clone: rhx phone.contacts set --address <address>"
+   ├─ a human holds no mailbox; a human lifts the meter, so a clone may grant its contacts
+   │  ├─ lift it: rhx phone.contacts.uses allow
+   │  └─ then, in the clone: rhx phone.contacts set --address <address>
+   └─ a human adds a contact from his own terminal in this tree
+      └─ rhx phone.contacts set --address <address> --for @:<clone>"
 `;
 
 exports[`phone skills given: [case6] phone.contacts, in a shell with no enrolled clone when: [t1] set and del run with no --address then: the refusals match their snapshot 1`] = `
@@ -356,11 +374,28 @@ exports[`phone skills given: [case8] the --help of each other phone skill when: 
 
 💧 phone.contacts --help
    ├─ usage
-   │  ├─ phone.contacts get                       this clone's contacts + own tree, with reach state
-   │  ├─ phone.contacts set --address <address>   grant; idempotent
-   │  └─ phone.contacts del --address <address>   revoke; idempotent
+   │  ├─ phone.contacts get [--for @:<clone>]                       this clone's contacts + own tree, with reach status
+   │  ├─ phone.contacts set --address <address> [--for @:<clone>]   grant; idempotent; --address repeats
+   │  ├─ phone.contacts del --address <address> [--for @:<clone>]   revoke; idempotent; --address repeats
+   │  ├─ phone.contacts get --reach <reach> --members [--search <words>]    who is in a slack workspace
+   │  └─ phone.contacts get --reach <reach> --channels [--search <words>]   which public channels it has
    │
-   └─ set and del need a human, or a clone whose meter is allowed: rhx phone.contacts.uses get
+   ├─ the lookup
+   │  ├─ --reach phone://slack=<workspace>   the workspace to read; its token is in the keyrack (rhx phone.auth gen)
+   │  ├─ --search <words>                    each word, in any case, in the handle, real name, or display name (members), or the name, topic, or purpose (channels)
+   │  ├─ each line ends with the phone.contacts set command that adds it
+   │  ├─ a channel the app is not in needs an invite before a send: /invite @bhuild phone
+   │  └─ a human, or a clone whose meter is allowed; the names print here and are kept nowhere
+   │
+   ├─ the addresses
+   │  ├─ phone://grove=<grove>/tree=<tree>/clone=<clone>   a clone
+   │  ├─ phone://slack=<workspace>/member=<name>          a human, by slack dm
+   │  └─ phone://slack=<workspace>/channel=<name>         a slack channel
+   │
+   └─ who may set and del
+      ├─ a human, or a clone whose meter is allowed: rhx phone.contacts.uses get
+      ├─ but a slack address is set by a human alone, from his own terminal in the seat's tree, --for @:<clone>, after rhx phone.auth gen
+      └─ --for names the seat: a slug, a full serial, or the first 8 hex of a serial; a clone may name only itself
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts.uses
 
@@ -380,9 +415,33 @@ exports[`phone skills given: [case8] the --help of each other phone skill when: 
 
 💧 phone.daemon --help
    └─ usage
-      ├─ phone.daemon get   is a daemon live in this tree?
+      ├─ phone.daemon get   is a daemon live on this grove?
       ├─ phone.daemon set   find the live daemon, or start one
-      └─ phone.daemon del   stop it; no text is lost"
+      └─ phone.daemon del   stop it; no text is lost
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+
+🦫 here's how to hook the phone up to an app
+
+💧 phone.auth --help
+   ├─ usage
+   │  ├─ phone.auth get                                   each root this grove has set up
+   │  ├─ phone.auth get --reach <reach>                   which keys are set, and on which vault
+   │  ├─ phone.auth gen --reach <reach> --vault <vault>   set each absent key, then prove they work
+   │  ├─ phone.auth set --reach <reach> --key <key>       overwrite one set key (a rotated token)
+   │  └─ phone.auth del --reach <reach>                   remove the keys
+   │
+   ├─ the inputs
+   │  ├─ --reach phone://slack=<workspace>   the app and its root
+   │  ├─ --vault <vault>                     os.secure · os.daemon · 1password · aws.params
+   │  │  └─ absent on gen: it asks which, at the terminal
+   │  └─ --key <key>                         one key of the root, e.g. PHONE_SLACK_BOT_TOKEN
+   │
+   ├─ for example
+   │  ├─ rhx phone.auth gen --reach phone://slack=sandpine --vault os.secure
+   │  └─ rhx phone.contacts set --address phone://slack=sandpine/member=bert --for @:<clone>
+   │
+   └─ gen, set, and del need a human at the terminal; each secret is typed at keyrack's prompt"
 `;
 
 exports[`phone skills given: [case8] the --help of each other phone skill when: [t1] each runs with a typo, with -h, and with no verb then: the typo refusals match their snapshot 1`] = `
@@ -412,7 +471,22 @@ exports[`phone skills given: [case8] the --help of each other phone skill when: 
    │  ├─ rhx phone.contacts.uses get
    │  ├─ rhx phone.contacts.uses allow
    │  └─ rhx phone.contacts.uses block
-   └─ see the usage: rhx phone.contacts.uses --help"
+   └─ see the usage: rhx phone.contacts.uses --help
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.auth
+   └─ ✋ blocked by constraints
+
+🦫 bummer, that verb is not one the phone knows
+
+✋ ConstraintError: phone.auth has no verb 'login'
+   ├─ verbs
+   │  ├─ rhx phone.auth get [--reach <reach>]
+   │  ├─ rhx phone.auth gen --reach <reach> --vault <vault>
+   │  ├─ rhx phone.auth set --reach <reach> --key <key>
+   │  └─ rhx phone.auth del --reach <reach>
+   └─ see the usage: rhx phone.auth --help"
 `;
 
 exports[`phone skills given: [case9] a mechanic and a foreman in one tree, on a stub rhachet when: [t0] the mechanic texts the foreman, and the foreman replies then: every output and every said message matches its snapshot 1`] = `
@@ -540,7 +614,7 @@ exports[`phone skills given: [case10] a director tree and a crew tree on one gro
    ├─ from: phone://grove=bert-laptop/tree=$TREE_CREW/clone=mechanic
    ├─ into: phone://grove=bert-laptop/tree=$TREE_DIRECTOR/clone=director
    ├─ text: <text02>, re <text01>
-   └─ status: QUEUED → the receiver's daemon woke (was down); it says it
+   └─ status: QUEUED → the receiver's daemon says it
       └─ a text that cannot land yet is held, or refused, with the reason: rhx phone.text get
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
@@ -1128,9 +1202,10 @@ exports[`phone skills given: [case11] a foreman at a modal, then one whose say c
 🦫 the daemon rests
 
 💧 phone.daemon
+   ├─ grove: bert-laptop
    ├─ state: DOWN
    ├─ start it: rhx phone.daemon set
-   └─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ log: $PHONE_DAEMON_DIR/grove.log
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
 
@@ -1158,7 +1233,7 @@ exports[`phone skills given: [case11] a foreman at a modal, then one whose say c
    │  └─ welcome back
    ├─ <text01> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   QUEUED · peer at a modal
    │  └─ tide is out
-   └─ daemon: DOWN — the QUEUED texts to this tree wait for it
+   └─ daemon: DOWN — the QUEUED texts to this grove wait for it
       └─ start it: rhx phone.daemon set
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
@@ -1166,18 +1241,22 @@ exports[`phone skills given: [case11] a foreman at a modal, then one whose say c
 🦫 the daemon rests
 
 💧 phone.daemon
+   ├─ grove: bert-laptop
    ├─ state: DOWN
    ├─ start it: rhx phone.daemon set
-   └─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ log: $PHONE_DAEMON_DIR/grove.log
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
 
 🦫 the daemon dives in
 
 💧 phone.daemon set
+   ├─ grove: bert-laptop
    ├─ state: LIVE
    ├─ pid: <pid>
-   └─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   ├─ version: <version>
+   ├─ trees: 1 registered
+   └─ log: $PHONE_DAEMON_DIR/grove.log
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
 

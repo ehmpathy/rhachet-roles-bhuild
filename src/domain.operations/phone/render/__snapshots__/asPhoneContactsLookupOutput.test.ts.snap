@@ -1,0 +1,82 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asPhoneContactsLookupOutput given: [case1] a members list, with no search when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's who is in the pond
+
+💧 phone.contacts get
+   ├─ reach: phone://slack=sandpine
+   └─ members: 2
+      ├─ bert · Bert Rivers · U0FAKEBERT1
+      │  └─ rhx phone.contacts set --address phone://slack=sandpine/member=bert --for @:<clone>
+      └─ mina · Mina Reef · U0FAKEMINA1 · display name Minnow
+         └─ rhx phone.contacts set --address phone://slack=sandpine/member=mina --for @:<clone>"
+`;
+
+exports[`asPhoneContactsLookupOutput given: [case2] a members search that hits one of two when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's who is in the pond
+
+💧 phone.contacts get
+   ├─ reach: phone://slack=sandpine
+   └─ members: 1 of 2 match 'bert'
+      └─ bert · Bert Rivers · U0FAKEBERT1
+         └─ rhx phone.contacts set --address phone://slack=sandpine/member=bert --for @:<clone>"
+`;
+
+exports[`asPhoneContactsLookupOutput given: [case3] a members search that misses when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 the pond is still there, with no match
+
+💧 phone.contacts get
+   ├─ reach: phone://slack=sandpine
+   └─ members: 0 of 2 match 'zed'
+      └─ (none) no member matches 'zed'; 2 in the workspace, search other words"
+`;
+
+exports[`asPhoneContactsLookupOutput given: [case4] a channels list with one the app is not in when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's who is in the pond
+
+💧 phone.contacts get
+   ├─ reach: phone://slack=sandpine
+   ├─ channels: 2
+   │  ├─ #lessons · C0FAKELSNS1 · 4 members · app is not in it: invite it before a send
+   │  │  └─ rhx phone.contacts set --address phone://slack=sandpine/channel=lessons --for @:<clone>
+   │  └─ #releases · ship notes · C0FAKERELS1 · 12 members · app is in it
+   │     └─ rhx phone.contacts set --address phone://slack=sandpine/channel=releases --for @:<clone>
+   └─ a channel the app is not in needs an invite before a send: in slack, /invite @bhuild phone"
+`;
+
+exports[`asPhoneContactsLookupOutput given: [case5] a channels search on a topic when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's who is in the pond
+
+💧 phone.contacts get
+   ├─ reach: phone://slack=sandpine
+   └─ channels: 1 of 2 match 'ship'
+      └─ #releases · ship notes · C0FAKERELS1 · 12 members · app is in it
+         └─ rhx phone.contacts set --address phone://slack=sandpine/channel=releases --for @:<clone>"
+`;
+
+exports[`asPhoneContactsLookupOutput given: [case6] a member whose handle has no plain address form when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's who is in the pond
+
+💧 phone.contacts get
+   ├─ reach: phone://slack=sandpine
+   └─ members: 1
+      └─ Bert! · Bert Rivers · U0FAKEBERT1
+         └─ no plain address form for this name, so it can not be added as is"
+`;
+
+exports[`asPhoneContactsLookupOutput given: [case7] a channels search that misses, which may be a private channel when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 the pond is still there, with no match
+
+💧 phone.contacts get
+   ├─ reach: phone://slack=sandpine
+   ├─ channels: 0 of 2 match 'surf-staff'
+   │  └─ (none) no channel matches 'surf-staff'; 2 in the workspace, search other words
+   └─ only public channels are listed: a private channel stays hidden here, and no reply reaches a seat from one"
+`;
+
+exports[`genPhoneContactsLookupRefusal given: [case1] a tree whose meter is unset when: [t0] the refusal is built then: it matches the snapshot 1`] = `
+"✋ ConstraintError: this clone may not look up members or channels
+   ├─ meter: phone.contacts.uses = blocked (default)
+   ├─ lift it (human), from any shell in this tree: rhx phone.contacts.uses allow
+   └─ then run this lookup again, or ask a human to run it"
+`;

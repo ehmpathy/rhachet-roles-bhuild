@@ -1,0 +1,13 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`genPhoneAuthKey given: [case1] the keys are set, but the keyrack is locked when: [t1] the auto-unlock fails then: the refusal matches the snapshot 1`] = `
+"✋ ConstraintError: the keyrack read the key as locked, and the unlock did not grant it
+   ├─ unlock fault: keyrack unlock: the vault is out of reach
+   └─ fix: a human runs: rhx keyrack unlock --owner ehmpath --env all --org @all --key PHONE_SLACK_BOT_TOKEN --reach phone://slack=sandpine"
+`;
+
+exports[`genPhoneAuthKey given: [case1] the keys are set, but the keyrack is locked when: [t2] the unlock exits 0, yet the key still reads locked then: the refusal matches the snapshot 1`] = `
+"✋ ConstraintError: the keyrack read the key as locked, and the unlock did not grant it
+   ├─ unlock fault: the unlock exited 0, yet the key reads locked
+   └─ fix: a human runs: rhx keyrack unlock --owner ehmpath --env all --org @all --key PHONE_SLACK_BOT_TOKEN --reach phone://slack=sandpine"
+`;

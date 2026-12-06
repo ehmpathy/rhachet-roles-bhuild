@@ -8,8 +8,10 @@ import {
 } from '@src/access/daos/daoPhoneMailbox';
 import { PhoneAddress } from '@src/domain.objects/phone/PhoneAddress';
 import { PhonePeer } from '@src/domain.objects/phone/PhonePeer';
+import type { PhoneTreeClone } from '@src/domain.objects/phone/PhoneTreeClone';
 
 import { asPhoneAddressFromInput } from '../address/asPhoneAddressFromInput';
+import { isPhoneAddressOfAdapter } from '../address/isPhoneAddressOfAdapter';
 import { asPhoneInboundSenders } from '../peer/asPhoneInboundSenders';
 import { isPhonePeerInReach } from '../peer/isPhonePeerInReach';
 import { getOnePhoneTreeDir } from '../tree/getOnePhoneTreeDir';
@@ -60,6 +62,11 @@ export const getOnePhoneDeliveryLookup = async (
       reason: `no clone answers to @:${input.clone} in that tree`,
     };
 
+  // a sender in an outside app (a reply from slack) was admitted by the thread it answers, at
+  // the inbound router; it has no grove seat whose contacts could be read
+  if (isPhoneAddressOfAdapter({ raw: record.from }))
+    return asPhoneDeliveryOfSeat({ seat, clone: input.clone });
+
   // a sender on this grove, in another tree, must still have this seat in reach
   const from = asPhoneAddressFromInput({
     raw: record.from,
@@ -88,22 +95,32 @@ export const getOnePhoneDeliveryLookup = async (
       };
   }
 
-  // a dead seat named by its serial can never return; a dead or deaf seat may
-  if (seat.reachState === 'DEAD' && input.clone === seat.serial)
+  return asPhoneDeliveryOfSeat({ seat, clone: input.clone });
+};
+
+/**
+ * .what = whether a seat that answers can take a text now, wait for it, or never take it
+ * .note = a dead seat named by its serial can never return; a dead or deaf seat named by its slug
+ *         may be revived, so it waits
+ */
+const asPhoneDeliveryOfSeat = (input: {
+  seat: PhoneTreeClone;
+  clone: string;
+}): PhoneDeliveryLookup => {
+  if (input.seat.reachState === 'DEAD' && input.clone === input.seat.serial)
     return {
       kind: 'refuse',
       reason: `clone ${input.clone} is DEAD and has no slug to revive under`,
     };
-  if (seat.reachState !== 'LIVE')
+  if (input.seat.reachState !== 'LIVE')
     return {
       kind: 'wait',
       reason: asPhoneReasonOfPeerReach({
-        reachState: seat.reachState,
+        reachState: input.seat.reachState,
         reachCause: null,
       }),
     };
-
-  return { kind: 'ready', clone: seat.slug ?? seat.serial };
+  return { kind: 'ready', clone: input.seat.slug ?? input.seat.serial };
 };
 
 /**

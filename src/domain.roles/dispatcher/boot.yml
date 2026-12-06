@@ -8,13 +8,13 @@
 #   (`.agent/repo=bhuild/role=dispatcher/`, a little more than `src/`), frozen at its
 #   cost, rounded up to the next 100. the boot-budget clamp turns red the moment the
 #   boot outgrows it. it covers the `radio.task.queue` verb (net of the two radio.uses
-#   internals and the retired `radio.task.held` alias it no longer boots) and the four
-#   phone verbs (text, contacts, contacts.uses, daemon), whose headers boot in full,
-#   like each radio verb's, and name the receiver inbox, the group, the grove leg, and
-#   the stop hook.
+#   internals and the retired `radio.task.held` alias it no longer boots) and the five
+#   phone verbs (text, contacts, contacts.uses, daemon, auth), whose headers boot in full,
+#   like each radio verb's, and name the receiver inbox, the group, the grove leg, the
+#   stop hook, and the slack setup a human runs.
 #   measure: `npx rhachet roles cost --what src/domain.roles/dispatcher/boot.yml`
 budget:
-  tokens: 4_200
+  tokens: 4_500
 
 always:
   briefs:

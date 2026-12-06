@@ -1,0 +1,44 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`phone.daemon, one per grove given: [case1] an older release of the daemon runs on the grove when: [t0] a tree of this release wakes the daemon then: the wake matches the snapshot 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
+
+🦫 the daemon dives in
+
+💧 phone.daemon set
+   ├─ grove: bert-laptop
+   ├─ state: LIVE
+   ├─ pid: <pid>
+   ├─ version: <version>
+   ├─ trees: 1 registered
+   ├─ took over: pid <pid>, version 0.0.1
+   └─ log: $PHONE_DAEMON_DIR/grove.log"
+`;
+
+exports[`phone.daemon, one per grove given: [case2] a second tree of the same grove when: [t0] the second tree wakes the daemon, then reads it then: the wake and the read match the snapshot 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
+
+🦫 the daemon already swims
+
+💧 phone.daemon set
+   ├─ grove: bert-laptop
+   ├─ state: LIVE
+   ├─ pid: <pid>
+   ├─ version: <version>
+   ├─ trees: 2 registered
+   └─ log: $PHONE_DAEMON_DIR/grove.log
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
+
+🦫 the daemon swims
+
+💧 phone.daemon
+   ├─ grove: bert-laptop
+   ├─ state: LIVE
+   ├─ pid: <pid>
+   ├─ version: <version>
+   ├─ trees: 2 registered
+   │  ├─ <when>.phone-daemon-a.<hash>
+   │  └─ <when>.phone-daemon-b.<hash>
+   └─ log: $PHONE_DAEMON_DIR/grove.log"
+`;

@@ -1,6 +1,10 @@
+import type { keyrack } from 'rhachet/keyrack';
+
 import type { PhoneGroveVerb } from '@src/access/sdks/sdkPhoneGrove';
 import type { RhachetCloneSayRaw } from '@src/access/sdks/sdkRhachetClone';
 import type { PhoneTreeClone } from '@src/domain.objects/phone/PhoneTreeClone';
+
+import type { PhoneAdapterAny } from './adapters/PhoneAdapter';
 
 /**
  * .what = the dependencies every phone operation reads, injected so a test can supply fakes
@@ -47,4 +51,45 @@ export interface PhoneContext {
       payload: object;
     }) => Promise<Record<string, unknown>>;
   };
+
+  /**
+   * the adapters by first key, each built with its own sdk at the composition root; the core looks
+   * one up by name and never names a supplier
+   */
+  adapters: Record<string, PhoneAdapterAny>;
+
+  /**
+   * the grove daemon's registry of trees: a send into an app that answers files its tree on the
+   * replies roll, which never drops for quiet, so a reply however late finds its seat
+   */
+  daemonRegistry: {
+    findsertOfReplies: (input: { treeDir: string }) => Promise<void>;
+  };
+
+  /**
+   * the keyrack read: an adapter's keys are fetched through it, never from env or a file
+   */
+  keyrackGet: typeof keyrack.get;
+
+  /**
+   * runs one shell command and captures its output; the keyrack unlock and del go through it
+   */
+  shx: (command: string) => Promise<{ stdout: string; stderr: string }>;
+
+  /**
+   * runs one shell command attached to the human's terminal, so a hidden prompt reaches them;
+   * `phone.auth` writes a key through it, so the secret never passes through this process
+   */
+  shxTty: (command: string) => Promise<{ exitCode: number }>;
+
+  /**
+   * asks the human one question at the terminal and reads one line back, visible as typed;
+   * `phone.auth gen` asks which vault keeps a key through it, never a secret
+   */
+  ttyAsk: (input: { question: string }) => Promise<{ answer: string }>;
+
+  /**
+   * whether a human sits at this terminal; a write to the keyrack needs one
+   */
+  isTty: boolean;
 }

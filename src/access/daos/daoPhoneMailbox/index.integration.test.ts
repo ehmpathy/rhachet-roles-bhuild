@@ -27,6 +27,7 @@ const genRecord = (input: {
     what: 'where is book-a-lesson?\nblocked on aught?',
     status: input.status ?? 'QUEUED',
     reason: null,
+    exid: null,
   });
 
 describe('daoPhoneMailbox', () => {
@@ -220,6 +221,53 @@ describe('daoPhoneMailbox', () => {
       then('the bytes hold no clock and no ordinal', () => {
         expect(result.bytes).toMatchSnapshot();
       });
+
+      then('a record with no far-end id writes no exid key', () => {
+        expect(result.bytes).not.toContain('exid');
+        expect(result.entries[0]!.record.exid).toBeNull();
+      });
+    });
+
+    when('[t1] it settles with the far-end id an adapter got back', () => {
+      const result = useThen('the id lands with the fate', async () => {
+        const treeDir = genTempDir({ slug: 'dao-phone-mailbox-case4-t1' });
+        const entry = await daoPhoneMailbox.gen({
+          treeDir,
+          clone: SERIAL,
+          record: genRecord({ uuid: '7f3e9a02-41c6-4b0e-9d2a-0c5e8f1a3b77' }),
+        });
+        await daoPhoneMailbox.setSettled({
+          entry,
+          status: 'DELIVERED',
+          reason: null,
+          exid: '1764446400.123456',
+        });
+        const settled = await daoPhoneMailbox.getOne({ path: entry.path });
+        const bytesSettled = await fs.readFile(entry.path, 'utf8');
+
+        // a later status-only write must keep the id
+        await daoPhoneMailbox.set({
+          entry: settled,
+          status: 'FAULTED',
+          reason: 'a later fate',
+        });
+        const rewritten = await daoPhoneMailbox.getOne({ path: entry.path });
+        return { settled, bytesSettled, rewritten };
+      });
+
+      then('the record reads back the exid', () => {
+        expect(result.settled.record.status).toEqual('DELIVERED');
+        expect(result.settled.record.exid).toEqual('1764446400.123456');
+      });
+
+      then('the bytes carry the exid key', () => {
+        expect(result.bytesSettled).toContain('"exid": "1764446400.123456"');
+      });
+
+      then('a status-only write keeps the exid', () => {
+        expect(result.rewritten.record.status).toEqual('FAULTED');
+        expect(result.rewritten.record.exid).toEqual('1764446400.123456');
+      });
     });
   });
 
@@ -375,6 +423,147 @@ describe('daoPhoneMailbox', () => {
             expect(result.actOfHolder).toEqual('say');
           },
         );
+      });
+    },
+  );
+
+  given('[case8] a fresh record written already claimed', () => {
+    when('[t0] a second writer and a sweep race it', () => {
+      const result = useThen('the copy is never seen unclaimed', async () => {
+        const treeDir = genTempDir({ slug: 'dao-phone-mailbox-case7' });
+        const prior = await daoPhoneMailbox.gen({
+          treeDir,
+          clone: 'mechanic',
+          record: genRecord({ uuid: 'a1c3e5f7-0b2d-4f6a-8c9e-1d3f5b7a9c02' }),
+        });
+        const entry = await daoPhoneMailbox.genClaimed({
+          treeDir,
+          clone: 'mechanic',
+          record: genRecord({ uuid: 'b2d4f6a8-1c3e-4a5b-9d0f-2e4a6c8b0d13' }),
+          act: 'say',
+        });
+        const actOfHolder = await daoPhoneMailbox.getClaimActOfHolder({
+          path: entry.path,
+        });
+        const isClaimFileThere = await fs
+          .access(`${entry.path}.claim`)
+          .then(() => true);
+        await daoPhoneMailbox.delClaim({ path: entry.path });
+        return { prior, entry, actOfHolder, isClaimFileThere };
+      });
+
+      then('it takes the next ordinal past the prior record', () => {
+        expect(result.entry.path).not.toEqual(result.prior.path);
+        expect(result.entry.path).toMatch(/text\.0002\.out\.json$/);
+      });
+
+      then('its claim names this process as the say holder', () => {
+        expect(result.isClaimFileThere).toEqual(true);
+        expect(result.actOfHolder).toEqual('say');
+      });
+    });
+
+    when('[t1] another writer already owns the next ordinal claim', () => {
+      const result = useThen('it takes the one after', async () => {
+        const treeDir = genTempDir({ slug: 'dao-phone-mailbox-case7-t1' });
+        const prior = await daoPhoneMailbox.gen({
+          treeDir,
+          clone: 'mechanic',
+          record: genRecord({ uuid: 'c3e5a7b9-2d4f-4b6c-8e0a-3f5b7d9c1e24' }),
+        });
+        const dir = prior.path.replace(/text\.0001\.out\.json$/, '');
+        await fs.writeFile(
+          `${dir}text.0002.out.json.claim`,
+          `${process.ppid} say\n`,
+        );
+        const entry = await daoPhoneMailbox.genClaimed({
+          treeDir,
+          clone: 'mechanic',
+          record: genRecord({ uuid: 'd4f6b8c0-3e5a-4c7d-9f1b-4a6c8e0d2f35' }),
+          act: 'say',
+        });
+        await daoPhoneMailbox.delClaim({ path: entry.path });
+        return { entry };
+      });
+
+      then('the live claim is left be, and the write lands past it', () => {
+        expect(result.entry.path).toMatch(/text\.0003\.out\.json$/);
+      });
+    });
+  });
+
+  given(
+    '[case9] two trees, each with a seat whose texts carry far-end ids',
+    () => {
+      when('[t0] the out copies are read by one far-end id', () => {
+        const result = useThen(
+          'only the out copy with that id is found',
+          async () => {
+            const treeA = genTempDir({ slug: 'dao-phone-mailbox-case9-a' });
+            const treeB = genTempDir({ slug: 'dao-phone-mailbox-case9-b' });
+            const asWithExid = (input: {
+              uuid: string;
+              way: 'out' | 'in';
+              exid: string;
+            }) =>
+              new PhoneTextRecord({ ...genRecord(input), exid: input.exid });
+            await daoPhoneMailbox.gen({
+              treeDir: treeA,
+              clone: SERIAL,
+              record: asWithExid({
+                uuid: '7f3e9a02-41c6-4b0e-9d2a-0c5e8f1a3b77',
+                way: 'out',
+                exid: '1764460800.000100',
+              }),
+            });
+            await daoPhoneMailbox.gen({
+              treeDir: treeB,
+              clone: SERIAL,
+              record: asWithExid({
+                uuid: 'a1b2c3d4-6e0f-4b9a-8c27-5d31f90e7a46',
+                way: 'out',
+                exid: '1764460800.000900',
+              }),
+            });
+            // an `in` copy with the same id is a reply, never the text it answers
+            await daoPhoneMailbox.gen({
+              treeDir: treeB,
+              clone: SERIAL,
+              record: asWithExid({
+                uuid: 'c9d8e7f6-5a4b-4c3d-8e2f-1a0b9c8d7e6f',
+                way: 'in',
+                exid: '1764460800.000900',
+              }),
+            });
+            const found = await daoPhoneMailbox.getAllOutByExid({
+              treeDirs: [treeA, treeB],
+              exid: '1764460800.000900',
+            });
+            const none = await daoPhoneMailbox.getAllOutByExid({
+              treeDirs: [treeA, treeB],
+              exid: '1764460800.000555',
+            });
+            return { treeB, found, none };
+          },
+        );
+
+        then(
+          'the one out copy is found, in the tree and seat that sent it',
+          () => {
+            expect(result.found).toHaveLength(1);
+            expect(result.found[0]).toMatchObject({
+              treeDir: result.treeB,
+              clone: SERIAL,
+            });
+            expect(result.found[0]!.entry.record.uuid).toEqual(
+              'a1b2c3d4-6e0f-4b9a-8c27-5d31f90e7a46',
+            );
+          },
+        );
+
+        then('an id no out copy carries finds none', () => {
+          expect(result.none).toEqual([]);
+        });
       });
     },
   );

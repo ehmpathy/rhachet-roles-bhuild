@@ -30,8 +30,16 @@ const runGrovework = (input: {
 }) => {
   const home = tempDirs.genOne({ slug: 'grovework-home' });
   mkdirSync(join(home, '.ssh'), { recursive: true });
-  if (input.sshcfg !== undefined)
-    writeFileSync(join(home, '.ssh', 'config'), input.sshcfg);
+  // ssh dials a bare name as the LOCAL user, read from the passwd entry (not
+  // from HOME), so a suite run as camper sees every alias as converged. the
+  // last `Host *` entry pins a local user that is never camper; it sits at the
+  // end, so an entry the case writes (first value wins) still takes precedence
+  writeFileSync(
+    join(home, '.ssh', 'config'),
+    [input.sshcfg ?? '', 'Host *', '  User localuser-not-camper', ''].join(
+      '\n',
+    ),
+  );
   const run = spawnSync(
     'bash',
     ['-c', `set -euo pipefail\nsource '${PATH_GROVEWORK}'\n${input.body}`],

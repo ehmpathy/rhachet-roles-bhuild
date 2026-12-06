@@ -551,7 +551,7 @@ describe('radio.task.push via gh.issues', () => {
           via: 'gh.issues',
           auth: 'as-robot:env(RADIO_ACCEPT_BOGUS_TOKEN)',
           env: {
-            RADIO_ACCEPT_BOGUS_TOKEN: 'ghp_bogusInvalidToken0000000000000000000000',
+            RADIO_ACCEPT_BOGUS_TOKEN: 'fake-github-token-bogus',
           },
           into: GITHUB_DEMO_REPO,
           title: `auth-fail 401 test ${Date.now()}`,

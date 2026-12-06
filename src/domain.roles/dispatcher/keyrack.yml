@@ -2,6 +2,13 @@ org: ehmpathy
 
 env.all:
   # - keys available in all environments
+  # the phone's slack keys: a human sets each via `rhx phone.auth gen` and `rhx phone.contacts set`.
+  # each sits at its reach (phone://slack=<workspace>[/member=<name>]); on a vault that refuses a
+  # reach (aws.params), the reach rides in the key name instead: PHONE_SLACK_MEMBER__<workspace>__<name>
+  - PHONE_SLACK_BOT_TOKEN
+  - PHONE_SLACK_APP_TOKEN
+  - PHONE_SLACK_MEMBER
+  - PHONE_SLACK_CHANNEL
 
 env.prod:
   # - production keys

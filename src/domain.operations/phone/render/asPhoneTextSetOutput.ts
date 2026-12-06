@@ -1,8 +1,11 @@
 import type { PhoneMailboxEntry } from '@src/access/daos/daoPhoneMailbox';
 import type { PhoneGroup } from '@src/domain.objects/phone/PhoneGroup';
 
+import { isPhoneAddressOfAdapter } from '../address/isPhoneAddressOfAdapter';
+import type { PhoneContext } from '../PhoneContext';
 import { asPhoneTextAlias } from '../text/asPhoneTextAlias';
 import { asPhoneOutput } from './asPhoneOutput';
+import { asPhoneTextSetOutputOfAdapter } from './asPhoneTextSetOutputOfAdapter';
 import type { PhoneTreeNode } from './asPhoneTreeLines';
 
 /**
@@ -14,12 +17,15 @@ import type { PhoneTreeNode } from './asPhoneTreeLines';
  *         daemon. a text the grove refused or faulted on is named with its status at once
  * .note = a peer named twice is one peer; the drop is named, never silent
  */
-export const asPhoneTextSetOutput = (input: {
-  entries: PhoneMailboxEntry[];
-  daemon: 'FOUND' | 'STARTED' | 'UNCONFIRMED' | 'NONE';
-  duplicates: number;
-  group: PhoneGroup | null;
-}): string => {
+export const asPhoneTextSetOutput = (
+  input: {
+    entries: PhoneMailboxEntry[];
+    daemon: 'FOUND' | 'STARTED' | 'UNCONFIRMED' | 'NONE';
+    duplicates: number;
+    group: PhoneGroup | null;
+  },
+  context: Pick<PhoneContext, 'adapters'>,
+): string => {
   const pronoun = input.entries.length > 1 ? 'them' : 'it';
 
   // the send reads no seat's pane, so it promises a carry, never a say: a peer that is DEAD, at a
@@ -73,6 +79,10 @@ export const asPhoneTextSetOutput = (input: {
       root: 'phone.text set',
       nodes: [{ text: 'status: naught sent; no peer was named' }],
     });
+
+  // a text into an outside app settled in the call: its fate, never a daemon
+  if (isPhoneAddressOfAdapter({ raw: first.record.to }))
+    return asPhoneTextSetOutputOfAdapter({ entry: first }, context);
   const record = first.record;
   const reTail = record.re
     ? `, re ${asPhoneTextAlias({ uuid: record.re })}`
