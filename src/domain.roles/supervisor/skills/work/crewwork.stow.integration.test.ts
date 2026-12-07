@@ -1291,6 +1291,47 @@ describe('crewwork.stow', () => {
     });
   });
 
+  given('[case29] a stowed seat whose duct is a real tmux session', () => {
+    when('[t0] apply', () => {
+      const result = useBeforeAll(async () =>
+        runCrew({
+          command: [
+            SETUP({ shields: '[]', bound: 1 }),
+            RECORD('svc-lessons_beav_a'),
+            RECORD('svc-lessons_beav_b'),
+            BRAIN({
+              pid: 2901,
+              tree: 'svc-lessons_beav_a',
+              role: 'mechanic',
+              idleSec: 900,
+            }),
+            BRAIN({
+              pid: 2902,
+              tree: 'svc-lessons_beav_b',
+              role: 'mechanic',
+              idleSec: 10,
+            }),
+            // a real server on the scratch socket: the stowed seat and the kept seat each own a session
+            '__duct_tmux new-session -d -s svc-lessons_beav_a/mechanic',
+            '__duct_tmux new-session -d -s svc-lessons_beav_b/mechanic',
+            'crew.stow --mode apply',
+            'for s in a b; do __duct_tmux has-session -t "svc-lessons_beav_$s/mechanic" 2>/dev/null && echo "__SESSION_$s=live" || echo "__SESSION_$s=gone"; done',
+            '__duct_tmux kill-server 2>/dev/null || true',
+          ].join('\n'),
+        }),
+      );
+      then(
+        'the session of the stowed seat is closed, and the session of the kept seat is left',
+        () => {
+          expect(result.exit).toEqual(0);
+          expect(result.calls.join('\n')).toContain('kill -TERM 2901');
+          expect(result.stdout).toContain('__SESSION_a=gone');
+          expect(result.stdout).toContain('__SESSION_b=live');
+        },
+      );
+    });
+  });
+
   given('[case18] a stow, then a resume of the same seat', () => {
     when('[t0] the seat is stowed and then resumed', () => {
       const result = useBeforeAll(async () =>
