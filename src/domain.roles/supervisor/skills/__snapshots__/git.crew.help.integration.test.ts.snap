@@ -1,0 +1,261 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`git.crew help given: [case1] directive.budget when: [t0] --help is asked then: the help keeps its shape 1`] = `
+".what = declare and read the bound on live brains a directive may
+        spend on this grove — set, get
+
+.why  = a grove runs ~40 live brains, and each one costs memory, file
+        descriptors, and a share of the weekly cap. a director allocates
+        that spend to its directive; the grove's stow sweep enforces it.
+        this skill is the declaration half: the director never reaches
+        into a crew, it only says how many brains a directive may run.
+
+usage:
+  rhx directive.budget set --directive <slug> --crews <n>
+  rhx directive.budget set --org <org> --crews <n>
+  rhx directive.budget get --directive <slug> [--org <org>]
+  rhx directive.budget get --org <org>
+  rhx directive.budget get                      # every declared bound
+  rhx directive.budget get --output json        # for composition
+  rhx directive.budget --help
+
+.the bound
+  --crews <n>      the most live brains (claude processes) a directive's
+                   crews may run on this grove. the key keeps the word
+                   \`crews\`; what it bounds is brains, since one crew may
+                   run several
+  --org <org>      on set: the bound for that org's crews that name no
+                   directive. on get beside --directive: the org a
+                   directive falls to when it declares no bound
+
+.the fall
+  a directive with no declared bound is never unbounded: its crews bill
+  their org's directiveless bound. \`get\` names the fall and the command
+  that declares one.
+
+.room left
+  \`tokes\` is a peer budget the json read leaves room for (null). it is
+  not metered, and no flag sets it.
+
+guarantee:
+  - set is idempotent: the same value reports \`unchanged\` and writes naught
+  - each bound is one file under \${DIRECTIVEWORK_DIR:-~/.directivework}/budgets/,
+    written whole via a temp file under one lock; no timestamp is written
+  - reads only this grove's records; touches no crew, tree, or process
+  - exit 0 = done · exit 1 = malfunction (a bound file unreadable or unwritable)
+    · exit 2 = constraint (the caller fixes the input)
+"
+`;
+
+exports[`git.crew help given: [case1] git.crew.directive when: [t0] --help is asked then: the help keeps its shape 1`] = `
+".what = read or move the budget a crew bills: its directive, or its org
+
+.why  = a grove's stow sweep bills each live brain to its crew's directive,
+        else to its org's directiveless bound. a crew's cost moves with it:
+        move the crew here and the sweep bills its new target from the next
+        tick. the sprout writes the first record (\`git.tree.behavior --why\`);
+        this verb reads and rewrites it.
+
+usage:
+  rhx git.crew.directive get --tree <tree>
+  rhx git.crew.directive set --tree <tree> --directive <slug>
+  rhx git.crew.directive set --tree <tree> --directive none     # bill the org
+  rhx git.crew.directive set --tree <tree> --directive <slug> --org <org>
+  rhx git.crew.directive set --tree <tree> --directive <slug> --grove cloud://<g>
+
+args:
+  --tree       the crew's tree (dotted or tmux form)                [required]
+  --directive  a directive slug, or \`none\` to bill the org          [required on set]
+  --org        the org it falls to; owed once for a crew sprouted
+               before directives were recorded, read after that
+  --grove      local | cloud://<g>; default: the ledger's grove for the tree
+
+.the record = <grove>:~/.crewwork/directives/<tree>.json: { tree, org, directive }
+
+guarantee:
+  - the record lands on the grove the tree is on, since the sweep runs there
+  - set is idempotent: the same directive reports \`unchanged\`
+  - touches no crew, tree, duct, or process
+  - exit 0 = ok, 1 = malfunction (grove unreachable), 2 = constraint
+"
+`;
+
+exports[`git.crew help given: [case1] git.crew.resume when: [t0] --help is asked then: the help keeps its shape 1`] = `
+".what = reopen a stowed seat on its recorded session
+
+.why  = a stow records the claude session id before it ends the brain, so a
+        seat is never lost: this reopens its duct in the tree's own worktree
+        and resumes that exact conversation. a seat already live is reported
+        \`live\` and left alone, so a second resume is harmless.
+
+usage:
+  rhx git.crew.resume --tree <tree> --who <role>                 # resume
+  rhx git.crew.resume --tree <tree> --who <role> --mode plan     # read what it would do
+
+args:
+  --tree  the crew's tree     [required]
+  --who   the seat's role     [required]
+  --mode  plan | apply        default apply (a resume is idempotent)
+
+guarantee:
+  - runs on the grove the seat was stowed on
+  - waits up to 60s for the grove's stow lock, so it never races a sweep
+  - no session id recorded, or the worktree gone: refuses, exit 2, names the fix
+  - exit 0 = ok or live, 1 = malfunction, 2 = constraint
+"
+`;
+
+exports[`git.crew help given: [case1] git.crew.stow when: [t0] --help is asked then: the help keeps its shape 1`] = `
+".what = set aside the live brains a directive's budget cannot carry
+
+.why  = a grove may run only so many claude brains per directive (or per
+        org, for a crew that names no directive). this reads which brains
+        are live on THIS grove, weighs each against its budget, and stows
+        the coldest idle ones. it keeps any brain a human watches, a fire
+        needs, or an urgent bet leans on, and any brain mid-turn. a stowed
+        seat is recorded first, so \`git.crew.resume\` brings it back.
+
+usage:
+  rhx git.crew.stow                          # plan: what would be stowed
+  rhx git.crew.stow --mode apply             # stow it
+  rhx git.crew.stow --tree <tree> --who <role> --mode apply   # by hand, one seat
+
+args:
+  --mode  plan | apply        default plan
+  --tree  the crew's tree     with --who: stow that one seat, under every shield
+  --who   the seat's role     with --tree
+
+shields (a shielded brain is kept, whatever the budget):
+  👀 eyes · 🔥 fire · ⚡ urgent · a turn in flight
+  a star alone does not shield
+
+guarantee:
+  - runs on the grove it is run on, never across ssh: every brain it weighs is a
+    process on this grove, so each grove's own timer runs it (git.crew.stow.timer)
+  - plan changes no file; apply records the session id first, then TERM,
+    proof the process is gone, then KILL, then closes the seat's duct
+  - a shield read, a budget read, or a session cross-check that fails or
+    disagrees stows no one (exit 1); never "0 brains"
+  - every brain of an over-budget target shielded: exit 2, both fixes named
+  - one lock per grove: an overlapped tick skips with exit 0
+  - exit 0 = ok, 1 = malfunction, 2 = constraint
+"
+`;
+
+exports[`git.crew help given: [case1] git.crew.stow.timer when: [t0] --help is asked then: the help keeps its shape 1`] = `
+".what = the systemd timer that runs the stow sweep on a grove, as text
+
+.why  = a grove's budget stays true only if the sweep runs on a clock. the
+        crew never installs a unit: it prints the unit, the timer, and the
+        one install command, and a human runs them on the grove.
+
+usage:
+  rhx git.crew.stow.timer get      # print the service, the timer, the install steps
+  rhx git.crew.stow.timer set      # the same, for a human at a terminal; refused otherwise
+
+guarantee:
+  - it only prints: no unit is installed, started, or changed
+  - set needs a terminal, or __I_AM_HUMAN=true; a clone is refused, exit 2
+  - exit 0 = printed, 2 = constraint
+"
+`;
+
+exports[`git.crew help given: [case1] git.tree.behavior when: [t0] --help is asked then: the help keeps its shape 1`] = `
+".what = create worktree + ducts AND boot a bound behavior
+
+.why  = layers behavior boot on top of the generic git.tree.duct:
+        1. git.tree.duct — worktree + one duct per crew role + terminal
+        2. install deps (pnpm if lockfile, else npm)
+        3. rhx upgrade — latest cli, briefs, skills
+        4. rhx init.behavior — boots a bound behavior from the wish
+        5. claude — drives the bound route
+
+        ⚠️ the CLONE lands in the mechanic duct alone. every other role
+        (foreman, reflector) comes up as a bare shell on the same worktree,
+        which is what makes it a seat a human or supervisor can take without
+        a second conversation to keep alive.
+
+        --size and --wish are REQUIRED so every behavior worktree
+        boots a bound behavior — no ad-hoc dispatch. see
+        rule.require.behaviors-over-adhoc.
+
+usage:
+  rhx git.tree.behavior \\
+    --into ehmpathy/domain-objects-metadata \\
+    --name beav/fix-extract-serializable-type \\
+    --size nano \\
+    --wish src/stream/2026.Q2/2026-06-30.dispatch.repo=domain-objects-metadata.behavior=fix-extract-serializable-type.wish.md
+
+args:
+  --into   org/repo path (e.g., ehmpathy/sdk-config)        [required]
+  --name   branch name to create (e.g., beav/fix-cache)     [required]
+  --feat-why  the capability a \`feat-\` name ADDS            [required if feat]
+  --size   behavior size: nano|mini|medi|mega|giga          [required]
+  --size-why  reason a non-nano size is warranted          [required if size>nano]
+  --wish   path (in THIS repo) to the wish file to boot     [required]
+  --grove  local (default) | cloud://<groveslug>
+  --slug   duct session slug (optional, defaults to treename)
+  --why    the directive whose budget the crew bills (optional)
+
+.note on --why
+  the grove's stow sweep bills each live brain to its crew's directive. the
+  sprout writes that key to the grove (\`<grove>:~/.crewwork/directives/<tree>.json\`),
+  with the org of --into beside it. with no --why the crew bills its org's
+  directiveless bound, and the render says how to bill a directive instead.
+  move it later with \`rhx git.crew.directive set\`.
+
+.note on --grove
+  this is the verb that does ALL of it — worktree, ducts, install, upgrade,
+  bound behavior, window — and --grove carries that whole chain to a remote
+  grove: git.tree.duct puts the tree and both ducts there, the wish is
+  SHIPPED across (a duct is a keystroke channel and cannot carry a
+  document), and crew.show opens the window over ssh.
+  see rule.always.entool-the-skills-you-touch.
+
+  ⚠️ --grove names WHERE THE TREE LANDS, never where this command runs. the
+  skill ships in the rhachet-roles-bhuild package, so it resolves from any
+  repo that links role=supervisor — a consumer, a grove, or here.
+
+.note on --size-why
+  nano is the default. a size above nano costs more (extra stones + review
+  gates), so it must be justified: a non-nano --size fails fast unless it
+  carries --size-why '<reason>', and the supervisor must confirm the size with
+  the human before boot. see rule.require.confirm-behavior-size-above-nano.
+
+.note on --feat-why
+  the same toll, on a second axis. \`fix\` is the default half of the branch
+  convention; \`feat\` is a CLAIM — that this adds a capability a human can ask
+  for which did not exist. a \`beav/feat-*\` name fails fast unless it carries
+  --feat-why '<reason>', and the reason then rides in the visible command and
+  into the boot render where a human can veto it before the tree exists.
+  see rule.require.justify-a-feat-classification.
+
+🔴 .note on declapract — this verb REFUSES it
+  a \`--name\` that holds \`declapract\` fails fast (exit 2). that work boots its
+  OWN route via \`declapract.upgrade init\`, so a behavior on top is a SECOND
+  route structure on one tree. reach for the bare \`git.tree.duct\` primitive
+  and layer the upgrade route on it — the refusal prints both commands.
+  see howto.dispatch-dependency-upgrades, which declares the exception.
+
+.note on --wish
+  the wish file lives in THIS repo (e.g. sandpine-notebook) under the daily
+  stream, named like:
+    $date.dispatch.repo=$repo.behavior=$name.wish.md
+  its content is piped into \`rhx init.behavior --wish @stdin\` in the
+  worktree, so the booted behavior always carries the wish you wrote.
+
+guarantee:
+  - requires --size and --wish (fail-fast if absent, exit 2)
+  - a size above nano fail-fasts unless --size-why is given (exit 2), so an
+    expensive size is never booted without an explicit, human-visible reason
+  - a \`feat-\` branch fail-fasts unless --feat-why is given (exit 2), so a
+    fix is never shipped as a feature on the caller's say-so alone
+  - a \`declapract\` name fail-fasts (exit 2) and names the bare-duct path, so
+    a second route structure is never booted over one that boots its own
+  - --wish path must exist (fail-fast if not, exit 2)
+  - delegates worktree + duct setup to git.tree.duct
+  - boots behavior: install -> rhx upgrade -> rhx init.behavior
+    --wish @stdin -> claude drives the route
+  - fail-fast on errors
+"
+`;

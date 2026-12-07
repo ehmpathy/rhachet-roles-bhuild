@@ -228,7 +228,7 @@ unset _wake_dashed
 
 echo "🐢 heres the wave..."
 echo ""
-echo "🌳 git.grove.wake $GROVE --mode $MODE"
+echo "🥽 git.grove.wake $GROVE --mode $MODE"
 # an exid names an ec2 box by tag; a grove with no power lever has none to name
 [[ "$POWER" == "aws" ]] && echo "   ├─ exid:  $EXID"
 echo "   ├─ power: $POWER$([[ "$POWER" == "none" ]] && echo ' — no aws lever; this grove does not sleep')"
@@ -580,7 +580,7 @@ else
 fi
 
 echo ""
-echo "🌳 grove's awake!"
+echo "🥽 grove's awake!"
 [[ -n "$BOX_ID" ]] && echo "   ├─ box:    $BOX_ID (exid=$EXID, account $ACCOUNT_ACTIVE)"
 echo "   ├─ reach:  $USER_NAME@$HOST:$PORT, over the tailnet"
 echo "   └─ reach it with:"

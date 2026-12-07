@@ -2,6 +2,7 @@ import { RoleRegistry } from 'rhachet';
 
 import { ROLE_BEHAVER } from './behaver/getBehaverRole';
 import { ROLE_DECOMPOSER } from './decomposer/getDecomposerRole';
+import { ROLE_DIRECTOR } from './director/getDirectorRole';
 import { ROLE_DISPATCHER } from './dispatcher/getDispatcherRole';
 import { ROLE_DREAMER } from './dreamer/getDreamerRole';
 import { ROLE_PRIORITIZER } from './prioritizer/getPrioritizerRole';
@@ -20,6 +21,7 @@ export const getRoleRegistry = (): RoleRegistry =>
     roles: [
       ROLE_BEHAVER,
       ROLE_DECOMPOSER,
+      ROLE_DIRECTOR,
       ROLE_DISPATCHER,
       ROLE_DREAMER,
       ROLE_PRIORITIZER,

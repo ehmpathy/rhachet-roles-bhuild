@@ -34,6 +34,14 @@
 #   --wish   path (in THIS repo) to the wish file to boot     [required]
 #   --grove  local (default) | cloud://<groveslug>
 #   --slug   duct session slug (optional, defaults to treename)
+#   --why    the directive whose budget the crew bills (optional)
+#
+# .note on --why
+#   the grove's stow sweep bills each live brain to its crew's directive. the
+#   sprout writes that key to the grove (`<grove>:~/.crewwork/directives/<tree>.json`),
+#   with the org of --into beside it. with no --why the crew bills its org's
+#   directiveless bound, and the render says how to bill a directive instead.
+#   move it later with `rhx git.crew.directive set`.
 #
 # .note on --grove
 #   this is the verb that does ALL of it — worktree, ducts, install, upgrade,
@@ -105,9 +113,14 @@ size_why=""
 feat_why=""
 wish=""
 grove="local"
+why=""
 
 while [[ $# -gt 0 ]]; do
   case $1 in
+    --why)
+      why="$2"
+      shift 2
+      ;;
     --into)
       into="$2"
       shift 2
@@ -279,6 +292,14 @@ if [[ ! -f "$wish_abs" ]]; then
   exit 2
 fi
 
+# --why names a directive; a key the budget skill cannot look up bills naught
+org="$(__crew_org_of_repo "$into")"
+if [[ -n "$why" ]] && ! __crew_directive_slug_ok "$why"; then
+  echo "✋ ConstraintError: --why '$why' is not a directive slug" >&2
+  echo "   └─ fix: lowercase letters, digits, dots, and dashes (e.g. --why book-a-lesson)" >&2
+  exit 2
+fi
+
 # which grove — '' is the canonical "this machine" host
 host="$(__crew_grove_host "$grove")" || exit 2
 
@@ -309,6 +330,24 @@ if [[ -n "$feat_why" ]]; then
   duct_args+=(--feat-why "$feat_why")
 fi
 rhx git.tree.duct "${duct_args[@]}"
+
+# 1a. key the crew to the budget it bills, on the grove where the sweep reads it.
+#     written before the boot, so the first stow tick that sees a brain here
+#     already knows which bound it bills
+#     keyed on the crew's tree ($slug), which the sweep reads from its session
+if ! __crew_directive_set "$slug" "$host" "$org" "$why" >/dev/null; then
+  # `local` names a different grove on each machine, so a message never prints it
+  if [[ "$grove" == "local" ]]; then
+    echo "💥 MalfunctionError: the directive record did not land on this grove" >&2
+  else
+    echo "💥 MalfunctionError: the directive record did not land on grove '$grove'" >&2
+  fi
+  # a named grove rides the fix; the local one is the default, so it is never printed
+  grove_flag=""
+  [[ "$grove" == "local" ]] || grove_flag=" --grove $grove"
+  echo "   └─ fix: rhx git.crew.directive set --tree $slug --directive ${why:-none} --org $org$grove_flag" >&2
+  exit 1
+fi
 
 # 1b. put the WISH where the boot can read it
 #
@@ -438,10 +477,12 @@ fi
 echo ""
 echo "🦫 dam fine — behavior on the way 🏗️"
 echo "   ├─ mechanic: $slug_mechanic"
-echo "   ├─ grove: $grove"
+# a crew on this very machine has no grove to name; a bare 'local' reads as an address
+[[ "$grove" == "local" ]] || echo "   ├─ grove: $grove"
 echo "   ├─ size: $size${size_why:+ (why: $size_why)}"
 # the LEVEL, beside the size — the second justified axis, rendered the same way.
 # a `feat` with its reason on screen is a claim a human can strike; a `feat`
 # that renders as a bare branch name is one nobody ever reads.
 echo "   ├─ level: $(__crew_branch_level "$name")${feat_why:+ (why: $feat_why)}"
+__crew_directive_budget_lines "$why" "$org"
 echo "   └─ wish: $wish_abs"

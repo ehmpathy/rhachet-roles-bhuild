@@ -369,6 +369,13 @@ describe('ecowork.db', () => {
             //   are mandatory: an unsigned sponsorship is refused outright
             sponsored: true,
             sponsorWho: 'the clamp',
+            // 👀 🔥 the SHIELD axes, for the same reason: `goal_eyes` and
+            //   `goal_fire` each need an episode or [t4] grades an empty set.
+            //   eyes needs a tree, and the tree borrows the slug's leaf
+            refTree: ['part'],
+            eyes: true,
+            eyesWho: 'the clamp',
+            fireRoute: '.fire/v2026_12_06.coverage-part',
             sponsorWhy: 'so the sponsorship table holds a row to mirror',
           },
         });
@@ -876,7 +883,7 @@ describe('ecowork.db', () => {
 
     // 🔴 a NUL would be written whole and read back cut short — sqlite ends
     //    text at one. so the store refuses it loud, before a byte lands
-    then('[t2] a value that holds a NUL is refused at intake', () => {
+    then('[t1] a value that carries a NUL is refused at intake', () => {
       const db = genDbPath({ slug: 'eco-bytes-nul' });
       const got = spawnSync('node', [PATH_ECOWORK_DB, 'set', db], {
         input: JSON.stringify({

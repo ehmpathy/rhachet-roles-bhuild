@@ -159,7 +159,8 @@ describe('ecowork.db', () => {
       },
     );
 
-    // 🔥 = a hotfix still alight — urg 1h, and not yet done.
+    // ⚡ = urgent — urg 1h, and not yet done. never 🔥: fire is an entry
+    //    bound to an open init.fire route, never derived from urg.
     //
     // 🔴 the ladder had no rung for "right now": 1d was its sharp end, so a
     //    live prod crash loop and a day's work graded identically. measured
@@ -170,7 +171,7 @@ describe('ecowork.db', () => {
     //    column would be a second name for a fact the opine already carries,
     //    and a second name drifts (rule.forbid.domain-term-synonyms).
     then(
-      '[t5a] urg 1h is accepted, and an unfinished 1h row renders 🔥',
+      '[t5a] urg 1h is accepted, and an unfinished 1h entry renders ⚡, never 🔥',
       () => {
         const db2 = genDbPath({ slug: 'eco-hotfix-alight' });
         const sh2 = (args: string) =>
@@ -184,13 +185,14 @@ describe('ecowork.db', () => {
         );
         expect(set.status).toEqual(0);
         const render = sh2('eco.priority get');
-        expect(render.stdout).toContain('🔥');
+        expect(render.stdout).toContain('⚡');
+        expect(render.stdout).not.toContain('🔥');
       },
     );
 
-    // 🔴 "until they're done" is the whole ask — a 🔥 that never goes out is a
+    // 🔴 "until they're done" is the whole ask — a ⚡ that never goes out is a
     //    decoration, and a reader soon looks past it
-    then('[t5b] a DONE 1h row renders no 🔥 — the fire goes out', () => {
+    then('[t5b] a DONE 1h entry renders no ⚡ — urgency goes out', () => {
       const db2 = genDbPath({ slug: 'eco-hotfix-out' });
       const sh2 = (args: string) =>
         spawnSync('bash', ['-c', `source '${PATH_ECOWORK_SH}'\n${args}`], {
@@ -202,11 +204,12 @@ describe('ecowork.db', () => {
         `eco.priority set --slug 'bigrock://cooled' --sev p0 --urg 1h --status done --what 'prod was down'`,
       );
       const render = sh2('eco.priority get');
+      expect(render.stdout).not.toContain('⚡');
       expect(render.stdout).not.toContain('🔥');
     });
 
-    // 🔥 is a detector, not decoration — a slower rung never lights
-    then('[t5c] a 1d row renders no 🔥, however severe', () => {
+    // ⚡ is a detector, not decoration — a slower rung never lights
+    then('[t5c] a 1d entry renders no ⚡, however severe', () => {
       const db2 = genDbPath({ slug: 'eco-hotfix-false-positive' });
       const sh2 = (args: string) =>
         spawnSync('bash', ['-c', `source '${PATH_ECOWORK_SH}'\n${args}`], {
@@ -218,6 +221,7 @@ describe('ecowork.db', () => {
         `eco.priority set --slug 'bigrock://urgent' --sev p0 --urg 1d --status inflight --what 'p0 but not a hotfix'`,
       );
       const render = sh2('eco.priority get');
+      expect(render.stdout).not.toContain('⚡');
       expect(render.stdout).not.toContain('🔥');
     });
 
@@ -317,8 +321,9 @@ describe('ecowork.db', () => {
             sponsored: true,
             sponsorWho: 'bert',
             sponsorWhy: 'a pilot, for one month',
-            sponsorSince: '2024-01-01T00:00:00.000Z',
-            sponsorUntil: '2024-02-01T00:00:00.000Z',
+            // built at runtime: no clock sits in the source (rule.forbid.timestamps-in-tracked-files)
+            sponsorSince: new Date(Date.UTC(2024, 0, 1)).toJSON(),
+            sponsorUntil: new Date(Date.UTC(2024, 1, 1)).toJSON(),
           },
         });
         const got = eco({

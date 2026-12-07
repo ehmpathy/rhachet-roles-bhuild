@@ -134,7 +134,7 @@ while [[ $# -gt 0 ]]; do
     --skill|--repo|--role) shift 2 ;;
     --) shift; [[ -z "$GROVE" ]] && { GROVE="${1:-}"; shift 2>/dev/null || true; } ;;
     -h|--help)
-      echo "🌳 git.grove.prune — kill runaway processes of one name on a grove"
+      echo "🥽 git.grove.prune — kill runaway processes of one name on a grove"
       echo ""
       echo "  usage:"
       echo "    rhx git.grove.prune <grove>                       # plan, all matches"
@@ -288,7 +288,7 @@ __exec() {
 #      is unsignalable BEFORE it spends a destructive act, rather than after.
 PS_ALL="ps -eo pid,etime,pcpu,pmem,stat,comm,args --sort=-pcpu | awk '\$6 == \"$PROCESS\" || index(\$0, \"/$PROCESS\") > 0'"
 
-echo "🌳 git.grove.prune $GROVE --process $PROCESS --where-cpu-over $CPU_OVER --mode $MODE"
+echo "🥽 git.grove.prune $GROVE --process $PROCESS --where-cpu-over $CPU_OVER --mode $MODE"
 echo ""
 
 # 🔴 the LISTING probe carries the same sentinel as the survivor probe, and for
@@ -298,7 +298,7 @@ echo ""
 #
 #    measured 2026-09-08: this line read `ssh … || true` and reported
 #    `🟢 no 'nvim' on this grove — naught to prune` while pid 1791658 was alive.
-#    the next run, 73 minutes later, listed it at `up 1-15:19:57` — a CONTINUOUS
+#    the next run, 73 minutes later, listed it at `up D-hh:mm:ss` — a CONTINUOUS
 #    uptime across the clean report, so it never exited (term=false-report).
 #
 # ⚠️ the lesson is the twin, never the line: the survivor probe was repaired
@@ -315,7 +315,7 @@ case "$all_raw" in
     echo "      ⚠️ this is NOT 'no $PROCESS on this grove'. what runs there is" >&2
     echo "         unknown, and no claim is made either way." >&2
     echo "" >&2
-    echo "      🌳 read the grove: rhx git.grove.saturation --only $GROVE" >&2
+    echo "      🥽 read the grove: rhx git.grove.saturation --only $GROVE" >&2
     exit 1 ;;
 esac
 all=$(printf '%s\n' "$all_raw" | sed "/$LIST_END/d" | sed '/^$/d')
@@ -514,7 +514,7 @@ if [[ -z "$alive" ]]; then
   echo "   ├─ ⏱ all exited within ${waited}s"
   echo "   └─ ✔ all $n_over exited on TERM  ·  $n_under spared under ${CPU_OVER}% cpu"
   echo ""
-  echo "      🌳 read what it returned: rhx git.grove.saturation --only $GROVE"
+  echo "      🥽 read what it returned: rhx git.grove.saturation --only $GROVE"
   exit 0
 fi
 
@@ -604,10 +604,10 @@ if (( n_left > 0 )); then
   echo "         waits in is printed above; that names the cause, and the cause is" >&2
   echo "         what a remedy has to reach. the honest first answer is to WAIT." >&2
   echo "" >&2
-  echo "      🌳 read the grove: rhx git.grove.saturation --only $GROVE" >&2
+  echo "      🥽 read the grove: rhx git.grove.saturation --only $GROVE" >&2
   exit 1
 fi
 
 echo "   └─ ✔ pruned $n_over × $PROCESS  ·  $n_termed on TERM, $n_on_kill on KILL  ·  $n_under spared"
 echo ""
-echo "      🌳 read what it returned: rhx git.grove.saturation --only $GROVE"
+echo "      🥽 read what it returned: rhx git.grove.saturation --only $GROVE"

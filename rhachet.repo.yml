@@ -19,6 +19,13 @@ roles:
     inits:
       dirs: dist/domain.roles/decomposer/inits
     boot: dist/domain.roles/decomposer/boot.yml
+  - slug: director
+    readme: dist/domain.roles/director/readme.md
+    briefs:
+      dirs: dist/domain.roles/director/briefs
+    skills:
+      dirs: dist/domain.roles/director/skills
+    boot: dist/domain.roles/director/boot.yml
   - slug: dispatcher
     readme: dist/domain.roles/dispatcher/readme.md
     briefs:
