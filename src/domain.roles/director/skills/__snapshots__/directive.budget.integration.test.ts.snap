@@ -147,7 +147,7 @@ exports[`directive.budget given: [case4] a bound file that jq cannot read when: 
 `;
 
 exports[`directive.budget given: [case5] a records dir that cannot be made when: [t0] a bound is set then: it exits 1 with a MalfunctionError, never an unbound var 1`] = `
-"mkdir: cannot create directory ‘/tmp/work-test-directive-budget-unwritable-FRVWEO/blocked’: Not a directory
+"mkdir: cannot create directory ‘<tmp>/blocked’: Not a directory
 💥 MalfunctionError: the records dir is not writable: <tmp>/budgets
    └─ fix: check that it exists and is writable by this user
 "

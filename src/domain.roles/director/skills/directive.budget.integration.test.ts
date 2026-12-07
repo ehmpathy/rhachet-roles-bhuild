@@ -18,7 +18,9 @@ const PATH_SKILL = join(__dirname, 'directive.budget.sh');
 
 /** .what = hide the private temp dir a message names, so a snapshot is stable */
 const asMasked = (text: string): string =>
-  text.replace(/\/\S*?\/budgets/g, '<tmp>/budgets');
+  text
+    .replace(/\/\S*?\/budgets/g, '<tmp>/budgets')
+    .replace(/\/tmp\/work-test-[\w-]*?-[A-Za-z0-9]{6}\//g, '<tmp>/');
 
 /** .what = one private records dir, and a caller bound to it */
 const genCaller = (input: { slug: string }) => {
