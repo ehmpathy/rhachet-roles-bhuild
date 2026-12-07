@@ -18,7 +18,8 @@
 #   - the shields of each tree, from `eco.priority get --flags ... --output json`
 #
 # .seams (tests only) = STOW_PROC_DIR (/proc) · STOW_HOME (~) · STOW_BUDGET_CMD ·
-#   STOW_SHIELDS_CMD · STOW_SIGNAL_CMD (kill) · STOW_NOW (epoch seconds)
+#   STOW_SHIELDS_CMD · STOW_SHIELDS_AGE_CMD · STOW_SHIELDS_MAX_AGE_SEC · STOW_SIGNAL_CMD (kill) ·
+#   STOW_NOW (epoch seconds)
 ######################################################################
 
 STOW_STALE_SEC="${STOW_STALE_SEC:-259200}" # 3 days idle stows with no pressure
@@ -105,6 +106,58 @@ __stow_shields_of_tree() {
   jq -c --arg tree "$tree" '
     [ .priorities[] | select([.refTree | .. | strings] | any(. == $tree)) | .flags ] | first // {}
     | { eyes: (.eyes // false), fire: (.fire // false), urgent: (.urgent // false) }' <<<"$shields"
+}
+
+# .what = the age in seconds of the shield read: how long since this clone last synced the shield data
+# .why  = the shields live in tracked text that a clone syncs by git. a clone that did not sync
+#         for a day answers with a clean exit 0 and no sign of age, so an eyes flag set an hour ago
+#         could be absent from what the sweep sees. the age is read from outside the tracked text
+#         (the mtime of the clone's own FETCH_HEAD, which a fetch rewrites), so no clock value
+#         enters a tracked file
+# .how  = fetch once, best effort. a failed fetch leaves the old FETCH_HEAD, so the age grows and
+#         the bound refuses. a clone whose shield data trails its upstream is stale however fresh
+#         its fetch, so that answers as a stale read too
+# .note = prints the age on stdout; exit 1 when the age cannot be known; exit 3 when the clone
+#         trails its upstream
+__stow_shields_age_sec() {
+  if [[ -n "${STOW_SHIELDS_AGE_CMD:-}" ]]; then
+    ${STOW_SHIELDS_AGE_CMD}
+    return $?
+  fi
+  local root fetch_head mtime now
+  root="$(git rev-parse --show-toplevel 2>/dev/null)" || return 1
+  fetch_head="$(git -C "$root" rev-parse --path-format=absolute --git-path FETCH_HEAD 2>/dev/null)" || return 1
+  timeout 30 git -C "$root" fetch --quiet >/dev/null 2>&1 || true
+  [[ -f "$fetch_head" ]] || return 1
+  if git -C "$root" rev-parse --verify --quiet '@{upstream}' >/dev/null 2>&1; then
+    git -C "$root" diff --quiet HEAD '@{upstream}' -- .eco || return 3
+  fi
+  mtime="$(stat -c %Y "$fetch_head" 2>/dev/null)" || return 1
+  now="${STOW_NOW:-$(date +%s)}"
+  printf '%s' "$((now - mtime))"
+}
+
+# .what = the shield read is fresh, or the run stops, loud, with no brain stowed
+# .why  = the invariant: a crew with eyes is never stowed, so a read too old to show the eyes flag
+#         must stop the sweep, never pass as an empty shield list
+__stow_shields_are_fresh() {
+  local max="${STOW_SHIELDS_MAX_AGE_SEC:-1800}" age rc=0
+  age="$(__stow_shields_age_sec)" || rc=$?
+  if [[ $rc -eq 3 ]]; then
+    echo "💥 MalfunctionError: git.crew.stow: the shield data of this clone trails its upstream, so the shields read is stale" >&2
+    echo "   └─ fix: stowed no one; sync the clone (git pull) so the eyes flags are current, then retry" >&2
+    return 1
+  fi
+  if [[ $rc -ne 0 || ! "$age" =~ ^[0-9]+$ ]]; then
+    echo "💥 MalfunctionError: git.crew.stow: the age of the shields read cannot be known" >&2
+    echo "   └─ fix: stowed no one; check that this clone is a git clone that can fetch, then retry" >&2
+    return 1
+  fi
+  if [[ "$age" -gt "$max" ]]; then
+    echo "💥 MalfunctionError: git.crew.stow: the shields read is ${age}s old, past its bound of ${max}s" >&2
+    echo "   └─ fix: stowed no one, since an eyes flag set since then would be missed; fetch the clone (git fetch), then retry" >&2
+    return 1
+  fi
 }
 
 # .what = the one seat of a plan by tree and clone, or null
@@ -222,6 +275,9 @@ __stow_facts() {
     echo "   └─ fix: stowed no one; check: rhx eco.priority get --flags eyes,fire,urgent --output json" >&2
     return 1
   }
+
+  # a shield read that is old, or whose age cannot be known, never reads as "no shield": it stows no one
+  __stow_shields_are_fresh || return 1
 
   for pid in "${walked[@]}"; do
     cfg="$(__stow_config_dir "$pid")"

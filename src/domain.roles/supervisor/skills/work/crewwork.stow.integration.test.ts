@@ -51,7 +51,9 @@ const SETUP = (input: { shields: string; bound: number }) =>
     `fakeshields() { echo '{"priorities":${input.shields}}'; }`,
     `fakebudget() { echo '{"crews":${input.bound},"tokes":null,"fallsTo":null}'; }`,
     'fakekill() { __rec "kill $*"; rm -rf "$STOW_PROC_DIR/$2"; }',
-    'export STOW_SHIELDS_CMD=fakeshields STOW_BUDGET_CMD=fakebudget STOW_SIGNAL_CMD=fakekill',
+    // a fresh shields read by default; the freshness cases name their own age
+    'fakeage() { echo 0; }',
+    'export STOW_SHIELDS_CMD=fakeshields STOW_BUDGET_CMD=fakebudget STOW_SIGNAL_CMD=fakekill STOW_SHIELDS_AGE_CMD=fakeage',
   ].join('\n');
 
 const RECORD = (tree: string) =>
@@ -164,6 +166,181 @@ describe('crewwork.stow', () => {
         expect(result.stdout).toContain('shield turn in flight');
         expect(result.stdout).toContain('stow svc-lessons.beav.b/mechanic');
         expect(result.stdout).toMatchSnapshot();
+      });
+    });
+  });
+
+  /**
+   * the eyes invariant: a crew with eyes is never stowed, and a shield read too old to show an
+   * eyes flag never reads as "no shield". each case below sets the same over-bound pair, so the
+   * stale read (an empty shield list, which is what a clone behind its upstream would answer) is
+   * the only guard between the sweep and a stow of a crew a human keeps eyes on
+   */
+  const FRESHNESS = (input: { agecmd: string }) =>
+    [
+      SETUP({ shields: '[]', bound: 1 }),
+      input.agecmd,
+      RECORD('svc-lessons_beav_a'),
+      RECORD('svc-lessons_beav_b'),
+      BRAIN({
+        pid: 351,
+        tree: 'svc-lessons_beav_a',
+        role: 'mechanic',
+        idleSec: 900,
+      }),
+      BRAIN({
+        pid: 352,
+        tree: 'svc-lessons_beav_b',
+        role: 'mechanic',
+        idleSec: 10,
+      }),
+      'crew.stow --mode apply',
+    ].join('\n');
+
+  given('[case27] a shield read that may have missed an eyes flag', () => {
+    when('[t0] the read is older than its bound', () => {
+      const result = useBeforeAll(async () =>
+        runCrew({ command: FRESHNESS({ agecmd: 'fakeage() { echo 1801; }' }) }),
+      );
+      then('it stows no one, exit 1, and names the age and the bound', () => {
+        expect(result.exit).toEqual(1);
+        expect(result.stderr).toContain(
+          'the shields read is 1801s old, past its bound of 1800s',
+        );
+        expect(result.calls.join('\n')).not.toContain('kill');
+        expect(asMasked(result.stderr)).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] the read is exactly at its bound', () => {
+      const result = useBeforeAll(async () =>
+        runCrew({ command: FRESHNESS({ agecmd: 'fakeage() { echo 1800; }' }) }),
+      );
+      then('it is fresh, so the coldest brain is stowed', () => {
+        expect(result.exit).toEqual(0);
+        expect(result.calls.join('\n')).toContain('kill -TERM 351');
+      });
+    });
+
+    when('[t2] the age of the read cannot be known', () => {
+      const result = useBeforeAll(async () =>
+        runCrew({ command: FRESHNESS({ agecmd: 'fakeage() { return 1; }' }) }),
+      );
+      then('it stows no one, exit 1, and says the age is unknown', () => {
+        expect(result.exit).toEqual(1);
+        expect(result.stderr).toContain(
+          'the age of the shields read cannot be known',
+        );
+        expect(result.calls.join('\n')).not.toContain('kill');
+        expect(asMasked(result.stderr)).toMatchSnapshot();
+      });
+    });
+
+    when('[t3] the age answers with no number', () => {
+      const result = useBeforeAll(async () =>
+        runCrew({ command: FRESHNESS({ agecmd: 'fakeage() { echo soon; }' }) }),
+      );
+      then('it stows no one, since a guess is no age', () => {
+        expect(result.exit).toEqual(1);
+        expect(result.stderr).toContain(
+          'the age of the shields read cannot be known',
+        );
+        expect(result.calls.join('\n')).not.toContain('kill');
+      });
+    });
+
+    when('[t4] the clone trails its upstream', () => {
+      const result = useBeforeAll(async () =>
+        runCrew({ command: FRESHNESS({ agecmd: 'fakeage() { return 3; }' }) }),
+      );
+      then('it stows no one, exit 1, and says the read is stale', () => {
+        expect(result.exit).toEqual(1);
+        expect(result.stderr).toContain('trails its upstream');
+        expect(result.calls.join('\n')).not.toContain('kill');
+        expect(asMasked(result.stderr)).toMatchSnapshot();
+      });
+    });
+
+    when('[t5] a by-hand stow of one seat, on a stale read', () => {
+      const result = useBeforeAll(async () =>
+        runCrew({
+          command: [
+            SETUP({ shields: '[]', bound: 1 }),
+            'fakeage() { echo 1801; }',
+            RECORD('svc-lessons_beav_a'),
+            BRAIN({
+              pid: 361,
+              tree: 'svc-lessons_beav_a',
+              role: 'mechanic',
+              idleSec: 900,
+            }),
+            'crew.stow --tree svc-lessons.beav.a --who mechanic --mode apply',
+          ].join('\n'),
+        }),
+      );
+      then('it stows no one: a named seat needs a fresh read too', () => {
+        expect(result.exit).toEqual(1);
+        expect(result.stderr).toContain('past its bound');
+        expect(result.calls.join('\n')).not.toContain('kill');
+      });
+    });
+  });
+
+  /** .what = bash that builds a bare origin, a writer that pushes, and a clone that reads */
+  const CLONES = [
+    'O="$CREWWORK_DIR/origin.git"; W="$CREWWORK_DIR/writer"; C="$CREWWORK_DIR/clone"',
+    'git init -q --bare -b main "$O"',
+    'git clone -q "$O" "$W" 2>/dev/null',
+    'git -C "$W" config user.email dev@example.com; git -C "$W" config user.name dev',
+    'mkdir -p "$W/.eco"; echo a >"$W/.eco/priority.csv"',
+    'git -C "$W" add .; git -C "$W" commit -qm a; git -C "$W" push -q origin HEAD:main',
+    'git clone -q "$O" "$C"',
+  ].join('\n');
+
+  given('[case28] the real age of a clone, with no fake seam', () => {
+    when('[t0] the clone is in sync with its upstream', () => {
+      const result = useBeforeAll(async () =>
+        runCrew({
+          command: [
+            CLONES,
+            'cd "$C"',
+            'age="$(__stow_shields_age_sec)"; echo "rc=$? age=$age"',
+          ].join('\n'),
+        }),
+      );
+      then('it answers a small age, exit 0', () => {
+        expect(result.stdout).toMatch(/rc=0 age=\d{1,3}\b/);
+      });
+    });
+
+    when('[t1] the upstream has a newer shield change', () => {
+      const result = useBeforeAll(async () =>
+        runCrew({
+          command: [
+            CLONES,
+            'echo b >"$W/.eco/priority.csv"',
+            'git -C "$W" commit -qam b; git -C "$W" push -q origin HEAD:main',
+            'cd "$C"',
+            '__stow_shields_age_sec >/dev/null; echo "rc=$?"',
+          ].join('\n'),
+        }),
+      );
+      then('it answers exit 3: the clone trails, so the read is stale', () => {
+        expect(result.stdout).toContain('rc=3');
+      });
+    });
+
+    when('[t2] the directory is no git clone', () => {
+      const result = useBeforeAll(async () =>
+        runCrew({
+          command: [
+            'mkdir -p "$CREWWORK_DIR/plain"; cd "$CREWWORK_DIR/plain"',
+            '__stow_shields_age_sec >/dev/null; echo "rc=$?"',
+          ].join('\n'),
+        }),
+      );
+      then('it answers exit 1: the age cannot be known', () => {
+        expect(result.stdout).toContain('rc=1');
       });
     });
   });

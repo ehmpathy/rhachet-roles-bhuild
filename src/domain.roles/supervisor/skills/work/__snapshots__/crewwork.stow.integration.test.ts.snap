@@ -352,3 +352,21 @@ exports[`crewwork.stow given: [case26] a tmux server that does not answer when: 
    └─ fix: clear each reason above, then run rhx git.crew.stow --mode apply again
 "
 `;
+
+exports[`crewwork.stow given: [case27] a shield read that may have missed an eyes flag when: [t0] the read is older than its bound then: it stows no one, exit 1, and names the age and the bound 1`] = `
+"💥 MalfunctionError: git.crew.stow: the shields read is 1801s old, past its bound of 1800s
+   └─ fix: stowed no one, since an eyes flag set since then would be missed; fetch the clone (git fetch), then retry
+"
+`;
+
+exports[`crewwork.stow given: [case27] a shield read that may have missed an eyes flag when: [t2] the age of the read cannot be known then: it stows no one, exit 1, and says the age is unknown 1`] = `
+"💥 MalfunctionError: git.crew.stow: the age of the shields read cannot be known
+   └─ fix: stowed no one; check that this clone is a git clone that can fetch, then retry
+"
+`;
+
+exports[`crewwork.stow given: [case27] a shield read that may have missed an eyes flag when: [t4] the clone trails its upstream then: it stows no one, exit 1, and says the read is stale 1`] = `
+"💥 MalfunctionError: git.crew.stow: the shield data of this clone trails its upstream, so the shields read is stale
+   └─ fix: stowed no one; sync the clone (git pull) so the eyes flags are current, then retry
+"
+`;
