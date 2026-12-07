@@ -1,0 +1,26 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`stop.radio-held-reminder: the stock stop reminder, from the local records alone given: [case1] a project with no record when: [t0] the hook runs at onStop then: it prints naught, exits 0, and starts no node (as the stock prints naught) 1`] = `
+{
+  "status": 0,
+  "stderr": "",
+  "stdout": "",
+}
+`;
+
+exports[`stop.radio-held-reminder: the stock stop reminder, from the local records alone given: [case2] a project whose records are all settled (one delivered, one dropped in a route) when: [t0] the hook runs at onStop then: it prints naught and starts no node, as the stock prints naught 1`] = `
+{
+  "status": 0,
+  "stderr": "",
+  "stdout": "",
+}
+`;
+
+exports[`stop.radio-held-reminder: the stock stop reminder, from the local records alone given: [case3] a project with queued records (one at home, one in a route with a set-aside fault) when: [t0] the hook runs cold (no kept verdict), then again then: its stdout and exit are the stock, both times; the repeat starts no node 1`] = `
+{
+  "status": 0,
+  "stderr": "",
+  "stdout": "{"systemMessage":"🦫 2 tasks held for the radio · 2 at a gate · lift: rhx radio.uses allow · next push delivers them"}
+",
+}
+`;

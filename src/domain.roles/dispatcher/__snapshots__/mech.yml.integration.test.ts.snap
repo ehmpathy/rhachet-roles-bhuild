@@ -1,0 +1,39 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`dispatcher mech.yml given: [case2] the radio-held-reminder line when: [t0] the line is read then: the line reads as a reviewer sees it in a diff 1`] = `
+"# .what = the budget of each tool this role ships, beside boot.yml
+# .note = the sections hook:, cron:, daemon:, skill: are the registries; a tool over a bound \`runs\`
+#         times in \`window\` is quarantined. inert until rhachet ships the parser and the
+#         quarantine (ehmpathy/rhachet#858); until then no caller reads this file
+# .note = \`on:\` names the rhachet generic hook event (onBoot, onTool, onStop, onTalk), never a
+#         brain's own event name; rhachet binds it to each brain
+# .note = the phone-notifications onStop hook is not priced here: no measure of it exists yet, so it
+#         gets no line until one does
+# .spawns = the processes ONE call of the hook starts beyond its own interpreter (its \`bash <hook>\`
+#           start is not counted; an \`exec\` it runs is), on its costliest path
+# .measured = grove run, 2026-11-27, load1 3.8-10.5 on 36 cores, one queued record, cpu by bash \`times\`
+#             of the children:
+#               stock command  : p50/p95 612/695 ms cpu, 478/522 ms wall (n5)
+#               this hook cold : p50/p95 257/282 ms cpu, 196/224 ms wall (n10)
+#               warm (kept)    : p50/p95 4/5 ms cpu, 10/10 ms wall (n10)
+#               no queued record: no node, under 40 ms cpu
+# .headroom = cpu 510 is 1.8x the worst cold p95 282; wall 405 is 1.8x the worst cold p95 224
+breach: { runs: 3, window: 1h }
+max.hooks: 1
+max.hooks.why: the hooks this file prices (radio-held-reminder)
+hook:
+  dispatcher.radio-held-reminder:
+    on: onStop
+    run: bash .agent/repo=bhuild/role=dispatcher/inits/claude.hooks/stop.radio-held-reminder.sh
+    timeout: PT10S # as the role declares it; never raised to pass
+    cost:
+      pute:
+        cpu: 510
+        spawns: 1 # node, on a cold read alone; a warm read or no queued record starts none
+      time:
+        wall: 405
+    cost.toke: 0
+    status: built
+    why: the stock onStop command loads the whole radioTaskQueue cli, whose requires pull the drain and send path a get never calls, so a loaded box timed the stop out at its 10 s cut; this hook prints the stock line, byte for byte, from the local records alone (no queued record, no node; a kept verdict, no node), and never blocks the stop
+"
+`;
