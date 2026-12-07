@@ -24,7 +24,7 @@ const PATH_WAKE = join(__dirname, 'git.grove.wake.sh');
 
 const ROW_HETZNER = {
   name: 'grove-sandpine-hetzner-v20261022',
-  host: 'grove-sandpine-hetzner-v20261022-1',
+  host: 'grove-sandpine-hetzner-v20261022-a',
 };
 const ROW_EC2_RELIC = {
   name: 'grove-sandpine-v20260901',
@@ -190,11 +190,11 @@ describe('git.grove.wake.tailnet', () => {
         const ssh = result.calls.filter((c) => c.startsWith('ssh '));
         expect(ssh.length).toBeGreaterThan(0);
         expect(ssh[0]).toContain(
-          '-o HostName=grove-sandpine-hetzner-v20261022-1',
+          '-o HostName=grove-sandpine-hetzner-v20261022-a',
         );
         expect(ssh[0]).toContain('-o StrictHostKeyChecking=accept-new');
         expect(ssh[0]).toContain('-p 22');
-        expect(ssh[0]).toContain('camper@grove-sandpine-hetzner-v20261022-1');
+        expect(ssh[0]).toContain('camper@grove-sandpine-hetzner-v20261022-a');
       });
 
       then(
@@ -204,7 +204,7 @@ describe('git.grove.wake.tailnet', () => {
             'Host grove-sandpine-hetzner-v20261022\n',
           );
           expect(result.sshcfg).toContain(
-            '  HostName grove-sandpine-hetzner-v20261022-1\n',
+            '  HostName grove-sandpine-hetzner-v20261022-a\n',
           );
           expect(result.sshcfg).toContain('  Port 22\n');
           expect(result.sshcfg).toContain('  User camper\n');
@@ -240,7 +240,7 @@ describe('git.grove.wake.tailnet', () => {
       then('it names its power and reach, never ssm', () => {
         expect(result.stdout).toContain('power: none');
         expect(result.stdout).toContain(
-          'reach: camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet',
+          'reach: camper@grove-sandpine-hetzner-v20261022-a:22, over the tailnet',
         );
         expect(`${result.stdout}${result.stderr}`).not.toMatch(/\bssm\b/);
       });
@@ -259,7 +259,7 @@ describe('git.grove.wake.tailnet', () => {
           env: {
             SSH_STUB_EXIT: '255',
             SSH_STUB_SAID:
-              'ssh: connect to host grove-sandpine-hetzner-v20261022-1 port 22: Connection timed out',
+              'ssh: connect to host grove-sandpine-hetzner-v20261022-a port 22: Connection timed out',
           },
           credentials: false,
         }),
@@ -273,7 +273,7 @@ describe('git.grove.wake.tailnet', () => {
         expect(result.stderr).toContain('Connection timed out');
         const iStatus = result.stderr.indexOf('tailscale status');
         const iProbe = result.stderr.indexOf(
-          'tailscale ping grove-sandpine-hetzner-v20261022-1',
+          'tailscale ping grove-sandpine-hetzner-v20261022-a',
         );
         expect(iStatus).toBeGreaterThan(-1);
         expect(iProbe).toBeGreaterThan(iStatus);
@@ -397,7 +397,7 @@ describe('git.grove.wake.tailnet', () => {
           env: {
             SSH_STUB_EXIT: '255',
             SSH_STUB_SAID:
-              'camper@grove-sandpine-hetzner-v20261022-1: Permission denied (publickey).',
+              'camper@grove-sandpine-hetzner-v20261022-a: Permission denied (publickey).',
           },
           credentials: false,
         }),
@@ -446,7 +446,7 @@ describe('git.grove.wake.tailnet', () => {
           1,
         );
         expect(result.stderr).toContain(
-          'ssh-keygen -R grove-sandpine-hetzner-v20261022-1',
+          'ssh-keygen -R grove-sandpine-hetzner-v20261022-a',
         );
         expect(result.stderr).not.toContain('tailscale');
       });
@@ -467,7 +467,7 @@ describe('git.grove.wake.tailnet', () => {
           env: {
             SSH_STUB_EXIT: '255',
             SSH_STUB_SAID:
-              'ssh: connect to host grove-sandpine-hetzner-v20261022-1 port 22: Connection refused',
+              'ssh: connect to host grove-sandpine-hetzner-v20261022-a port 22: Connection refused',
           },
           credentials: false,
         }),

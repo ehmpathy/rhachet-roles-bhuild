@@ -3,15 +3,15 @@
 exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever, a tailnet host when: [t0] it is woken and ssh answers then: the wake reads as a snapshot 1`] = `
 "🐢 heres the wave...
 
-🌳 git.grove.wake grove-sandpine-hetzner-v20261022 --mode apply
+🥽 git.grove.wake grove-sandpine-hetzner-v20261022 --mode apply
    ├─ power: none — no aws lever; this grove does not sleep
-   ├─ reach: camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+   ├─ reach: camper@grove-sandpine-hetzner-v20261022-a:22, over the tailnet
    └─ drive
-      ├─ ssh  answered as camper@grove-sandpine-hetzner-v20261022-1:22
-      └─ ssh  [SET] alias 'grove-sandpine-hetzner-v20261022' written (camper@grove-sandpine-hetzner-v20261022-1:22)
+      ├─ ssh  answered as camper@grove-sandpine-hetzner-v20261022-a:22
+      └─ ssh  [SET] alias 'grove-sandpine-hetzner-v20261022' written (camper@grove-sandpine-hetzner-v20261022-a:22)
 
-🌳 grove's awake!
-   ├─ reach:  camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+🥽 grove's awake!
+   ├─ reach:  camper@grove-sandpine-hetzner-v20261022-a:22, over the tailnet
    └─ reach it with:
       ├─ ssh grove-sandpine-hetzner-v20261022
       └─ rhx git.grove.send grove-sandpine-hetzner-v20261022 --what '<cmd>'
@@ -21,17 +21,17 @@ exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever,
 exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever, a tailnet host when: [t1] it is woken and ssh does not answer then: the failure reads as a snapshot 1`] = `
 "🐢 heres the wave...
 
-🌳 git.grove.wake grove-sandpine-hetzner-v20261022 --mode apply
+🥽 git.grove.wake grove-sandpine-hetzner-v20261022 --mode apply
    ├─ power: none — no aws lever; this grove does not sleep
-   ├─ reach: camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+   ├─ reach: camper@grove-sandpine-hetzner-v20261022-a:22, over the tailnet
    └─ drive
-      └─ 💥 no ssh answer from camper@grove-sandpine-hetzner-v20261022-1:22 within 0s
+      └─ 💥 no ssh answer from camper@grove-sandpine-hetzner-v20261022-a:22 within 0s
 
   ssh said:
-    ssh: connect to host grove-sandpine-hetzner-v20261022-1 port 22: Connection timed out
+    ssh: connect to host grove-sandpine-hetzner-v20261022-a port 22: Connection timed out
 
   first, is THIS machine on the tailnet? a caller off it reaches no grove —
-    check the tailnet — tailscale status (is this machine a peer?), then tailscale ping grove-sandpine-hetzner-v20261022-1
+    check the tailnet — tailscale status (is this machine a peer?), then tailscale ping grove-sandpine-hetzner-v20261022-a
   a grove rebuilt joins the tailnet under a new \`-N\` suffix, and shows in that list;
   pin the live name as the row's host —
     git grove set grove-sandpine-hetzner-v20261022 --at camper@<tailnet-host>:22
@@ -54,9 +54,9 @@ exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever,
 exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever, a tailnet host when: [t2] it is planned then: the plan reads as a snapshot 1`] = `
 "🐢 heres the wave...
 
-🌳 git.grove.wake grove-sandpine-hetzner-v20261022 --mode plan
+🥽 git.grove.wake grove-sandpine-hetzner-v20261022 --mode plan
    ├─ power: none — no aws lever; this grove does not sleep
-   ├─ reach: camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+   ├─ reach: camper@grove-sandpine-hetzner-v20261022-a:22, over the tailnet
    └─ drive
       └─ plan: re-run without --mode plan to wake (no ssh, no alias in plan)
 "
@@ -65,15 +65,15 @@ exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever,
 exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever, a tailnet host when: [t3] it is named in the \`cloud://\` form a crew verb hands then: the render reads as a snapshot, the bare name in its header 1`] = `
 "🐢 heres the wave...
 
-🌳 git.grove.wake grove-sandpine-hetzner-v20261022 --mode apply
+🥽 git.grove.wake grove-sandpine-hetzner-v20261022 --mode apply
    ├─ power: none — no aws lever; this grove does not sleep
-   ├─ reach: camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+   ├─ reach: camper@grove-sandpine-hetzner-v20261022-a:22, over the tailnet
    └─ drive
-      ├─ ssh  answered as camper@grove-sandpine-hetzner-v20261022-1:22
-      └─ ssh  [SET] alias 'grove-sandpine-hetzner-v20261022' written (camper@grove-sandpine-hetzner-v20261022-1:22)
+      ├─ ssh  answered as camper@grove-sandpine-hetzner-v20261022-a:22
+      └─ ssh  [SET] alias 'grove-sandpine-hetzner-v20261022' written (camper@grove-sandpine-hetzner-v20261022-a:22)
 
-🌳 grove's awake!
-   ├─ reach:  camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+🥽 grove's awake!
+   ├─ reach:  camper@grove-sandpine-hetzner-v20261022-a:22, over the tailnet
    └─ reach it with:
       ├─ ssh grove-sandpine-hetzner-v20261022
       └─ rhx git.grove.send grove-sandpine-hetzner-v20261022 --what '<cmd>'
@@ -83,9 +83,9 @@ exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever,
 exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever, a tailnet host when: [t4] it is woken from a machine that is not a tailnet peer then: the halt reads as a snapshot 1`] = `
 "🐢 heres the wave...
 
-🌳 git.grove.wake grove-sandpine-hetzner-v20261022 --mode apply
+🥽 git.grove.wake grove-sandpine-hetzner-v20261022 --mode apply
    ├─ power: none — no aws lever; this grove does not sleep
-   ├─ reach: camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+   ├─ reach: camper@grove-sandpine-hetzner-v20261022-a:22, over the tailnet
    └─ drive
       └─ ✋ ConstraintError: this machine is not a tailnet peer — tailscale status failed
 
@@ -101,35 +101,35 @@ exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever,
 exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever, a tailnet host when: [t5] the box answers, and refuses our key then: the halt reads as a snapshot 1`] = `
 "🐢 heres the wave...
 
-🌳 git.grove.wake grove-sandpine-hetzner-v20261022 --mode apply
+🥽 git.grove.wake grove-sandpine-hetzner-v20261022 --mode apply
    ├─ power: none — no aws lever; this grove does not sleep
-   ├─ reach: camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+   ├─ reach: camper@grove-sandpine-hetzner-v20261022-a:22, over the tailnet
    └─ drive
-      └─ ✋ ConstraintError: camper@grove-sandpine-hetzner-v20261022-1:22 answered, and refused our key
+      └─ ✋ ConstraintError: camper@grove-sandpine-hetzner-v20261022-a:22 answered, and refused our key
 
   ssh said:
-    camper@grove-sandpine-hetzner-v20261022-1: Permission denied (publickey).
+    camper@grove-sandpine-hetzner-v20261022-a: Permission denied (publickey).
 
   fix: the tailnet reached it — the key is the cause. is the public half of
        $HOME_TMP/home/.ssh/id_ed25519 in camper's authorized_keys on the grove? see where it stops —
-    ssh -v -i $HOME_TMP/home/.ssh/id_ed25519 -p 22 camper@grove-sandpine-hetzner-v20261022-1 true
+    ssh -v -i $HOME_TMP/home/.ssh/id_ed25519 -p 22 camper@grove-sandpine-hetzner-v20261022-a true
 "
 `;
 
 exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever, a tailnet host when: [t6] the box answers with a changed host key then: the halt reads as a snapshot 1`] = `
 "🐢 heres the wave...
 
-🌳 git.grove.wake grove-sandpine-hetzner-v20261022 --mode apply
+🥽 git.grove.wake grove-sandpine-hetzner-v20261022 --mode apply
    ├─ power: none — no aws lever; this grove does not sleep
-   ├─ reach: camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+   ├─ reach: camper@grove-sandpine-hetzner-v20261022-a:22, over the tailnet
    └─ drive
-      └─ ✋ ConstraintError: grove-sandpine-hetzner-v20261022-1 answered with a host key this machine does not trust
+      └─ ✋ ConstraintError: grove-sandpine-hetzner-v20261022-a answered with a host key this machine does not trust
 
   ssh said:
     Host key verification failed.
 
   fix: only once you know the box was rebuilt, drop the old key, then wake again —
-    ssh-keygen -R grove-sandpine-hetzner-v20261022-1
+    ssh-keygen -R grove-sandpine-hetzner-v20261022-a
     rhx git.grove.wake grove-sandpine-hetzner-v20261022
 "
 `;
@@ -137,27 +137,27 @@ exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever,
 exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever, a tailnet host when: [t7] the box refuses the connect (no sshd on its port) then: the halt reads as a snapshot 1`] = `
 "🐢 heres the wave...
 
-🌳 git.grove.wake grove-sandpine-hetzner-v20261022 --mode apply
+🥽 git.grove.wake grove-sandpine-hetzner-v20261022 --mode apply
    ├─ power: none — no aws lever; this grove does not sleep
-   ├─ reach: camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+   ├─ reach: camper@grove-sandpine-hetzner-v20261022-a:22, over the tailnet
    └─ drive
-      └─ ✋ ConstraintError: grove-sandpine-hetzner-v20261022-1 answered on 22, and refused the connect
+      └─ ✋ ConstraintError: grove-sandpine-hetzner-v20261022-a answered on 22, and refused the connect
 
   ssh said:
-    ssh: connect to host grove-sandpine-hetzner-v20261022-1 port 22: Connection refused
+    ssh: connect to host grove-sandpine-hetzner-v20261022-a port 22: Connection refused
 
-  fix: the box answered on 22 and refused — is sshd up there, and is 22 its port? (a stale port in the row reads this way; re-register — git grove set grove-sandpine-hetzner-v20261022 --at camper@grove-sandpine-hetzner-v20261022-1:22)
+  fix: the box answered on 22 and refused — is sshd up there, and is 22 its port? (a stale port in the row reads this way; re-register — git grove set grove-sandpine-hetzner-v20261022 --at camper@grove-sandpine-hetzner-v20261022-a:22)
 "
 `;
 
 exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever, a tailnet host when: [t8] the box accepts the connect and sends no banner in time then: the starved halt reads as a snapshot 1`] = `
 "🐢 heres the wave...
 
-🌳 git.grove.wake grove-sandpine-hetzner-v20261022 --mode apply
+🥽 git.grove.wake grove-sandpine-hetzner-v20261022 --mode apply
    ├─ power: none — no aws lever; this grove does not sleep
-   ├─ reach: camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+   ├─ reach: camper@grove-sandpine-hetzner-v20261022-a:22, over the tailnet
    └─ drive
-      └─ 💥 no ssh answer from camper@grove-sandpine-hetzner-v20261022-1:22 within 0s
+      └─ 💥 no ssh answer from camper@grove-sandpine-hetzner-v20261022-a:22 within 0s
 
   ssh said:
     Connection timed out during banner exchange
@@ -181,7 +181,7 @@ exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever,
 exports[`git.grove.wake.tailnet given: [case2] an ec2 grove whose row is an ssm-era relic, box up when: [t0] it is woken with live credentials then: the wake reads as a snapshot 1`] = `
 "🐢 heres the wave...
 
-🌳 git.grove.wake grove-sandpine-v20260901 --mode apply
+🥽 git.grove.wake grove-sandpine-v20260901 --mode apply
    ├─ exid:  grove-sandpine-v20260901
    ├─ power: aws
    ├─ reach: camper@grove-sandpine-v20260901:22, over the tailnet
@@ -193,7 +193,7 @@ exports[`git.grove.wake.tailnet given: [case2] an ec2 grove whose row is an ssm-
       ├─ ssh  [REPLACE] alias 'grove-sandpine-v20260901' differs from the registry (camper@grove-sandpine-v20260901:22)
       └─ ssh  [SET] alias 'grove-sandpine-v20260901' written (camper@grove-sandpine-v20260901:22)
 
-🌳 grove's awake!
+🥽 grove's awake!
    ├─ box:    i-0sandpine0box0001 (exid=grove-sandpine-v20260901, account 000000000000)
    ├─ reach:  camper@grove-sandpine-v20260901:22, over the tailnet
    └─ reach it with:
@@ -205,7 +205,7 @@ exports[`git.grove.wake.tailnet given: [case2] an ec2 grove whose row is an ssm-
 exports[`git.grove.wake.tailnet given: [case2] an ec2 grove whose row is an ssm-era relic, box up when: [t1] it is woken again, with the alias already converged then: the converged render reads as a snapshot 1`] = `
 "🐢 heres the wave...
 
-🌳 git.grove.wake grove-sandpine-v20260901 --mode apply
+🥽 git.grove.wake grove-sandpine-v20260901 --mode apply
    ├─ exid:  grove-sandpine-v20260901
    ├─ power: aws
    ├─ reach: camper@grove-sandpine-v20260901:22, over the tailnet
@@ -216,7 +216,7 @@ exports[`git.grove.wake.tailnet given: [case2] an ec2 grove whose row is an ssm-
       ├─ ssh  answered as camper@grove-sandpine-v20260901:22
       └─ ssh  [KEEP] alias 'grove-sandpine-v20260901' matches the registry (camper@grove-sandpine-v20260901:22)
 
-🌳 grove's awake!
+🥽 grove's awake!
    ├─ box:    i-0sandpine0box0001 (exid=grove-sandpine-v20260901, account 000000000000)
    ├─ reach:  camper@grove-sandpine-v20260901:22, over the tailnet
    └─ reach it with:
@@ -228,7 +228,7 @@ exports[`git.grove.wake.tailnet given: [case2] an ec2 grove whose row is an ssm-
 exports[`git.grove.wake.tailnet given: [case2] an ec2 grove whose row is an ssm-era relic, box up when: [t2] it is woken and ssh does not answer then: the failure reads as a snapshot 1`] = `
 "🐢 heres the wave...
 
-🌳 git.grove.wake grove-sandpine-v20260901 --mode apply
+🥽 git.grove.wake grove-sandpine-v20260901 --mode apply
    ├─ exid:  grove-sandpine-v20260901
    ├─ power: aws
    ├─ reach: camper@grove-sandpine-v20260901:22, over the tailnet
@@ -271,7 +271,7 @@ exports[`git.grove.wake.tailnet given: [case2] an ec2 grove whose row is an ssm-
 exports[`git.grove.wake.tailnet given: [case3] an ec2 grove, and the keyrack will not hand over credentials when: [t0] it is woken then: the power failure reads as a snapshot 1`] = `
 "🐢 heres the wave...
 
-🌳 git.grove.wake grove-sandpine-v20260901 --mode apply
+🥽 git.grove.wake grove-sandpine-v20260901 --mode apply
    ├─ exid:  grove-sandpine-v20260901
    ├─ power: aws
    ├─ reach: camper@grove-sandpine-v20260901:22, over the tailnet
@@ -309,7 +309,7 @@ exports[`git.grove.wake.tailnet given: [case5] a grove that is not registered wh
 exports[`git.grove.wake.tailnet given: [case6] an ec2 grove whose box is stopped — the aws power leg when: [t0] it is woken with live credentials then: the start-and-await render reads as a snapshot 1`] = `
 "🐢 heres the wave...
 
-🌳 git.grove.wake grove-sandpine-v20260901 --mode apply
+🥽 git.grove.wake grove-sandpine-v20260901 --mode apply
    ├─ exid:  grove-sandpine-v20260901
    ├─ power: aws
    ├─ reach: camper@grove-sandpine-v20260901:22, over the tailnet
@@ -321,7 +321,7 @@ exports[`git.grove.wake.tailnet given: [case6] an ec2 grove whose box is stopped
       ├─ ssh  answered as camper@grove-sandpine-v20260901:22
       └─ ssh  [SET] alias 'grove-sandpine-v20260901' written (camper@grove-sandpine-v20260901:22)
 
-🌳 grove's awake!
+🥽 grove's awake!
    ├─ box:    i-0sandpine0box0001 (exid=grove-sandpine-v20260901, account 000000000000)
    ├─ reach:  camper@grove-sandpine-v20260901:22, over the tailnet
    └─ reach it with:
@@ -333,7 +333,7 @@ exports[`git.grove.wake.tailnet given: [case6] an ec2 grove whose box is stopped
 exports[`git.grove.wake.tailnet given: [case6] an ec2 grove whose box is stopped — the aws power leg when: [t1] it is planned then: the plan reads as a snapshot 1`] = `
 "🐢 heres the wave...
 
-🌳 git.grove.wake grove-sandpine-v20260901 --mode plan
+🥽 git.grove.wake grove-sandpine-v20260901 --mode plan
    ├─ exid:  grove-sandpine-v20260901
    ├─ power: aws
    ├─ reach: camper@grove-sandpine-v20260901:22, over the tailnet
@@ -348,7 +348,7 @@ exports[`git.grove.wake.tailnet given: [case6] an ec2 grove whose box is stopped
 exports[`git.grove.wake.tailnet given: [case6] an ec2 grove whose box is stopped — the aws power leg when: [t2] the session is in another account then: the refusal reads as a snapshot 1`] = `
 "🐢 heres the wave...
 
-🌳 git.grove.wake grove-sandpine-v20260901 --mode apply
+🥽 git.grove.wake grove-sandpine-v20260901 --mode apply
    ├─ exid:  grove-sandpine-v20260901
    ├─ power: aws
    ├─ reach: camper@grove-sandpine-v20260901:22, over the tailnet
@@ -365,7 +365,7 @@ exports[`git.grove.wake.tailnet given: [case6] an ec2 grove whose box is stopped
 exports[`git.grove.wake.tailnet given: [case6] an ec2 grove whose box is stopped — the aws power leg when: [t3] its row names a nat then: the nat-then-box render reads as a snapshot 1`] = `
 "🐢 heres the wave...
 
-🌳 git.grove.wake grove-sandpine-v20260901 --mode apply
+🥽 git.grove.wake grove-sandpine-v20260901 --mode apply
    ├─ exid:  grove-sandpine-v20260901
    ├─ power: aws
    ├─ reach: camper@grove-sandpine-v20260901:22, over the tailnet
@@ -378,7 +378,7 @@ exports[`git.grove.wake.tailnet given: [case6] an ec2 grove whose box is stopped
       ├─ ssh  answered as camper@grove-sandpine-v20260901:22
       └─ ssh  [SET] alias 'grove-sandpine-v20260901' written (camper@grove-sandpine-v20260901:22)
 
-🌳 grove's awake!
+🥽 grove's awake!
    ├─ box:    i-0sandpine0box0001 (exid=grove-sandpine-v20260901, account 000000000000)
    ├─ reach:  camper@grove-sandpine-v20260901:22, over the tailnet
    └─ reach it with:
@@ -390,7 +390,7 @@ exports[`git.grove.wake.tailnet given: [case6] an ec2 grove whose box is stopped
 exports[`git.grove.wake.tailnet given: [case6] an ec2 grove whose box is stopped — the aws power leg when: [t4] the real aws refuses the session (no valid credentials) then: the refusal reads as a snapshot 1`] = `
 "🐢 heres the wave...
 
-🌳 git.grove.wake grove-sandpine-v20260901 --mode apply
+🥽 git.grove.wake grove-sandpine-v20260901 --mode apply
    ├─ exid:  grove-sandpine-v20260901
    ├─ power: aws
    ├─ reach: camper@grove-sandpine-v20260901:22, over the tailnet

@@ -1,0 +1,7 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`git.tree.behavior given: [case5] a sprout whose --why is no directive slug when: [t0] --why carries spaces and capitals then: 🔴 it refuses with exit 2, and names the slug shape 1`] = `
+"✋ ConstraintError: --why 'Book A Lesson' is not a directive slug
+   └─ fix: lowercase letters, digits, dots, and dashes (e.g. --why book-a-lesson)
+"
+`;

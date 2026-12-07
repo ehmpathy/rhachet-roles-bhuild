@@ -1,0 +1,154 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`directive.budget given: [case1] a grove with no bound declared when: [t0] every bound is read then: it says none, and names the declare command 1`] = `
+"🦫 here's the lodge
+
+🔱 directive.budget get
+   ├─ bounds: none declared on this grove
+   └─ declare with: rhx directive.budget set --directive <slug> --crews <n>
+"
+`;
+
+exports[`directive.budget given: [case2] a director declares a directive bound and an org bound when: [t0] the directive bound is set then: it lands, and reports was and now 1`] = `
+"🦫 dam set
+
+🔱 directive.budget set --directive book-a-lesson --crews 4
+   ├─ was: not declared
+   └─ now: crews 4 · the sweep bills it from its next tick
+"
+`;
+
+exports[`directive.budget given: [case2] a director declares a directive bound and an org bound when: [t1] the same bound is set again then: the treestruct render says unchanged 1`] = `
+"🦫 dam set
+
+🔱 directive.budget set --directive book-a-lesson --crews 4
+   └─ crews: 4 · unchanged
+"
+`;
+
+exports[`directive.budget given: [case2] a director declares a directive bound and an org bound when: [t2] the org bound is set, and the directive is read then: a declared org is read alone, as treestruct and as json 1`] = `
+"🦫 here's the lodge
+
+🔱 directive.budget get --org sandpine
+   └─ crews: 6 · directiveless
+"
+`;
+
+exports[`directive.budget given: [case2] a director declares a directive bound and an org bound when: [t2] the org bound is set, and the directive is read then: an undeclared directive falls to the org bound 1`] = `
+"🦫 here's the lodge
+
+🔱 directive.budget get --directive spot-forecast-widget --org sandpine
+   ├─ crews: not declared
+   ├─ falls to: org:sandpine · directiveless · 6
+   └─ declare with: rhx directive.budget set --directive spot-forecast-widget --crews <n>
+"
+`;
+
+exports[`directive.budget given: [case2] a director declares a directive bound and an org bound when: [t2] the org bound is set, and the directive is read then: an undeclared org is read alone, and says none declared 1`] = `
+"🦫 here's the lodge
+
+🔱 directive.budget get --org reefpine
+   ├─ crews: not declared
+   └─ declare with: rhx directive.budget set --org reefpine --crews <n>
+"
+`;
+
+exports[`directive.budget given: [case2] a director declares a directive bound and an org bound when: [t2] the org bound is set, and the directive is read then: every bound is listed, sorted by target 1`] = `
+"🦫 here's the lodge
+
+🔱 directive.budget get
+   └─ bounds: 2
+      ├─ directive:book-a-lesson · crews 4
+      └─ org:sandpine · crews 6
+"
+`;
+
+exports[`directive.budget given: [case2] a director declares a directive bound and an org bound when: [t2] the org bound is set, and the directive is read then: the declared directive reads its own crews, not the fall 1`] = `
+"🦫 dam set
+
+🔱 directive.budget set --org sandpine --crews 6
+   ├─ was: not declared
+   └─ now: crews 6 · the sweep bills it from its next tick
+"
+`;
+
+exports[`directive.budget given: [case2] a director declares a directive bound and an org bound when: [t2] the org bound is set, and the directive is read then: the declared directive reads its own crews, not the fall 2`] = `
+"🦫 here's the lodge
+
+🔱 directive.budget get --directive book-a-lesson
+   ├─ crews: 4
+   └─ tokes: not declared, since tokes is a peer budget not metered yet
+"
+`;
+
+exports[`directive.budget given: [case3] input the skill refuses when: [t0] each refused shape is tried then: each exits 2 with a ConstraintError that names a fix 1`] = `
+[
+  {
+    "args": "set --crews 4",
+    "stderr": "✋ ConstraintError: set needs a target
+   └─ fix: pass --directive <slug>, or --org <org> for the directiveless bound
+",
+  },
+  {
+    "args": "set --directive x --org y --crews 4",
+    "stderr": "✋ ConstraintError: set takes --directive or --org, not both
+   └─ fix: set each bound in its own call
+",
+  },
+  {
+    "args": "set --directive x --crews four",
+    "stderr": "✋ ConstraintError: --crews must be a whole number, got 'four'
+   └─ fix: pass --crews <n>, e.g. --crews 4
+",
+  },
+  {
+    "args": "set --directive x",
+    "stderr": "✋ ConstraintError: set needs --crews
+   └─ fix: pass --crews <n>, the most live brains the target may run
+",
+  },
+  {
+    "args": "set --directive Book A Lesson --crews 4",
+    "stderr": "✋ ConstraintError: --directive 'Book A Lesson' is not a slug
+   └─ fix: use lowercase letters, digits, dots, and dashes (e.g. book-a-lesson)
+",
+  },
+  {
+    "args": "get --crews 4",
+    "stderr": "✋ ConstraintError: --crews is for set, not get
+   └─ fix: drop --crews, or use set
+",
+  },
+  {
+    "args": "",
+    "stderr": "✋ ConstraintError: no verb given
+   └─ fix: rhx directive.budget get, or rhx directive.budget set --directive <slug> --crews <n>
+",
+  },
+]
+`;
+
+exports[`directive.budget given: [case4] a bound file that jq cannot read when: [t0] that directive is read then: it exits 1 with a MalfunctionError that names the file 1`] = `
+"💥 MalfunctionError: the bound file is unreadable: <tmp>/budgets/directive=book-a-lesson.json
+   └─ fix: declare it afresh: rhx directive.budget set --directive book-a-lesson --crews <n>
+"
+`;
+
+exports[`directive.budget given: [case4] a bound file that jq cannot read when: [t1] every bound is read then: it exits 1 rather than read the file as no bound 1`] = `
+"💥 MalfunctionError: a bound file under <tmp>/budgets is unreadable
+   └─ fix: find it with: jq . on each file there, then declare it afresh with set
+"
+`;
+
+exports[`directive.budget given: [case4] a bound file that jq cannot read when: [t2] that directive is set then: it exits 1 and leaves the file as it was 1`] = `
+"💥 MalfunctionError: the bound file is unreadable: <tmp>/budgets/directive=book-a-lesson.json
+   └─ fix: declare it afresh: rhx directive.budget set --directive book-a-lesson --crews <n>
+"
+`;
+
+exports[`directive.budget given: [case5] a records dir that cannot be made when: [t0] a bound is set then: it exits 1 with a MalfunctionError, never an unbound var 1`] = `
+"mkdir: cannot create directory ‘/tmp/work-test-directive-budget-unwritable-FRVWEO/blocked’: Not a directory
+💥 MalfunctionError: the records dir is not writable: <tmp>/budgets
+   └─ fix: check that it exists and is writable by this user
+"
+`;

@@ -9,7 +9,7 @@
  *
  * .how  = hermetic. a temp forest holds the rows, a temp HOME holds no ssh
  *         config (the probe rides the row, never the alias). the probe is real:
- *         - refused: a `/dev/tcp` open to 127.0.0.2 on a port with no listener
+ *         - refused: a `/dev/tcp` open to 127.0.0.72 on a port with no listener
  *         - unknown name: a host under `.invalid`, which never names a box
  *           (rfc 6761), so it fails at once with no dns in reach
  *         - live, mute, and odd: three local listeners — one writes an ssh
@@ -28,7 +28,7 @@ const PATH_LIST = join(__dirname, 'git.grove.list.sh');
 
 const ROW_HETZNER = {
   name: 'grove-sandpine-hetzner-v20261022',
-  host: '127.0.0.2',
+  host: '127.0.0.72',
   port: 1,
 };
 const ROW_HETZNER_UNKNOWN = {
@@ -108,7 +108,7 @@ const genListener = (input: { banner: string | null }): Promise<Server> =>
     const server = createServer((socket) => {
       if (input.banner !== null) socket.write(input.banner);
     });
-    server.listen(0, '127.0.0.3', () => done(server));
+    server.listen(0, '127.0.0.73', () => done(server));
   });
 
 describe('git.grove.list', () => {
@@ -125,7 +125,7 @@ describe('git.grove.list', () => {
         then('it exits 0 and lists every row, the corrupt one too', () => {
           expect(result.exit).toEqual(0);
           expect(result.stdout).toContain(
-            'grove-sandpine-hetzner-v20261022 → camper@127.0.0.2:1',
+            'grove-sandpine-hetzner-v20261022 → camper@127.0.0.72:1',
           );
           expect(result.stdout).toContain(
             'grove-sandpine-corrupt → 🟡 row unreadable',
@@ -176,7 +176,7 @@ describe('git.grove.list', () => {
         then(
           '🔴 a refused grove is handed sshd and its port — the tailnet carried the connect, so never the tailnet checks, never the wake',
           () => {
-            const rows = result.stdout.split('🌳');
+            const rows = result.stdout.split('🥽');
             const refused = rows.find((r) =>
               r.includes('grove-sandpine-hetzner-v20261022 →'),
             );
@@ -191,7 +191,7 @@ describe('git.grove.list', () => {
         then(
           '🔴 a no-aws grove whose name is unknown is handed the tailnet, never the wake',
           () => {
-            const rows = result.stdout.split('🌳');
+            const rows = result.stdout.split('🥽');
             const unknown = rows.find((r) =>
               r.includes('grove-sandpine-hetzner-v20261023 →'),
             );
@@ -262,7 +262,7 @@ describe('git.grove.list', () => {
             expect(hetzner?.row).toEqual('readable');
             expect(hetzner?.power).toEqual('none');
             expect(hetzner?.reach).toEqual({
-              host: '127.0.0.2',
+              host: '127.0.0.72',
               port: 1,
               user: 'camper',
             });
@@ -304,17 +304,17 @@ describe('git.grove.list', () => {
             rows: [
               {
                 name: 'grove-sandpine-hetzner-live',
-                host: '127.0.0.3',
+                host: '127.0.0.73',
                 port: portOf(listeners.live),
               },
               {
                 name: 'grove-sandpine-hetzner-mute',
-                host: '127.0.0.3',
+                host: '127.0.0.73',
                 port: portOf(listeners.mute),
               },
               {
                 name: 'grove-sandpine-hetzner-odd',
-                host: '127.0.0.3',
+                host: '127.0.0.73',
                 port: portOf(listeners.odd),
               },
             ],
@@ -326,7 +326,7 @@ describe('git.grove.list', () => {
         const rowOf = (name: string): string | undefined =>
           result.stdout
             .split('\n\n')[0]!
-            .split('🌳')
+            .split('🥽')
             .find((r) => r.includes(`${name} →`));
 
         then('the greeted grove reads 🟢 live, with no fix', () => {
@@ -356,7 +356,7 @@ describe('git.grove.list', () => {
               '🟡 odd — a listener answered, and it is not ssh',
             );
             expect(odd).toContain(
-              'git grove set grove-sandpine-hetzner-odd --at camper@127.0.0.3:22',
+              'git grove set grove-sandpine-hetzner-odd --at camper@127.0.0.73:22',
             );
             expect(odd).not.toContain('tailscale');
             expect(odd).not.toContain('git.grove.wake');

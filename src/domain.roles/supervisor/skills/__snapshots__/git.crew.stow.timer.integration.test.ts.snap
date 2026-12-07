@@ -1,0 +1,67 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`git.crew.stow.timer given: [case1] a caller reads the timer when: [t0] get then: it prints the service, the timer, and the one install command 1`] = `
+"🦫 here's the lodge
+
+🥽 git.crew.stow.timer get
+   ├─ writes: no file; this prints the two unit files to paste
+   ├─ the unit reads the shields from the repo clone, and a login shell puts rhx on its PATH
+   └─ install, once, on the grove, by a human, after you name the clone in WorkingDirectory
+
+# ~/.config/systemd/user/crew.stow.service
+[Service]
+Type=oneshot
+WorkingDirectory=/home/<user>/git/<org>/<repo-clone-with-.eco>
+ExecStart=/bin/bash -lc 'rhx git.crew.stow --mode apply'
+
+# ~/.config/systemd/user/crew.stow.timer
+[Timer]
+OnCalendar=*:0/5
+Persistent=false
+
+[Install]
+WantedBy=timers.target
+
+# then, once:
+systemctl --user daemon-reload && systemctl --user enable --now crew.stow.timer
+"
+`;
+
+exports[`git.crew.stow.timer given: [case2] a caller with no terminal when: [t0] set then: it is refused with exit 2 and installs no unit 1`] = `
+"✋ ConstraintError: git.crew.stow.timer set: a human must run it at a terminal
+   └─ fix: ask your human to run it on the grove, or read it with: rhx git.crew.stow.timer get
+"
+`;
+
+exports[`git.crew.stow.timer given: [case3] a human sets the timer when: [t0] set then: it prints the units and the one install command 1`] = `
+"🦫 here's the lodge
+
+🥽 git.crew.stow.timer set
+   ├─ writes: no file; this prints the two unit files to paste
+   ├─ the unit reads the shields from the repo clone, and a login shell puts rhx on its PATH
+   └─ install, once, on the grove, by a human, after you name the clone in WorkingDirectory
+
+# ~/.config/systemd/user/crew.stow.service
+[Service]
+Type=oneshot
+WorkingDirectory=/home/<user>/git/<org>/<repo-clone-with-.eco>
+ExecStart=/bin/bash -lc 'rhx git.crew.stow --mode apply'
+
+# ~/.config/systemd/user/crew.stow.timer
+[Timer]
+OnCalendar=*:0/5
+Persistent=false
+
+[Install]
+WantedBy=timers.target
+
+# then, once:
+systemctl --user daemon-reload && systemctl --user enable --now crew.stow.timer
+"
+`;
+
+exports[`git.crew.stow.timer given: [case4] a call with no verb when: [t0] the bare call then: it is refused with exit 2 and names the two verbs 1`] = `
+"✋ ConstraintError: git.crew.stow.timer: a verb is owed — get or set
+   └─ fix: rhx git.crew.stow.timer get
+"
+`;

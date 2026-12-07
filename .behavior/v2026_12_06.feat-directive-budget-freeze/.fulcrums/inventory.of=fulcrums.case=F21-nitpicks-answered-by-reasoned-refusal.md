@@ -1,0 +1,25 @@
+# F21 — twelve nitpicks of rounds i001 and i002 are answered by a reasoned refusal, not a code change
+
+- **fork:** change the code for each nitpick · refuse each with its reason in the `.taken`
+- **taken:** refuse the twelve, each with its reason:
+  - r003 n1: the proc stat offset stays inside the two named transformers that explain the cut
+  - r004 n1: `directive.budget.sh` keeps one entrypoint; the leaves are named, the verbs share one flag parse and one lock
+  - r007 n2: `crew.resume` calls a seat `live` when its duct is open; a half-open duct is caught as a dream
+  - r007 n3: the procStart re-read then signal keeps its window of two shell commands; bash has no pidfd
+  - r009 n2: an owed seat exits 1 as a malfunction, so the timer's unit reads as failed
+  - r009 n4: the by-id resume is proven by call construction; a live conversation is out of bound
+  - r001 n1: the `box` term sits in lines outside this diff, left until disturbed
+  - r001 n2: `NOW` is a synthetic clock seam, so each fixture age is exact
+  - r004 (i002) n2: the render head of `directive.budget get` and the set json stay in line; a leaf each is a taste call
+  - r004 (i002) n3: the seat append in `__stow_facts` is one jq call that reads as the seat's shape; a leaf adds a hop
+  - r004 (i002) n4: the three entrypoints copy the repo's per-skill standalone preamble, as `git.tree.behavior.sh` does
+  - r008 (i002) n2: the exec bit of the new skills is a human's to set; a clamp on it would keep the build red until then
+  - r009 (i003) n2: `crew.stow --mode plan` exits 2 on a blocked target, so a read and its apply agree
+  - r010 (i004) b3: the liveness read of `crew.resume` stays `has-session`; tmux gives no exit code that tells a wedged server from no session, and a hang stops the resume before a duct opens
+  - r010 (i004) b4: the round trip is proven by the chain of the real stow and the real resume on a fixture; a live conversation needs a live claude, which the bound forbids
+  - r010 (i004) and r011 (i004) nitpicks: per-seat `rhx` starts, stale facts between plan and signal, a tmux timeout in apply, a last-sweep stamp, the blast radius of one corrupt read, a null idle age, the split of `__stow_facts`, invariant ids, plus the deferrals of F19 and F20
+- **why:** each is a taste or a bound call with a cost the reviewer does not weigh; none ships a harm
+- **rework:** clean. each is a local change if the wisher prefers the other side
+- **confidence:** 70%
+- **where:** the `.taken.by_self` files r003, r004, r007, r009 under `.reviews/peer/`
+- **verdict:** best-guessed; awaits the wisher
