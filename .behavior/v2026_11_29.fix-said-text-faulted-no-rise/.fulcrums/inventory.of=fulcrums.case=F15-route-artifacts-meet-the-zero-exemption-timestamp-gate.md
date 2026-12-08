@@ -43,4 +43,12 @@ clean reviewer by.
 
 ## .verdict
 
-open — for the director and the commander.
+settled at commit, by C plus A once:
+
+- the engine review reports and self-reviews sit under `.reviews/peer/` and `review/self/`, whose own
+  `.gitignore` keeps them local, so the gate never sees them
+- vision case 4's clock became "started first … rebuilt an hour later"; the sense stays
+- the achiever's ask log (`.goals/`) carries the wisher's words verbatim, clock times included; a
+  route `.gitignore` keeps it local rather than edit a verbatim record
+
+B (bhrain prints a clock-free log dir) stays dreamed, for routes that track their reports.

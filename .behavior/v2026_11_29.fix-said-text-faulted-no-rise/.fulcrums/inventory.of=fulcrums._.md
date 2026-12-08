@@ -16,7 +16,7 @@
 | F12 | the story read's success shape is proven against rhachet's whole json, not a live read | clean | best-guessed, for the human | 75% |
 | F13 | the approved vision yield stays as approved; its drift is recorded in the execution amends table | clean | best-guessed, for the human | 80% |
 | F14 | the eco store meets the zero-exemption timestamp gate the rhachet bump brings; `[case46]` stays red | dirty | open, for the commander | 55% |
-| F15 | this route's own artifacts (engine review reports, quoted log stamps, a clock in vision case 4) meet the same gate; a commit of the route halts | dirty | open, for the commander | 60% |
+| F15 | this route's own artifacts (engine review reports, quoted log stamps, a clock in vision case 4) meet the same gate; a commit of the route halts | dirty | settled at commit: reports and the ask log stay local, case 4 clock reworded | 60% |
 | F16 | a thread line carries its full status and reason inline; this pr cuts its own clause, and leaves a reshape of the line to its own change | clean | best-guessed, for the human | 80% |
 | F17 | the sender's fail notice stands alone, so it names the reason the thread also shows | clean | best-guessed, for the human | 80% |
 | F18 | a FAULTED notice hedges every resend, even where the transcript was read and lacks the text | clean | best-guessed, for the human | 85% |
