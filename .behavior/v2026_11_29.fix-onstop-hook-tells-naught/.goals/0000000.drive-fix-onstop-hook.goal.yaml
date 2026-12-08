@@ -2,8 +2,8 @@ slug: 'drive-fix-onstop-hook'
 source: 'peer:human'
 status:
   choice: 'inflight'
-  reason: '1.vision approved + passed; on 5.1.execution'
-updatedAt: '2026-11-29'
+  reason: 'route complete; commit pushed; pr open awaits the seaturtle github token'
+updatedAt: '2026-12-08'
 why:
   ask: 'hi, please drive'
   purpose: 'the bound route fix-onstop-hook-tells-naught must advance to a pr'
