@@ -1,0 +1,15 @@
+slug: 'drive-fix-onstop-hook'
+source: 'peer:human'
+status:
+  choice: 'inflight'
+  reason: '1.vision approved + passed; on 5.1.execution'
+updatedAt: '2026-11-29'
+why:
+  ask: 'hi, please drive'
+  purpose: 'the bound route fix-onstop-hook-tells-naught must advance to a pr'
+  benefit: 'seats with QUEUED phone texts are told all of them at stop, or told why not'
+what:
+  outcome: 'route driven through vision, execution, verification; pr at commander review'
+how:
+  task: 'drive 1.vision, then 5.1.execution, then 5.3.verification'
+  gate: 'rhx route.drive reports no next stone'

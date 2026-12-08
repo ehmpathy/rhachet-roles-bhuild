@@ -1345,7 +1345,7 @@ exports[`phone skills given: [case11] a foreman at a modal, then one whose say c
 `;
 
 exports[`phone skills given: [case11] a foreman at a modal, then one whose say cannot be confirmed, on a stub rhachet when: [t9] a text waits on the foreman at a modal, and the foreman stops then: the told text matches its snapshot 1`] = `
-"🦫📬 1 text held for you (phone://grove=bert-laptop/tree=$TREE/clone=foreman), told at your stop
+"🦫📬 1 text was queued for you (phone://grove=bert-laptop/tree=$TREE/clone=foreman), told at your stop
 
 🦫🔔 text <text01> from phone://grove=bert-laptop/tree=$TREE/clone=mechanic
 

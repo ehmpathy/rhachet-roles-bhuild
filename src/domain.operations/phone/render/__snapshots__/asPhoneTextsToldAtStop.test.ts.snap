@@ -1,0 +1,48 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asPhoneTextsToldAtStop given: [case1] one text told, daemon live when: [t0] rendered then: the header says queued, told at your stop 1`] = `
+"🦫📬 1 text was queued for you (phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic), told at your stop
+
+🦫🔔 text 7f3e9a02 from phone://grove=bert-laptop/tree=notebook/clone=director
+
+how is book-a-lesson?
+
+💧 reply
+   ├─ rhx phone.text set --into phone://grove=bert-laptop/tree=notebook/clone=director --re 7f3e9a02 --what '...'
+   └─ words with quotes or newlines? pipe them in: --what @stdin"
+`;
+
+exports[`asPhoneTextsToldAtStop given: [case2] one told, one in flight, one unreadable, one maybe said, one unsettled when: [t0] rendered, daemon down then: each text not told is named with why 1`] = `
+"🦫📬 5 texts were queued for you (phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic), 1 told at your stop
+
+🦫🔔 text 7f3e9a02 from phone://grove=bert-laptop/tree=notebook/clone=director
+
+how is book-a-lesson?
+
+💧 reply
+   ├─ rhx phone.text set --into phone://grove=bert-laptop/tree=notebook/clone=director --re 7f3e9a02 --what '...'
+   └─ words with quotes or newlines? pipe them in: --what @stdin
+
+💧 unsaid here, 4 texts
+   ├─ 4a1c7e55 from foreman: the stop could not settle it (EIO: i/o error, write); it stays queued
+   │  └─ read it now: rhx phone.text get --text 4a1c7e55; your next stop tries again
+   ├─ 9d0e5f33 from foreman: in flight via your daemon; it reaches you at your prompt
+   │  └─ if it does not: your next stop tells it, or read it now: rhx phone.text get --text 9d0e5f33
+   ├─ text.0009.in.json: phone text record has an unknown shape; this rhachet-roles-bhuild cannot read it
+   │  ├─ /git/svc-lessons.beav.feat-book-a-lesson/mailbox/text.0009.in.json
+   │  └─ upgrade it: rhx set.package.upgrade --package rhachet-roles-bhuild --to @latest
+   └─ 2b8c4d11 from director: a say began and its daemon died; it may have reached you already
+      └─ the words: and the reminder email? ⏎ send it at 6am
+
+💧 this tree's phone daemon is down; texts wait on it, or on your next stop
+   └─ start it: rhx phone.daemon set"
+`;
+
+exports[`asPhoneTextsToldAtStop given: [case3] no text told, one unreadable when: [t0] rendered then: the header says unsaid at your stop 1`] = `
+"🦫📬 1 text was queued for you (phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic), unsaid at your stop
+
+💧 unsaid here, 1 text
+   └─ text.0009.in.json: phone text record has an unknown shape; this rhachet-roles-bhuild cannot read it
+      ├─ /git/svc-lessons.beav.feat-book-a-lesson/mailbox/text.0009.in.json
+      └─ upgrade it: rhx set.package.upgrade --package rhachet-roles-bhuild --to @latest"
+`;

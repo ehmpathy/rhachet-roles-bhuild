@@ -1,0 +1,177 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`hook.phone.onStop given: [case1] the current bundle, a roster that outlasts the stop when: [t0] the mechanic stops, the roster slow then: the why-not matches its snapshot 1`] = `
+"🦫📬 3 texts wait in this tree, unsaid at your stop
+   ├─ why: the roster read gave up after 20s (rhachet clone list too slow), so your seat is unnamed
+   ├─ you: serial 9a2d7c11, seat unknown
+   ├─ seat with queued texts
+   │  └─ mechanic: 3, from director (2), foreman (1)
+   │
+   └─ read yours on disk now; a later stop of this session stays quiet
+      └─ $TREE_DIR/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.text/clone=<your seat>/
+🪝 hooks.dispatch Stop blocked by node -e "import('rhachet-roles-bhuild/cli').then(m => m.cli.phoneNotifications())" -- get --when hook.onStop"
+`;
+
+exports[`hook.phone.onStop given: [case1] the current bundle, a roster that outlasts the stop when: [t1] the mechanic stops, the roster read fails then: the why-not matches its snapshot 1`] = `
+"🦫📬 3 texts wait in this tree, unsaid at your stop
+   ├─ why: rhachet clone list failed (exit 1: rhachet: the clone registry is locked by another process), so your seat is unnamed
+   ├─ you: serial 9a2d7c11, seat unknown
+   ├─ seat with queued texts
+   │  └─ mechanic: 3, from director (2), foreman (1)
+   │
+   └─ read yours on disk now; a later stop of this session stays quiet
+      └─ $TREE_DIR/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.text/clone=<your seat>/
+🪝 hooks.dispatch Stop blocked by node -e "import('rhachet-roles-bhuild/cli').then(m => m.cli.phoneNotifications())" -- get --when hook.onStop"
+`;
+
+exports[`hook.phone.onStop given: [case1] the current bundle, a roster that outlasts the stop when: [t2] the roster answers again, and the mechanic stops then: the told block matches its snapshot 1`] = `
+"🦫📬 3 texts were queued for you (phone://grove=bert-laptop/tree=$TREE/clone=mechanic), told at your stop
+
+🦫🔔 text 7f3e9a00 from phone://grove=bert-laptop/tree=notebook/clone=director
+
+swell report 1: chest high at the point
+
+💧 reply
+   ├─ rhx phone.text set --into phone://grove=bert-laptop/tree=notebook/clone=director --re 7f3e9a00 --what '...'
+   └─ words with quotes or newlines? pipe them in: --what @stdin
+
+🦫🔔 text 7f3e9a01 from phone://grove=bert-laptop/tree=notebook/clone=director
+
+swell report 2: chest high at the point
+
+💧 reply
+   ├─ rhx phone.text set --into phone://grove=bert-laptop/tree=notebook/clone=director --re 7f3e9a01 --what '...'
+   └─ words with quotes or newlines? pipe them in: --what @stdin
+
+🦫🔔 text 7f3e9a02 from phone://grove=bert-laptop/tree=notebook/clone=foreman
+
+swell report 3: chest high at the point
+
+💧 reply
+   ├─ rhx phone.text set --into phone://grove=bert-laptop/tree=notebook/clone=foreman --re 7f3e9a02 --what '...'
+   └─ words with quotes or newlines? pipe them in: --what @stdin
+
+💧 this tree's phone daemon is down; texts wait on it, or on your next stop
+   └─ start it: rhx phone.daemon set
+🪝 hooks.dispatch Stop blocked by node -e "import('rhachet-roles-bhuild/cli').then(m => m.cli.phoneNotifications())" -- get --when hook.onStop"
+`;
+
+exports[`hook.phone.onStop given: [case2] a stale bundle: a slugless clone spawned before it when: [t0] the slugless clone stops then: the why-not matches its snapshot 1`] = `
+"🦫📬 2 texts wait at a seat no live clone owns, unsaid at your stop
+   ├─ why: the roster names you no slug, so your mailbox key is your serial; your clone predates this tree's rhachet bundle, so it may run older code
+   │  ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=4c1e8b27-6a0f-4e15-a6c3-71f20e4d9c05
+   │  ├─ spawned: $DATE_BEFORE_BUNDLE
+   │  └─ bundle: $DATE (node_modules/rhachet/bin/run.bun.rhachet-run.bc)
+   ├─ seat with no live clone
+   │  └─ mechanic: 2, from director (2)
+   │     └─ $TREE_DIR/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.text/clone=mechanic/
+   │
+   └─ cure, for your human or director: relaunch this seat with its slug, so the next stop tells both texts
+      └─ rhx enroll claude --as @:mechanic
+🪝 hooks.dispatch Stop blocked by node -e "import('rhachet-roles-bhuild/cli').then(m => m.cli.phoneNotifications())" -- get --when hook.onStop"
+`;
+
+exports[`hook.phone.onStop given: [case3] the current bundle: a slugless clone spawned after it when: [t0] the slugless clone stops then: the why-not matches its snapshot 1`] = `
+"🦫📬 1 text waits at a seat no live clone owns, unsaid at your stop
+   ├─ why: the roster names you no slug, so your mailbox key is your serial
+   │  └─ you: phone://grove=bert-laptop/tree=$TREE/clone=4c1e8b27-6a0f-4e15-a6c3-71f20e4d9c05
+   ├─ seat with no live clone
+   │  └─ mechanic: 1, from director (1)
+   │     └─ $TREE_DIR/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.text/clone=mechanic/
+   │
+   └─ cure, for your human or director: relaunch this seat with its slug, so the next stop tells it
+      └─ rhx enroll claude --as @:mechanic
+🪝 hooks.dispatch Stop blocked by node -e "import('rhachet-roles-bhuild/cli').then(m => m.cli.phoneNotifications())" -- get --when hook.onStop"
+`;
+
+exports[`hook.phone.onStop given: [case3] the current bundle: a slugless clone spawned after it when: [t1] a text waits at the slugless clone own seat too, and it stops in a new session then: the mixed notice matches its snapshot 1`] = `
+"🦫📬 1 text was queued for you (phone://grove=bert-laptop/tree=$TREE/clone=4c1e8b27-6a0f-4e15-a6c3-71f20e4d9c05), told at your stop
+
+🦫🔔 text 7f3e9a0f from phone://grove=bert-laptop/tree=notebook/clone=director
+
+board rack is full
+
+💧 reply
+   ├─ rhx phone.text set --into phone://grove=bert-laptop/tree=notebook/clone=director --re 7f3e9a0f --what '...'
+   └─ words with quotes or newlines? pipe them in: --what @stdin
+
+💧 this tree's phone daemon is down; texts wait on it, or on your next stop
+   └─ start it: rhx phone.daemon set
+
+🦫📬 1 text waits at a seat no live clone owns, unsaid at your stop
+   ├─ why: the roster names you no slug, so your mailbox key is your serial
+   │  └─ you: phone://grove=bert-laptop/tree=$TREE/clone=4c1e8b27-6a0f-4e15-a6c3-71f20e4d9c05
+   ├─ seat with no live clone
+   │  └─ mechanic: 1, from director (1)
+   │     └─ $TREE_DIR/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.text/clone=mechanic/
+   │
+   └─ cure, for your human or director: relaunch this seat with its slug, so the next stop tells it
+      └─ rhx enroll claude --as @:mechanic
+🪝 hooks.dispatch Stop blocked by node -e "import('rhachet-roles-bhuild/cli').then(m => m.cli.phoneNotifications())" -- get --when hook.onStop"
+`;
+
+exports[`hook.phone.onStop given: [case4] a shell with no serial, or one the roster does not name when: [t0] a stop runs with no serial then: the why-not matches its snapshot 1`] = `
+"🦫📬 1 text waits in this tree, unsaid at your stop
+   ├─ why: this shell carries no RHACHET_CLONE_SERIAL, so it names no seat
+   ├─ seat with queued texts
+   │  └─ mechanic: 1, from director (1)
+   │
+   └─ if you are a clone, relaunch it so rhachet sets your serial
+      └─ rhx enroll claude --as @:<slug>
+🪝 hooks.dispatch Stop blocked by node -e "import('rhachet-roles-bhuild/cli').then(m => m.cli.phoneNotifications())" -- get --when hook.onStop"
+`;
+
+exports[`hook.phone.onStop given: [case4] a shell with no serial, or one the roster does not name when: [t2] a stop runs with a serial the roster does not name then: the why-not matches its snapshot 1`] = `
+"🦫📬 1 text waits at a seat no live clone owns, unsaid at your stop
+   ├─ why: the roster of $TREE names no clone with serial ffffffff (a stale shell, or a clone of another tree)
+   ├─ you: serial ffffffff, seat unknown
+   ├─ seat with no live clone
+   │  └─ mechanic: 1, from director (1)
+   │     └─ $TREE_DIR/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.text/clone=mechanic/
+   │
+   └─ run the phone from the clone itself, in its own tree; see the roster
+      └─ rhx clone list
+🪝 hooks.dispatch Stop blocked by node -e "import('rhachet-roles-bhuild/cli').then(m => m.cli.phoneNotifications())" -- get --when hook.onStop"
+`;
+
+exports[`hook.phone.onStop given: [case6] a fault of the hook itself, with texts in the tree when: [t0] the daemon lock reads as a dir, and the mechanic stops then: the fault notice matches its snapshot 1`] = `
+"🦫📬 2 texts wait in this tree, unsaid at your stop
+   ├─ why: the stop hook faulted (EISDIR: illegal operation on a directory, read), so it told you naught
+   ├─ seat with queued texts
+   │  └─ mechanic: 2, from director (2)
+   │
+   └─ read yours on disk now; a later stop of this session stays quiet
+      └─ $TREE_DIR/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.text/clone=<your seat>/
+🪝 hooks.dispatch Stop blocked by node -e "import('rhachet-roles-bhuild/cli').then(m => m.cli.phoneNotifications())" -- get --when hook.onStop"
+`;
+
+exports[`hook.phone.onStop given: [case7] a fault of the hook, and a tree read that faults too when: [t0] the mailbox root can not be read, and the mechanic stops then: the phone log line matches its snapshot 1`] = `
+"[stop $PID] 💥 MalfunctionError: phone.notifications skipped: EACCES: permission denied, scandir '$TREE_DIR/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.text'; the tree read faulted too: EACCES: permission denied, scandir '$TREE_DIR/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.text'
+"
+`;
+
+exports[`hook.phone.onStop given: [case8] a Stop payload whose shape drifted: it names no session_id when: [t0] the mechanic stops, its payload keys renamed then: the combined stderr matches its snapshot 1`] = `
+"💥 MalfunctionError: the stop payload on stdin named no session_id; this stop still tells each queued text
+   └─ fix: match the session key the phone hook reads to the Stop payload claude sends
+🦫📬 2 texts were queued for you (phone://grove=bert-laptop/tree=$TREE/clone=mechanic), told at your stop
+
+🦫🔔 text 7f3e9a00 from phone://grove=bert-laptop/tree=notebook/clone=director
+
+swell report 1: chest high at the point
+
+💧 reply
+   ├─ rhx phone.text set --into phone://grove=bert-laptop/tree=notebook/clone=director --re 7f3e9a00 --what '...'
+   └─ words with quotes or newlines? pipe them in: --what @stdin
+
+🦫🔔 text 7f3e9a01 from phone://grove=bert-laptop/tree=notebook/clone=director
+
+swell report 2: chest high at the point
+
+💧 reply
+   ├─ rhx phone.text set --into phone://grove=bert-laptop/tree=notebook/clone=director --re 7f3e9a01 --what '...'
+   └─ words with quotes or newlines? pipe them in: --what @stdin
+
+💧 this tree's phone daemon is down; texts wait on it, or on your next stop
+   └─ start it: rhx phone.daemon set
+🪝 hooks.dispatch Stop blocked by node -e "import('rhachet-roles-bhuild/cli').then(m => m.cli.phoneNotifications())" -- get --when hook.onStop"
+`;

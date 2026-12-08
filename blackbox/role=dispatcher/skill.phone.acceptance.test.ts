@@ -1967,7 +1967,7 @@ describe('phone skills', () => {
         expect(result.sent.exitCode).toEqual(0);
         expect(result.told.exitCode).toEqual(2);
         expect(result.told.stdout).toEqual('');
-        expect(result.told.stderr).toContain('🦫📬 1 text held for you');
+        expect(result.told.stderr).toContain('🦫📬 1 text was queued for you');
         expect(result.told.stderr).toContain('tide turns at four');
         expect(result.told.stderr).toContain('rhx phone.text set --into');
       });

@@ -7,8 +7,8 @@ import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 import { getTimestampFound } from '../../src/.test/utils/getTimestampFound';
 import {
   genConsumerRepo,
-  getRepoClaudeSettings,
-  REPO_CLAUDE_SETTINGS_PATH,
+  getRepoClaudeHooksOfManifest,
+  REPO_CLAUDE_HOOKS_MANIFEST_PATH,
   runRhachetSkill,
   runRolesInit,
   sanitizeOutput,
@@ -107,25 +107,25 @@ const genConsumerRepoWithDispatcher = (input: {
 };
 
 /**
- * .what = the dispatcher's onStop hook command, as written into the consumer's settings
- * .why = the hook is a contract claude runs from the repo-level claude settings; the test
- *        reads it there rather than from the role's source, so a wire defect in init
- *        surfaces here
+ * .what = the dispatcher's onStop hook command, as written into the consumer's hooks manifest
+ * .why = the hook is a contract claude runs, via the dispatcher the repo-level claude settings
+ *        name, from the hooks manifest; the test reads it there rather than from the role's
+ *        source, so a wire defect in init surfaces here
  */
-const getOnStopHookCommandFromSettings = (input: {
+const getOnStopHookCommandFromManifest = (input: {
   repoDir: string;
 }): string => {
-  const settings = getRepoClaudeSettings({ repoDir: input.repoDir });
-  const command = (settings.hooks?.Stop ?? [])
-    .flatMap((entry) => entry.hooks ?? [])
+  const hooks = getRepoClaudeHooksOfManifest({ repoDir: input.repoDir });
+  const command = hooks
+    .filter((hook) => hook.event === 'Stop')
     .map((hook) => hook.command)
     .find((cmd) => cmd.includes('radioTaskQueue'));
   if (!command)
     throw new MalfunctionError(
-      `dispatcher onStop hook absent from ${REPO_CLAUDE_SETTINGS_PATH}`,
+      `dispatcher onStop hook absent from ${REPO_CLAUDE_HOOKS_MANIFEST_PATH}`,
       {
         hint: 'rhachet roles init --role dispatcher must bind onBrain.onStop for radio.task.queue get',
-        hooks: settings.hooks,
+        hooks,
       },
     );
   return command;
@@ -210,7 +210,7 @@ describe('radio.task.push — the radio.recorder', () => {
 
     when('[t2.1] the dispatcher onStop hook command runs, as claude runs it (S2)', () => {
       const result = useThen('the hook command runs', () => {
-        const command = getOnStopHookCommandFromSettings({
+        const command = getOnStopHookCommandFromManifest({
           repoDir: scene.consumer.repoDir,
         });
         const stdout = execSync(command, {
@@ -228,7 +228,7 @@ describe('radio.task.push — the radio.recorder', () => {
             '🦫 2 tasks held for the radio · 2 at a gate · lift: rhx radio.uses allow · next push delivers them',
         });
         expect(result.stdout).not.toContain('deprecated');
-        expect(getOnStopHookCommandFromSettings({ repoDir: scene.consumer.repoDir })).toContain(
+        expect(getOnStopHookCommandFromManifest({ repoDir: scene.consumer.repoDir })).toContain(
           'cli.radioTaskQueue()',
         );
         expect(result.stdout).toMatchSnapshot();
@@ -790,7 +790,7 @@ describe('radio.task.push — the radio.recorder', () => {
 
     when('[t0] the dispatcher onStop hook command runs, as claude runs it', () => {
       const result = useThen('the hook command runs', () => {
-        const command = getOnStopHookCommandFromSettings({
+        const command = getOnStopHookCommandFromManifest({
           repoDir: scene.consumer.repoDir,
         });
         const run = spawnSync(command, {

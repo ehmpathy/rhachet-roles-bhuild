@@ -1,6 +1,11 @@
 import { execFile } from 'child_process';
 import { MalfunctionError } from 'helpful-errors';
-import { type IsoDuration, toMilliseconds } from 'iso-time';
+import {
+  asIsoTimeStamp,
+  type IsoDuration,
+  type IsoTimeStamp,
+  toMilliseconds,
+} from 'iso-time';
 import { dirname, join } from 'path';
 import { z } from 'zod';
 
@@ -19,6 +24,7 @@ export interface RhachetCloneListed {
   serial: string;
   slug: string | null;
   reachState: RhachetCloneReachState;
+  spawnedAt: IsoTimeStamp | null;
 }
 
 /**
@@ -40,6 +46,7 @@ const schemaOfCloneList = z.object({
           serial: z.string(),
           slug: z.string().nullable().optional(),
           reachState: z.string(),
+          spawnedAt: z.string().nullable().optional(),
         }),
       ),
     }),
@@ -68,6 +75,30 @@ export const isRhachetSpawnFault = (error: unknown): boolean =>
   error instanceof MalfunctionError && error.metadata?.spawned === false;
 
 /**
+ * .what = is this error a roster read that outlasted its deadline
+ * .why = a caller with a hard budget (the stop hook) names a slow roster apart from a broken one
+ */
+export const isRhachetRosterTimeout = (error: unknown): boolean =>
+  error instanceof MalfunctionError && error.metadata?.timedOut === true;
+
+/**
+ * .what = the deadline a roster read outlasted, as the read itself ran it; null if not a timeout
+ * .why = a caller that names the deadline reads it from the fault, so the name can never
+ *        disagree with the read
+ */
+export const getRhachetRosterTimeout = (error: unknown): IsoDuration | null => {
+  if (!isRhachetRosterTimeout(error)) return null;
+  const ms =
+    error instanceof MalfunctionError ? error.metadata?.timeoutMs : null;
+  return typeof ms === 'number' ? { milliseconds: ms } : null;
+};
+
+/**
+ * .what = the raw result of one rhachet exec, with whether its deadline killed it
+ */
+type RhachetExecRaw = RhachetCloneSayRaw & { timedOut: boolean };
+
+/**
  * .what = runs the rhachet cli in one tree and captures its exit code and both streams
  *
  * .note = cwd is the target tree, by design (fulcrum F1): rhachet reads a tree's clones from
@@ -80,7 +111,7 @@ const execRhachet = (input: {
   args: string[];
   stdin: string | null;
   timeout: IsoDuration;
-}): Promise<RhachetCloneSayRaw> =>
+}): Promise<RhachetExecRaw> =>
   new Promise((done, fail) => {
     const child = execFile(
       input.bin,
@@ -110,7 +141,9 @@ const execRhachet = (input: {
           );
         const exitCode =
           error === null ? 0 : typeof error.code === 'number' ? error.code : 1;
-        return done({ exitCode, stdout, stderr });
+        // node kills a child at its timeout and flags the error so
+        const timedOut = error !== null && error.killed === true;
+        return done({ exitCode, stdout, stderr, timedOut });
       },
     );
     child.stdin?.end(input.stdin ?? '');
@@ -121,21 +154,30 @@ const execRhachet = (input: {
  * .note = a reach state this sdk does not know (one a newer rhachet adds) reads as DEAF: the
  *         clone is there and can not be said to yet, so a text to it waits, and no phone verb
  *         fails on the roster read
+ * .note = a read that outlasts its deadline fails with `timedOut: true` (`isRhachetRosterTimeout`)
  */
 const getAllClones = async (
   input: { treeDir: string },
-  context: { bin: string },
+  context: { bin: string; rosterTimeout: IsoDuration },
 ): Promise<RhachetCloneListed[]> => {
   const raw = await execRhachet({
     bin: context.bin,
     treeDir: input.treeDir,
     args: ['clone', 'list', '--output', 'json'],
     stdin: null,
-    timeout: { seconds: 90 },
+    timeout: context.rosterTimeout,
   });
+  if (raw.timedOut)
+    throw new MalfunctionError('rhachet clone list outlasted its deadline', {
+      treeDir: input.treeDir,
+      timeout: context.rosterTimeout,
+      timeoutMs: toMilliseconds(context.rosterTimeout),
+      timedOut: true,
+    });
   if (raw.exitCode !== 0)
     throw new MalfunctionError('rhachet clone list failed', {
       treeDir: input.treeDir,
+      exitCode: raw.exitCode,
       stderr: raw.stderr.slice(0, 2000),
     });
   const parsed = schemaOfCloneList.safeParse(
@@ -158,8 +200,24 @@ const getAllClones = async (
       serial: clone.serial,
       slug: clone.slug ?? null,
       reachState: asRhachetCloneReachState({ raw: clone.reachState }),
+      spawnedAt: asRhachetCloneSpawnedAt({ raw: clone.spawnedAt ?? null }),
     })),
   );
+};
+
+/**
+ * .what = a clone's spawn instant as an iso timestamp; null where the roster names none, or one
+ *         that does not parse
+ * .why = the instant is a hint (is this clone older than its tree's bundle?), so a value this sdk
+ *        can not read never fails the roster read
+ */
+const asRhachetCloneSpawnedAt = (input: {
+  raw: string | null;
+}): IsoTimeStamp | null => {
+  if (!input.raw) return null;
+  const ms = Date.parse(input.raw);
+  if (Number.isNaN(ms)) return null;
+  return asIsoTimeStamp(new Date(ms));
 };
 
 /**
@@ -201,8 +259,14 @@ const say = async (
  *        caller (an acceptance journey) may bind a stand-in cli that answers the same json, so the
  *        phone's own contract runs end to end with no live clone
  */
-export const genSdkRhachetClone = (input: { bin: string | null }) => {
-  const context = { bin: input.bin ?? getRhachetBinDefault() };
+export const genSdkRhachetClone = (input: {
+  bin: string | null;
+  rosterTimeout: IsoDuration | null;
+}) => {
+  const context = {
+    bin: input.bin ?? getRhachetBinDefault(),
+    rosterTimeout: input.rosterTimeout ?? ROSTER_TIMEOUT_DEFAULT,
+  };
   return {
     getAllClones: (call: { treeDir: string }) => getAllClones(call, context),
     say: (call: { treeDir: string; clone: string; what: string }) =>
@@ -210,4 +274,12 @@ export const genSdkRhachetClone = (input: { bin: string | null }) => {
   };
 };
 
-export const sdkRhachetClone = genSdkRhachetClone({ bin: null });
+/**
+ * .what = how long a roster read may run, where the caller names no deadline of its own
+ */
+const ROSTER_TIMEOUT_DEFAULT: IsoDuration = { seconds: 90 };
+
+export const sdkRhachetClone = genSdkRhachetClone({
+  bin: null,
+  rosterTimeout: null,
+});

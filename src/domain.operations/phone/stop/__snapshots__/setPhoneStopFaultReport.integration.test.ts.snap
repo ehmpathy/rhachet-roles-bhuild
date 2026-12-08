@@ -1,0 +1,12 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`setPhoneStopFaultReport given: [case2] a tree with queued texts at two seats when: [t0] the stop hook faults, a first stop in its session then: the fault notice, as assembled with real dirs, matches its snapshot 1`] = `
+"🦫📬 3 texts wait in this tree, unsaid at your stop
+   ├─ why: the stop hook faulted (EACCES: permission denied), so it told you naught
+   ├─ seats with queued texts
+   │  ├─ foreman: 1, from director (1)
+   │  └─ mechanic: 2, from director (1), foreman (1)
+   │
+   └─ read yours on disk now; a later stop of this session stays quiet
+      └─ $TREE_DIR/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.text/clone=<your seat>/"
+`;

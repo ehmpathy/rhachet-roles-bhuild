@@ -71,8 +71,18 @@ const asContext = (input: { gitRoot: string }): PhoneContext => ({
   },
   sdkClone: {
     getAllClones: async () => [
-      { serial: SERIAL_MECHANIC, slug: 'mechanic', reachState: 'LIVE' },
-      { serial: SERIAL_FOREMAN, slug: 'foreman', reachState: 'LIVE' },
+      {
+        serial: SERIAL_MECHANIC,
+        slug: 'mechanic',
+        reachState: 'LIVE',
+        spawnedAt: null,
+      },
+      {
+        serial: SERIAL_FOREMAN,
+        slug: 'foreman',
+        reachState: 'LIVE',
+        spawnedAt: null,
+      },
     ],
     say: async (): Promise<RhachetCloneSayRaw> => ({
       exitCode: 0,

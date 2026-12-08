@@ -1,3 +1,4 @@
+import type { IsoDuration } from 'iso-time';
 import { homedir, hostname } from 'os';
 import { join } from 'path';
 
@@ -19,13 +20,18 @@ import { withPhoneRosterMemo } from '@src/domain.operations/phone/withPhoneRoste
  * .note = `roster: 'memo'` reads each tree's roster once per call: a one-shot verb reads the
  *         same roster from several steps, and each read execs rhachet. the daemon lives long and
  *         must see a peer come and go, so it reads `live` and memoizes per tick instead
+ * .note = `rosterTimeout` bounds each roster read; a caller with a hard budget (the stop hook,
+ *         killed at 30s) names one under it. the contract layer may leave it out: the sdk's own
+ *         default applies
  */
 export const getPhoneContextFromEnv = (input: {
   env: NodeJS.ProcessEnv;
   roster: 'memo' | 'live';
+  rosterTimeout?: IsoDuration;
 }): PhoneContext => {
   const sdkClone = genSdkRhachetClone({
     bin: input.env.PHONE_RHACHET_BIN || null,
+    rosterTimeout: input.rosterTimeout ?? null,
   });
   const forestDir = input.env.GIT_FOREST_DIR || join(homedir(), '.git.forest');
   return {

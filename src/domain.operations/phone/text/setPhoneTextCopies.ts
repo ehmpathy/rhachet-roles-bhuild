@@ -9,8 +9,8 @@ import type { PhonePeer } from '@src/domain.objects/phone/PhonePeer';
 import type { PhoneSelf } from '@src/domain.objects/phone/PhoneSelf';
 import { PhoneTextRecord } from '@src/domain.objects/phone/PhoneTextRecord';
 
+import { asPhoneErrorHeadline } from '../error/asPhoneErrorHeadline';
 import type { PhoneContext } from '../PhoneContext';
-import { asPhoneErrorHeadline } from '../render/asPhoneErrorHeadline';
 
 /**
  * .what = the answer a peer grove's inbox gives to a `put` of a text

@@ -2,7 +2,7 @@
 ######################################################################
 # .what = check, start, or stop this tree's phone daemon
 #
-# .why  = one daemon per tree says each text held for its clones over
+# .why  = one daemon per tree says each text queued for its clones over
 #         `rhx clone say`; a sender's `phone.text set` wakes it
 #
 # usage:

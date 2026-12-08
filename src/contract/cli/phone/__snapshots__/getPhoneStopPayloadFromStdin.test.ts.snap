@@ -1,0 +1,10 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`getPhoneStopPayloadFromStdin given: [case3] a pipe that faults mid-read when: [t0] the stop reads it then: the fault line, as a reader sees it, matches its snapshot 1`] = `"💥 MalfunctionError: the stop payload on stdin was unreadable (EPIPE: broken pipe); read as a first stop, its why-not named once"`;
+
+exports[`getPhoneStopPayloadFromStdin given: [case4] a pipe that streams part of a payload and never closes when: [t0] the stop reads it then: the cut-off line, as a reader sees it, matches its snapshot 1`] = `"💥 MalfunctionError: the stop payload on stdin was unreadable (cut off at 2s, mid-payload); read as a first stop, its why-not named once"`;
+
+exports[`getPhoneStopPayloadFromStdin given: [case6] a payload that reads whole but names no session (a drift of claude shape) when: [t0] the stop reads it then: the drift line and its fix branch, as a reader sees them, match their snapshot 1`] = `
+"💥 MalfunctionError: the stop payload on stdin named no session_id; this stop still tells each queued text
+   └─ fix: match the session key the phone hook reads to the Stop payload claude sends"
+`;

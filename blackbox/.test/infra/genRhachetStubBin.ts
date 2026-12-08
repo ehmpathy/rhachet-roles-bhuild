@@ -7,7 +7,11 @@ import { genTempDir } from 'test-fns';
  */
 export interface RhachetStubClone {
   serial: string;
-  slug: string;
+
+  /**
+   * the clone's slug; null for a clone rhachet names only by its serial
+   */
+  slug: string | null;
 
   /**
    * how a say to this clone answers; absent = released
@@ -25,7 +29,20 @@ export interface RhachetStubClone {
    * the reach state `clone list` reports for it; absent = LIVE
    */
   reachState?: 'LIVE' | 'DEAF' | 'DEAD';
+
+  /**
+   * the spawn instant `clone list` reports for it; absent = the roster names none
+   */
+  spawnedAt?: string;
 }
+
+/**
+ * .what = how the stub answers `clone list`
+ * - `ok` = at once, with the roster
+ * - `slow` = after 40s, well past any deadline a caller sets
+ * - `fail` = exit 1, with a line on stderr
+ */
+export type RhachetStubListMode = 'ok' | 'slow' | 'fail';
 
 /**
  * .what = one call the stub took, with the tree it ran in
@@ -54,10 +71,20 @@ const roster = rosters[cwd] || [];
 const [noun, verb, target] = process.argv.slice(2);
 if (noun === 'clone' && verb === 'list') {
   fs.appendFileSync(process.env.STUB_RHACHET_LISTED, JSON.stringify({ cwd }) + '\\n');
-  process.stdout.write(JSON.stringify({
-    actors: [{ clones: roster.map((clone) => ({ reachState: 'LIVE', ...clone })) }],
-  }));
-  process.exit(0);
+  const mode = fs.readFileSync(process.env.STUB_RHACHET_LIST_MODE, 'utf8').trim() || 'ok';
+  if (mode === 'fail') {
+    process.stderr.write('rhachet: the clone registry is locked by another process');
+    process.exit(1);
+  }
+  const answer = () => {
+    process.stdout.write(JSON.stringify({
+      actors: [{ clones: roster.map((clone) => ({ reachState: 'LIVE', ...clone })) }],
+    }));
+    process.exit(0);
+  };
+  if (mode === 'slow') setTimeout(answer, 40000);
+  else answer();
+  return;
 }
 if (noun === 'clone' && verb === 'say') {
   const name = (target || '').replace(/^@:/, '');
@@ -106,6 +133,7 @@ export const genRhachetStubBin = (input: {
   getAllListed: () => { cwd: string }[];
   getAllWithheld: () => { to: string; cwd: string }[];
   setRosters: (rosters: Record<string, RhachetStubClone[]>) => void;
+  setListMode: (mode: RhachetStubListMode) => void;
 } => {
   const dir = genTempDir({ slug: input.slug });
   const binPath = path.join(dir, 'rhachet-stub');
@@ -113,6 +141,8 @@ export const genRhachetStubBin = (input: {
   const saidPath = path.join(dir, 'said.jsonl');
   const listedPath = path.join(dir, 'listed.jsonl');
   const withheldPath = path.join(dir, 'withheld.jsonl');
+  const listModePath = path.join(dir, 'list-mode.txt');
+  fs.writeFileSync(listModePath, 'ok');
   fs.writeFileSync(binPath, STUB_PROGRAM, { mode: 0o755 });
   fs.writeFileSync(rosterPath, JSON.stringify(input.rosters));
   fs.writeFileSync(saidPath, '');
@@ -131,6 +161,7 @@ export const genRhachetStubBin = (input: {
       STUB_RHACHET_SAID: saidPath,
       STUB_RHACHET_LISTED: listedPath,
       STUB_RHACHET_WITHHELD: withheldPath,
+      STUB_RHACHET_LIST_MODE: listModePath,
     },
     saidPath,
     getAllSaid: () => getAllLines<RhachetStubSaid>(saidPath),
@@ -140,5 +171,8 @@ export const genRhachetStubBin = (input: {
     // the stub reads its rosters on each call, so a journey may clear a peer's modal mid-run
     setRosters: (rosters) =>
       fs.writeFileSync(rosterPath, JSON.stringify(rosters)),
+
+    // read on each `clone list`, so a journey may slow or break the roster mid-run
+    setListMode: (mode) => fs.writeFileSync(listModePath, mode),
   };
 };

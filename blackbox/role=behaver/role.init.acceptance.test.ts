@@ -2,6 +2,7 @@ import { given, then, useBeforeAll, when } from 'test-fns';
 
 import {
   genConsumerRepo,
+  getRepoClaudeHooksOfManifest,
   getRepoClaudeSettings,
   REPO_CLAUDE_SETTINGS_PATH,
   runRolesInit,
@@ -9,10 +10,23 @@ import {
 } from '../.test/infra';
 
 /**
- * .what = the hooks under one claude event, flattened across matchers
- * .why  = each assertion asks about hooks, not the matcher shape that groups them
+ * .what = the role hooks under one claude event, as `roles init` wrote them
+ * .why  = rhachet writes each role hook into the hooks dispatch manifest; the repo
+ *         settings name only the dispatcher that runs them
  */
 const getHooksOfEvent = (input: {
+  repoDir: string;
+  event: string;
+}): { command: string; author?: string }[] =>
+  getRepoClaudeHooksOfManifest({ repoDir: input.repoDir }).filter(
+    (hook) => hook.event === input.event,
+  );
+
+/**
+ * .what = the hook commands the repo settings carry under one claude event
+ * .why  = a stale role hook from a prior version lived in the settings; init must clear it
+ */
+const getSettingsHooksOfEvent = (input: {
   repoDir: string;
   event: string;
 }): { command: string; author?: string }[] =>
@@ -41,8 +55,9 @@ describe('behaver role.init acceptance (as consumer)', () => {
         expect(result.exitCode).toBe(0);
       });
 
-      then('binds hooks to the repo-level settings', () => {
-        // rhachet binds role hooks into .claude/settings.of.repo.json — never the
+      then('binds hooks to the repo-level hooks manifest', () => {
+        // rhachet binds role hooks into .claude/hooks.dispatch.manifest, run by the
+        // dispatcher that .claude/settings.of.repo.json names — never the
         // .claude/settings.json beside it, which links to the host's own settings
         const hooks = getHooksOfEvent({
           repoDir: scene.repoDir,
@@ -162,7 +177,13 @@ describe('behaver role.init acceptance (as consumer)', () => {
           event: 'SessionStart',
         });
 
-        // stale hook should be removed
+        // stale hook should be removed, from the settings and the manifest both
+        expect(
+          getSettingsHooksOfEvent({
+            repoDir: scene.repoDir,
+            event: 'SessionStart',
+          }).find((hook) => hook.command.includes('.agent/repo=bhuild')),
+        ).toBeUndefined();
         expect(
           hooks.find((hook) => hook.command.includes('.agent/repo=bhuild')),
         ).toBeUndefined();

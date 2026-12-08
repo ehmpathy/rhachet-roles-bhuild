@@ -1,5 +1,4 @@
 import { ConstraintError } from 'helpful-errors';
-import { types } from 'util';
 
 import {
   daoPhoneMailbox,
@@ -8,6 +7,7 @@ import {
 } from '@src/access/daos/daoPhoneMailbox';
 import { isRhachetSpawnFault } from '@src/access/sdks/sdkRhachetClone';
 
+import { isErrorOfAnyRealm } from '../error/isErrorOfAnyRealm';
 import { asPhoneTextSaid } from '../render/asPhoneTextSaid';
 import { isPhoneTextQueuedIn } from '../text/isPhoneTextQueuedIn';
 import { setPhoneTextFaultedIfSayStale } from '../text/setPhoneTextFaultedIfSayStale';
@@ -148,7 +148,7 @@ const setOnePhoneDeliveryAfterFault = async (
   context: PhoneDaemonContext,
 ): Promise<PhoneDeliveryFate> => {
   // only an error is settled; a thrown non-error is a defect, and halts loud
-  if (!isError(input.error)) throw input.error;
+  if (!isErrorOfAnyRealm(input.error)) throw input.error;
   const { path } = input.entry;
   const reason = asPhoneReasonOfError({ error: input.error });
   const fresh = await daoPhoneMailbox.getOne({ path });
@@ -301,10 +301,3 @@ const setOnePhoneDeliverySaid = async (
   );
   return 'settled';
 };
-
-/**
- * .what = is this thrown value an error
- * .note = an fs fault is a native error from node's own realm, which `instanceof Error` can miss
- */
-const isError = (value: unknown): value is Error =>
-  value instanceof Error || types.isNativeError(value);

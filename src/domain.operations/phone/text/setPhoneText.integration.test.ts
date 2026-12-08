@@ -119,13 +119,35 @@ const genScene = async (input: { slug: string }) => {
   });
   const rosters: Record<string, PhoneTreeClone[]> = {
     [treeDirector]: [
-      { serial: SERIAL_DIRECTOR, slug: 'director', reachState: 'LIVE' },
+      {
+        serial: SERIAL_DIRECTOR,
+        slug: 'director',
+        reachState: 'LIVE',
+        spawnedAt: null,
+      },
     ],
     [treeCrew]: [
-      { serial: SERIAL_MECHANIC, slug: 'mechanic', reachState: 'LIVE' },
-      { serial: SERIAL_FOREMAN, slug: 'foreman', reachState: 'LIVE' },
+      {
+        serial: SERIAL_MECHANIC,
+        slug: 'mechanic',
+        reachState: 'LIVE',
+        spawnedAt: null,
+      },
+      {
+        serial: SERIAL_FOREMAN,
+        slug: 'foreman',
+        reachState: 'LIVE',
+        spawnedAt: null,
+      },
     ],
-    [treeScout]: [{ serial: SERIAL_SCOUT, slug: 'scout', reachState: 'LIVE' }],
+    [treeScout]: [
+      {
+        serial: SERIAL_SCOUT,
+        slug: 'scout',
+        reachState: 'LIVE',
+        spawnedAt: null,
+      },
+    ],
   };
   return {
     gitRoot,
@@ -1909,11 +1931,13 @@ describe('setPhoneText', () => {
               serial: SERIAL_MECHANIC,
               slug: 'mechanic',
               reachState: 'LIVE' as const,
+              spawnedAt: null,
             },
             {
               serial: SERIAL_FOREMAN,
               slug: 'foreman',
               reachState: 'DEAD' as const,
+              spawnedAt: null,
             },
           ],
         };
@@ -2019,8 +2043,14 @@ describe('setPhoneText', () => {
               serial: SERIAL_MECHANIC,
               slug: 'mechanic',
               reachState: 'LIVE' as const,
+              spawnedAt: null,
             },
-            { serial: SERIAL_FOREMAN, slug: null, reachState: 'DEAD' as const },
+            {
+              serial: SERIAL_FOREMAN,
+              slug: null,
+              reachState: 'DEAD' as const,
+              spawnedAt: null,
+            },
           ],
         };
         const fake = genFakeSdkClone({ rosters, sayAs: sayReleased });
@@ -2352,8 +2382,14 @@ describe('setPhoneText', () => {
                   serial: SERIAL_REVIVED,
                   slug: 'mechanic',
                   reachState: 'LIVE',
+                  spawnedAt: null,
                 },
-                { serial: SERIAL_FOREMAN, slug: 'foreman', reachState: 'LIVE' },
+                {
+                  serial: SERIAL_FOREMAN,
+                  slug: 'foreman',
+                  reachState: 'LIVE',
+                  spawnedAt: null,
+                },
               ];
               const revived = new PhoneSelf({
                 serial: SERIAL_REVIVED,
@@ -3072,4 +3108,213 @@ describe('setPhoneText', () => {
       });
     });
   });
+
+  given(
+    '[case20] a stop meets a live daemon claim, a stale say claim, and records it can not read',
+    () => {
+      when('[t0] the clone stops', () => {
+        const result = useThen('the stop settles what it may', async () => {
+          const scene = await genScene({ slug: 'phone-text-case20' });
+          const fake = genFakeSdkClone({
+            rosters: scene.rosters,
+            sayAs: sayReleased,
+          });
+          const context = asContext({
+            gitRoot: scene.gitRoot,
+            sdkClone: fake.sdkClone,
+          });
+
+          // three texts wait for the foreman, the daemon never ticks
+          const sends = [];
+          for (const what of ['in flight', 'maybe said', 'plain'])
+            sends.push(
+              await setPhoneText(
+                { into: ['@:foreman'], what, re: null, self: scene.mechanic },
+                context,
+              ),
+            );
+          const [inflight, maybe, plain] = await Promise.all(
+            sends.map((sent) =>
+              getInCopy({
+                treeDir: scene.treeCrew,
+                clone: 'foreman',
+                uuid: sent.entries[0]!.record.uuid,
+              }),
+            ),
+          );
+
+          // a live daemon claims the first this instant; a dead one began a say of the second
+          await fs.writeFile(
+            `${inflight!.path}.claim`,
+            `${process.ppid} say\n`,
+          );
+          await fs.writeFile(`${maybe!.path}.claim`, '99999999 say\n');
+
+          // two records this reader can not parse: one owed to the seat, one its own send
+          const dir = getDirOfSeat({
+            treeDir: scene.treeCrew,
+            clone: 'foreman',
+          });
+          await fs.writeFile(join(dir, 'text.900.in.json'), 'not json');
+          await fs.writeFile(join(dir, 'text.901.out.json'), 'not json');
+
+          const stop = await setPhoneTextsToldAtStop(
+            { self: scene.foreman },
+            context,
+          );
+          const maybeAfter = await daoPhoneMailbox.getOne({
+            path: maybe!.path,
+          });
+          const inflightAfter = await daoPhoneMailbox.getOne({
+            path: inflight!.path,
+          });
+          const claimLive = await fs.readFile(
+            `${inflight!.path}.claim`,
+            'utf8',
+          );
+          return {
+            stop,
+            uuids: {
+              inflight: inflight!.record.uuid,
+              maybe: maybe!.record.uuid,
+              plain: plain!.record.uuid,
+            },
+            maybeAfter,
+            inflightAfter,
+            claimLive,
+          };
+        });
+
+        then(
+          'the text a live daemon claims is named in flight, and left to it',
+          () => {
+            expect(result.stop.inflight.map((one) => one.record.uuid)).toEqual([
+              result.uuids.inflight,
+            ]);
+            expect(result.inflightAfter.record.status).toEqual('QUEUED');
+            expect(result.claimLive).toEqual(`${process.ppid} say\n`);
+          },
+        );
+
+        then('the text a dead say began is settled FAULTED, never told', () => {
+          expect(result.stop.faulted.map((one) => one.record.uuid)).toEqual([
+            result.uuids.maybe,
+          ]);
+          expect(result.maybeAfter.record.status).toEqual('FAULTED');
+        });
+
+        then('the plain text is told', () => {
+          expect(result.stop.told.map((one) => one.record.uuid)).toEqual([
+            result.uuids.plain,
+          ]);
+        });
+
+        then(
+          'only the unreadable `in` record is returned; its own `out` send is not',
+          () => {
+            expect(result.stop.unreadable.length).toEqual(1);
+            expect(
+              result.stop.unreadable[0]!.path.endsWith('/text.900.in.json'),
+            ).toEqual(true);
+            expect(result.stop.unreadable[0]!.way).toEqual('in');
+          },
+        );
+      });
+    },
+  );
+
+  given(
+    '[case21] a stop whose settle faults: the mirror to the sender, and a claim it can not take',
+    () => {
+      when('[t0] the clone stops', () => {
+        const result = useThen('the stop returns every text', async () => {
+          const scene = await genScene({ slug: 'phone-text-case21' });
+          const fake = genFakeSdkClone({
+            rosters: scene.rosters,
+            sayAs: sayReleased,
+          });
+          const context = asContext({
+            gitRoot: scene.gitRoot,
+            sdkClone: fake.sdkClone,
+          });
+
+          // three texts wait for the foreman, the daemon never ticks
+          const sends = [];
+          for (const what of ['first', 'second', 'stuck'])
+            sends.push(
+              await setPhoneText(
+                { into: ['@:foreman'], what, re: null, self: scene.mechanic },
+                context,
+              ),
+            );
+          const [first, second, stuck] = await Promise.all(
+            sends.map((sent) =>
+              getInCopy({
+                treeDir: scene.treeCrew,
+                clone: 'foreman',
+                uuid: sent.entries[0]!.record.uuid,
+              }),
+            ),
+          );
+
+          // the sender's mailbox can not be written, so each mirror faults after its `in` write
+          const dirSender = getDirOfSeat({
+            treeDir: scene.mechanic.treeDir,
+            clone: 'mechanic',
+          });
+          // the third text's claim path is a dir, so its claim can not be read
+          await fs.mkdir(`${stuck!.path}.claim`);
+          await fs.chmod(dirSender, 0o555);
+          const logs: string[] = [];
+          const stop = await setPhoneTextsToldAtStop(
+            { self: scene.foreman },
+            { ...context, log: (line: string) => logs.push(line) },
+          ).finally(() => fs.chmod(dirSender, 0o755));
+          const stuckAfter = await daoPhoneMailbox.getOne({
+            path: stuck!.path,
+          });
+          return {
+            stop,
+            logs,
+            stuckAfter,
+            uuids: {
+              first: first!.record.uuid,
+              second: second!.record.uuid,
+              stuck: stuck!.record.uuid,
+            },
+          };
+        });
+
+        then(
+          'each text whose `in` write landed is told, though its mirror faulted',
+          () => {
+            expect(result.stop.told.map((one) => one.record.uuid)).toEqual([
+              result.uuids.first,
+              result.uuids.second,
+            ]);
+            expect(result.stop.told.map((one) => one.record.status)).toEqual([
+              'DELIVERED',
+              'DELIVERED',
+            ]);
+            expect(
+              result.logs.filter((line) =>
+                line.includes('was settled DELIVERED, then its settle faulted'),
+              ).length,
+            ).toEqual(2);
+          },
+        );
+
+        then(
+          'the text the stop could not claim is returned unsettled, still QUEUED',
+          () => {
+            expect(
+              result.stop.unsettled.map((one) => one.entry.record.uuid),
+            ).toEqual([result.uuids.stuck]);
+            expect(result.stop.unsettled[0]!.line).toContain('EISDIR');
+            expect(result.stuckAfter.record.status).toEqual('QUEUED');
+          },
+        );
+      });
+    },
+  );
 });

@@ -1,0 +1,111 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asPhoneTextsUnsaidAtStop given: [case1] the current bundle, a roster that outlasts its deadline when: [t0] rendered then: it names the count, the why, the serial, the seats, and the read path 1`] = `
+"🦫📬 4 texts wait in this tree, unsaid at your stop
+   ├─ why: the roster read gave up after 20s (rhachet clone list too slow), so your seat is unnamed
+   ├─ you: serial 4c1e8b27, seat unknown
+   ├─ seats with queued texts
+   │  ├─ mechanic: 3, from director (2), foreman (1)
+   │  └─ foreman: 1, from director (1)
+   │
+   └─ read yours on disk now; a later stop of this session stays quiet
+      └─ /git/svc-lessons.beav.feat-book-a-lesson/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.text/clone=<your seat>/"
+`;
+
+exports[`asPhoneTextsUnsaidAtStop given: [case2] the current bundle, a roster read that fails when: [t0] rendered then: the why carries the fault line, and the serial 1`] = `
+"🦫📬 4 texts wait in this tree, unsaid at your stop
+   ├─ why: rhachet clone list failed (exit 1: EACCES), so your seat is unnamed
+   ├─ you: serial 4c1e8b27, seat unknown
+   ├─ seats with queued texts
+   │  ├─ mechanic: 3, from director (2), foreman (1)
+   │  └─ foreman: 1, from director (1)
+   │
+   └─ read yours on disk now; a later stop of this session stays quiet
+      └─ /git/svc-lessons.beav.feat-book-a-lesson/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.text/clone=<your seat>/"
+`;
+
+exports[`asPhoneTextsUnsaidAtStop given: [case3] a slugless seat whose clone predates the bundle when: [t0] rendered then: it names the stale bundle, the seat dir, and the relaunch cure 1`] = `
+"🦫📬 2 texts wait at a seat no live clone owns, unsaid at your stop
+   ├─ why: the roster names you no slug, so your mailbox key is your serial; your clone predates this tree's rhachet bundle, so it may run older code
+   │  ├─ you: phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=4c1e8b27-6a0f-4e15-a6c3-71f20e4d9c05
+   │  ├─ spawned: 2026-11-20
+   │  └─ bundle: 2026-11-28 (node_modules/rhachet/bin/clone.bc)
+   ├─ seat with no live clone
+   │  └─ mechanic: 2, from director (2)
+   │     └─ /git/svc-lessons.beav.feat-book-a-lesson/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.text/clone=mechanic/
+   │
+   └─ cure, for your human or director: relaunch this seat with its slug, so the next stop tells both texts
+      └─ rhx enroll claude --as @:mechanic"
+`;
+
+exports[`asPhoneTextsUnsaidAtStop given: [case4] a slugless seat on the current bundle when: [t0] rendered, two seats wait then: it claims no stale bundle 1`] = `
+"🦫📬 4 texts wait at 2 seats no live clone owns, unsaid at your stop
+   ├─ why: the roster names you no slug, so your mailbox key is your serial
+   │  └─ you: phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=4c1e8b27-6a0f-4e15-a6c3-71f20e4d9c05
+   ├─ seats with no live clone
+   │  ├─ mechanic: 3, from director (2), foreman (1)
+   │  │  └─ /git/svc-lessons.beav.feat-book-a-lesson/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.text/clone=mechanic/
+   │  └─ foreman: 1, from director (1)
+   │     └─ /git/svc-lessons.beav.feat-book-a-lesson/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.text/clone=foreman/
+   │
+   └─ cure, for your human or director: relaunch this seat with its slug, so the next stop tells the texts of the seat it claims
+      └─ rhx enroll claude --as @:<slug>"
+`;
+
+exports[`asPhoneTextsUnsaidAtStop given: [case5] a shell with no serial when: [t0] rendered then: it names the absent serial 1`] = `
+"🦫📬 4 texts wait in this tree, unsaid at your stop
+   ├─ why: this shell carries no RHACHET_CLONE_SERIAL, so it names no seat
+   ├─ seats with queued texts
+   │  ├─ mechanic: 3, from director (2), foreman (1)
+   │  └─ foreman: 1, from director (1)
+   │
+   └─ if you are a clone, relaunch it so rhachet sets your serial
+      └─ rhx enroll claude --as @:<slug>"
+`;
+
+exports[`asPhoneTextsUnsaidAtStop given: [case6] a serial the roster does not name when: [t0] rendered then: it names the serial and that the seat is unknown 1`] = `
+"🦫📬 4 texts wait at 2 seats no live clone owns, unsaid at your stop
+   ├─ why: the roster of svc-lessons.beav.feat-book-a-lesson names no clone with serial 4c1e8b27 (a stale shell, or a clone of another tree)
+   ├─ you: serial 4c1e8b27, seat unknown
+   ├─ seats with no live clone
+   │  ├─ mechanic: 3, from director (2), foreman (1)
+   │  │  └─ /git/svc-lessons.beav.feat-book-a-lesson/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.text/clone=mechanic/
+   │  └─ foreman: 1, from director (1)
+   │     └─ /git/svc-lessons.beav.feat-book-a-lesson/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.text/clone=foreman/
+   │
+   └─ run the phone from the clone itself, in its own tree; see the roster
+      └─ rhx clone list"
+`;
+
+exports[`asPhoneTextsUnsaidAtStop given: [case7] a fault of the hook itself when: [t0] rendered then: it names the fault 1`] = `
+"🦫📬 4 texts wait in this tree, unsaid at your stop
+   ├─ why: the stop hook faulted (EACCES: permission denied), so it told you naught
+   ├─ seats with queued texts
+   │  ├─ mechanic: 3, from director (2), foreman (1)
+   │  └─ foreman: 1, from director (1)
+   │
+   └─ read yours on disk now; a later stop of this session stays quiet
+      └─ /git/svc-lessons.beav.feat-book-a-lesson/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.text/clone=<your seat>/"
+`;
+
+exports[`asPhoneTextsUnsaidAtStop given: [case8] a seat whose only record that waits is unreadable when: [t0] rendered then: the seat is counted and named, never dropped 1`] = `
+"🦫📬 1 text waits in this tree, unsaid at your stop
+   ├─ why: the roster read gave up after 20s (rhachet clone list too slow), so your seat is unnamed
+   ├─ you: serial 4c1e8b27, seat unknown
+   ├─ seat with queued texts
+   │  └─ foreman: 1 unreadable
+   │
+   └─ read yours on disk now; a later stop of this session stays quiet
+      └─ /git/svc-lessons.beav.feat-book-a-lesson/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.text/clone=<your seat>/"
+`;
+
+exports[`asPhoneTextsUnsaidAtStop given: [case9] a seat with texts and an unreadable record when: [t0] rendered then: the combined seat line matches its snapshot 1`] = `
+"🦫📬 3 texts wait in this tree, unsaid at your stop
+   ├─ why: the roster read gave up after 20s (rhachet clone list too slow), so your seat is unnamed
+   ├─ you: serial 4c1e8b27, seat unknown
+   ├─ seat with queued texts
+   │  └─ mechanic: 2, from director (1), foreman (1); 1 unreadable
+   │
+   └─ read yours on disk now; a later stop of this session stays quiet
+      └─ /git/svc-lessons.beav.feat-book-a-lesson/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.text/clone=<your seat>/"
+`;

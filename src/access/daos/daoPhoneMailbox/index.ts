@@ -51,6 +51,15 @@ const asMailboxOrdinal = (input: { path: string }): number =>
   Number(PATTERN_FILE.exec(basename(input.path))?.[1] ?? 0);
 
 /**
+ * .what = the way a record file name carries: `in` (a text to this seat) or `out` (its own send)
+ * .why = a record that does not parse still says by its name whether it was owed to this seat
+ * .note = every path this dao reads matched PATTERN_FILE; a name that does not reads as `out`, the
+ *         way that is never owed to the seat
+ */
+const asMailboxWay = (input: { path: string }): 'in' | 'out' =>
+  PATTERN_FILE.exec(basename(input.path))?.[2] === 'in' ? 'in' : 'out';
+
+/**
  * .what = the dir one seat's mailbox lives in
  * .why = a mailbox keys by the clone's name — its slug, or its serial where it has none — so a
  *        seat outlives a respawn: a text sent to a seat reaches whatever clone sits there next
@@ -117,7 +126,7 @@ const getAllReadable = async (input: {
   clone: string;
 }): Promise<{
   entries: PhoneMailboxEntry[];
-  unreadable: { path: string; reason: string }[];
+  unreadable: { path: string; reason: string; way: 'in' | 'out' }[];
 }> => {
   const paths = await getAllRecordPaths(input);
   const reads = await Promise.all(
@@ -132,7 +141,15 @@ const getAllReadable = async (input: {
       one.read.record ? [{ path: one.path, record: one.read.record }] : [],
     ),
     unreadable: reads.flatMap((one) =>
-      one.read.reason ? [{ path: one.path, reason: one.read.reason }] : [],
+      one.read.reason
+        ? [
+            {
+              path: one.path,
+              reason: one.read.reason,
+              way: asMailboxWay({ path: one.path }),
+            },
+          ]
+        : [],
     ),
   };
 };
@@ -453,6 +470,7 @@ const delClaim = async (input: { path: string }): Promise<void> => {
 };
 
 export const daoPhoneMailbox = {
+  getMailboxDir,
   getOne,
   getOneByUuid,
   getAllReadable,

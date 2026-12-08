@@ -23,7 +23,7 @@ import { z } from 'zod';
 
 import { asPhoneAddressString } from '@src/domain.operations/phone/address/asPhoneAddressString';
 import { genPhoneDaemon } from '@src/domain.operations/phone/daemon/genPhoneDaemon';
-import { getOnePhoneDaemon } from '@src/domain.operations/phone/daemon/getOnePhoneDaemon';
+import { getOnePhoneDaemonLiveness } from '@src/domain.operations/phone/daemon/getOnePhoneDaemonLiveness';
 import { asPhoneDaemonOutcomeOfAll } from '@src/domain.operations/phone/render/asPhoneDaemonOutcomeOfAll';
 import { asPhoneTextDelOutput } from '@src/domain.operations/phone/render/asPhoneTextDelOutput';
 import { asPhoneTextGetOutput } from '@src/domain.operations/phone/render/asPhoneTextGetOutput';
@@ -220,12 +220,12 @@ const _cliPhoneText = async (): Promise<void> => {
           unreadable: [],
         }
       : await getAllPhoneTexts({ self });
-  const { lock } = await getOnePhoneDaemon({ treeDir: self.treeDir });
+  const daemon = await getOnePhoneDaemonLiveness({ treeDir: self.treeDir });
   console.log(
     asPhoneTextGetOutput({
       entries,
       unreadable,
-      daemon: lock?.state === 'LIVE' ? 'LIVE' : 'DOWN',
+      daemon,
       self: asPhoneAddressString(self.address),
     }),
   );

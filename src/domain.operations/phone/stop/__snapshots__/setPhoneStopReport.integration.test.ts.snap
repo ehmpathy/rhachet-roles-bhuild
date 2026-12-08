@@ -1,0 +1,26 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`setPhoneStopReport given: [case2] a slugless seat with its own texts, and texts at a seat no live clone owns when: [t0] the seat stops, then stops again in the same session then: the mixed notice matches its snapshot 1`] = `
+"🦫📬 1 text was queued for you (phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=4c1e8b27-0000-4000-8000-000000000002), told at your stop
+
+🦫🔔 text 7f3e9a02 from phone://grove=bert-laptop/tree=notebook/clone=director
+
+board rack is full
+
+💧 reply
+   ├─ rhx phone.text set --into phone://grove=bert-laptop/tree=notebook/clone=director --re 7f3e9a02 --what '...'
+   └─ words with quotes or newlines? pipe them in: --what @stdin
+
+💧 this tree's phone daemon is down; texts wait on it, or on your next stop
+   └─ start it: rhx phone.daemon set
+
+🦫📬 1 text waits at a seat no live clone owns, unsaid at your stop
+   ├─ why: the roster names you no slug, so your mailbox key is your serial
+   │  └─ you: phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=4c1e8b27-0000-4000-8000-000000000002
+   ├─ seat with no live clone
+   │  └─ mechanic: 1, from director (1)
+   │     └─ $TREE_DIR/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.text/clone=mechanic/
+   │
+   └─ cure, for your human or director: relaunch this seat with its slug, so the next stop tells it
+      └─ rhx enroll claude --as @:mechanic"
+`;
