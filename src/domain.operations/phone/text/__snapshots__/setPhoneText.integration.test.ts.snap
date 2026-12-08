@@ -104,3 +104,10 @@ exports[`setPhoneText given: [case8] a claim left behind by a dead process when:
    └─ ask the peer before a resend, linked to this text
       └─ rhx phone.text set --into phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=foreman --re d03e6f91 --what '...'"
 `;
+
+exports[`setPhoneText given: [case20] a say that reads no rise, weighed by the receiver story when: [t1] the receiver story lacks the said text then: the sender is told a resend may say it twice 1`] = `
+"🦫🔔 text 3c9e01aa was FAULTED
+   ├─ into: phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=foreman
+   ├─ reason: absent: no-rise-observed; not in the receiver transcript when read
+   └─ next: rhx phone.text get, then decide: resend, or let it rest (a resend may say it twice)"
+`;

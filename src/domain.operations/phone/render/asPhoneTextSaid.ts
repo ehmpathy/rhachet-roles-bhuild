@@ -1,6 +1,7 @@
 import type { PhoneTextRecord } from '@src/domain.objects/phone/PhoneTextRecord';
 
 import { asPhoneTextAlias } from '../text/asPhoneTextAlias';
+import { asPhoneTextSaidHeader } from './asPhoneTextSaidHeader';
 
 /**
  * .what = the message a peer receives in its session: who sent it, the words, and the exact
@@ -14,12 +15,6 @@ import { asPhoneTextAlias } from '../text/asPhoneTextAlias';
 export const asPhoneTextSaid = (input: { record: PhoneTextRecord }): string => {
   const { record } = input;
   const alias = asPhoneTextAlias({ uuid: record.uuid });
-  const reTail = record.re
-    ? ` (re ${asPhoneTextAlias({ uuid: record.re })})`
-    : '';
-  const groupTail = record.group
-    ? ` to group:${asPhoneTextAlias({ uuid: record.group })}`
-    : '';
   const replies = record.group
     ? [
         `   ├─ the whole group: rhx phone.text set --re ${alias} --what '...'`,
@@ -29,7 +24,7 @@ export const asPhoneTextSaid = (input: { record: PhoneTextRecord }): string => {
         `   ├─ rhx phone.text set --into ${record.from} --re ${alias} --what '...'`,
       ];
   return [
-    `🦫🔔 text ${alias} from ${record.from}${groupTail}${reTail}`,
+    asPhoneTextSaidHeader({ record }),
     '',
     record.what,
     '',

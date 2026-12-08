@@ -778,7 +778,7 @@ __crew_pane_has_poison() {
 __crew_heal_revive() {
   local tree="$1" grove="$2" who="$3" uri="$4" mode="$5"
   if [[ "$mode" != "apply" ]]; then
-    echo "   └─ plan: would crew.reboot, then resume claude — rerun with --mode apply"
+    echo "   └─ plan: would crew.reboot, then resume claude as @:$who — rerun with --mode apply"
     return 0
   fi
 
@@ -787,12 +787,15 @@ __crew_heal_revive() {
     return 1
   fi
 
-  # .why `rhx enroll claude`: a healed husk must come back ADDRESSABLE, exactly
-  #      as a booted one is. enroll passes every token it does not own through to
-  #      the same brain cli, and registers the clone as `@:$who`, so
-  #      `rhx clone get @:$who` reads the revived conversation. a heal that
-  #      restored the pane but not the registration would leave the one clone a
-  #      supervisor most needs to read the least readable.
+  # .why `rhx enroll claude --as @:$who`: a healed husk must come back ADDRESSABLE,
+  #      under the SAME slug, exactly as a booted one is. enroll passes every token
+  #      it does not own through to the same brain cli. it reads a slug from `--as`
+  #      alone (rhachet `invokeEnroll.js`); `--resume` names a session, never a
+  #      slug. so an enroll with no `--as` bakes a NAMELESS clone, and every contact
+  #      that names the seat by slug goes stale. with `--as`, rhachet rebinds the
+  #      DEAD slug to the fresh clone, so `rhx clone get @:$who` and a text to
+  #      `@:$who` both reach the revived conversation. the boot path pairs the two
+  #      flags the same way (crewwork.boot.sh).
   #
   # 🔴 .why `--await 30`, NOT `sleep 2` then a blind send — the reboot restarts
   #    the pane's shell, and its init (dotfiles, prompt) takes a moment. a send
@@ -828,8 +831,9 @@ __crew_heal_revive() {
   #    (define.invariant.crew.revive-is-incomplete-without-a-nudge). so resume +
   #    nudge land in ONE send: no picker, and no separate nudge below. claude's
   #    resume restores the session's own permission mode, so no `--permission-mode`
-  #    flag is owed.
-  if ! duct.send --on "$uri" --await 30 --what "rhx enroll claude --resume \"$who\" continue" >/dev/null 2>&1; then
+  #    flag is owed. the `--as @:$who` ahead of it names the slug (see above) and
+  #    leaves the named `--resume "$who" continue` half verbatim.
+  if ! duct.send --on "$uri" --await 30 --what "rhx enroll claude --as @:$who --resume \"$who\" continue" >/dev/null 2>&1; then
     echo "   └─ 💥 resume send failed — pane rebooted but claude was not restarted" >&2
     return 1
   fi
@@ -1073,7 +1077,9 @@ __crew_heal_revive() {
     #    SECOND nudge here would be a false-positive double-nudge (that invariant's
     #    own enforcement: "a NUDGE cure given a SECOND nudge after the revive = a
     #    false positive"). so verify the live box and report — do NOT re-nudge.
-    echo "   └─ ✨ revived — claude box is live again, resumed with a 'continue' nudge"
+    # .note = the line names the enroll heal SENT (`--as @:$who`), never a rebind it saw: the
+    #        slug is rhachet's to bind, and `rhx clone list` in the tree is where to confirm it
+    echo "   └─ ✨ revived — claude box is live again, enrolled with --as @:$who, resumed with a 'continue' nudge"
     return 0
   fi
   # 🔴 THE OUTCOME GOES TO STDOUT, and that stream is the whole cure here.

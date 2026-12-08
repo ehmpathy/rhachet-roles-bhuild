@@ -212,7 +212,7 @@ describe('crewwork', () => {
             'the reboot, then an await-gated resume send, run in that order',
             () => {
               expect(
-                /crew\.reboot[\s\S]*duct\.send --on "\$uri" --await 30 --what "rhx enroll claude --resume/.test(
+                /crew\.reboot[\s\S]*duct\.send --on "\$uri" --await 30 --what "rhx enroll claude --as @:\$who --resume/.test(
                   revive,
                 ),
               ).toEqual(true);
@@ -250,11 +250,32 @@ describe('crewwork', () => {
               //          the first turn. the old `--as @:$who --continue` form must be
               //          GONE — delete the fix to see this go red.
               expect(
-                /enroll claude --resume \\"\$who\\" continue/.test(revive),
+                /enroll claude --as @:\$who --resume \\"\$who\\" continue/.test(
+                  revive,
+                ),
               ).toEqual(true);
               expect(
                 /enroll claude --as @:\$who --continue/.test(revive),
               ).toEqual(false);
+            },
+          );
+
+          then(
+            'revive names the slug via --as @:$who, so the seat comes back under it',
+            () => {
+              // 🔴 .teeth = rhachet reads a slug from `--as` alone (invokeEnroll.js);
+              //          `--resume` names a session, never a slug. a revive with no
+              //          `--as` baked a NAMELESS clone, so every contact that named the
+              //          seat by slug went stale. drop `--as @:$who` from the revive
+              //          send to see this go red.
+              const sends =
+                revive.match(/--what "rhx enroll claude[^"]*/g) ?? [];
+              expect(sends.length).toBeGreaterThan(0);
+              for (const send of sends) expect(send).toContain('--as @:$who');
+              expect(revive).toContain('resume claude as @:$who');
+              // the done line names the flag it sent, never a rebind it did not observe
+              expect(revive).toContain('enrolled with --as @:$who');
+              expect(revive).not.toContain('revived as @:$who');
             },
           );
 
@@ -271,7 +292,9 @@ describe('crewwork', () => {
               //          ... continue the work"` send must be GONE, or it is a
               //          false-positive double-nudge (that invariant's enforcement).
               expect(
-                /enroll claude --resume \\"\$who\\" continue/.test(revive),
+                /enroll claude --as @:\$who --resume \\"\$who\\" continue/.test(
+                  revive,
+                ),
               ).toEqual(true);
               expect(/continue the work you were on/.test(revive)).toEqual(
                 false,
@@ -1622,4 +1645,108 @@ describe('crewwork', () => {
       });
     },
   );
+
+  given('[case30] every enroll command a supervisor skill sends', () => {
+    when('[t0] each shell skill is scanned for an enroll it runs', () => {
+      // .teeth = the slug defect was one enroll site that dropped `--as`, which
+      //          baked a NAMELESS clone. a per-site assertion never sees a new
+      //          site; this scan does. drop `--as` from any enroll to see red.
+      const SKILLS_DIR = join(__dirname, '..');
+      const files = [
+        'git.tree.behavior.sh',
+        'git.tree.declapract.upgrade.sh',
+        'work/crewwork.boot.sh',
+        'work/crewwork.heal.sh',
+      ];
+      const sends = files.flatMap((file) =>
+        readFileSync(join(SKILLS_DIR, file), 'utf8')
+          .split('\n')
+          .filter((line) => !line.trimStart().startsWith('#'))
+          .filter((line) => line.includes('rhx enroll claude'))
+          .map((line) => ({ file, line: line.trim() })),
+      );
+
+      then('the scan finds the enroll sites', () => {
+        expect(sends.length).toBeGreaterThanOrEqual(5);
+      });
+
+      then('each enroll names its seat via --as @:<slug>', () => {
+        for (const send of sends)
+          expect({
+            file: send.file,
+            hasAs: /--as @:\S/.test(send.line),
+          }).toEqual({ file: send.file, hasAs: true });
+      });
+    });
+  });
+
+  given('[case31] a revive of a husk seat, its stdout rendered whole', () => {
+    // .why = the plan and done lines are what an operator reads to learn which
+    //        slug the revive names. a snap pins each line whole, so a drift in
+    //        either one shows in review
+    const PANE_TEXT_BARE_SHELL = [
+      `${TREE} on beav/feat-x [$!?] is v0.34.1 via v22.21.0`,
+      '➜',
+    ].join('\n');
+
+    when('[t0] heal plans the revive of a mechanic at a bare shell', () => {
+      const result = useBeforeAll(async () =>
+        runCrew({
+          command: `crew.heal --tree ${TREE} --who mechanic --what work --mode plan`,
+          paneText: PANE_TEXT_BARE_SHELL,
+        }),
+      );
+
+      then('the plan line names the slug the revive will send', () => {
+        expect(result.stdout).toContain(
+          'plan: would crew.reboot, then resume claude as @:mechanic',
+        );
+      });
+
+      then('the stdout matches the snapshot', () => {
+        expect(result.stdout).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] the revive applies, and the pane reads a live box after', () => {
+      // .note = the pane fake returns one text for every read, so this drives
+      //         __crew_heal_revive itself: the reads it makes are all after the
+      //         reboot, where a live box is the cure it reports
+      // .note = the harness fakes no duct.reboot, so this case fakes it, and
+      //         records it, so a live pane is never touched
+      const result = useBeforeAll(async () =>
+        runCrew({
+          command: [
+            'duct.reboot() { __rec "duct.reboot $*"; return 0; }',
+            `__crew_heal_revive ${TREE} local mechanic duct:///${TREE}/mechanic apply`,
+          ].join('\n'),
+          paneText: ['─────', '❯ ', '─────'].join('\n'),
+        }),
+      );
+
+      then(
+        'it reboots the pane, then sends the enroll that names the seat',
+        () => {
+          expect(
+            result.calls.filter((c) => c.startsWith('duct.reboot')).length,
+          ).toEqual(1);
+          expect(
+            result.calls.filter((c) =>
+              c.includes('rhx enroll claude --as @:mechanic --resume'),
+            ).length,
+          ).toEqual(1);
+        },
+      );
+
+      then('the done line names the flag it sent', () => {
+        expect(result.stdout).toContain(
+          '✨ revived — claude box is live again, enrolled with --as @:mechanic',
+        );
+      });
+
+      then('the stdout matches the snapshot', () => {
+        expect(result.stdout).toMatchSnapshot();
+      });
+    });
+  });
 });

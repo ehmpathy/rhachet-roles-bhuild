@@ -6,6 +6,8 @@ import { genTempDir, given, then, useThen, when } from 'test-fns';
 /**
  * .what = stage one file in a fresh git repo, then run this repo's real timestamp gate on it
  * .why = the gate is what a human meets at commit; its exit code and its words are the contract
+ * .note = the gate is the husky practice's own copy (declapract-typescript-ehmpathy), under
+ *         check.timestamps.lock.sh; these tests pin that practice's words, never a local edit
  */
 const runGateOnStaged = (input: {
   slug: string;
@@ -14,6 +16,7 @@ const runGateOnStaged = (input: {
   before?: (args: { cwd: string }) => void;
 }): { status: number | null; stdout: string; stderr: string } => {
   const cwd = genTempDir({ slug: input.slug, git: true });
+  fs.mkdirSync(path.dirname(path.join(cwd, input.file)), { recursive: true });
   fs.writeFileSync(path.join(cwd, input.file), input.content);
   execSync(`git add ${input.file}`, { cwd });
   input.before?.({ cwd });
@@ -43,10 +46,24 @@ const runCommitOnStaged = (input: {
   const dirHooks = path.join(cwd, '.husky');
   fs.mkdirSync(path.join(dirHooks, '_'), { recursive: true });
   fs.writeFileSync(path.join(dirHooks, '_', 'husky.sh'), '');
-  ['pre-commit', 'check.yalc.sh', 'check.timestamps.sh'].forEach((name) => {
+  [
+    'pre-commit',
+    'check.yalc.sh',
+    'check.timestamps.lock.sh',
+    'check.timestamps.sh',
+    'check.secrets.sh',
+  ].forEach((name) => {
     fs.copyFileSync(path.join(__dirname, name), path.join(dirHooks, name));
     fs.chmodSync(path.join(dirHooks, name), 0o755);
   });
+
+  // commit the hooks before they are wired, as a repo that adopted the practice has them;
+  // the lock reads the gate from the index, so an unstaged gate would halt every commit
+  execSync('git add .husky', { cwd });
+  execSync(
+    'git -c user.name=bert -c user.email=bert@example.com commit -q -m "husky practice"',
+    { cwd },
+  );
   execSync('git config core.hooksPath .husky', { cwd });
 
   // stage the one file under test, then commit it as a human would
@@ -109,28 +126,23 @@ describe('check.timestamps', () => {
         expect(result.status).toEqual(2);
       });
 
-      then('it names the class, the file, and the line, on stderr', () => {
+      then('it names the class, the file, and the line number, on stderr', () => {
         expect(result.stderr).toContain('✋ ConstraintError:');
-        expect(result.stderr).toContain('lessons.md:3:');
+        expect(result.stderr).toContain('file: lessons.md:3');
         expect(result.stdout).toEqual('');
       });
 
-      then('it prints the matched line raw, before any snapshot mask', () => {
-        expect(result.stderr).toContain(
-          'lessons.md:3:book-a-lesson reminder sent 2026-09-29T09:30:00Z',
-        );
+      then('it never prints the line itself, since a line may also carry a key', () => {
+        expect(result.stderr).not.toContain('book-a-lesson reminder sent');
+      });
+
+      then('it names why and the fix', () => {
+        expect(result.stderr).toContain('why: a timestamp is a privacy leak');
+        expect(result.stderr).toContain('fix: remove them, or mask each one');
       });
 
       then('the words a human reads are pinned', () => {
         expect(asMaskedClock({ text: result.stderr })).toMatchSnapshot();
-      });
-
-      then('the brief its why: line names is on disk in this repo', () => {
-        const why = result.stderr.match(/why: (\S+\.md)/)?.[1];
-        expect(why).toEqual(
-          '.agent/repo=.this/role=any/briefs/rule.forbid.timestamps-in-tracked-files.md',
-        );
-        expect(fs.existsSync(path.join(__dirname, '..', why!))).toBe(true);
       });
     });
   });
@@ -167,6 +179,24 @@ describe('check.timestamps', () => {
     });
   });
 
+  given('[case7] a staged .eco data file that contains a timestamp', () => {
+    when('[t0] the gate runs', () => {
+      const result = useThen('it halts', async () =>
+        runGateOnStaged({
+          slug: 'check-timestamps-eco',
+          file: '.eco/asks.jsonl',
+          content: '{"slug":"book-a-lesson","createdAt":"2026-09-29T09:30:00Z"}\n',
+        }),
+      );
+
+      then('it exits 2: the gate takes no exemption, a declared data file included', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toContain('✋ ConstraintError:');
+        expect(result.stderr).toContain('file: .eco/asks.jsonl:1');
+      });
+    });
+  });
+
   given('[case4] a staged file whose blob git cannot read', () => {
     when('[t0] the gate runs', () => {
       const result = useThen('it fails', async () =>
@@ -192,8 +222,9 @@ describe('check.timestamps', () => {
 
       then('it names the class and the file, on stderr', () => {
         expect(result.stderr).toContain(
-          '💥 MalfunctionError: check.timestamps failed to read staged content for lessons.md',
+          '💥 MalfunctionError: check.timestamps could not read the staged blob',
         );
+        expect(result.stderr).toContain('file: lessons.md');
         expect(result.stdout).toEqual('');
       });
 
@@ -234,7 +265,7 @@ describe('check.timestamps', () => {
 
       then('it exits 2, and names the path as the human typed it', () => {
         expect(result.status).toEqual(2);
-        expect(result.stderr).toContain('lecciones-ñ.md:3:');
+        expect(result.stderr).toContain('file: lecciones-ñ.md:3');
       });
     });
   });

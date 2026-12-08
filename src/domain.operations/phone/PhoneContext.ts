@@ -1,5 +1,10 @@
+import type { IsoTimeStamp } from 'iso-time';
+
 import type { PhoneGroveVerb } from '@src/access/sdks/sdkPhoneGrove';
-import type { RhachetCloneSayRaw } from '@src/access/sdks/sdkRhachetClone';
+import type {
+  RhachetCloneSayRaw,
+  RhachetCloneStoryTurn,
+} from '@src/access/sdks/sdkRhachetClone';
 import type { PhoneTreeClone } from '@src/domain.objects/phone/PhoneTreeClone';
 
 /**
@@ -33,6 +38,13 @@ export interface PhoneContext {
       clone: string;
       what: string;
     }) => Promise<RhachetCloneSayRaw>;
+    getAllStoryTurns: (input: {
+      treeDir: string;
+      clone: string;
+    }) => Promise<RhachetCloneStoryTurn[]>;
+    getOneBundleWrittenAt: (input: {
+      treeDir: string;
+    }) => Promise<IsoTimeStamp | null>;
   };
 
   /**

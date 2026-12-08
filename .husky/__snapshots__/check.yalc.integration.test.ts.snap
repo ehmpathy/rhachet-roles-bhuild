@@ -1,0 +1,25 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`check.yalc given: [case1] a staged package.json with a yalc spec when: [t0] the gate runs then: the words a human reads are pinned 1`] = `
+"✋ ConstraintError: the staged package.json has yalc references
+   ├─ why: a yalc link points at a folder only this machine holds
+   ├─ found: "surf-forecast": "file:.yalc/surf-forecast"
+   └─ fix: npx yalc remove --all && git add package.json
+"
+`;
+
+exports[`check.yalc given: [case4] yalc installed, and yalc check finds references when: [t0] the gate runs then: the words a human reads are pinned 1`] = `
+"✋ ConstraintError: package.json has yalc references
+   ├─ why: a yalc link points at a folder only this machine holds
+   ├─ yalc said: Yalc dependencies found: surf-forecast
+   └─ fix: npx yalc remove --all
+"
+`;
+
+exports[`check.yalc given: [case5] yalc installed, and yalc check crashes when: [t0] the gate runs then: the words a human reads are pinned 1`] = `
+"💥 MalfunctionError: yalc check failed, so yalc references cannot be ruled out
+   ├─ exit: 3
+   ├─ output: cannot find module
+   └─ fix: repair yalc (reinstall node_modules), then commit again
+"
+`;

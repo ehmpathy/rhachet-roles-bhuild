@@ -1469,3 +1469,125 @@ out past the break
    ├─ rhx phone.text set --into phone://grove=grove-sandpine-v20260901/tree=$TREE_CREW/clone=mechanic --re <text02> --what '...'
    └─ words with quotes or newlines? pipe them in: --what @stdin"
 `;
+
+exports[`phone skills given: [case15] a foreman whose say reads no rise, then one on a stale build, on a stub rhachet when: [t0] the mechanic texts the foreman, the say reads no rise, and the foreman took it then: the send and the thread match their snapshot 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 tail slapped!
+
+💧 phone.text set
+   ├─ from: phone://grove=bert-laptop/tree=$TREE/clone=mechanic
+   ├─ into: phone://grove=bert-laptop/tree=$TREE/clone=foreman
+   ├─ text: <text01>
+   └─ status: QUEUED → the receiver's daemon woke (was down); it says it
+      └─ a text that cannot land yet is held, or refused, with the reason: rhx phone.text get
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=mechanic
+   └─ <text01> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED · confirmed by transcript (say read no rise)
+      └─ is the swell up?"
+`;
+
+exports[`phone skills given: [case15] a foreman whose say reads no rise, then one on a stale build, on a stub rhachet when: [t1] the mechanic texts the foreman, the say reads no rise, and the transcript lacks it then: the thread and the notice match their snapshot 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=mechanic
+   ├─ <text01> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED · confirmed by transcript (say read no rise)
+   │  └─ is the swell up?
+   └─ <text02> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   FAULTED · absent: no-rise-observed; not in the receiver transcript when read
+      └─ board count?
+---
+🦫🔔 text <text02> was FAULTED
+   ├─ into: phone://grove=bert-laptop/tree=$TREE/clone=foreman
+   ├─ reason: absent: no-rise-observed; not in the receiver transcript when read
+   └─ next: rhx phone.text get, then decide: resend, or let it rest (a resend may say it twice)"
+`;
+
+exports[`phone skills given: [case15] a foreman whose say reads no rise, then one on a stale build, on a stub rhachet when: [t2] the foreman shows a screen rhachet can not read, and it started before its bundle then: the thread, with the QUEUED text and its stale clause, matches its snapshot 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=mechanic
+   ├─ <text01> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED · confirmed by transcript (say read no rise)
+   │  └─ is the swell up?
+   ├─ <text02> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   FAULTED · absent: no-rise-observed; not in the receiver transcript when read
+   │  └─ board count?
+   └─ <text03> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   QUEUED · peer not at its prompt (mid-turn, or an unrecognized screen); clone older than its bundle — its supervisor re-enrolls it once idle
+      └─ wax on the rack?"
+`;
+
+exports[`phone skills given: [case15] a foreman whose say reads no rise, then one on a stale build, on a stub rhachet when: [t3] the say reads no rise, and the transcript can not be read then: the thread and the notice match their snapshot 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=mechanic
+   ├─ <text01> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED · confirmed by transcript (say read no rise)
+   │  └─ is the swell up?
+   ├─ <text02> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   FAULTED · absent: no-rise-observed; not in the receiver transcript when read
+   │  └─ board count?
+   ├─ <text03> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED
+   │  └─ wax on the rack?
+   └─ <text04> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   FAULTED · absent: no-rise-observed; receiver transcript unreadable (rhachet clone get exit 1)
+      └─ leash on?
+---
+🦫🔔 text <text04> was FAULTED
+   ├─ into: phone://grove=bert-laptop/tree=$TREE/clone=foreman
+   ├─ reason: absent: no-rise-observed; receiver transcript unreadable (rhachet clone get exit 1)
+   └─ next: rhx phone.text get, then decide: resend, or let it rest (a resend may say it twice)"
+`;
+
+exports[`phone skills given: [case15] a foreman whose say reads no rise, then one on a stale build, on a stub rhachet when: [t4] the say reads an unreadable screen, and the foreman took it then: the thread matches its snapshot 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=mechanic
+   ├─ <text01> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED · confirmed by transcript (say read no rise)
+   │  └─ is the swell up?
+   ├─ <text02> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   FAULTED · absent: no-rise-observed; not in the receiver transcript when read
+   │  └─ board count?
+   ├─ <text03> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED
+   │  └─ wax on the rack?
+   ├─ <text04> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   FAULTED · absent: no-rise-observed; receiver transcript unreadable (rhachet clone get exit 1)
+   │  └─ leash on?
+   └─ <text05> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED · confirmed by transcript (say read an unreadable screen)
+      └─ fins in?"
+`;
+
+exports[`phone skills given: [case15] a foreman whose say reads no rise, then one on a stale build, on a stub rhachet when: [t5] the say reads an unreadable screen, and the transcript lacks it then: the thread and the notice match their snapshot 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=mechanic
+   ├─ <text01> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED · confirmed by transcript (say read no rise)
+   │  └─ is the swell up?
+   ├─ <text02> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   FAULTED · absent: no-rise-observed; not in the receiver transcript when read
+   │  └─ board count?
+   ├─ <text03> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED
+   │  └─ wax on the rack?
+   ├─ <text04> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   FAULTED · absent: no-rise-observed; receiver transcript unreadable (rhachet clone get exit 1)
+   │  └─ leash on?
+   ├─ <text05> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED · confirmed by transcript (say read an unreadable screen)
+   │  └─ fins in?
+   └─ <text06> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   FAULTED · unreadable: screen-unparsed; not in the receiver transcript when read
+      └─ tide chart?
+---
+🦫🔔 text <text06> was FAULTED
+   ├─ into: phone://grove=bert-laptop/tree=$TREE/clone=foreman
+   ├─ reason: unreadable: screen-unparsed; not in the receiver transcript when read
+   └─ next: rhx phone.text get, then decide: resend, or let it rest (a resend may say it twice)"
+`;

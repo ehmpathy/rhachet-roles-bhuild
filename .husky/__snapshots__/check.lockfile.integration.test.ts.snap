@@ -1,0 +1,24 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`check.lockfile given: [case1] the last commit changed pnpm-lock.yaml when: [t0] the reminder runs then: the words a human reads are pinned 1`] = `
+"📦 pnpm-lock.yaml changed. Run 'pnpm install' to update your locally installed dependencies.
+"
+`;
+
+exports[`check.lockfile given: [case3] a fresh clone, with no prior HEAD in its reflog when: [t0] a lockfile is present then: the words a human reads are pinned 1`] = `
+"📦 pnpm-lock.yaml may have changed (no prior HEAD in the reflog to compare). Run 'pnpm install' to update your locally installed dependencies.
+"
+`;
+
+exports[`check.lockfile given: [case4] a dir that is not a git repo when: [t0] the reminder runs then: the words a human reads are pinned 1`] = `
+"<a line from git>
+<a line from git>
+💥 MalfunctionError: git could not read the reflog for the prior HEAD (see git's error above)
+"
+`;
+
+exports[`check.lockfile given: [case5] a repo whose prior HEAD tree object is lost when: [t0] the reminder runs then: the words a human reads are pinned 1`] = `
+"<a line from git>
+💥 MalfunctionError: git could not list the files changed since the prior HEAD (see git's error above)
+"
+`;
