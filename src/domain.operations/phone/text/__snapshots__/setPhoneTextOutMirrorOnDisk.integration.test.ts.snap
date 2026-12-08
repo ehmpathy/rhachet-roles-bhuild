@@ -1,0 +1,44 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`setPhoneTextOutMirrorOnDisk given: [case1] the inbox verb set, as a peer grove mirrors a stall onto the sender when: [t0] a stall, its re-run, its release, and an absent copy then: the replies and the out copy read as snapped 1`] = `
+{
+  "outLanded": {
+    "from": "phone://grove=bert-laptop/tree=notebook/clone=director",
+    "group": null,
+    "re": null,
+    "reason": null,
+    "stalled": false,
+    "status": "DELIVERED",
+    "to": "phone://grove=grove-sandpine-v20260901/tree=svc-lessons/clone=mechanic",
+    "uuid": "3c92356c-0000-4000-8000-000000000001",
+    "way": "out",
+    "what": "swell at noon",
+  },
+  "outStalled": {
+    "from": "phone://grove=bert-laptop/tree=notebook/clone=director",
+    "group": null,
+    "re": null,
+    "reason": "withheld 10m+: peer input box reads as typed text; suspect: stale host bundle; check: in tree svc-lessons → rhx clone get @:mechanic --what buffer; cure: a ghost → tear the seat down and re-enroll it",
+    "stalled": true,
+    "status": "QUEUED",
+    "to": "phone://grove=grove-sandpine-v20260901/tree=svc-lessons/clone=mechanic",
+    "uuid": "3c92356c-0000-4000-8000-000000000001",
+    "way": "out",
+    "what": "swell at noon",
+  },
+  "replies": {
+    "absent": {
+      "outcome": "ABSENT",
+    },
+    "landed": {
+      "outcome": "SET",
+    },
+    "rerun": {
+      "outcome": "SAME",
+    },
+    "stall": {
+      "outcome": "SET",
+    },
+  },
+}
+`;

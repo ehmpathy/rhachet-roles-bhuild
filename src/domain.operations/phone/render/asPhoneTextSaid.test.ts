@@ -25,6 +25,7 @@ const genRecord = (input: {
     what: 'where is book-a-lesson?\nblocked on aught?',
     status: 'QUEUED',
     reason: null,
+    stalled: false,
   });
 
 const TEST_CASES: {

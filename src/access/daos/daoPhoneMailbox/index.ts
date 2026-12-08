@@ -1,5 +1,6 @@
 import { promises as fs } from 'fs';
 import { MalfunctionError } from 'helpful-errors';
+import { asIsoTimeStamp, type IsoTimeStamp } from 'iso-time';
 import { basename, join } from 'path';
 import { z } from 'zod';
 
@@ -40,6 +41,10 @@ const schemaOfRecord = z.object({
   what: z.string(),
   status: z.enum(PHONE_TEXT_STATUSES),
   reason: z.string().nullable(),
+  // .note = optional so a record an older writer wrote, with no mark, still reads; it reads false.
+  //         the version stays 1: a bump would fail every older reader's literal, and an older
+  //         reader strips this key, so the mark needs no new version
+  stalled: z.boolean().optional(),
 });
 
 const PATTERN_FILE = /^text\.(\d+)\.(out|in)\.json$/;
@@ -183,8 +188,12 @@ const getOneRecordReadFromPath = async (input: {
       reason: 'phone text record has an unknown shape',
       issues: parsed.error.issues.map((issue) => issue.message),
     };
-  const { v: _version, ...record } = parsed.data;
-  return { record: new PhoneTextRecord(record), reason: null, issues: null };
+  const { v: _version, stalled, ...record } = parsed.data;
+  return {
+    record: new PhoneTextRecord({ ...record, stalled: stalled ?? false }),
+    reason: null,
+    issues: null,
+  };
 };
 
 /**
@@ -193,6 +202,13 @@ const getOneRecordReadFromPath = async (input: {
  *        leave a record no reader can use
  */
 const asRecordJson = (record: PhoneTextRecord): string => {
+  // a stall mark is a fact of a text that still waits; every write passes here, so a settled
+  // text that reads STALLED can never land, whichever path forgot to clear the mark
+  if (record.stalled && record.status !== 'QUEUED')
+    throw new MalfunctionError('a settled text can not carry a stall mark', {
+      uuid: record.uuid,
+      status: record.status,
+    });
   const shape = {
     v: PHONE_TEXT_RECORD_VERSION,
     uuid: record.uuid,
@@ -204,6 +220,7 @@ const asRecordJson = (record: PhoneTextRecord): string => {
     what: record.what,
     status: record.status,
     reason: record.reason,
+    stalled: record.stalled,
   };
   const parsed = schemaOfRecord.safeParse(shape);
   if (!parsed.success)
@@ -258,24 +275,37 @@ const gen = async (input: {
 };
 
 /**
- * .what = overwrites the status and reason of a record already in a mailbox
+ * .what = overwrites the status, reason, and stall mark of a record already in a mailbox; a
+ *         settle (any status but QUEUED) also removes the record's withheld clock
  * .why = a status change rewrites the same file via temp + rename, so a crash mid-write never
- *        leaves a half record
- * .note = the caller holds the record's claim (`genClaim`), and passes the entry it read under
+ *        leaves a half record. a settled text waits no more, and every settle path (delivery,
+ *        withdraw, the stop hook, a fault) writes through here, so the clock goes with it once
+ * .note = the caller owns the record's claim (`genClaim`), and passes the entry it read under
  *         that claim; a write from a read taken before the claim could undo a withdraw
  */
 const set = async (input: {
   entry: PhoneMailboxEntry;
   status: PhoneTextRecord['status'];
   reason: string | null;
+  stalled: boolean;
 }): Promise<PhoneMailboxEntry> => {
   const record = new PhoneTextRecord({
     ...input.entry.record,
     status: input.status,
     reason: input.reason,
+    stalled: input.stalled,
   });
+  // the json is built first, so a record the guard refuses throws before any side effect
+  const json = asRecordJson(record);
+
+  // a settled text waits no more, so its withheld clock goes with it, on every settle path. it goes
+  // before the write: a fault here leaves the record unwritten and the settle retried, never a
+  // landed write reported as failed. a crash between the two leaves a QUEUED text with no clock:
+  // its clock starts again, and a stalled text keeps its mark while its say is still withheld
+  if (record.status !== 'QUEUED') await delWithheld({ path: input.entry.path });
+
   const temp = `${input.entry.path}.tmp.${process.pid}`;
-  await fs.writeFile(temp, asRecordJson(record));
+  await fs.writeFile(temp, json);
   await fs.rename(temp, input.entry.path);
   return { path: input.entry.path, record };
 };
@@ -452,6 +482,32 @@ const delClaim = async (input: { path: string }): Promise<void> => {
   await fs.rm(path, { force: true });
 };
 
+/**
+ * .what = findserts the withheld clock of one record, and returns since when it was withheld
+ * .why = the stall bound counts from the first withheld say. the record's own mtime can not serve:
+ *        each new reason, and the stall write itself, rewrite the record and would restart the
+ *        clock. a sidecar file, created once and never rewritten, keeps the first instant, and
+ *        survives a daemon restart
+ * .note = the clock is the file's mtime; no clock value is written into any record
+ */
+const genWithheld = async (input: {
+  path: string;
+}): Promise<{ since: IsoTimeStamp }> => {
+  const path = `${input.path}.withheld`;
+  await genFileExclusive({ path, bytes: '' });
+  const stat = await fs.stat(path);
+  return { since: asIsoTimeStamp(stat.mtime.toISOString()) };
+};
+
+/**
+ * .what = removes the withheld clock of one record; a no-op when absent
+ * .why = a text no longer withheld (said, settled, withdrawn, or waits on aught else) starts a
+ *        fresh clock the next time it is withheld
+ */
+const delWithheld = async (input: { path: string }): Promise<void> => {
+  await fs.rm(`${input.path}.withheld`, { force: true });
+};
+
 export const daoPhoneMailbox = {
   getOne,
   getOneByUuid,
@@ -464,4 +520,6 @@ export const daoPhoneMailbox = {
   getClaimActOfHolder,
   setClaimAct,
   delClaim,
+  genWithheld,
+  delWithheld,
 };

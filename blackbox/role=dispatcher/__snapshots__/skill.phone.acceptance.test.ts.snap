@@ -1317,7 +1317,7 @@ exports[`phone skills given: [case11] a foreman at a modal, then one whose say c
    │  └─ tide is out
    ├─ <text07> → phone://grove=bert-laptop/tree=$TREE/clone=shaper    QUEUED · peer clone is DEAD
    │  └─ fins?
-   └─ <text08> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   QUEUED · peer input box holds typed text
+   └─ <text08> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   QUEUED · peer input box reads as typed text
       └─ wax on the rack?
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
@@ -1468,4 +1468,176 @@ out past the break
 💧 reply
    ├─ rhx phone.text set --into phone://grove=grove-sandpine-v20260901/tree=$TREE_CREW/clone=mechanic --re <text02> --what '...'
    └─ words with quotes or newlines? pipe them in: --what @stdin"
+`;
+
+exports[`phone skills given: [case14] a director on one grove and a crew on another, joined by a stub ssh when: [t1] the crew mechanic idles with a dirty box past the bound, then the box clears then: the director's stalled and cleared threads match their snapshot 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=$TREE_DIRECTOR/clone=director
+   ├─ <text01> → phone://grove=grove-sandpine-v20260901/tree=$TREE_CREW/clone=mechanic   DELIVERED
+   │  └─ swell at noon
+   ├─ <text02> ← phone://grove=grove-sandpine-v20260901/tree=$TREE_CREW/clone=mechanic   DELIVERED · re <text01>
+   │  └─ out past the break
+   ├─ <text03> → phone://grove=grove-sandpine-v20260901/tree=$TREE_CREW/clone=ghost      REFUSED · no clone answers to @:ghost in $TREE_CREW
+   │  └─ anyone?
+   └─ <text04> → phone://grove=grove-sandpine-v20260901/tree=$TREE_CREW/clone=mechanic   STALLED · withheld 10m+: peer input box reads as typed text
+      ├─ suspect: stale host bundle — the seat spawned before this tree's rhachet $VERSION, so its host may run an older screen classifier
+      ├─ check: in tree $TREE_CREW → rhx clone get @:mechanic --what buffer
+      ├─ cure: a ghost or an empty box → tear the seat down and re-enroll it; a human's text → let it clear
+      └─ tide check?
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=$TREE_DIRECTOR/clone=director
+   ├─ <text01> → phone://grove=grove-sandpine-v20260901/tree=$TREE_CREW/clone=mechanic   DELIVERED
+   │  └─ swell at noon
+   ├─ <text02> ← phone://grove=grove-sandpine-v20260901/tree=$TREE_CREW/clone=mechanic   DELIVERED · re <text01>
+   │  └─ out past the break
+   ├─ <text03> → phone://grove=grove-sandpine-v20260901/tree=$TREE_CREW/clone=ghost      REFUSED · no clone answers to @:ghost in $TREE_CREW
+   │  └─ anyone?
+   └─ <text04> → phone://grove=grove-sandpine-v20260901/tree=$TREE_CREW/clone=mechanic   DELIVERED
+      └─ tide check?"
+`;
+
+exports[`phone skills given: [case15] an idle foreman whose input box stays dirty, on a host older than its tree when: [t0] the mechanic texts the foreman twice, the head waits past the bound, then the box clears then: the threads and the notice match their snapshot 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=mechanic
+   ├─ <text01> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   QUEUED · peer input box reads as typed text
+   │  └─ is the swell up?
+   └─ <text02> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   QUEUED
+      └─ board count?
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=mechanic
+   ├─ <text01> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   STALLED · withheld 10m+: peer input box reads as typed text
+   │  ├─ suspect: stale host bundle — the seat spawned before this tree's rhachet $VERSION, so its host may run an older screen classifier
+   │  ├─ check: in tree $TREE → rhx clone get @:foreman --what buffer
+   │  ├─ cure: a ghost or an empty box → tear the seat down and re-enroll it; a human's text → let it clear
+   │  └─ is the swell up?
+   └─ <text02> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   STALLED · behind <text01>
+      └─ board count?
+---
+🦫🔔 text <text01> is STALLED
+   ├─ into: phone://grove=bert-laptop/tree=$TREE/clone=foreman
+   ├─ reason: withheld 10m+: peer input box reads as typed text
+   │  ├─ suspect: stale host bundle — the seat spawned before this tree's rhachet $VERSION, so its host may run an older screen classifier
+   │  ├─ check: in tree $TREE → rhx clone get @:foreman --what buffer
+   │  └─ cure: a ghost or an empty box → tear the seat down and re-enroll it; a human's text → let it clear
+   └─ next: still retried, never forced; it lands once the peer clears. 1 text waits behind it. rhx phone.text get to see it, or rhx phone.text del --text <text01> to withdraw
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=mechanic
+   ├─ <text01> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED
+   │  └─ is the swell up?
+   └─ <text02> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED
+      └─ board count?"
+`;
+
+exports[`phone skills given: [case16] a stalled head on an idle foreman, which its sender withdraws when: [t0] the head stalls past the bound, then the mechanic withdraws it then: the stalled thread, the withdraw, and the thread after match their snapshot 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=mechanic
+   └─ <text01> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   STALLED · withheld 10m+: peer input box reads as typed text
+      ├─ suspect: stale host bundle — the seat spawned before this tree's rhachet $VERSION, so its host may run an older screen classifier
+      ├─ check: in tree $TREE → rhx clone get @:foreman --what buffer
+      ├─ cure: a ghost or an empty box → tear the seat down and re-enroll it; a human's text → let it clear
+      └─ is the swell up?
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 fished it back out
+
+💧 phone.text del
+   ├─ text: <text01> → phone://grove=bert-laptop/tree=$TREE/clone=foreman
+   └─ status: STALLED → WITHDRAWN (never said)
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=mechanic
+   └─ <text01> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   WITHDRAWN · withdrawn by its sender; never said
+      └─ is the swell up?"
+`;
+
+exports[`phone skills given: [case17] a stalled head and its trail, on a foreman seat torn down and re-enrolled when: [t0] both stall past the bound, then the seat is re-enrolled under its slug then: the stalled and landed threads match their snapshot 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=mechanic
+   ├─ <text01> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   STALLED · withheld 10m+: peer input box reads as typed text
+   │  ├─ suspect: stale host bundle — the seat spawned before this tree's rhachet $VERSION, so its host may run an older screen classifier
+   │  ├─ check: in tree $TREE → rhx clone get @:foreman --what buffer
+   │  ├─ cure: a ghost or an empty box → tear the seat down and re-enroll it; a human's text → let it clear
+   │  └─ is the swell up?
+   └─ <text02> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   STALLED · behind <text01>
+      └─ board count?
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=mechanic
+   ├─ <text01> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED
+   │  └─ is the swell up?
+   └─ <text02> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED
+      └─ board count?"
+`;
+
+exports[`phone skills given: [case18] a stalled head on a current host, read by its receiver, then told at its stop when: [t0] the head stalls past the bound, the foreman reads its thread, then the foreman stops then: the receiver's thread, the told text, and the sender's thread match their snapshot 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=foreman
+   └─ <text01> ← phone://grove=bert-laptop/tree=$TREE/clone=mechanic   STALLED · withheld 10m+: peer input box reads as typed text
+      ├─ suspect: text a human left in the box, or a ghost the brain has not redrawn — the seat's host is current
+      ├─ check: in tree $TREE, twice a second apart (lines that grow are a human mid-type) → rhx clone get @:foreman --what buffer
+      ├─ cure: a human's text → let it clear; a ghost → tear the seat down and re-enroll it
+      └─ is the swell up?
+---
+🦫📬 1 text held for you (phone://grove=bert-laptop/tree=$TREE/clone=foreman), told at your stop
+
+🦫🔔 text <text01> from phone://grove=bert-laptop/tree=$TREE/clone=mechanic
+
+is the swell up?
+
+💧 reply
+   ├─ rhx phone.text set --into phone://grove=bert-laptop/tree=$TREE/clone=mechanic --re <text01> --what '...'
+   └─ words with quotes or newlines? pipe them in: --what @stdin
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=mechanic
+   └─ <text01> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED · told at stop, by the onStop hook
+      └─ is the swell up?"
 `;

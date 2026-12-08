@@ -11,13 +11,13 @@ import type { PhoneDaemonContext } from './PhoneDaemonContext';
 
 /**
  * .what = says a failure notice into the sender's own clone, in the sender's own tree
- * .why = a REFUSED or FAULTED text must be loud; the record already holds the truth, so a notice
+ * .why = a REFUSED, FAULTED, or STALLED text must be loud; the record is the truth, so a notice
  *        that can not land, or whose say can not run at all, is logged and never retried
  * .note = a sender on another grove is told by the mirror alone: its thread reads the fate, and
  *         no say crosses a grove
  */
 export const setPhoneTextFailNotice = async (
-  input: { record: PhoneTextRecord; treeDir: string },
+  input: { record: PhoneTextRecord; behind: number; treeDir: string },
   context: PhoneDaemonContext,
 ): Promise<void> => {
   const treeSelf = basename(input.treeDir);
@@ -54,7 +54,10 @@ export const setPhoneTextFailNotice = async (
     .say({
       treeDir: senderTreeDir,
       clone: from.clone,
-      what: asPhoneTextFailNotice({ record: input.record }),
+      what: asPhoneTextFailNotice({
+        record: input.record,
+        behind: input.behind,
+      }),
     })
     .catch((error: unknown) => {
       // a say that could not run is the one fault a notice absorbs; it is logged below

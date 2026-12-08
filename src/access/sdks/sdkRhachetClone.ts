@@ -1,6 +1,12 @@
 import { execFile } from 'child_process';
+import { promises as fs } from 'fs';
 import { MalfunctionError } from 'helpful-errors';
-import { type IsoDuration, toMilliseconds } from 'iso-time';
+import {
+  asIsoTimeStamp,
+  type IsoDuration,
+  type IsoTimeStamp,
+  toMilliseconds,
+} from 'iso-time';
 import { dirname, join } from 'path';
 import { z } from 'zod';
 
@@ -19,6 +25,20 @@ export interface RhachetCloneListed {
   serial: string;
   slug: string | null;
   reachState: RhachetCloneReachState;
+  /**
+   * when the clone's host spawned; null where the rhachet cli reports none
+   */
+  spawnedAt: IsoTimeStamp | null;
+}
+
+/**
+ * .what = the rhachet one tree installed, as its node_modules shows it
+ * .why = a clone's host runs the code of the rhachet its tree had when the host spawned; a host
+ *        that spawned before the install runs an older build than the tree has now
+ */
+export interface RhachetInstall {
+  version: string;
+  installedAt: IsoTimeStamp;
 }
 
 /**
@@ -40,6 +60,8 @@ const schemaOfCloneList = z.object({
           serial: z.string(),
           slug: z.string().nullable().optional(),
           reachState: z.string(),
+          // an older rhachet may print no spawn instant; it reads null
+          spawnedAt: z.string().nullable().optional(),
         }),
       ),
     }),
@@ -158,9 +180,70 @@ const getAllClones = async (
       serial: clone.serial,
       slug: clone.slug ?? null,
       reachState: asRhachetCloneReachState({ raw: clone.reachState }),
+      spawnedAt: clone.spawnedAt ? asIsoTimeStamp(clone.spawnedAt) : null,
     })),
   );
 };
+
+/**
+ * .what = the version and install instant of the rhachet one tree holds; null where none sits
+ * .why = the stall cause compares a host's spawn with the install it may predate
+ *
+ * .note = the instant is the mtime of the package DIR, resolved through its links. a package
+ *         manager writes a fresh dir per version, and never rewrites it in place; a file inside
+ *         may keep the mtime the registry tarball shipped it with, so a file is never read
+ * .note = null means no install, and only that: a dir absent (or removed mid-read) is null; an
+ *         install present but unreadable or unparseable is a MalfunctionError that names the tree
+ */
+const getOneInstall = async (input: {
+  treeDir: string;
+}): Promise<RhachetInstall | null> => {
+  // the metadata generic is inferred; a wider annotation is refused, since cause narrows it
+  const asFault = (cause: Error) =>
+    new MalfunctionError("could not read the tree's rhachet install", {
+      treeDir: input.treeDir,
+      cause,
+    });
+
+  // follow the link to the package dir; an absent link is no install
+  const link = join(input.treeDir, 'node_modules', 'rhachet');
+  const dir = await fs.realpath(link).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === 'ENOENT') return null;
+    throw asFault(error);
+  });
+  if (!dir) return null;
+
+  // a dir an install removes mid-read is no install; any other disk fault names the tree
+  const read = await Promise.all([
+    fs.stat(dir),
+    fs.readFile(join(dir, 'package.json'), 'utf8'),
+  ]).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === 'ENOENT') return null;
+    throw asFault(error);
+  });
+  if (!read) return null;
+  const [stat, manifest] = read;
+
+  // a manifest present but unusable is a fault, never read as no install
+  const parsed = schemaOfManifest.safeParse(
+    ((): unknown => {
+      try {
+        return JSON.parse(manifest);
+      } catch (error) {
+        if (error instanceof SyntaxError) return null;
+        throw error;
+      }
+    })(),
+  );
+  if (!parsed.success)
+    throw asFault(new Error(`manifest at ${dir} names no version`));
+  return {
+    version: parsed.data.version,
+    installedAt: asIsoTimeStamp(stat.mtime.toISOString()),
+  };
+};
+
+const schemaOfManifest = z.object({ version: z.string() });
 
 /**
  * .what = a reach state as this sdk knows it; one it does not know reads as DEAF
@@ -207,6 +290,7 @@ export const genSdkRhachetClone = (input: { bin: string | null }) => {
     getAllClones: (call: { treeDir: string }) => getAllClones(call, context),
     say: (call: { treeDir: string; clone: string; what: string }) =>
       say(call, context),
+    getOneInstall,
   };
 };
 

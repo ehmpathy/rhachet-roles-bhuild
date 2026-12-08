@@ -17,6 +17,7 @@ export const setPhoneTextStatus = async (
     entry: PhoneMailboxEntry;
     status: PhoneTextRecord['status'];
     reason: string | null;
+    stalled: boolean;
     treeDir: string;
   },
   context: Pick<PhoneContext, 'gitRoot' | 'groveSelf' | 'sdkGrove'> & {
@@ -27,6 +28,7 @@ export const setPhoneTextStatus = async (
     entry: input.entry,
     status: input.status,
     reason: input.reason,
+    stalled: input.stalled,
   });
   await setPhoneTextOutMirror(
     { record: settled.record, treeDir: input.treeDir },

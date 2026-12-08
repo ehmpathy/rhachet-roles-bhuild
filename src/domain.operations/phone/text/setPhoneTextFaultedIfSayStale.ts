@@ -39,6 +39,7 @@ export const setPhoneTextFaultedIfSayStale = async (
       status: 'FAULTED',
       reason:
         'a daemon stopped mid-say; it may have been said, so it is not said again',
+      stalled: false,
       treeDir: input.treeDir,
     },
     context,

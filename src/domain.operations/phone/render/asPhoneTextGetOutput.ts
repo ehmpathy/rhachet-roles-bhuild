@@ -7,6 +7,8 @@ import { asPhoneTextAlias } from '../text/asPhoneTextAlias';
 import { asPhoneTextArrow } from '../text/asPhoneTextArrow';
 import { isPhoneTextQueuedIn } from '../text/isPhoneTextQueuedIn';
 import { asPhoneOutput } from './asPhoneOutput';
+import { asPhoneTextReasonLines } from './asPhoneTextReasonLines';
+import { asPhoneTextStatusLabel } from './asPhoneTextStatusLabel';
 import type { PhoneTreeNode } from './asPhoneTreeLines';
 
 /**
@@ -64,14 +66,22 @@ export const asPhoneTextGetOutput = (input: {
   const width = Math.max(...heads.map((head) => head.length));
   const nodes: PhoneTreeNode[] = input.entries.map((entry, index) => {
     const record = entry.record;
+    // a stalled text's reason names its suspect, check, and cure; each renders on its own line
+    // above the words, so the status column stays one line a reader can scan
+    const { head: reasonHead, parts: reasonParts } = asPhoneTextReasonLines({
+      record,
+    });
     const tags = [
-      record.status,
-      ...(record.reason ? [record.reason] : []),
+      asPhoneTextStatusLabel({ record }),
+      ...(reasonHead ? [reasonHead] : []),
       ...(record.re ? [`re ${asPhoneTextAlias({ uuid: record.re })}`] : []),
     ].join(' · ');
     return {
       text: `${heads[index]!.padEnd(width)}   ${tags}`,
-      children: record.what.split('\n').map((line) => ({ text: line })),
+      children: [
+        ...reasonParts.map((part) => ({ text: part })),
+        ...record.what.split('\n').map((line) => ({ text: line })),
+      ],
     };
   });
   // a QUEUED text this tree's daemon must say, with no daemon here: say so, and name the cure.

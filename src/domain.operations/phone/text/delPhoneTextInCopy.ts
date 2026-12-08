@@ -59,6 +59,7 @@ export const delPhoneTextInCopy = async (
       entry,
       status: 'WITHDRAWN',
       reason: 'withdrawn by its sender; never said',
+      stalled: false,
     });
     return { outcome: 'WITHDRAWN', statusBefore, act: null };
   } finally {

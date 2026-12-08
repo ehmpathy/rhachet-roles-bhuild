@@ -102,5 +102,6 @@ export const setPhoneTextCopies = async (
     entry: out,
     status: answer.outcome === 'FAULT' ? 'FAULTED' : 'REFUSED',
     reason,
+    stalled: false,
   });
 };

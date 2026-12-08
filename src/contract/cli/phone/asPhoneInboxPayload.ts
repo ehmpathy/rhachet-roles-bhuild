@@ -15,6 +15,8 @@ const schemaOfRecord = z.object({
   what: z.string(),
   status: z.enum(PHONE_TEXT_STATUSES),
   reason: z.string().nullable(),
+  // a peer grove on an older bhuild sends no mark; it reads false
+  stalled: z.boolean().optional().default(false),
 });
 
 // a plain union: two shapes share the verb `put`, told apart by `kind`, and a discriminated
@@ -46,6 +48,8 @@ const schemaOfPayload = z.union([
     uuid: z.string(),
     status: z.enum(PHONE_TEXT_STATUSES),
     reason: z.string().nullable(),
+    // a peer grove on an older bhuild sends no mark; it reads false
+    stalled: z.boolean().optional().default(false),
   }),
 ]);
 

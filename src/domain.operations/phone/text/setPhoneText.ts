@@ -126,6 +126,7 @@ export const setPhoneText = async (
             what: input.what,
             status: 'QUEUED',
             reason: null,
+            stalled: false,
           }),
           peer,
           self,

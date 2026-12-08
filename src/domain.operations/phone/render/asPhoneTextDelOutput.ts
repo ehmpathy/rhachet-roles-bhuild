@@ -3,6 +3,7 @@ import type { PhoneTextStatus } from '@src/domain.objects/phone/PhoneTextStatus'
 
 import { asPhoneTextAlias } from '../text/asPhoneTextAlias';
 import { asPhoneOutput } from './asPhoneOutput';
+import { asPhoneTextStatusLabel } from './asPhoneTextStatusLabel';
 
 /**
  * .what = the output of `phone.text del`: the text withdrawn, or already withdrawn
@@ -10,9 +11,13 @@ import { asPhoneOutput } from './asPhoneOutput';
 export const asPhoneTextDelOutput = (input: {
   entry: PhoneMailboxEntry;
   statusBefore: PhoneTextStatus;
+  stalledBefore: boolean;
 }): string => {
   const record = input.entry.record;
   const isNoop = input.statusBefore === 'WITHDRAWN';
+  const labelBefore = asPhoneTextStatusLabel({
+    record: { status: input.statusBefore, stalled: input.stalledBefore },
+  });
   return asPhoneOutput({
     vibe: isNoop ? 'already fished out' : 'fished it back out',
     root: 'phone.text del',
@@ -23,7 +28,7 @@ export const asPhoneTextDelOutput = (input: {
       {
         text: isNoop
           ? 'status: WITHDRAWN (no change)'
-          : 'status: QUEUED → WITHDRAWN (never said)',
+          : `status: ${labelBefore} → WITHDRAWN (never said)`,
       },
     ],
   });

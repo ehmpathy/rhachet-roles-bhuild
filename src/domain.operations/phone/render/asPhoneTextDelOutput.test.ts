@@ -17,19 +17,37 @@ const ENTRY: PhoneMailboxEntry = {
     what: 'where is book-a-lesson?',
     status: 'WITHDRAWN',
     reason: null,
+    stalled: false,
   }),
 };
 
 const TEST_CASES = [
   {
     description: '[case1] a QUEUED text is withdrawn',
-    given: { entry: ENTRY, statusBefore: 'QUEUED' as const },
+    given: {
+      entry: ENTRY,
+      statusBefore: 'QUEUED' as const,
+      stalledBefore: false,
+    },
     expect: { contains: 'status: QUEUED → WITHDRAWN (never said)' },
   },
   {
     description: '[case2] a text already withdrawn',
-    given: { entry: ENTRY, statusBefore: 'WITHDRAWN' as const },
+    given: {
+      entry: ENTRY,
+      statusBefore: 'WITHDRAWN' as const,
+      stalledBefore: false,
+    },
     expect: { contains: 'status: WITHDRAWN (no change)' },
+  },
+  {
+    description: '[case3] a STALLED text is withdrawn',
+    given: {
+      entry: ENTRY,
+      statusBefore: 'QUEUED' as const,
+      stalledBefore: true,
+    },
+    expect: { contains: 'status: STALLED → WITHDRAWN (never said)' },
   },
 ];
 

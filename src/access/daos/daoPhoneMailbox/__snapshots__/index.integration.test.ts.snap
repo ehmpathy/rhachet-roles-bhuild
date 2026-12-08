@@ -11,7 +11,8 @@ exports[`daoPhoneMailbox given: [case4] a QUEUED text when: [t0] its status is s
   "to": "phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic",
   "what": "where is book-a-lesson?\\nblocked on aught?",
   "status": "DELIVERED",
-  "reason": null
+  "reason": null,
+  "stalled": false
 }
 "
 `;

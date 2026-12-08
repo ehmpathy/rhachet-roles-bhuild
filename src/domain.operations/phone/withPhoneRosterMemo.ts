@@ -16,6 +16,7 @@ export const withPhoneRosterMemo = (input: {
   const rosters = new Map<string, Promise<PhoneTreeClone[]>>();
   return {
     say: input.sdkClone.say,
+    getOneInstall: input.sdkClone.getOneInstall,
     getAllClones: (call) => {
       const found = rosters.get(call.treeDir);
       if (found) return found;

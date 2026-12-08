@@ -38,7 +38,11 @@ const schemaOfDelAnswer = z.object({
 export const delPhoneText = async (
   input: { text: string; self: PhoneSelf },
   context: PhoneContext & { log: (line: string) => void },
-): Promise<{ entry: PhoneMailboxEntry; statusBefore: PhoneTextStatus }> => {
+): Promise<{
+  entry: PhoneMailboxEntry;
+  statusBefore: PhoneTextStatus;
+  stalledBefore: boolean;
+}> => {
   const found = await getOnePhoneTextByRef({
     raw: input.text,
     self: input.self,
@@ -55,7 +59,7 @@ export const delPhoneText = async (
 
   // a withdrawn text stays withdrawn; a settled one can not be unsaid
   if (found.record.status === 'WITHDRAWN')
-    return { entry: found, statusBefore: 'WITHDRAWN' };
+    return { entry: found, statusBefore: 'WITHDRAWN', stalledBefore: false };
   if (found.record.status !== 'QUEUED')
     throw genPhoneRefusalOfSettled({
       alias,
@@ -81,6 +85,7 @@ export const delPhoneText = async (
         entry: fresh,
         status: statusSettled,
         reason: fresh.record.reason,
+        stalled: false,
       });
     throw genPhoneRefusalOfSettled({
       alias,
@@ -92,8 +97,14 @@ export const delPhoneText = async (
     entry: found,
     status: 'WITHDRAWN',
     reason: 'withdrawn by its sender; never said',
+    stalled: false,
   });
-  return { entry: withdrawn, statusBefore: 'QUEUED' };
+  // the mark the sender last read: its `out` copy carries the mirror of the stall
+  return {
+    entry: withdrawn,
+    statusBefore: 'QUEUED',
+    stalledBefore: found.record.stalled,
+  };
 };
 
 /**

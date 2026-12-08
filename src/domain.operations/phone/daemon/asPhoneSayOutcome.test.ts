@@ -77,7 +77,11 @@ const TEST_CASES = [
         metadata: { verdict: 'withheld', reason: 'modal-holds-focus' },
       }),
     },
-    expect: { status: 'QUEUED', reason: 'peer at a modal' },
+    expect: {
+      status: 'QUEUED',
+      reason: 'peer at a modal',
+      withheld: 'modal-holds-focus',
+    },
   },
   {
     description: 'withheld on a dirty input box → QUEUED, never forced',
@@ -91,7 +95,8 @@ const TEST_CASES = [
     },
     expect: {
       status: 'QUEUED',
-      reason: 'peer input box holds typed text',
+      reason: 'peer input box reads as typed text',
+      withheld: 'input-region-dirty',
     },
   },
   {
@@ -107,6 +112,7 @@ const TEST_CASES = [
     expect: {
       status: 'QUEUED',
       reason: 'peer not at its prompt (mid-turn, or an unrecognized screen)',
+      withheld: 'focus-unrecognized',
     },
   },
   {
@@ -206,9 +212,11 @@ describe('asPhoneSayOutcome', () => {
     given(`a say that ends: ${thisCase.description}`, () => {
       when('[t0] its outcome is read', () => {
         then('the text gets the status and reason named', () => {
-          expect(asPhoneSayOutcome({ raw: thisCase.given })).toEqual(
-            thisCase.expect,
-          );
+          // a say not withheld names no withheld kind
+          expect(asPhoneSayOutcome({ raw: thisCase.given })).toEqual({
+            withheld: null,
+            ...thisCase.expect,
+          });
         });
       });
     }),

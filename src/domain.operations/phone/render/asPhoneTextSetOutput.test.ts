@@ -37,6 +37,7 @@ const genEntry = (input: {
     what: 'where is book-a-lesson?',
     status: input.status ?? 'QUEUED',
     reason: input.reason ?? null,
+    stalled: false,
   }),
 });
 

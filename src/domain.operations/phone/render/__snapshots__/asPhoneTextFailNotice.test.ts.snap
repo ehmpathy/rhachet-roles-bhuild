@@ -1,0 +1,54 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asPhoneTextFailNotice given: [case1] a stalled text with naught behind it when: [t0] its notice is rendered then: it names the fate and the next move, and reads as snapped 1`] = `
+"🦫🔔 text 7f3e9a02 is STALLED
+   ├─ into: phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=foreman
+   ├─ reason: withheld 10m+: peer input box reads as typed text
+   │  ├─ suspect: stale host bundle — the seat spawned before this tree's rhachet 1.54.2, so its host may run an older screen classifier
+   │  ├─ check: in tree svc-lessons.beav.feat-book-a-lesson → rhx clone get @:foreman --what buffer
+   │  └─ cure: a ghost or an empty box → tear the seat down and re-enroll it; a human's text → let it clear
+   └─ next: still retried, never forced; it lands once the peer clears. rhx phone.text get to see it, or rhx phone.text del --text 7f3e9a02 to withdraw"
+`;
+
+exports[`asPhoneTextFailNotice given: [case2] a stalled text with two texts behind it when: [t0] its notice is rendered then: it names the fate and the next move, and reads as snapped 1`] = `
+"🦫🔔 text 7f3e9a02 is STALLED
+   ├─ into: phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=foreman
+   ├─ reason: withheld 10m+: peer input box reads as typed text
+   │  ├─ suspect: stale host bundle — the seat spawned before this tree's rhachet 1.54.2, so its host may run an older screen classifier
+   │  ├─ check: in tree svc-lessons.beav.feat-book-a-lesson → rhx clone get @:foreman --what buffer
+   │  └─ cure: a ghost or an empty box → tear the seat down and re-enroll it; a human's text → let it clear
+   └─ next: still retried, never forced; it lands once the peer clears. 2 texts wait behind it. rhx phone.text get to see it, or rhx phone.text del --text 7f3e9a02 to withdraw"
+`;
+
+exports[`asPhoneTextFailNotice given: [case3] a text settled REFUSED when: [t0] its notice is rendered then: it names the fate and the next move, and reads as snapped 1`] = `
+"🦫🔔 text 7f3e9a02 was REFUSED
+   ├─ into: phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=foreman
+   ├─ reason: clone is dead
+   └─ next: rhx phone.contacts get, then text a peer that answers"
+`;
+
+exports[`asPhoneTextFailNotice given: [case4] a text settled FAULTED when: [t0] its notice is rendered then: it names the fate and the next move, and reads as snapped 1`] = `
+"🦫🔔 text 7f3e9a02 was FAULTED
+   ├─ into: phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=foreman
+   ├─ reason: said, then its settle failed; not said again
+   └─ next: rhx phone.text get, then decide: resend, or let it rest (a resend may say it twice)"
+`;
+
+exports[`asPhoneTextFailNotice given: [case5] a stalled text whose host age was not read when: [t0] its notice is rendered then: it names the fate and the next move, and reads as snapped 1`] = `
+"🦫🔔 text 7f3e9a02 is STALLED
+   ├─ into: phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=foreman
+   ├─ reason: withheld 10m+: peer input box reads as typed text
+   │  ├─ suspect: unread — rhachet clone list failed, so stale and current can not be told apart; read the seat's spawn time by hand: rhx clone list
+   │  ├─ check: in tree svc-lessons.beav.feat-book-a-lesson → rhx clone get @:foreman --what buffer
+   │  └─ cure: a ghost or an empty box → tear the seat down and re-enroll it; a human's text → let it clear
+   └─ next: still retried, never forced; it lands once the peer clears. rhx phone.text get to see it, or rhx phone.text del --text 7f3e9a02 to withdraw"
+`;
+
+exports[`asPhoneTextFailNotice given: [case6] a stalled text at a modal when: [t0] its notice is rendered then: it names the fate and the next move, and reads as snapped 1`] = `
+"🦫🔔 text 7f3e9a02 is STALLED
+   ├─ into: phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=foreman
+   ├─ reason: withheld 10m+: peer at a modal
+   │  ├─ check: in tree svc-lessons.beav.feat-book-a-lesson → rhx clone get @:foreman --debug
+   │  └─ cure: an attended seat clears the modal at its tty; a detached seat has none → tear it down and re-enroll it
+   └─ next: still retried, never forced; it lands once the peer clears. rhx phone.text get to see it, or rhx phone.text del --text 7f3e9a02 to withdraw"
+`;

@@ -94,6 +94,7 @@ export const cliPhoneInbox = async (): Promise<void> => {
     uuid: payload.uuid,
     status: payload.status,
     reason: payload.reason,
+    stalled: payload.stalled,
   });
   console.log(JSON.stringify(answer));
 };

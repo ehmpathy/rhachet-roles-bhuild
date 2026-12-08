@@ -1887,7 +1887,7 @@ describe('phone skills', () => {
         const sent = runAs({ skill: 'phone.text', args: "set --into @:foreman --what 'wax on the rack?'" });
         const threadDirty = await getThreadWhen({
           run: () => runAs({ skill: 'phone.text', args: 'get' }),
-          has: 'peer input box holds typed text',
+          has: 'peer input box reads as typed text',
         });
         stub.setRosters(roster('focus-unrecognized'));
         const threadUnread = await getThreadWhen({
@@ -1907,7 +1907,7 @@ describe('phone skills', () => {
 
       then('the text waits QUEUED, the typed-text reason named', () => {
         expect(result.sent.exitCode).toEqual(0);
-        expect(result.threadDirty.stdout).toContain('QUEUED · peer input box holds typed text');
+        expect(result.threadDirty.stdout).toContain('QUEUED · peer input box reads as typed text');
       });
 
       then('the text waits QUEUED, the unread-screen reason named', () => {
@@ -1992,6 +1992,541 @@ describe('phone skills', () => {
             outputs: [result.told.stderr].map((output) =>
               asMaskedOfTree({ output: sanitizeOutput(output), repoDir: repo.repoDir }),
             ),
+          }),
+        ).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case15] an idle foreman whose input box stays dirty, on a host older than its tree', () => {
+    // a tree of its own, so its daemon never shares a mailbox with another journey's
+    const repo = useBeforeAll(async () =>
+      genConsumerRepo({ prefix: 'phone-skills-stall', branchName: 'main' }),
+    );
+    // the host spawned long before this tree's rhachet was installed: a stale host
+    const rosterOf = (input: { foremanSay: 'withheld' | null }) => ({
+      [basename(repo.repoDir)]: [
+        { serial: SERIAL_MECHANIC, slug: 'mechanic' },
+        {
+          serial: SERIAL_FOREMAN,
+          slug: 'foreman',
+          spawnedAt: '2000-01-01T00:00:00.000Z',
+          ...(input.foremanSay
+            ? { say: input.foremanSay, sayReason: 'input-region-dirty' as const }
+            : {}),
+        },
+      ],
+    });
+    const stub = useBeforeAll(async () =>
+      genRhachetStubBin({
+        slug: 'phone-stub-rhachet-stall',
+        rosters: rosterOf({ foremanSay: 'withheld' }),
+      }),
+    );
+    const runAs = (input: { skill: string; args: string }) =>
+      runPhoneCli({
+        repo: 'bhuild',
+        role: 'dispatcher',
+        skill: input.skill,
+        args: input.args,
+        repoDir: repo.repoDir,
+        env: {
+          ...stub.env,
+          PHONE_GROVE: 'bert-laptop',
+          RHACHET_CLONE_SERIAL: SERIAL_MECHANIC,
+          __I_AM_HUMAN: '',
+        },
+        timeout: 90000,
+      });
+
+    // the journey starts its own daemon on the stub; stop it, however the journey ends
+    afterAll(() => runAs({ skill: 'phone.daemon', args: 'del' }));
+
+    /**
+     * .what = one step's output, sanitized, with the tree and this tree's rhachet version masked
+     * .why = the tree name carries a clock stamp, and a dep bump would churn the version
+     */
+    const asMaskedOfStep = (output: string): string =>
+      asMaskedOfTree({ output: sanitizeOutput(output), repoDir: repo.repoDir }).replace(
+        /rhachet \d+\.\d+\.\d+(-[0-9a-z.]+)?/g,
+        'rhachet $VERSION',
+      );
+
+    when('[t0] the mechanic texts the foreman twice, the head waits past the bound, then the box clears', () => {
+      const result = useThen('the head is marked STALLED, the sender told, then both land', async () => {
+        const sentHead = runAs({ skill: 'phone.text', args: "set --into @:foreman --what 'is the swell up?'" });
+        const sentTrail = runAs({ skill: 'phone.text', args: "set --into @:foreman --what 'board count?'" });
+
+        // under the bound: the head waits, its reason named, and no stall is claimed
+        await getWithheldWhen({ stub, count: 1 });
+        const threadUnder = await getThreadWhen({
+          run: () => runAs({ skill: 'phone.text', args: 'get' }),
+          has: 'peer input box reads as typed text',
+        });
+
+        // the head's withheld clock is moved back past the bound, as if it had waited 11 min
+        const dirForeman = asMailboxDir({ repoDir: repo.repoDir, seat: 'foreman' });
+        const clocks = fs.readdirSync(dirForeman).filter((name) => name.endsWith('.withheld'));
+        const past = new Date(Date.now() - 11 * 60 * 1000);
+        clocks.forEach((name) => fs.utimesSync(path.join(dirForeman, name), past, past));
+
+        // past the bound: the next tick marks it STALLED, and says the notice to the mechanic
+        await getSaidOfWhen({ stub, has: 'is STALLED' });
+        const threadStalled = await getThreadWhen({
+          run: () => runAs({ skill: 'phone.text', args: 'get' }),
+          has: 'STALLED · behind',
+        });
+        const notice = stub.getAllSaid().find((one) => one.what.includes('is STALLED'))!;
+
+        // the box clears: both land, in order, and the marks are gone
+        stub.setRosters(rosterOf({ foremanSay: null }));
+        const asSaidToForeman = () => stub.getAllSaid().filter((one) => one.to === 'foreman');
+        for (let attempt = 0; attempt < 120 && asSaidToForeman().length < 2; attempt++)
+          await new Promise((done) => setTimeout(done, 500));
+        // wait until the thread reads both DELIVERED, not just the head
+        const asThreadLanded = async () => {
+          const thread = await getThreadWhen({
+            run: () => runAs({ skill: 'phone.text', args: 'get' }),
+            has: 'DELIVERED',
+          });
+          const isBoth = (thread.output.match(/DELIVERED/g) ?? []).length >= 2;
+          if (isBoth) return thread;
+          await new Promise((done) => setTimeout(done, 500));
+          return null;
+        };
+        let threadLanded = await asThreadLanded(); // .note = deliberate mutation: a bounded poll
+        for (let attempt = 0; attempt < 60 && threadLanded === null; attempt++)
+          threadLanded = await asThreadLanded();
+        if (threadLanded === null) throw new Error('the thread never read both texts DELIVERED');
+        return {
+          sentHead,
+          sentTrail,
+          clocks,
+          threadUnder,
+          threadStalled,
+          notice,
+          threadLanded,
+          saidToForeman: asSaidToForeman(),
+          noticesStalled: stub.getAllSaid().filter((one) => one.what.includes('is STALLED')),
+        };
+      });
+
+      then('both sends are queued', () => {
+        expect(result.sentHead.exitCode).toEqual(0);
+        expect(result.sentTrail.exitCode).toEqual(0);
+      });
+
+      then('under the bound, the head waits QUEUED with its reason, and no stall is claimed', () => {
+        expect(result.threadUnder.output).toContain('QUEUED');
+        expect(result.threadUnder.output).not.toContain('STALLED');
+        expect(result.clocks).toHaveLength(1);
+      });
+
+      then("past the bound, the sender's thread reads the head STALLED with its cause, and the trail behind it", () => {
+        expect(result.threadStalled.output).toContain(
+          'STALLED · withheld 10m+: peer input box reads as typed text',
+        );
+        expect(result.threadStalled.output).toContain('suspect: stale host bundle');
+        expect(result.threadStalled.output).toContain(
+          `check: in tree ${basename(repo.repoDir)} → rhx clone get @:foreman --what buffer`,
+        );
+        expect(result.threadStalled.output).toContain('STALLED · behind');
+      });
+
+      then('the mechanic is told in its own pane, once, with the count behind', () => {
+        expect(result.notice.to).toEqual('mechanic');
+        expect(result.notice.what).toContain('is STALLED');
+        expect(result.notice.what).toContain('1 text waits behind it');
+        expect(result.noticesStalled).toHaveLength(1);
+      });
+
+      then('once the box clears, both land in order and neither reads STALLED', () => {
+        expect(result.saidToForeman).toHaveLength(2);
+        expect(result.saidToForeman[0]!.what).toContain('is the swell up?');
+        expect(result.saidToForeman[1]!.what).toContain('board count?');
+        expect(result.threadLanded.output).toContain('DELIVERED');
+        expect(result.threadLanded.output).not.toContain('STALLED');
+      });
+
+      then('the threads and the notice match their snapshot', () => {
+        expect(
+          asSnapOfStepsWithTextRefs({
+            outputs: [
+              asMaskedOfStep(result.threadUnder.stdout),
+              asMaskedOfStep(result.threadStalled.stdout),
+              asMaskedOfStep(result.notice.what),
+              asMaskedOfStep(result.threadLanded.stdout),
+            ],
+          }),
+        ).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case16] a stalled head on an idle foreman, which its sender withdraws', () => {
+    // a tree of its own, so its daemon never shares a mailbox with another journey's
+    const repo = useBeforeAll(async () =>
+      genConsumerRepo({ prefix: 'phone-skills-stall-del', branchName: 'main' }),
+    );
+    const stub = useBeforeAll(async () =>
+      genRhachetStubBin({
+        slug: 'phone-stub-rhachet-stall-del',
+        rosters: {
+          [basename(repo.repoDir)]: [
+            { serial: SERIAL_MECHANIC, slug: 'mechanic' },
+            {
+              serial: SERIAL_FOREMAN,
+              slug: 'foreman',
+              spawnedAt: '2000-01-01T00:00:00.000Z',
+              say: 'withheld' as const,
+              sayReason: 'input-region-dirty' as const,
+            },
+          ],
+        },
+      }),
+    );
+    const runAs = (input: { skill: string; args: string }) =>
+      runPhoneCli({
+        repo: 'bhuild',
+        role: 'dispatcher',
+        skill: input.skill,
+        args: input.args,
+        repoDir: repo.repoDir,
+        env: {
+          ...stub.env,
+          PHONE_GROVE: 'bert-laptop',
+          RHACHET_CLONE_SERIAL: SERIAL_MECHANIC,
+          __I_AM_HUMAN: '',
+        },
+        timeout: 90000,
+      });
+
+    // the journey starts its own daemon on the stub; stop it, however the journey ends
+    afterAll(() => runAs({ skill: 'phone.daemon', args: 'del' }));
+
+    /**
+     * .what = one step's output, sanitized, with the tree and this tree's rhachet version masked
+     * .why = the tree name carries a clock stamp, and a dep bump would churn the version
+     */
+    const asMaskedOfStep = (output: string): string =>
+      asMaskedOfTree({ output: sanitizeOutput(output), repoDir: repo.repoDir }).replace(
+        /rhachet \d+\.\d+\.\d+(-[0-9a-z.]+)?/g,
+        'rhachet $VERSION',
+      );
+
+    when('[t0] the head stalls past the bound, then the mechanic withdraws it', () => {
+      const result = useThen('the head reads STALLED, then WITHDRAWN, never said', async () => {
+        const sent = runAs({ skill: 'phone.text', args: "set --into @:foreman --what 'is the swell up?'" });
+        const alias = sent.output.match(/text: ([0-9a-f]{8})/)?.[1] ?? null;
+        if (!alias) throw new Error(`the send printed no text alias:\n${sent.output}`);
+
+        // the head is withheld, then its clock is moved back past the bound
+        await getWithheldWhen({ stub, count: 1 });
+        const dirForeman = asMailboxDir({ repoDir: repo.repoDir, seat: 'foreman' });
+        const past = new Date(Date.now() - 11 * 60 * 1000);
+        fs.readdirSync(dirForeman)
+          .filter((name) => name.endsWith('.withheld'))
+          .forEach((name) => fs.utimesSync(path.join(dirForeman, name), past, past));
+        await getSaidOfWhen({ stub, has: 'is STALLED' });
+        const threadStalled = await getThreadWhen({
+          run: () => runAs({ skill: 'phone.text', args: 'get' }),
+          has: 'STALLED · withheld 10m+',
+        });
+
+        // the sender withdraws the stalled head
+        const withdrawn = await getWithdrawnWhen({
+          run: () => runAs({ skill: 'phone.text', args: `del --text ${alias}` }),
+        });
+        const threadWithdrawn = runAs({ skill: 'phone.text', args: 'get' });
+        return {
+          threadStalled,
+          withdrawn,
+          threadWithdrawn,
+          clocksAfter: fs.readdirSync(dirForeman).filter((name) => name.endsWith('.withheld')),
+          saidToForeman: stub.getAllSaid().filter((one) => one.to === 'foreman'),
+        };
+      });
+
+      then('the withdraw names the stall it ended, and that the text was never said', () => {
+        expect(result.withdrawn.exitCode).toEqual(0);
+        expect(result.withdrawn.output).toContain('status: STALLED → WITHDRAWN (never said)');
+      });
+
+      then('the thread reads the head WITHDRAWN, no longer STALLED', () => {
+        expect(result.threadWithdrawn.output).toContain('WITHDRAWN');
+        expect(result.threadWithdrawn.output).not.toContain('STALLED');
+      });
+
+      then('the withheld clock is gone with the settle', () => {
+        expect(result.clocksAfter).toEqual([]);
+      });
+
+      then('the foreman never received the withdrawn text', () => {
+        expect(result.saidToForeman).toEqual([]);
+      });
+
+      then('the stalled thread, the withdraw, and the thread after match their snapshot', () => {
+        expect(
+          asSnapOfStepsWithTextRefs({
+            outputs: [
+              asMaskedOfStep(result.threadStalled.stdout),
+              asMaskedOfStep(result.withdrawn.stdout),
+              asMaskedOfStep(result.threadWithdrawn.stdout),
+            ],
+          }),
+        ).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case17] a stalled head and its trail, on a foreman seat torn down and re-enrolled', () => {
+    // a tree of its own, so its daemon never shares a mailbox with another journey's
+    const repo = useBeforeAll(async () =>
+      genConsumerRepo({ prefix: 'phone-skills-stall-respawn', branchName: 'main' }),
+    );
+    // before: an old host whose box stays dirty; after: a fresh serial under the same slug
+    const rosterOf = (input: { respawned: boolean }) => ({
+      [basename(repo.repoDir)]: [
+        { serial: SERIAL_MECHANIC, slug: 'mechanic' },
+        input.respawned
+          ? { serial: SERIAL_FOREMAN_REVIVED, slug: 'foreman', spawnedAt: '2999-01-01T00:00:00.000Z' }
+          : {
+              serial: SERIAL_FOREMAN,
+              slug: 'foreman',
+              spawnedAt: '2000-01-01T00:00:00.000Z',
+              say: 'withheld' as const,
+              sayReason: 'input-region-dirty' as const,
+            },
+      ],
+    });
+    const stub = useBeforeAll(async () =>
+      genRhachetStubBin({ slug: 'phone-stub-rhachet-stall-respawn', rosters: rosterOf({ respawned: false }) }),
+    );
+    const runAs = (input: { skill: string; args: string }) =>
+      runPhoneCli({
+        repo: 'bhuild',
+        role: 'dispatcher',
+        skill: input.skill,
+        args: input.args,
+        repoDir: repo.repoDir,
+        env: {
+          ...stub.env,
+          PHONE_GROVE: 'bert-laptop',
+          RHACHET_CLONE_SERIAL: SERIAL_MECHANIC,
+          __I_AM_HUMAN: '',
+        },
+        timeout: 90000,
+      });
+
+    // the journey starts its own daemon on the stub; stop it, however the journey ends
+    afterAll(() => runAs({ skill: 'phone.daemon', args: 'del' }));
+
+    when('[t0] both stall past the bound, then the seat is re-enrolled under its slug', () => {
+      const result = useThen('both land on the fresh seat, in order, once each', async () => {
+        runAs({ skill: 'phone.text', args: "set --into @:foreman --what 'is the swell up?'" });
+        runAs({ skill: 'phone.text', args: "set --into @:foreman --what 'board count?'" });
+
+        // the head is withheld, then its clock is moved back past the bound
+        await getWithheldWhen({ stub, count: 1 });
+        const dirForeman = asMailboxDir({ repoDir: repo.repoDir, seat: 'foreman' });
+        const past = new Date(Date.now() - 11 * 60 * 1000);
+        fs.readdirSync(dirForeman)
+          .filter((name) => name.endsWith('.withheld'))
+          .forEach((name) => fs.utimesSync(path.join(dirForeman, name), past, past));
+        await getSaidOfWhen({ stub, has: 'is STALLED' });
+        const threadStalled = await getThreadWhen({
+          run: () => runAs({ skill: 'phone.text', args: 'get' }),
+          has: 'STALLED · behind',
+        });
+
+        // the operator tears the old seat down and re-enrolls it: a fresh serial, the same slug
+        stub.setRosters(rosterOf({ respawned: true }));
+        const asSaidToForeman = () => stub.getAllSaid().filter((one) => one.to === 'foreman');
+        for (let attempt = 0; attempt < 120 && asSaidToForeman().length < 2; attempt++)
+          await new Promise((done) => setTimeout(done, 500));
+        const asThreadLanded = async () => {
+          const thread = runAs({ skill: 'phone.text', args: 'get' });
+          if ((thread.output.match(/DELIVERED/g) ?? []).length >= 2) return thread;
+          await new Promise((done) => setTimeout(done, 500));
+          return null;
+        };
+        let threadLanded = await asThreadLanded(); // .note = deliberate mutation: a bounded poll
+        for (let attempt = 0; attempt < 60 && threadLanded === null; attempt++)
+          threadLanded = await asThreadLanded();
+        if (threadLanded === null) throw new Error('the thread never read both texts DELIVERED');
+        return {
+          threadStalled,
+          threadLanded,
+          clocksAfter: fs.readdirSync(dirForeman).filter((name) => name.endsWith('.withheld')),
+          saidToForeman: asSaidToForeman(),
+        };
+      });
+
+      then('the stalled and landed threads match their snapshot', () => {
+        // the tree name carries a clock stamp, and a dep bump would churn the version
+        const asMaskedOfStep = (output: string): string =>
+          asMaskedOfTree({ output: sanitizeOutput(output), repoDir: repo.repoDir }).replace(
+            /rhachet \d+\.\d+\.\d+(-[0-9a-z.]+)?/g,
+            'rhachet $VERSION',
+          );
+        expect(
+          asSnapOfStepsWithTextRefs({
+            outputs: [asMaskedOfStep(result.threadStalled.stdout), asMaskedOfStep(result.threadLanded.stdout)],
+          }),
+        ).toMatchSnapshot();
+      });
+
+      then('both land, head first, each said once', () => {
+        expect(result.saidToForeman).toHaveLength(2);
+        expect(result.saidToForeman[0]!.what).toContain('is the swell up?');
+        expect(result.saidToForeman[1]!.what).toContain('board count?');
+      });
+
+      then('the thread reads both DELIVERED, with no stall mark left', () => {
+        expect(result.threadLanded.output).not.toContain('STALLED');
+        expect(result.threadLanded.output).not.toContain('QUEUED');
+      });
+
+      then('the withheld clock is gone', () => {
+        expect(result.clocksAfter).toEqual([]);
+      });
+    });
+  });
+
+  given('[case18] a stalled head on a current host, read by its receiver, then told at its stop', () => {
+    // a tree of its own, so its daemon never shares a mailbox with another journey's
+    const repo = useBeforeAll(async () =>
+      genConsumerRepo({ prefix: 'phone-skills-stall-stop', branchName: 'main' }),
+    );
+    // the host spawned after this tree's rhachet was installed: a current host
+    const stub = useBeforeAll(async () =>
+      genRhachetStubBin({
+        slug: 'phone-stub-rhachet-stall-stop',
+        rosters: {
+          [basename(repo.repoDir)]: [
+            { serial: SERIAL_MECHANIC, slug: 'mechanic' },
+            {
+              serial: SERIAL_FOREMAN,
+              slug: 'foreman',
+              spawnedAt: '2999-01-01T00:00:00.000Z',
+              say: 'withheld' as const,
+              sayReason: 'input-region-dirty' as const,
+            },
+          ],
+        },
+      }),
+    );
+    const runAs = (input: { skill: string; args: string; serial: string }) =>
+      runPhoneCli({
+        repo: 'bhuild',
+        role: 'dispatcher',
+        skill: input.skill,
+        args: input.args,
+        repoDir: repo.repoDir,
+        env: {
+          ...stub.env,
+          PHONE_GROVE: 'bert-laptop',
+          RHACHET_CLONE_SERIAL: input.serial,
+          __I_AM_HUMAN: '',
+        },
+        timeout: 90000,
+      });
+
+    // the journey starts its own daemon on the stub; stop it, however the journey ends
+    afterAll(() => runAs({ skill: 'phone.daemon', args: 'del', serial: SERIAL_MECHANIC }));
+
+    /**
+     * .what = one step's output, sanitized, with the tree and this tree's rhachet version masked
+     * .why = the tree name carries a clock stamp, and a dep bump would churn the version
+     */
+    const asMaskedOfStep = (output: string): string =>
+      asMaskedOfTree({ output: sanitizeOutput(output), repoDir: repo.repoDir }).replace(
+        /rhachet \d+\.\d+\.\d+(-[0-9a-z.]+)?/g,
+        'rhachet $VERSION',
+      );
+
+    when('[t0] the head stalls past the bound, the foreman reads its thread, then the foreman stops', () => {
+      const result = useThen('the receiver sees its own seat named, and the stop hook tells the text', async () => {
+        const sent = runAs({
+          skill: 'phone.text',
+          args: "set --into @:foreman --what 'is the swell up?'",
+          serial: SERIAL_MECHANIC,
+        });
+
+        // the head is withheld, then its clock is moved back past the bound
+        await getWithheldWhen({ stub, count: 1 });
+        const dirForeman = asMailboxDir({ repoDir: repo.repoDir, seat: 'foreman' });
+        const past = new Date(Date.now() - 11 * 60 * 1000);
+        fs.readdirSync(dirForeman)
+          .filter((name) => name.endsWith('.withheld'))
+          .forEach((name) => fs.utimesSync(path.join(dirForeman, name), past, past));
+        await getSaidOfWhen({ stub, has: 'is STALLED' });
+
+        // the receiver reads its own thread, with the stalled text sent to it
+        const threadOfReceiver = await getThreadWhen({
+          run: () => runAs({ skill: 'phone.text', args: 'get', serial: SERIAL_FOREMAN }),
+          has: 'STALLED · withheld 10m+',
+        });
+
+        // the foreman stops: its hook tells it the stalled text, once
+        const told = await getHookToldWhen({
+          run: () =>
+            runPhoneStopHook({
+              repoDir: repo.repoDir,
+              env: { ...stub.env, PHONE_GROVE: 'bert-laptop', RHACHET_CLONE_SERIAL: SERIAL_FOREMAN },
+            }),
+        });
+        const threadOfSender = await getThreadWhen({
+          run: () => runAs({ skill: 'phone.text', args: 'get', serial: SERIAL_MECHANIC }),
+          has: 'told at stop',
+        });
+        return {
+          sent,
+          threadOfReceiver,
+          told,
+          threadOfSender,
+          clocksAfter: fs.readdirSync(dirForeman).filter((name) => name.endsWith('.withheld')),
+        };
+      });
+
+      then('the send is queued', () => {
+        expect(result.sent.exitCode).toEqual(0);
+      });
+
+      then("the receiver's own thread reads STALLED, names its own seat, and suspects a current host", () => {
+        expect(result.threadOfReceiver.output).toContain('STALLED · withheld 10m+: peer input box reads as typed text');
+        expect(result.threadOfReceiver.output).toContain("the seat's host is current");
+        expect(result.threadOfReceiver.output).toContain(
+          `check: in tree ${basename(repo.repoDir)}, twice a second apart`,
+        );
+        expect(result.threadOfReceiver.output).toContain('rhx clone get @:foreman --what buffer');
+        expect(result.threadOfReceiver.output).not.toContain('@:mechanic --what buffer');
+      });
+
+      then('the stop hook exits 2 and tells the stalled text on stderr', () => {
+        expect(result.told.exitCode).toEqual(2);
+        expect(result.told.stdout).toEqual('');
+        expect(result.told.stderr).toContain('🦫📬 1 text');
+        expect(result.told.stderr).toContain('is the swell up?');
+      });
+
+      then("the sender's thread reads DELIVERED, told at stop, and no longer STALLED", () => {
+        expect(result.threadOfSender.output).toContain('DELIVERED · told at stop, by the onStop hook');
+        expect(result.threadOfSender.output).not.toContain('STALLED');
+      });
+
+      then('the withheld clock is gone with the settle', () => {
+        expect(result.clocksAfter).toEqual([]);
+      });
+
+      then("the receiver's thread, the told text, and the sender's thread match their snapshot", () => {
+        expect(
+          asSnapOfStepsWithTextRefs({
+            outputs: [
+              asMaskedOfStep(result.threadOfReceiver.stdout),
+              asMaskedOfStep(result.told.stderr),
+              asMaskedOfStep(result.threadOfSender.stdout),
+            ],
           }),
         ).toMatchSnapshot();
       });
@@ -2337,6 +2872,90 @@ describe('phone skills', () => {
                 .split(groves.directorTree)
                 .join('$TREE_DIRECTOR'),
             ),
+          }),
+        ).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] the crew mechanic idles with a dirty box past the bound, then the box clears', () => {
+      const result = useThen('the stall mark crosses back to the director, then clears', async () => {
+        const mechanic = `phone://grove=${GROVE_OTHER}/tree=${groves.crewTree}/clone=mechanic`;
+        const rosterOf = (input: { mechanicSay: 'withheld' | null }) => ({
+          [groves.crewTree]: [
+            {
+              serial: SERIAL_MECHANIC,
+              slug: 'mechanic',
+              spawnedAt: '2000-01-01T00:00:00.000Z',
+              ...(input.mechanicSay
+                ? { say: input.mechanicSay, sayReason: 'input-region-dirty' as const }
+                : {}),
+            },
+          ],
+          [groves.directorTree]: [{ serial: SERIAL_DIRECTOR, slug: 'director' }],
+        });
+        stub.setRosters(rosterOf({ mechanicSay: 'withheld' }));
+        runOn({ side: 'director', args: `phone.text set --into ${mechanic} --what 'tide check?'` });
+
+        // the far daemon withholds it, then its clock is moved back past the bound
+        await getWithheldWhen({ stub, count: 1 });
+        const dirMechanic = asMailboxDir({ repoDir: groves.crewDir, seat: 'mechanic' });
+        const past = new Date(Date.now() - 11 * 60 * 1000);
+        fs.readdirSync(dirMechanic)
+          .filter((name) => name.endsWith('.withheld'))
+          .forEach((name) => fs.utimesSync(path.join(dirMechanic, name), past, past));
+
+        // the far grove marks it, and mirrors the mark back through the director grove's phone.inbox
+        const threadStalled = await getThreadWhen({
+          run: () => runOn({ side: 'director', args: 'phone.text get' }),
+          has: 'STALLED · withheld 10m+',
+        });
+
+        // the box clears: the text lands, and the next mirror clears the mark on the director copy
+        stub.setRosters(rosterOf({ mechanicSay: null }));
+        await getSaidOfWhen({ stub, has: 'tide check?' });
+        const asThreadCleared = async () => {
+          const thread = runOn({ side: 'director', args: 'phone.text get' });
+          if (!thread.output.includes('STALLED')) return thread;
+          await new Promise((done) => setTimeout(done, 1000));
+          return null;
+        };
+        let threadCleared = await asThreadCleared(); // .note = deliberate mutation: a bounded poll
+        for (let attempt = 0; attempt < 60 && threadCleared === null; attempt++)
+          threadCleared = await asThreadCleared();
+        if (threadCleared === null) throw new Error('the director thread still read STALLED after 60s');
+        return {
+          threadStalled,
+          threadCleared,
+          noticesStalled: stub.getAllSaid().filter((one) => one.what.includes('is STALLED')),
+        };
+      });
+
+      then("the director's out copy reads STALLED with its cause, mirrored across the grove", () => {
+        expect(result.threadStalled.output).toContain('STALLED · withheld 10m+: peer input box reads as typed text');
+        expect(result.threadStalled.output).toContain('suspect: stale host bundle');
+      });
+
+      then('no pane notice crosses the grove; the thread is the signal', () => {
+        expect(result.noticesStalled).toEqual([]);
+      });
+
+      then('once the box clears, the director copy reads the text DELIVERED, no longer STALLED', () => {
+        expect(result.threadCleared.output).toContain('tide check?');
+        expect(result.threadCleared.output).not.toContain('STALLED');
+      });
+
+      then("the director's stalled and cleared threads match their snapshot", () => {
+        // both tree names carry a clock stamp, and a dep bump would churn the version
+        const asMaskedOfGroves = (output: string): string =>
+          sanitizeOutput(output)
+            .split(groves.crewTree)
+            .join('$TREE_CREW')
+            .split(groves.directorTree)
+            .join('$TREE_DIRECTOR')
+            .replace(/rhachet \d+\.\d+\.\d+(-[0-9a-z.]+)?/g, 'rhachet $VERSION');
+        expect(
+          asSnapOfStepsWithTextRefs({
+            outputs: [asMaskedOfGroves(result.threadStalled.stdout), asMaskedOfGroves(result.threadCleared.stdout)],
           }),
         ).toMatchSnapshot();
       });

@@ -12,6 +12,7 @@ export const setPhoneTextOutMirrorOnDisk = async (input: {
   uuid: string;
   status: PhoneTextRecord['status'];
   reason: string | null;
+  stalled: boolean;
 }): Promise<{ outcome: 'SET' | 'SAME' | 'ABSENT' }> => {
   const out = await daoPhoneMailbox.getOneByUuid({
     treeDir: input.treeDir,
@@ -20,12 +21,16 @@ export const setPhoneTextOutMirrorOnDisk = async (input: {
     way: 'out',
   });
   if (!out) return { outcome: 'ABSENT' };
-  if (out.record.status === input.status && out.record.reason === input.reason)
-    return { outcome: 'SAME' };
+  const isSame =
+    out.record.status === input.status &&
+    out.record.reason === input.reason &&
+    out.record.stalled === input.stalled;
+  if (isSame) return { outcome: 'SAME' };
   await daoPhoneMailbox.set({
     entry: out,
     status: input.status,
     reason: input.reason,
+    stalled: input.stalled,
   });
   return { outcome: 'SET' };
 };

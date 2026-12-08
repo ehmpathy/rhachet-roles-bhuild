@@ -25,6 +25,12 @@ export interface RhachetStubClone {
    * the reach state `clone list` reports for it; absent = LIVE
    */
   reachState?: 'LIVE' | 'DEAF' | 'DEAD';
+
+  /**
+   * the instant `clone list` reports its host spawned at; absent = not reported, as an older
+   * rhachet prints it
+   */
+  spawnedAt?: string;
 }
 
 /**

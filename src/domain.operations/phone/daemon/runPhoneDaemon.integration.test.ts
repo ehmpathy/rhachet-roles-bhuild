@@ -46,6 +46,7 @@ const genScene = async (input: {
     what: 'where is book-a-lesson?',
     status: 'QUEUED',
     reason: null,
+    stalled: false,
   });
   await daoPhoneMailbox.gen({ treeDir, clone: 'mechanic', record });
   await daoPhoneMailbox.gen({
@@ -71,8 +72,18 @@ const asContext = (input: { gitRoot: string }): PhoneContext => ({
   },
   sdkClone: {
     getAllClones: async () => [
-      { serial: SERIAL_MECHANIC, slug: 'mechanic', reachState: 'LIVE' },
-      { serial: SERIAL_FOREMAN, slug: 'foreman', reachState: 'LIVE' },
+      {
+        serial: SERIAL_MECHANIC,
+        slug: 'mechanic',
+        reachState: 'LIVE',
+        spawnedAt: null,
+      },
+      {
+        serial: SERIAL_FOREMAN,
+        slug: 'foreman',
+        reachState: 'LIVE',
+        spawnedAt: null,
+      },
     ],
     say: async (): Promise<RhachetCloneSayRaw> => ({
       exitCode: 0,
@@ -83,6 +94,7 @@ const asContext = (input: { gitRoot: string }): PhoneContext => ({
       }),
       stderr: '',
     }),
+    getOneInstall: async () => null,
   },
 });
 

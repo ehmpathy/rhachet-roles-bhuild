@@ -56,6 +56,7 @@ export const setPhoneTextsToldAtStop = async (
             entry: fresh.entry,
             status: 'DELIVERED',
             reason: REASON_TOLD_AT_STOP,
+            stalled: false,
             treeDir,
           },
           context,

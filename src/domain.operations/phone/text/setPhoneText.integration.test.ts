@@ -65,6 +65,8 @@ const genFakeSdkClone = (input: {
         said.push(call);
         return input.sayAs(call);
       },
+      // no tree here has a rhachet install; a stall reads its host age as unread
+      getOneInstall: async () => null,
     },
   };
 };
@@ -119,13 +121,35 @@ const genScene = async (input: { slug: string }) => {
   });
   const rosters: Record<string, PhoneTreeClone[]> = {
     [treeDirector]: [
-      { serial: SERIAL_DIRECTOR, slug: 'director', reachState: 'LIVE' },
+      {
+        serial: SERIAL_DIRECTOR,
+        slug: 'director',
+        reachState: 'LIVE',
+        spawnedAt: null,
+      },
     ],
     [treeCrew]: [
-      { serial: SERIAL_MECHANIC, slug: 'mechanic', reachState: 'LIVE' },
-      { serial: SERIAL_FOREMAN, slug: 'foreman', reachState: 'LIVE' },
+      {
+        serial: SERIAL_MECHANIC,
+        slug: 'mechanic',
+        reachState: 'LIVE',
+        spawnedAt: null,
+      },
+      {
+        serial: SERIAL_FOREMAN,
+        slug: 'foreman',
+        reachState: 'LIVE',
+        spawnedAt: null,
+      },
     ],
-    [treeScout]: [{ serial: SERIAL_SCOUT, slug: 'scout', reachState: 'LIVE' }],
+    [treeScout]: [
+      {
+        serial: SERIAL_SCOUT,
+        slug: 'scout',
+        reachState: 'LIVE',
+        spawnedAt: null,
+      },
+    ],
   };
   return {
     gitRoot,
@@ -1227,7 +1251,7 @@ describe('setPhoneText', () => {
             await daoPhoneMailbox.gen({
               treeDir: scene.treeCrew,
               clone: 'mechanic',
-              record: new PhoneTextRecord(record(seed)),
+              record: new PhoneTextRecord({ ...record(seed), stalled: false }),
             });
           const byNumber = await getError(
             getOnePhoneTextByRef({ raw: '3', self: scene.mechanic }),
@@ -1328,6 +1352,7 @@ describe('setPhoneText', () => {
           // the say itself fires the withdraw, as a sender would mid-say
           const withdraws: { message: string }[] = [];
           const sdkClone: PhoneContext['sdkClone'] = {
+            getOneInstall: async () => null,
             getAllClones: fake.sdkClone.getAllClones,
             say: async (call) => {
               const error = await getError(
@@ -1568,6 +1593,7 @@ describe('setPhoneText', () => {
         });
         const said: string[] = [];
         const sdkClone: PhoneContext['sdkClone'] = {
+          getOneInstall: async () => null,
           getAllClones: async () => {
             throw new MalfunctionError('rhachet clone list failed');
           },
@@ -1623,6 +1649,7 @@ describe('setPhoneText', () => {
 
           // the first say throws a fault that is not a spawn fault: the pane may have heard it
           const sdkClone: PhoneContext['sdkClone'] = {
+            getOneInstall: async () => null,
             getAllClones: fake.sdkClone.getAllClones,
             say: async (call) => {
               if (fake.said.length === 0) {
@@ -1909,11 +1936,13 @@ describe('setPhoneText', () => {
               serial: SERIAL_MECHANIC,
               slug: 'mechanic',
               reachState: 'LIVE' as const,
+              spawnedAt: null,
             },
             {
               serial: SERIAL_FOREMAN,
               slug: 'foreman',
               reachState: 'DEAD' as const,
+              spawnedAt: null,
             },
           ],
         };
@@ -1970,6 +1999,7 @@ describe('setPhoneText', () => {
           // the roster read itself fires the withdraw, as a sender would while rhachet runs
           const withdraws: string[] = [];
           const sdkClone: PhoneContext['sdkClone'] = {
+            getOneInstall: async () => null,
             say: fake.sdkClone.say,
             getAllClones: async (call) => {
               const withdrawn = await delPhoneText(
@@ -2019,8 +2049,14 @@ describe('setPhoneText', () => {
               serial: SERIAL_MECHANIC,
               slug: 'mechanic',
               reachState: 'LIVE' as const,
+              spawnedAt: null,
             },
-            { serial: SERIAL_FOREMAN, slug: null, reachState: 'DEAD' as const },
+            {
+              serial: SERIAL_FOREMAN,
+              slug: null,
+              reachState: 'DEAD' as const,
+              spawnedAt: null,
+            },
           ],
         };
         const fake = genFakeSdkClone({ rosters, sayAs: sayReleased });
@@ -2088,6 +2124,7 @@ describe('setPhoneText', () => {
 
         // the first say can not spawn rhachet at all, as on a grove out of pids
         const sdkCloneNoSpawn: PhoneContext['sdkClone'] = {
+          getOneInstall: async () => null,
           getAllClones: fake.sdkClone.getAllClones,
           say: async () => {
             throw new MalfunctionError('could not run rhachet', {
@@ -2149,6 +2186,7 @@ describe('setPhoneText', () => {
           );
         const reads: string[] = [];
         const sdkClone: PhoneContext['sdkClone'] = {
+          getOneInstall: async () => null,
           say: fake.sdkClone.say,
           getAllClones: async (call) => {
             reads.push(call.treeDir);
@@ -2352,8 +2390,14 @@ describe('setPhoneText', () => {
                   serial: SERIAL_REVIVED,
                   slug: 'mechanic',
                   reachState: 'LIVE',
+                  spawnedAt: null,
                 },
-                { serial: SERIAL_FOREMAN, slug: 'foreman', reachState: 'LIVE' },
+                {
+                  serial: SERIAL_FOREMAN,
+                  slug: 'foreman',
+                  reachState: 'LIVE',
+                  spawnedAt: null,
+                },
               ];
               const revived = new PhoneSelf({
                 serial: SERIAL_REVIVED,

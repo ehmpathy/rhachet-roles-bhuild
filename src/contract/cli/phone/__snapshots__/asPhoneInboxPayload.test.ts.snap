@@ -1,0 +1,86 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asPhoneInboxPayload given: [case4] the stall mark on the grove wire, each shape when: [t0] a put and a set are parsed with, without, and absent the mark then: each parses to the shape snapped here 1`] = `
+{
+  "putAbsent": {
+    "record": {
+      "from": "phone://grove=bert-laptop/tree=notebook/clone=director",
+      "group": null,
+      "re": null,
+      "reason": null,
+      "stalled": false,
+      "status": "QUEUED",
+      "to": "phone://grove=grove-sandpine-v20260901/tree=svc-lessons/clone=mechanic",
+      "uuid": "3c92356c-0000-4000-8000-000000000001",
+      "way": "in",
+      "what": "swell at noon",
+    },
+    "verb": "put",
+  },
+  "putNotStalled": {
+    "record": {
+      "from": "phone://grove=bert-laptop/tree=notebook/clone=director",
+      "group": null,
+      "re": null,
+      "reason": null,
+      "stalled": false,
+      "status": "QUEUED",
+      "to": "phone://grove=grove-sandpine-v20260901/tree=svc-lessons/clone=mechanic",
+      "uuid": "3c92356c-0000-4000-8000-000000000001",
+      "way": "in",
+      "what": "swell at noon",
+    },
+    "verb": "put",
+  },
+  "putStalled": {
+    "record": {
+      "from": "phone://grove=bert-laptop/tree=notebook/clone=director",
+      "group": null,
+      "re": null,
+      "reason": "withheld 10m+: peer input box reads as typed text",
+      "stalled": true,
+      "status": "QUEUED",
+      "to": "phone://grove=grove-sandpine-v20260901/tree=svc-lessons/clone=mechanic",
+      "uuid": "3c92356c-0000-4000-8000-000000000001",
+      "way": "in",
+      "what": "swell at noon",
+    },
+    "verb": "put",
+  },
+  "rejected": "💥 MalfunctionError: phone inbox payload has an unknown shape
+
+{
+  "verb": "set",
+  "issues": [
+    "Invalid input"
+  ]
+}",
+  "setAbsent": {
+    "clone": "director",
+    "grove": "bert-laptop",
+    "reason": "withheld 10m+: peer input box reads as typed text",
+    "stalled": false,
+    "status": "QUEUED",
+    "uuid": "3c92356c-0000-4000-8000-000000000001",
+    "verb": "set",
+  },
+  "setNotStalled": {
+    "clone": "director",
+    "grove": "bert-laptop",
+    "reason": "withheld 10m+: peer input box reads as typed text",
+    "stalled": false,
+    "status": "QUEUED",
+    "uuid": "3c92356c-0000-4000-8000-000000000001",
+    "verb": "set",
+  },
+  "setStalled": {
+    "clone": "director",
+    "grove": "bert-laptop",
+    "reason": "withheld 10m+: peer input box reads as typed text",
+    "stalled": true,
+    "status": "QUEUED",
+    "uuid": "3c92356c-0000-4000-8000-000000000001",
+    "verb": "set",
+  },
+}
+`;

@@ -91,6 +91,109 @@ describe('asPhoneInboxPayload', () => {
     });
   });
 
+  given('[case3] a payload from a peer grove on an older bhuild', () => {
+    when('[t0] a put and a set arrive with no stall mark', () => {
+      then('each reads the mark as false', () => {
+        const put = asPhoneInboxPayload({
+          verb: 'put',
+          raw: JSON.stringify({
+            kind: 'text',
+            grove: 'bert-laptop',
+            record: RECORD,
+          }),
+        });
+        expect('record' in put && put.record.stalled).toEqual(false);
+        const set = asPhoneInboxPayload({
+          verb: 'set',
+          raw: JSON.stringify({
+            grove: 'bert-laptop',
+            clone: 'director',
+            uuid: RECORD.uuid,
+            status: 'QUEUED',
+            reason: 'withheld 10m+: peer input box reads as typed text',
+          }),
+        });
+        expect(set).toMatchObject({ verb: 'set', stalled: false });
+      });
+    });
+
+    when('[t1] a set arrives from a current peer with the mark', () => {
+      then('the mark is carried', () => {
+        const set = asPhoneInboxPayload({
+          verb: 'set',
+          raw: JSON.stringify({
+            grove: 'bert-laptop',
+            clone: 'director',
+            uuid: RECORD.uuid,
+            status: 'QUEUED',
+            reason: 'withheld 10m+: peer input box reads as typed text',
+            stalled: true,
+          }),
+        });
+        expect(set).toMatchObject({ verb: 'set', stalled: true });
+      });
+    });
+  });
+
+  given('[case4] the stall mark on the grove wire, each shape', () => {
+    when(
+      '[t0] a put and a set are parsed with, without, and absent the mark',
+      () => {
+        then('each parses to the shape snapped here', async () => {
+          const REASON = 'withheld 10m+: peer input box reads as typed text';
+          const asSet = (extra: Record<string, unknown>) =>
+            asPhoneInboxPayload({
+              verb: 'set',
+              raw: JSON.stringify({
+                grove: 'bert-laptop',
+                clone: 'director',
+                uuid: RECORD.uuid,
+                status: 'QUEUED',
+                reason: REASON,
+                ...extra,
+              }),
+            });
+          const asPut = (extra: Record<string, unknown>) => {
+            const payload = asPhoneInboxPayload({
+              verb: 'put',
+              raw: JSON.stringify({
+                kind: 'text',
+                grove: 'bert-laptop',
+                record: { ...RECORD, ...extra },
+              }),
+            });
+            return 'record' in payload
+              ? { verb: payload.verb, record: { ...payload.record } }
+              : payload;
+          };
+          const rejected = await getError(() =>
+            asPhoneInboxPayload({
+              verb: 'set',
+              raw: JSON.stringify({
+                grove: 'bert-laptop',
+                clone: 'director',
+                uuid: RECORD.uuid,
+                status: 'QUEUED',
+                reason: REASON,
+                stalled: 'yes',
+              }),
+            }),
+          );
+          expect(rejected).toBeInstanceOf(MalfunctionError);
+          expect({
+            setStalled: asSet({ stalled: true }),
+            setNotStalled: asSet({ stalled: false }),
+            setAbsent: asSet({}),
+            putStalled: asPut({ stalled: true, reason: REASON }),
+            putNotStalled: asPut({ stalled: false }),
+            putAbsent: asPut({}),
+            rejected: rejected.message,
+          }).toMatchSnapshot();
+        });
+      },
+    );
+  });
+
   given('[case2] a payload this phone does not know', () => {
     when('[t0] the body is not json, or holds an unknown shape', () => {
       then('each is a named malfunction', async () => {

@@ -1,0 +1,11 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`setPhoneDeliveriesOfTree given: [case1] an idle receiver whose say is always withheld as a dirty input box, on a stale host (vision §1) when: [t0] the daemon ticks, the head waits past the stall bound, then ticks again then: the notice matches the snapshot 1`] = `
+"🦫🔔 text 7f3e9a02 is STALLED
+   ├─ into: phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=foreman
+   ├─ reason: withheld 10m+: peer input box reads as typed text
+   │  ├─ suspect: stale host bundle — the seat spawned before this tree's rhachet 1.54.2, so its host may run an older screen classifier
+   │  ├─ check: in tree svc-lessons.beav.feat-book-a-lesson → rhx clone get @:foreman --what buffer
+   │  └─ cure: a ghost or an empty box → tear the seat down and re-enroll it; a human's text → let it clear
+   └─ next: still retried, never forced; it lands once the peer clears. 1 text waits behind it. rhx phone.text get to see it, or rhx phone.text del --text 7f3e9a02 to withdraw"
+`;

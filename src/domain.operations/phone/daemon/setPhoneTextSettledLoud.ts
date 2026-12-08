@@ -19,12 +19,15 @@ export const setPhoneTextSettledLoud = async (
   },
   context: PhoneDaemonContext,
 ): Promise<void> => {
-  const settled = await setPhoneTextStatus(input, context);
+  const settled = await setPhoneTextStatus(
+    { ...input, stalled: false },
+    context,
+  );
   context.log(
     `text ${settled.record.uuid} → ${settled.record.to}: ${input.status} ${input.reason}`,
   );
   await setPhoneTextFailNotice(
-    { record: settled.record, treeDir: input.treeDir },
+    { record: settled.record, behind: 0, treeDir: input.treeDir },
     context,
   );
 };

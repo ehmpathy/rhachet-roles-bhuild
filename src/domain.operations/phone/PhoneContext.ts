@@ -1,6 +1,7 @@
 import type { PhoneGroveVerb } from '@src/access/sdks/sdkPhoneGrove';
 import type { RhachetCloneSayRaw } from '@src/access/sdks/sdkRhachetClone';
 import type { PhoneTreeClone } from '@src/domain.objects/phone/PhoneTreeClone';
+import type { PhoneTreeInstall } from '@src/domain.objects/phone/PhoneTreeInstall';
 
 /**
  * .what = the dependencies every phone operation reads, injected so a test can supply fakes
@@ -33,6 +34,12 @@ export interface PhoneContext {
       clone: string;
       what: string;
     }) => Promise<RhachetCloneSayRaw>;
+    /**
+     * the rhachet a tree installed, with when; null where the tree has none
+     */
+    getOneInstall: (input: {
+      treeDir: string;
+    }) => Promise<PhoneTreeInstall | null>;
   };
 
   /**

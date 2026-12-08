@@ -65,6 +65,19 @@ interface PhoneTextRecord {
    * why it waits, or why it settled as it did (null once delivered clean)
    */
   reason: string | null;
+
+  /**
+   * whether a QUEUED text has waited past the stall bound, so a reader is told it may never land
+   * on its own
+   *
+   * .note = a mark beside the status, never a sixth status: a fleet mixes bhuild versions, and an
+   *         older reader strips this key and still reads the text as QUEUED, its reason whole. a
+   *         sixth status would fail that reader's closed enum, and the text would read unreadable
+   * .note = false for every settled text; a record written before the mark reads false
+   * .note = in a mixed fleet, an older daemon that rewrites a stalled text drops the mark; the next
+   *         newer tick marks it again and tells the sender a second time — noise, never silence
+   */
+  stalled: boolean;
 }
 
 class PhoneTextRecord
@@ -72,7 +85,7 @@ class PhoneTextRecord
   implements PhoneTextRecord
 {
   public static unique = ['uuid', 'way'] as const;
-  public static updatable = ['status', 'reason'] as const;
+  public static updatable = ['status', 'reason', 'stalled'] as const;
 }
 
 export { PhoneTextRecord };

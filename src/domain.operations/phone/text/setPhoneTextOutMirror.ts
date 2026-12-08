@@ -42,6 +42,7 @@ export const setPhoneTextOutMirror = async (
           uuid: record.uuid,
           status: record.status,
           reason: record.reason,
+          stalled: record.stalled,
         },
       })
       .catch((error: unknown) =>
@@ -71,5 +72,6 @@ export const setPhoneTextOutMirror = async (
     uuid: record.uuid,
     status: record.status,
     reason: record.reason,
+    stalled: record.stalled,
   });
 };

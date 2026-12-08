@@ -5,7 +5,7 @@ import { asPhoneReasonOfPeerReach } from './asPhoneReasonOfPeerReach';
 
 const REASON_OF_WITHHELD: Record<string, string> = {
   'modal-holds-focus': 'peer at a modal',
-  'input-region-dirty': 'peer input box holds typed text',
+  'input-region-dirty': 'peer input box reads as typed text',
   // rhachet reads a pane mid-turn as an unrecognized screen; the reason names both, so a sender
   // does not read a busy peer as a broken one
   'focus-unrecognized':
@@ -23,27 +23,40 @@ const REASON_OF_WITHHELD: Record<string, string> = {
  *         stderr json, never from the exit code (Q10)
  * .note = a peer that does not exist never reaches a say: the daemon refuses it from the roster
  *         first. a clone that vanishes between the roster read and the say lands FAULTED here
+ * .note = `withheld` names the kind of a withheld verdict as rhachet reports it, null for any
+ *         other outcome; the stall bound and its reason read the kind, never the reason text
  */
 export const asPhoneSayOutcome = (input: {
   raw: RhachetCloneSayRaw;
 }):
-  | { status: Extract<PhoneTextStatus, 'DELIVERED'>; reason: null }
   | {
-      status: Extract<PhoneTextStatus, 'QUEUED' | 'FAULTED'>;
+      status: Extract<PhoneTextStatus, 'DELIVERED'>;
+      reason: null;
+      withheld: null;
+    }
+  | {
+      status: Extract<PhoneTextStatus, 'QUEUED'>;
       reason: string;
+      withheld: string | null;
+    }
+  | {
+      status: Extract<PhoneTextStatus, 'FAULTED'>;
+      reason: string;
+      withheld: null;
     } => {
   // success: the record rides stdout
   if (input.raw.exitCode === 0) {
     const record = asJsonObject({ text: input.raw.stdout });
     const verdict = asString(record?.verdict);
     if (verdict === 'released' || verdict === 'enqueued')
-      return { status: 'DELIVERED', reason: null };
+      return { status: 'DELIVERED', reason: null, withheld: null };
     return {
       status: 'FAULTED',
       reason:
         [verdict ?? 'unreadable', asString(record?.reason)]
           .filter(Boolean)
           .join(': ') || 'say returned no verdict',
+      withheld: null,
     };
   }
 
@@ -53,6 +66,7 @@ export const asPhoneSayOutcome = (input: {
     return {
       status: 'FAULTED',
       reason: 'say failed; its output was unreadable',
+      withheld: null,
     };
   const metadata = asJsonObjectValue(error.metadata);
   const message = asString(error.message) ?? '';
@@ -70,6 +84,7 @@ export const asPhoneSayOutcome = (input: {
         reachCause:
           asString(error.reachCause) ?? asString(metadata?.reachCause),
       }),
+      withheld: null,
     };
 
   // a withheld say waits for the peer's screen to clear; never forced
@@ -79,6 +94,7 @@ export const asPhoneSayOutcome = (input: {
       reason:
         REASON_OF_WITHHELD[reasonOfSay ?? ''] ??
         `peer withheld it (${reasonOfSay ?? 'no reason'})`,
+      withheld: reasonOfSay ?? 'unknown',
     };
 
   // all else could not be confirmed; a resend could duplicate, so the sender decides
@@ -88,6 +104,7 @@ export const asPhoneSayOutcome = (input: {
       [verdict, reasonOfSay].filter(Boolean).join(': ') ||
       message ||
       'say failed',
+    withheld: null,
   };
 };
 

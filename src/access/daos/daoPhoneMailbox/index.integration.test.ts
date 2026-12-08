@@ -1,6 +1,7 @@
 import { promises as fs } from 'fs';
+import { MalfunctionError } from 'helpful-errors';
 import path from 'path';
-import { genTempDir, given, then, useThen, when } from 'test-fns';
+import { genTempDir, getError, given, then, useThen, when } from 'test-fns';
 
 import { getAllPhoneMailboxEntries } from '@src/.test/utils/getAllPhoneMailboxEntries';
 import { PhoneTextRecord } from '@src/domain.objects/phone/PhoneTextRecord';
@@ -27,9 +28,97 @@ const genRecord = (input: {
     what: 'where is book-a-lesson?\nblocked on aught?',
     status: input.status ?? 'QUEUED',
     reason: null,
+    stalled: false,
   });
 
 describe('daoPhoneMailbox', () => {
+  given(
+    '[case9] a QUEUED text a settle path asks to mark both DELIVERED and stalled',
+    () => {
+      when('[t0] the settle is written', () => {
+        const result = useThen('the write is refused', async () => {
+          const treeDir = genTempDir({ slug: 'dao-phone-mailbox-case9' });
+          const entry = await daoPhoneMailbox.gen({
+            treeDir,
+            clone: 'mechanic',
+            record: genRecord({ uuid: 'c7e2f9a1-3b5d-4c6e-8a0f-9d1b2c3e4f5a' }),
+          });
+          const clockBefore = await daoPhoneMailbox.genWithheld({
+            path: entry.path,
+          });
+          const error = await getError(
+            daoPhoneMailbox.set({
+              entry,
+              status: 'DELIVERED',
+              reason: null,
+              stalled: true,
+            }),
+          );
+          const after = await daoPhoneMailbox.getOne({ path: entry.path });
+          const isClockPresent = await fs
+            .stat(`${entry.path}.withheld`)
+            .then(() => true)
+            .catch(() => false);
+          return { error, after, clockBefore, isClockPresent };
+        });
+
+        then('the withheld clock is untouched by the refused write', () => {
+          expect(result.clockBefore.since).not.toBeNull();
+          expect(result.isClockPresent).toEqual(true);
+        });
+
+        then(
+          'it fails loud, names the text, and the record is unchanged',
+          () => {
+            expect(result.error).toBeInstanceOf(MalfunctionError);
+            expect(result.error.message).toContain(
+              'a settled text can not carry a stall mark',
+            );
+            expect(result.after.record.status).toEqual('QUEUED');
+            expect(result.after.record.stalled).toEqual(false);
+          },
+        );
+      });
+    },
+  );
+
+  given('[case8] a record an older writer wrote, with no stall mark', () => {
+    when('[t0] the record is read back', () => {
+      const result = useThen('it reads as not stalled', async () => {
+        const treeDir = genTempDir({ slug: 'dao-phone-mailbox-case8' });
+        const entry = await daoPhoneMailbox.gen({
+          treeDir,
+          clone: 'mechanic',
+          record: genRecord({ uuid: 'b4d1e6f2-7a3c-4e8b-9f0d-1c2a3b4c5d6e' }),
+        });
+        // rewrite the file as a writer before the mark would: the same version, no key
+        const { stalled: _absent, ...older } = JSON.parse(
+          await fs.readFile(entry.path, 'utf8'),
+        );
+        await fs.writeFile(entry.path, JSON.stringify(older));
+        const keys = Object.keys(
+          JSON.parse(await fs.readFile(entry.path, 'utf8')),
+        );
+        const found = await daoPhoneMailbox.getOne({ path: entry.path });
+        const all = await getAllPhoneMailboxEntries({
+          treeDir,
+          clone: 'mechanic',
+        });
+        return { keys, found, all };
+      });
+
+      then('the file on disk carries no stall mark', () => {
+        expect(result.keys).not.toContain('stalled');
+      });
+
+      then('it reads back as stalled false, by path and in the list', () => {
+        expect(result.found.record.stalled).toEqual(false);
+        expect(result.all).toHaveLength(1);
+        expect(result.all[0]!.record.stalled).toEqual(false);
+      });
+    });
+  });
+
   given('[case1] an empty tree', () => {
     when('[t0] two texts are written, then read back', () => {
       const result = useThen('both are read in write order', async () => {
@@ -203,7 +292,12 @@ describe('daoPhoneMailbox', () => {
           clone: SERIAL,
           record: genRecord({ uuid: '7f3e9a02-41c6-4b0e-9d2a-0c5e8f1a3b77' }),
         });
-        await daoPhoneMailbox.set({ entry, status: 'DELIVERED', reason: null });
+        await daoPhoneMailbox.set({
+          entry,
+          status: 'DELIVERED',
+          reason: null,
+          stalled: false,
+        });
         const entries = await getAllPhoneMailboxEntries({
           treeDir,
           clone: SERIAL,
@@ -275,7 +369,12 @@ describe('daoPhoneMailbox', () => {
             'WITHDRAWN',
             'DELIVERED',
           ] as const) {
-            await daoPhoneMailbox.set({ entry, status, reason: null });
+            await daoPhoneMailbox.set({
+              entry,
+              status,
+              reason: null,
+              stalled: false,
+            });
             statuses.push((await daoPhoneMailbox.getOne(entry)).record.status);
           }
           return { statuses };

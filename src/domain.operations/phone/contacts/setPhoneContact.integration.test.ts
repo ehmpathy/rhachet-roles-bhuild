@@ -35,11 +35,26 @@ const genScene = async (input: { slug: string }) => {
   }
   const rosters: Record<string, PhoneTreeClone[]> = {
     [treeDirector]: [
-      { serial: SERIAL_DIRECTOR, slug: 'director', reachState: 'LIVE' },
+      {
+        serial: SERIAL_DIRECTOR,
+        slug: 'director',
+        reachState: 'LIVE',
+        spawnedAt: null,
+      },
     ],
     [treeCrew]: [
-      { serial: SERIAL_MECHANIC, slug: 'mechanic', reachState: 'LIVE' },
-      { serial: SERIAL_UNNAMED, slug: null, reachState: 'DEAD' },
+      {
+        serial: SERIAL_MECHANIC,
+        slug: 'mechanic',
+        reachState: 'LIVE',
+        spawnedAt: null,
+      },
+      {
+        serial: SERIAL_UNNAMED,
+        slug: null,
+        reachState: 'DEAD',
+        spawnedAt: null,
+      },
     ],
   };
   const context: PhoneContext = {
@@ -49,6 +64,7 @@ const genScene = async (input: { slug: string }) => {
     sdkClone: {
       getAllClones: async (call) => rosters[call.treeDir] ?? [],
       say: async () => ({ exitCode: 0, stdout: '{}', stderr: '' }),
+      getOneInstall: async () => null,
     },
     // a grant reads naught across groves; a call here is a defect
     sdkGrove: {

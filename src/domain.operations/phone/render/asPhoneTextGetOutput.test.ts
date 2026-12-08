@@ -20,6 +20,7 @@ const genEntry = (input: {
   reason: string | null;
   re: string | null;
   what: string;
+  stalled?: boolean;
 }): PhoneMailboxEntry => ({
   path: `/mailbox/text.0001.${input.way}.json`,
   record: new PhoneTextRecord({
@@ -32,8 +33,40 @@ const genEntry = (input: {
     what: input.what,
     status: input.status,
     reason: input.reason,
+    stalled: input.stalled ?? false,
   }),
 });
+
+/**
+ * .what = the reason a head carries once stalled on a stale host, as the daemon writes it
+ */
+const REASON_STALLED =
+  "withheld 10m+: peer input box reads as typed text; suspect: stale host bundle — the seat spawned before this tree's rhachet 1.54.2, so its host may run an older screen classifier; check: in tree svc-lessons.beav.feat-book-a-lesson → rhx clone get @:mechanic --what buffer; cure: a ghost or an empty box → tear the seat down and re-enroll it; a human's text → let it clear";
+
+/**
+ * .what = the reason a head carries once stalled on a current host, as the daemon writes it
+ */
+const REASON_STALLED_CURRENT =
+  "withheld 10m+: peer input box reads as typed text; suspect: text a human left in the box, or a ghost the brain has not redrawn — the seat's host is current; check: in tree svc-lessons.beav.feat-book-a-lesson, twice a second apart (lines that grow are a human mid-type) → rhx clone get @:mechanic --what buffer; cure: a human's text → let it clear; a ghost → tear the seat down and re-enroll it";
+
+/**
+ * .what = the reason a head carries once stalled at a modal, as the daemon writes it
+ */
+const REASON_STALLED_MODAL =
+  'withheld 10m+: peer at a modal; check: in tree svc-lessons.beav.feat-book-a-lesson → rhx clone get @:mechanic --debug; cure: an attended seat clears the modal at its tty; a detached seat has none → tear it down and re-enroll it';
+
+/**
+ * .what = the reason a head carries once stalled with a host age that could not be read
+ */
+const REASON_STALLED_UNREAD =
+  "withheld 10m+: peer input box reads as typed text; suspect: unread — rhachet clone list failed, so stale and current can not be told apart; read the seat's spawn time by hand: rhx clone list; check: in tree svc-lessons.beav.feat-book-a-lesson → rhx clone get @:mechanic --what buffer; cure: a ghost or an empty box → tear the seat down and re-enroll it; a human's text → let it clear";
+
+/**
+ * .what = the reason on a text stalled at this reader's own seat, as the daemon writes it
+ * .why = the check and cure always name the seat that withheld the text; on an inbound copy, that is the reader
+ */
+const REASON_STALLED_OF_READER =
+  "withheld 10m+: peer input box reads as typed text; suspect: stale host bundle — the seat spawned before this tree's rhachet 1.54.2, so its host may run an older screen classifier; check: in tree notebook → rhx clone get @:director --what buffer; cure: a ghost or an empty box → tear the seat down and re-enroll it; a human's text → let it clear";
 
 const TEST_CASES = [
   {
@@ -178,6 +211,186 @@ const TEST_CASES = [
     expect: {
       contains: 'QUEUED',
       lacks: 'daemon: DOWN',
+    },
+  },
+  {
+    description:
+      '[case8] a stalled head, and a text that waits behind it (vision §1)',
+    given: {
+      entries: [
+        genEntry({
+          uuid: '0c5e8f1a-41c6-4b0e-9d2a-0c5e8f1a3b77',
+          way: 'out',
+          status: 'QUEUED',
+          reason: REASON_STALLED,
+          re: null,
+          what: 'text me when green',
+          stalled: true,
+        }),
+        genEntry({
+          uuid: '3d9b41e7-41c6-4b0e-9d2a-0c5e8f1a3b77',
+          way: 'out',
+          status: 'QUEUED',
+          reason: 'behind 0c5e8f1a',
+          re: null,
+          what: 'the lesson calendar api is live in prep',
+          stalled: true,
+        }),
+      ],
+      unreadable: [],
+      daemon: 'LIVE' as const,
+    },
+    expect: {
+      contains: 'STALLED · withheld 10m+: peer input box reads as typed text\n',
+      lacks: 'QUEUED',
+    },
+  },
+  {
+    description:
+      "[case9] the receiver's own thread, with a stalled text sent to it (vision §6)",
+    given: {
+      entries: [
+        genEntry({
+          uuid: '0c5e8f1a-41c6-4b0e-9d2a-0c5e8f1a3b77',
+          way: 'in',
+          status: 'QUEUED',
+          reason: REASON_STALLED_OF_READER,
+          re: null,
+          what: 'text me when green',
+          stalled: true,
+        }),
+      ],
+      unreadable: [],
+      daemon: 'LIVE' as const,
+    },
+    expect: {
+      // the check names the reader's own seat, never the sender's
+      contains: 'check: in tree notebook → rhx clone get @:director',
+      lacks: '@:mechanic',
+    },
+  },
+  {
+    description: '[case10] a stalled text whose reason is absent',
+    given: {
+      entries: [
+        genEntry({
+          uuid: '0c5e8f1a-41c6-4b0e-9d2a-0c5e8f1a3b77',
+          way: 'out',
+          status: 'QUEUED',
+          reason: null,
+          re: null,
+          what: 'text me when green',
+          stalled: true,
+        }),
+      ],
+      unreadable: [],
+      daemon: 'LIVE' as const,
+    },
+    expect: {
+      contains: 'STALLED\n',
+      lacks: 'QUEUED',
+    },
+  },
+  {
+    description:
+      '[case11] a stalled text sent to this clone, and no daemon live to retry it',
+    given: {
+      entries: [
+        genEntry({
+          uuid: '0c5e8f1a-41c6-4b0e-9d2a-0c5e8f1a3b77',
+          way: 'in',
+          status: 'QUEUED',
+          reason: REASON_STALLED_OF_READER,
+          re: null,
+          what: 'text me when green',
+          stalled: true,
+        }),
+        genEntry({
+          uuid: '3d9b41e7-41c6-4b0e-9d2a-0c5e8f1a3b77',
+          way: 'in',
+          status: 'QUEUED',
+          reason: 'behind 0c5e8f1a',
+          re: null,
+          what: 'the lesson calendar api is live in prep',
+          stalled: true,
+        }),
+      ],
+      unreadable: [],
+      daemon: 'DOWN' as const,
+    },
+    expect: {
+      // a stall is retried only by a live daemon, so the start hint stays beside the mark
+      contains: 'start it: rhx phone.daemon set',
+      lacks: 'QUEUED',
+    },
+  },
+  {
+    description:
+      '[case12] a stalled head on a current host: a human or a ghost is the suspect',
+    given: {
+      entries: [
+        genEntry({
+          uuid: '0c5e8f1a-41c6-4b0e-9d2a-0c5e8f1a3b77',
+          way: 'out',
+          status: 'QUEUED',
+          reason: REASON_STALLED_CURRENT,
+          re: null,
+          what: 'text me when green',
+          stalled: true,
+        }),
+      ],
+      unreadable: [],
+      daemon: 'LIVE' as const,
+    },
+    expect: {
+      contains: '├─ suspect: text a human left in the box',
+      lacks: 'QUEUED',
+    },
+  },
+  {
+    description:
+      '[case13] a stalled head at a modal: no suspect, the check reads the screen',
+    given: {
+      entries: [
+        genEntry({
+          uuid: '0c5e8f1a-41c6-4b0e-9d2a-0c5e8f1a3b77',
+          way: 'out',
+          status: 'QUEUED',
+          reason: REASON_STALLED_MODAL,
+          re: null,
+          what: 'text me when green',
+          stalled: true,
+        }),
+      ],
+      unreadable: [],
+      daemon: 'LIVE' as const,
+    },
+    expect: {
+      contains: '--debug',
+      lacks: 'suspect:',
+    },
+  },
+  {
+    description:
+      '[case14] a stalled head whose host age was not read: the suspect reads unread',
+    given: {
+      entries: [
+        genEntry({
+          uuid: '0c5e8f1a-41c6-4b0e-9d2a-0c5e8f1a3b77',
+          way: 'out',
+          status: 'QUEUED',
+          reason: REASON_STALLED_UNREAD,
+          re: null,
+          what: 'text me when green',
+          stalled: true,
+        }),
+      ],
+      unreadable: [],
+      daemon: 'LIVE' as const,
+    },
+    expect: {
+      contains: '├─ suspect: unread — rhachet clone list failed',
+      lacks: 'QUEUED',
     },
   },
 ];
