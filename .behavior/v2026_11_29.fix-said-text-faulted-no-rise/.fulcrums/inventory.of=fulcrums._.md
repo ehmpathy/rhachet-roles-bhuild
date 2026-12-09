@@ -20,3 +20,4 @@
 | F16 | a thread line carries its full status and reason inline; this pr cuts its own clause, and leaves a reshape of the line to its own change | clean | best-guessed, for the human | 80% |
 | F17 | the sender's fail notice stands alone, so it names the reason the thread also shows | clean | best-guessed, for the human | 80% |
 | F18 | a FAULTED notice hedges every resend, even where the transcript was read and lacks the text | clean | best-guessed, for the human | 85% |
+| F19 | the bumped gate's error text (no raw line, no brief path, no `.eco/*` exemption) replaces the old word contract, and the tests follow it | clean | best-guessed by the director's word, for the commander | 80% |

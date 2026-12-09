@@ -43,4 +43,6 @@ invariant.
 
 ## .verdict
 
-open — for the director and the commander.
+open — the commander's call. the lean, sent to the director: A, with a per-file sequence beside the
+datestamp to keep intra-day order (`rule.forbid.timestamps-in-tracked-files`: order by a sequence,
+never by a clock), which answers the `set_at` doubt.
