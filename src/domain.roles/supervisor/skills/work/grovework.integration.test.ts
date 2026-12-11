@@ -22,6 +22,9 @@ const PATH_GROVEWORK = join(__dirname, 'grovework.sh');
  * .what = run a bash body with grovework.sh sourced, against one forest dir
  * .note = HOME is a temp dir, so the alias read sees only `sshcfg` (never the
  *         ~/.ssh/config of the box that runs the suite)
+ * .note = a trail `Host *` pins the default login, since ssh falls back to the
+ *         runner's own login; on a grove whose login is camper, that default
+ *         would match each grove and read every alias as converged
  */
 const runGrovework = (input: {
   forest: string;
@@ -30,8 +33,10 @@ const runGrovework = (input: {
 }) => {
   const home = tempDirs.genOne({ slug: 'grovework-home' });
   mkdirSync(join(home, '.ssh'), { recursive: true });
-  if (input.sshcfg !== undefined)
-    writeFileSync(join(home, '.ssh', 'config'), input.sshcfg);
+  writeFileSync(
+    join(home, '.ssh', 'config'),
+    `${input.sshcfg ?? ''}\nHost *\n  User runner-local\n`,
+  );
   const run = spawnSync(
     'bash',
     ['-c', `set -euo pipefail\nsource '${PATH_GROVEWORK}'\n${input.body}`],

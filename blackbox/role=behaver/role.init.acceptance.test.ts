@@ -2,22 +2,17 @@ import { given, then, useBeforeAll, when } from 'test-fns';
 
 import {
   genConsumerRepo,
-  getRepoClaudeSettings,
+  getRepoClaudeHooksOfEvent,
   REPO_CLAUDE_SETTINGS_PATH,
   runRolesInit,
   setFileInRepo,
 } from '../.test/infra';
 
 /**
- * .what = the hooks under one claude event, flattened across matchers
- * .why  = each assertion asks about hooks, not the matcher shape that groups them
+ * .what = the hooks under one claude event, from the settings and the dispatch manifest
+ * .why  = each assertion asks about hooks, not the home rhachet wrote them to
  */
-const getHooksOfEvent = (input: {
-  repoDir: string;
-  event: string;
-}): { command: string; author?: string }[] =>
-  (getRepoClaudeSettings({ repoDir: input.repoDir }).hooks?.[input.event] ?? [])
-    .flatMap((matcher) => matcher.hooks ?? []);
+const getHooksOfEvent = getRepoClaudeHooksOfEvent;
 
 describe('behaver role.init acceptance (as consumer)', () => {
   given('[case1] fresh consumer repo without behaver initialization', () => {
@@ -42,8 +37,8 @@ describe('behaver role.init acceptance (as consumer)', () => {
       });
 
       then('binds hooks to the repo-level settings', () => {
-        // rhachet binds role hooks into .claude/settings.of.repo.json — never the
-        // .claude/settings.json beside it, which links to the host's own settings
+        // rhachet binds role hooks at the repo level — settings.of.repo.json and its dispatch
+        // manifest — never the .claude/settings.json beside it, which links to the host's own
         const hooks = getHooksOfEvent({
           repoDir: scene.repoDir,
           event: 'SessionStart',

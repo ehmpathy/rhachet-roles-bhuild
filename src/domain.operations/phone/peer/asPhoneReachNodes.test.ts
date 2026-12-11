@@ -45,6 +45,7 @@ const TEST_CASES: {
           serial: '4c1e8b27-9a0f-4d2e-8b31-6f7a0c5d2e19',
           slug: 'foreman',
           reachState: 'LIVE',
+          spawnedAt: null,
         },
       ],
     },

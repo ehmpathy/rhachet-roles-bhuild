@@ -1,5 +1,6 @@
 import { promises as fs } from 'fs';
 import { MalfunctionError } from 'helpful-errors';
+import { asIsoTimeStamp, type IsoTimeStamp, now } from 'iso-time';
 import { join } from 'path';
 import { genTempDir, getError, given, then, useThen, when } from 'test-fns';
 
@@ -9,12 +10,16 @@ import { daoPhoneContactsUses } from '@src/access/daos/daoPhoneContactsUses';
 import { daoPhoneGroup } from '@src/access/daos/daoPhoneGroup';
 import { daoPhoneMailbox } from '@src/access/daos/daoPhoneMailbox';
 import { getOnePhoneCacheDir } from '@src/access/daos/getOnePhoneCacheDir';
-import type { RhachetCloneSayRaw } from '@src/access/sdks/sdkRhachetClone';
+import type {
+  RhachetCloneSayRaw,
+  RhachetCloneStoryTurn,
+} from '@src/access/sdks/sdkRhachetClone';
 import { PhoneAddress } from '@src/domain.objects/phone/PhoneAddress';
 import { PhoneSelf } from '@src/domain.objects/phone/PhoneSelf';
 import { PhoneTextRecord } from '@src/domain.objects/phone/PhoneTextRecord';
 import type { PhoneTreeClone } from '@src/domain.objects/phone/PhoneTreeClone';
 
+import { setPhoneContact } from '../contacts/setPhoneContact';
 import { setPhoneDeliveriesOfTree } from '../daemon/setPhoneDeliveriesOfTree';
 import type { PhoneContext } from '../PhoneContext';
 import { getOnePhoneReach } from '../peer/getOnePhoneReach';
@@ -50,10 +55,18 @@ const DIRECTOR_REMOTE = `phone://grove=${GROVE_REMOTE}/tree=notebook/clone=direc
  *         from inside a clone; a live clone is also a paid brain session per run (F19)
  * .real = sdkRhachetClone.integration.test.ts drives real rhachet; the live two-clone delivery is
  *         the byhand playtest
+ * .note = `storyAs` and `bundleWrittenAt` default to the receiver as it reads with no evidence:
+ *         an empty story, and no bundle age. a case that weighs either names it
  */
 const genFakeSdkClone = (input: {
   rosters: Record<string, PhoneTreeClone[]>;
   sayAs: (call: { treeDir: string; clone: string }) => RhachetCloneSayRaw;
+  storyAs?: (call: {
+    treeDir: string;
+    clone: string;
+    said: { treeDir: string; clone: string; what: string }[];
+  }) => RhachetCloneStoryTurn[];
+  bundleWrittenAt?: IsoTimeStamp | null;
 }) => {
   const said: { treeDir: string; clone: string; what: string }[] = [];
   return {
@@ -65,6 +78,9 @@ const genFakeSdkClone = (input: {
         said.push(call);
         return input.sayAs(call);
       },
+      getAllStoryTurns: async (call: { treeDir: string; clone: string }) =>
+        input.storyAs?.({ ...call, said }) ?? [],
+      getOneBundleWrittenAt: async () => input.bundleWrittenAt ?? null,
     },
   };
 };
@@ -119,13 +135,35 @@ const genScene = async (input: { slug: string }) => {
   });
   const rosters: Record<string, PhoneTreeClone[]> = {
     [treeDirector]: [
-      { serial: SERIAL_DIRECTOR, slug: 'director', reachState: 'LIVE' },
+      {
+        serial: SERIAL_DIRECTOR,
+        slug: 'director',
+        reachState: 'LIVE',
+        spawnedAt: null,
+      },
     ],
     [treeCrew]: [
-      { serial: SERIAL_MECHANIC, slug: 'mechanic', reachState: 'LIVE' },
-      { serial: SERIAL_FOREMAN, slug: 'foreman', reachState: 'LIVE' },
+      {
+        serial: SERIAL_MECHANIC,
+        slug: 'mechanic',
+        reachState: 'LIVE',
+        spawnedAt: null,
+      },
+      {
+        serial: SERIAL_FOREMAN,
+        slug: 'foreman',
+        reachState: 'LIVE',
+        spawnedAt: null,
+      },
     ],
-    [treeScout]: [{ serial: SERIAL_SCOUT, slug: 'scout', reachState: 'LIVE' }],
+    [treeScout]: [
+      {
+        serial: SERIAL_SCOUT,
+        slug: 'scout',
+        reachState: 'LIVE',
+        spawnedAt: null,
+      },
+    ],
   };
   return {
     gitRoot,
@@ -1328,7 +1366,7 @@ describe('setPhoneText', () => {
           // the say itself fires the withdraw, as a sender would mid-say
           const withdraws: { message: string }[] = [];
           const sdkClone: PhoneContext['sdkClone'] = {
-            getAllClones: fake.sdkClone.getAllClones,
+            ...fake.sdkClone,
             say: async (call) => {
               const error = await getError(
                 delPhoneText(
@@ -1563,11 +1601,12 @@ describe('setPhoneText', () => {
 
     when('[t0] the roster read before the say throws', () => {
       const result = useThen('the text waits; no say is spent', async () => {
-        const { scene, path, pathOut } = await genTwoTexts({
+        const { scene, fake, path, pathOut } = await genTwoTexts({
           slug: 'phone-text-case9-pre',
         });
         const said: string[] = [];
         const sdkClone: PhoneContext['sdkClone'] = {
+          ...fake.sdkClone,
           getAllClones: async () => {
             throw new MalfunctionError('rhachet clone list failed');
           },
@@ -1623,7 +1662,7 @@ describe('setPhoneText', () => {
 
           // the first say throws a fault that is not a spawn fault: the pane may have heard it
           const sdkClone: PhoneContext['sdkClone'] = {
-            getAllClones: fake.sdkClone.getAllClones,
+            ...fake.sdkClone,
             say: async (call) => {
               if (fake.said.length === 0) {
                 fake.said.push(call);
@@ -1909,11 +1948,13 @@ describe('setPhoneText', () => {
               serial: SERIAL_MECHANIC,
               slug: 'mechanic',
               reachState: 'LIVE' as const,
+              spawnedAt: null,
             },
             {
               serial: SERIAL_FOREMAN,
               slug: 'foreman',
               reachState: 'DEAD' as const,
+              spawnedAt: null,
             },
           ],
         };
@@ -1970,7 +2011,7 @@ describe('setPhoneText', () => {
           // the roster read itself fires the withdraw, as a sender would while rhachet runs
           const withdraws: string[] = [];
           const sdkClone: PhoneContext['sdkClone'] = {
-            say: fake.sdkClone.say,
+            ...fake.sdkClone,
             getAllClones: async (call) => {
               const withdrawn = await delPhoneText(
                 { text: alias, self: scene.mechanic },
@@ -2019,8 +2060,14 @@ describe('setPhoneText', () => {
               serial: SERIAL_MECHANIC,
               slug: 'mechanic',
               reachState: 'LIVE' as const,
+              spawnedAt: null,
             },
-            { serial: SERIAL_FOREMAN, slug: null, reachState: 'DEAD' as const },
+            {
+              serial: SERIAL_FOREMAN,
+              slug: null,
+              reachState: 'DEAD' as const,
+              spawnedAt: null,
+            },
           ],
         };
         const fake = genFakeSdkClone({ rosters, sayAs: sayReleased });
@@ -2088,7 +2135,7 @@ describe('setPhoneText', () => {
 
         // the first say can not spawn rhachet at all, as on a grove out of pids
         const sdkCloneNoSpawn: PhoneContext['sdkClone'] = {
-          getAllClones: fake.sdkClone.getAllClones,
+          ...fake.sdkClone,
           say: async () => {
             throw new MalfunctionError('could not run rhachet', {
               code: 'EAGAIN',
@@ -2149,7 +2196,7 @@ describe('setPhoneText', () => {
           );
         const reads: string[] = [];
         const sdkClone: PhoneContext['sdkClone'] = {
-          say: fake.sdkClone.say,
+          ...fake.sdkClone,
           getAllClones: async (call) => {
             reads.push(call.treeDir);
             return fake.sdkClone.getAllClones(call);
@@ -2352,8 +2399,14 @@ describe('setPhoneText', () => {
                   serial: SERIAL_REVIVED,
                   slug: 'mechanic',
                   reachState: 'LIVE',
+                  spawnedAt: null,
                 },
-                { serial: SERIAL_FOREMAN, slug: 'foreman', reachState: 'LIVE' },
+                {
+                  serial: SERIAL_FOREMAN,
+                  slug: 'foreman',
+                  reachState: 'LIVE',
+                  spawnedAt: null,
+                },
               ];
               const revived = new PhoneSelf({
                 serial: SERIAL_REVIVED,
@@ -3072,4 +3125,462 @@ describe('setPhoneText', () => {
       });
     });
   });
+
+  given(
+    '[case20] a say that reads no rise, weighed by the receiver story',
+    () => {
+      /**
+       * .what = the raw result rhachet gives for a say whose bytes went out and saw no rise
+       */
+      const sayAbsent = (): RhachetCloneSayRaw => ({
+        exitCode: 1,
+        stdout: '',
+        stderr: JSON.stringify({
+          class: 'MalfunctionError',
+          message: 'absent',
+          hint: null,
+          reachState: null,
+          reachCause: null,
+          metadata: { verdict: 'absent', reason: 'no-rise-observed' },
+        }),
+      });
+
+      /**
+       * .what = one text from the mechanic to the foreman, then one daemon tick over the crew tree
+       */
+      const genSaidOnce = async (input: {
+        slug: string;
+        sayAs: Parameters<typeof genFakeSdkClone>[0]['sayAs'];
+        storyAs: Parameters<typeof genFakeSdkClone>[0]['storyAs'];
+      }) => {
+        const scene = await genScene({ slug: input.slug });
+        const fake = genFakeSdkClone({
+          rosters: scene.rosters,
+          sayAs: input.sayAs,
+          storyAs: input.storyAs,
+        });
+        // .note = deliberate mutation: the context collects each daemon log line, to prove its words
+        const logs: string[] = [];
+        const context = {
+          ...asContext({ gitRoot: scene.gitRoot, sdkClone: fake.sdkClone }),
+          log: (line: string) => {
+            logs.push(line);
+          },
+        };
+        const sent = await setPhoneText(
+          {
+            into: ['@:foreman'],
+            what: 'the lesson-reminder copy is in;\nnext, wire the sms send',
+            re: null,
+            self: scene.mechanic,
+          },
+          context,
+        );
+        const tally = await tick({
+          treeDir: scene.treeCrew,
+          treeSelf: TREE_CREW,
+          context,
+        });
+        const out = await daoPhoneMailbox.getOne({
+          path: sent.entries[0]!.path,
+        });
+        const alias = out.record.uuid.slice(0, 8);
+        return { tally, out, alias, said: fake.said, logs };
+      };
+
+      when(
+        '[t0] the receiver story records the said text as a user turn',
+        () => {
+          const result = useThen('the text settles DELIVERED', async () =>
+            genSaidOnce({
+              slug: 'phone-text-case20-found',
+              sayAs: (call) =>
+                call.clone === 'foreman' ? sayAbsent() : sayReleased(call),
+              storyAs: (call) =>
+                call.said
+                  .filter((one) => one.clone === call.clone)
+                  .map((one) => ({
+                    direction: 'in' as const,
+                    text: one.what,
+                    at: now(),
+                  })),
+            }),
+          );
+
+          then('the out copy reads DELIVERED, confirmed by transcript', () => {
+            expect(result.out.record.status).toEqual('DELIVERED');
+            expect(result.out.record.reason).toEqual(
+              'confirmed by transcript (say read no rise)',
+            );
+          });
+
+          then('the daemon log names the proof', () => {
+            expect(result.logs).toContainEqual(
+              `text ${result.out.record.uuid} → ${result.out.record.to}: DELIVERED (confirmed by transcript (say read no rise))`,
+            );
+          });
+
+          then(
+            'the text is said once, and no fail notice is said to the sender',
+            () => {
+              expect(result.said.map((call) => call.clone)).toEqual([
+                'foreman',
+              ]);
+            },
+          );
+        },
+      );
+
+      when('[t1] the receiver story lacks the said text', () => {
+        const result = useThen('the text settles FAULTED', async () =>
+          genSaidOnce({
+            slug: 'phone-text-case20-lacks',
+            sayAs: (call) =>
+              call.clone === 'foreman' ? sayAbsent() : sayReleased(call),
+            storyAs: () => [
+              {
+                direction: 'in',
+                text: 'an earlier ask',
+                at: asIsoTimeStamp('2026-11-29T08:00:00.000Z'),
+              },
+            ],
+          }),
+        );
+
+        then(
+          'the out copy reads FAULTED, with the transcript read named',
+          () => {
+            expect(result.out.record.status).toEqual('FAULTED');
+            expect(result.out.record.reason).toEqual(
+              'absent: no-rise-observed; not in the receiver transcript when read',
+            );
+          },
+        );
+
+        then('the daemon log names the absence', () => {
+          const lines = result.logs.filter((line) =>
+            line.includes(result.out.record.uuid),
+          );
+          expect(lines.join('\n')).toContain(
+            'FAULTED absent: no-rise-observed; not in the receiver transcript when read',
+          );
+        });
+
+        then('the sender is told a resend may say it twice', () => {
+          // one read at one moment proves no text never lands: a receiver mid-turn may write
+          // the turn later, so the notice keeps the hedge
+          const notice = result.said.find((call) => call.clone === 'mechanic');
+          expect(notice?.what).toContain(
+            'next: rhx phone.text get, then decide: resend, or let it rest (a resend may say it twice)',
+          );
+          expect(notice?.what).not.toContain('resend is safe');
+          expect(
+            notice?.what.split(result.alias).join('3c9e01aa'),
+          ).toMatchSnapshot();
+        });
+      });
+
+      when('[t2] the receiver story cannot be read', () => {
+        const result = useThen('the text settles FAULTED', async () =>
+          genSaidOnce({
+            slug: 'phone-text-case20-unreadable',
+            sayAs: (call) =>
+              call.clone === 'foreman' ? sayAbsent() : sayReleased(call),
+            storyAs: () => {
+              // the shape the real sdk throws: its metadata rides the message
+              throw new MalfunctionError('rhachet clone get exit 1', {
+                treeDir: '/tmp/crew',
+                clone: 'foreman',
+                stderr: 'no clone answers to @:foreman',
+              });
+            },
+          }),
+        );
+
+        then('the out copy reads FAULTED, the failed read named', () => {
+          expect(result.out.record.status).toEqual('FAULTED');
+          expect(result.out.record.reason).toEqual(
+            'absent: no-rise-observed; receiver transcript unreadable (rhachet clone get exit 1)',
+          );
+        });
+
+        then('the sender keeps the may-say-it-twice hedge', () => {
+          const notice = result.said.find((call) => call.clone === 'mechanic');
+          expect(notice?.what).toContain('(a resend may say it twice)');
+        });
+
+        then('the say is never retried', () => {
+          expect(
+            result.said.filter((call) => call.clone === 'foreman'),
+          ).toHaveLength(1);
+        });
+      });
+    },
+  );
+
+  given(
+    '[case22] a healed seat, under a fresh serial, takes a long text that reads no rise',
+    () => {
+      when(
+        '[t0] the mechanic is revived, then the director texts it by its extant contact',
+        () => {
+          const result = useThen(
+            'the text lands once, confirmed by transcript',
+            async () => {
+              const scene = await genScene({ slug: 'phone-text-case22' });
+              const SERIAL_REVIVED = '5be2d410-1b2c-4d3e-8f40-5a6b7c8d9e02';
+
+              // the revive: the slug rebinds to a fresh serial, before the text is sent
+              const rosters = {
+                ...scene.rosters,
+                [scene.treeCrew]: scene.rosters[scene.treeCrew]!.map((seat) =>
+                  seat.slug === 'mechanic'
+                    ? { ...seat, serial: SERIAL_REVIVED, spawnedAt: now() }
+                    : seat,
+                ),
+              };
+              // .note = deliberate mutation: the fake collects each story read, to prove its target
+              const storyReads: { treeDir: string; clone: string }[] = [];
+              const fake = genFakeSdkClone({
+                rosters,
+                sayAs: (call) =>
+                  call.clone === 'mechanic'
+                    ? {
+                        exitCode: 1,
+                        stdout: '',
+                        stderr: JSON.stringify({
+                          class: 'MalfunctionError',
+                          message: 'absent',
+                          hint: null,
+                          reachState: null,
+                          reachCause: null,
+                          metadata: {
+                            verdict: 'absent',
+                            reason: 'no-rise-observed',
+                          },
+                        }),
+                      }
+                    : sayReleased(call),
+                storyAs: (call) => {
+                  storyReads.push({ treeDir: call.treeDir, clone: call.clone });
+                  return call.said
+                    .filter((one) => one.clone === call.clone)
+                    .map((one) => ({
+                      direction: 'in' as const,
+                      text: one.what,
+                      at: now(),
+                    }));
+                },
+              });
+              const context = asContext({
+                gitRoot: scene.gitRoot,
+                sdkClone: fake.sdkClone,
+              });
+
+              // the contact names the seat by its slug, granted before the revive
+              await daoPhoneContacts.set({
+                treeDir: scene.treeDirector,
+                clone: 'director',
+                addresses: [MECHANIC],
+              });
+              const sent = await setPhoneText(
+                {
+                  into: [MECHANIC],
+                  what: Array.from(
+                    { length: 12 },
+                    (_, index) =>
+                      `step ${index + 1} of the lesson-reminder plan`,
+                  ).join('\n'),
+                  re: null,
+                  self: scene.director,
+                },
+                context,
+              );
+              const tally = await tick({
+                treeDir: scene.treeCrew,
+                treeSelf: TREE_CREW,
+                context,
+              });
+              const out = await daoPhoneMailbox.getOne({
+                path: sent.entries[0]!.path,
+              });
+              return { tally, out, said: fake.said, storyReads };
+            },
+          );
+
+          then('the extant contact admits the revived seat', () => {
+            expect(result.tally).toEqual({ said: 1, waited: 0, settled: 0 });
+          });
+
+          then('the out copy reads DELIVERED, confirmed by transcript', () => {
+            expect(result.out.record.status).toEqual('DELIVERED');
+            expect(result.out.record.reason).toEqual(
+              'confirmed by transcript (say read no rise)',
+            );
+          });
+
+          then('the story read targets the clone the say went to', () => {
+            const sayTargets = result.said
+              .filter((call) => call.clone === 'mechanic')
+              .map((call) => ({ treeDir: call.treeDir, clone: call.clone }));
+            expect(result.storyReads).toEqual(sayTargets);
+          });
+
+          then('the text is said once, and no fail notice follows', () => {
+            expect(result.said.map((call) => call.clone)).toEqual(['mechanic']);
+          });
+        },
+      );
+    },
+  );
+
+  given(
+    '[case23] a contact granted by a seat serial, then the seat is revived under a fresh serial',
+    () => {
+      when('[t0] the director texts the revived seat by its slug', () => {
+        const result = useThen('the grant still admits it', async () => {
+          const scene = await genScene({ slug: 'phone-text-case23' });
+          const SERIAL_REVIVED = '6ce3e521-2c3d-4e4f-9a51-6b7c8d9e0f13';
+          const MECHANIC_BY_SERIAL = `phone://grove=${GROVE}/tree=${TREE_CREW}/clone=${SERIAL_MECHANIC}`;
+
+          // the grant: the director names the seat by its serial, while that serial is live
+          const granted = await setPhoneContact(
+            {
+              mode: 'grant',
+              address: MECHANIC_BY_SERIAL,
+              self: scene.director,
+              isHuman: true,
+            },
+            asContext({
+              gitRoot: scene.gitRoot,
+              sdkClone: genFakeSdkClone({
+                rosters: scene.rosters,
+                sayAs: sayReleased,
+              }).sdkClone,
+            }),
+          );
+
+          // the revive: the slug rebinds to a fresh serial; the old serial names no clone
+          const rosters = {
+            ...scene.rosters,
+            [scene.treeCrew]: scene.rosters[scene.treeCrew]!.map((seat) =>
+              seat.slug === 'mechanic'
+                ? { ...seat, serial: SERIAL_REVIVED, spawnedAt: now() }
+                : seat,
+            ),
+          };
+          const fake = genFakeSdkClone({ rosters, sayAs: sayReleased });
+          const context = asContext({
+            gitRoot: scene.gitRoot,
+            sdkClone: fake.sdkClone,
+          });
+          const sent = await setPhoneText(
+            {
+              into: [MECHANIC],
+              what: 'still there?',
+              re: null,
+              self: scene.director,
+            },
+            context,
+          );
+          const tally = await tick({
+            treeDir: scene.treeCrew,
+            treeSelf: TREE_CREW,
+            context,
+          });
+          const out = await daoPhoneMailbox.getOne({
+            path: sent.entries[0]!.path,
+          });
+          return { granted, tally, out };
+        });
+
+        then(
+          'the grant is written by the seat slug, which a revive keeps',
+          () => {
+            expect(result.granted.address).toEqual(MECHANIC);
+          },
+        );
+
+        then('the text is admitted and said to the revived seat', () => {
+          expect(result.tally).toEqual({ said: 1, waited: 0, settled: 0 });
+          expect(result.out.record.status).toEqual('DELIVERED');
+        });
+      });
+    },
+  );
+
+  given(
+    '[case21] a peer not at its prompt, on a clone older than its bundle',
+    () => {
+      when('[t0] the daemon ticks', () => {
+        const result = useThen('the text waits, its cause named', async () => {
+          const scene = await genScene({ slug: 'phone-text-case21' });
+          const rosters = {
+            ...scene.rosters,
+            [scene.treeCrew]: scene.rosters[scene.treeCrew]!.map((seat) =>
+              seat.slug === 'foreman'
+                ? {
+                    ...seat,
+                    spawnedAt: asIsoTimeStamp('2026-11-22T10:00:00.000Z'),
+                  }
+                : seat,
+            ),
+          };
+          const fake = genFakeSdkClone({
+            rosters,
+            bundleWrittenAt: asIsoTimeStamp('2026-11-28T10:00:00.000Z'),
+            sayAs: (call) =>
+              call.clone === 'foreman'
+                ? {
+                    exitCode: 2,
+                    stdout: '',
+                    stderr: JSON.stringify({
+                      class: 'ConstraintError',
+                      message: 'withheld',
+                      reachState: null,
+                      metadata: {
+                        verdict: 'withheld',
+                        reason: 'focus-unrecognized',
+                      },
+                    }),
+                  }
+                : sayReleased(call),
+          });
+          const context = asContext({
+            gitRoot: scene.gitRoot,
+            sdkClone: fake.sdkClone,
+          });
+          const sent = await setPhoneText(
+            {
+              into: ['@:foreman'],
+              what: 'ready?',
+              re: null,
+              self: scene.mechanic,
+            },
+            context,
+          );
+          const tally = await tick({
+            treeDir: scene.treeCrew,
+            treeSelf: TREE_CREW,
+            context,
+          });
+          const out = await daoPhoneMailbox.getOne({
+            path: sent.entries[0]!.path,
+          });
+          return { tally, out };
+        });
+
+        then(
+          'the text stays QUEUED, and the reason says to re-enroll the clone',
+          () => {
+            expect(result.tally).toEqual({ said: 0, waited: 1, settled: 0 });
+            expect(result.out.record.status).toEqual('QUEUED');
+            expect(result.out.record.reason).toEqual(
+              'peer not at its prompt (mid-turn, or an unrecognized screen); clone older than its bundle — its supervisor re-enrolls it once idle',
+            );
+          },
+        );
+      });
+    },
+  );
 });
