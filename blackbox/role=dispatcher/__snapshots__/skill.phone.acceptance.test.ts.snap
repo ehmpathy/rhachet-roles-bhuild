@@ -1591,3 +1591,35 @@ exports[`phone skills given: [case15] a foreman whose say reads no rise, then on
    ├─ reason: unreadable: screen-unparsed; not in the receiver transcript when read
    └─ next: rhx phone.text get, then decide: resend, or let it rest (a resend may say it twice)"
 `;
+
+exports[`phone skills given: [case15] a foreman whose say reads no rise, then one on a stale build, on a stub rhachet when: [t7] the say reads no rise, and the foreman is a resumed seat rhachet linked no transcript to then: the thread and the notice match their snapshot 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=$TREE/clone=mechanic
+   ├─ <text01> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED · confirmed by transcript (say read no rise)
+   │  └─ is the swell up?
+   ├─ <text02> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   FAULTED · absent: no-rise-observed; not in the receiver transcript when read
+   │  └─ board count?
+   ├─ <text03> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED
+   │  └─ wax on the rack?
+   ├─ <text04> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   FAULTED · absent: no-rise-observed; receiver transcript unreadable (rhachet clone get exit 1)
+   │  └─ leash on?
+   ├─ <text05> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED · confirmed by transcript (say read an unreadable screen)
+   │  └─ fins in?
+   ├─ <text06> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   FAULTED · unreadable: screen-unparsed; not in the receiver transcript when read
+   │  └─ tide chart?
+   ├─ <text07> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED · confirmed by transcript (say read no rise)
+   │  └─ rash guard on?
+   ├─ <text08> ← phone://grove=bert-laptop/tree=$TREE/clone=foreman   DELIVERED · re <text07>
+   │  └─ yes, and booties
+   └─ <text09> → phone://grove=bert-laptop/tree=$TREE/clone=foreman   FAULTED · absent: no-rise-observed; no receiver transcript linked, so the read proves naught
+      └─ wetsuit dry?
+---
+🦫🔔 text <text09> was FAULTED
+   ├─ into: phone://grove=bert-laptop/tree=$TREE/clone=foreman
+   ├─ reason: absent: no-rise-observed; no receiver transcript linked, so the read proves naught
+   └─ next: rhx phone.text get, then decide: resend, or let it rest (a resend may say it twice)"
+`;

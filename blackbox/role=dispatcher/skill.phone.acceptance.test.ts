@@ -2424,7 +2424,7 @@ describe('phone skills', () => {
 
     when('[t1] the mechanic texts the foreman, the say reads no rise, and the transcript lacks it', () => {
       const result = useThen('the text settles FAULTED, and the mechanic hears of it', async () => {
-        stub.setRosters(rosterOf({ say: 'absent', story: 'empty' }));
+        stub.setRosters(rosterOf({ say: 'absent', story: 'lacks' }));
         const sent = runAs({ skill: 'phone.text', args: "set --into @:foreman --what 'board count?'" });
         await getSaidWhen({ stub, count: 3 });
         const thread = await getThreadWhen({
@@ -2565,7 +2565,7 @@ describe('phone skills', () => {
 
     when('[t5] the say reads an unreadable screen, and the transcript lacks it', () => {
       const result = useThen('the text settles FAULTED, with what the read found', async () => {
-        stub.setRosters(rosterOf({ say: 'unreadable', story: 'empty' }));
+        stub.setRosters(rosterOf({ say: 'unreadable', story: 'lacks' }));
         const saidBefore = stub.getAllSaid().length;
         const sent = runAs({ skill: 'phone.text', args: "set --into @:foreman --what 'tide chart?'" });
         await getSaidOfWhen({ stub, has: 'tide chart?' });
@@ -2640,6 +2640,55 @@ describe('phone skills', () => {
         expect(
           result.said.filter((one) => one.to === 'mechanic' && one.what.includes('was FAULTED')),
         ).toHaveLength(0);
+      });
+    });
+
+    // a long-lived seat: it resumed an older session, so its transcript began before it spawned,
+    // and rhachet links none to it. its story reads back with no turns, exit 0, as measured on a
+    // live resumed seat (`clone get --what story` → `messages: []`, `total: 0`)
+    when('[t7] the say reads no rise, and the foreman is a resumed seat rhachet linked no transcript to', () => {
+      const result = useThen('the text settles FAULTED, and says the read proves naught', async () => {
+        stub.setRosters(rosterOf({ say: 'absent', story: 'empty' }));
+        const saidBefore = stub.getAllSaid().length;
+        const sent = runAs({ skill: 'phone.text', args: "set --into @:foreman --what 'wetsuit dry?'" });
+        await getSaidOfWhen({ stub, has: 'wetsuit dry?' });
+        const thread = await getThreadWhen({
+          run: () => runAs({ skill: 'phone.text', args: 'get' }),
+          has: 'no receiver transcript linked',
+        });
+        await getSaidOfWhen({ stub, has: 'no receiver transcript linked' });
+        return { sent, thread, said: stub.getAllSaid().slice(saidBefore), storied: stub.getAllStoried() };
+      });
+
+      then('the story was read for it, and came back with no turns', () => {
+        expect(result.storied.at(-1)).toEqual({
+          to: 'foreman',
+          cwd: basename(repo.repoDir),
+          args: 'clone get @:foreman --what story --tail 200 --output json',
+        });
+      });
+
+      then('the text reads FAULTED, and the reason says no transcript was linked, never "not in the transcript"', () => {
+        expect(result.sent.exitCode).toEqual(0);
+        expect(result.thread.stdout).toMatch(
+          /FAULTED · absent: no-rise-observed; no receiver transcript linked, so the read proves naught\n[\s│]+└─ wetsuit dry\?/,
+        );
+      });
+
+      then('it is said once, never resaid, and the mechanic hears one notice with the double-say hedge', () => {
+        expect(result.said.filter((one) => one.what.includes('wetsuit dry?')).filter((one) => one.to === 'foreman')).toHaveLength(1);
+        const notice = result.said.filter(
+          (one) => one.to === 'mechanic' && one.what.includes('was FAULTED'),
+        );
+        expect(notice).toHaveLength(1);
+        expect(notice[0]!.what).toContain('a resend may say it twice');
+      });
+
+      then('the thread and the notice match their snapshot', () => {
+        const notice = result.said.find(
+          (one) => one.to === 'mechanic' && one.what.includes('was FAULTED'),
+        )!;
+        expect(asSnap([result.thread.stdout, notice.what])).toMatchSnapshot();
       });
     });
   });

@@ -23,9 +23,11 @@ export interface RhachetStubClone {
   /**
    * how `clone get --what story` answers for it; absent = the read fails (exit 1)
    * - `echo` = each say the stub took for this clone, as a user turn stamped at the read
-   * - `empty` = a story with no turns
+   * - `lacks` = a story of one earlier user turn, which carries none of the says
+   * - `empty` = a story with no turns, as rhachet answers for a seat it linked no transcript to
+   *   (a seat that resumed an older session)
    */
-  story?: 'echo' | 'empty';
+  story?: 'echo' | 'lacks' | 'empty';
 
   /**
    * when `clone list` reports the clone started; absent = no age known
@@ -125,7 +127,9 @@ if (noun === 'clone' && verb === 'get' && process.argv.includes('story')) {
   const at = new Date().toISOString();
   const messages = clone.story === 'echo'
     ? said.map((one) => ({ direction: 'in', text: one.what, at }))
-    : [];
+    : clone.story === 'lacks'
+      ? [{ direction: 'in', text: 'an earlier ask', at }]
+      : [];
   process.stdout.write(JSON.stringify({ messages }));
   process.exit(0);
 }

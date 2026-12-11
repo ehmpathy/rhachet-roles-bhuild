@@ -22,6 +22,16 @@ export const PHONE_REASON_TAIL_NOT_IN_STORY =
   '; not in the receiver transcript when read';
 
 /**
+ * .what = the tail a FAULTED reason gains when the receiver's story came back with no turns at all
+ * .why = rhachet links a transcript to a seat only when the transcript began after the seat spawned;
+ *        a seat that resumed an older session, or one whose brain has not written yet, reads as an
+ *        empty story. no turn at all proves naught either way, so the reason says no transcript was
+ *        linked rather than claim the text is absent from one
+ */
+export const PHONE_REASON_TAIL_STORY_UNLINKED =
+  '; no receiver transcript linked, so the read proves naught';
+
+/**
  * .what = the clause a wait at an unread screen gains when the clone predates its tree's bundle
  * .note = a busy clone shows the same unread screen, so the advice waits for idle before a
  *         re-enroll, which would cut live work short
@@ -44,7 +54,8 @@ const VERDICTS_UNPROVEN: Record<string, string> = {
  * .why = rhachet's verdict reads a short window and the screen alone; two of its answers are
  *        unsure. the receiver's story settles the first, and its clone age names the second:
  *        - `absent` / `unreadable` → the story is read; the text's header on a user turn since the
- *          say began is DELIVERED, else FAULTED with what the read found
+ *          say began is DELIVERED, else FAULTED with what the read found: a story of no turns
+ *          (no transcript linked) proves naught, and says so
  *        - `withheld: focus-unrecognized` on a clone older than its tree's bundle → the wait
  *          reason names the stale build, so the supervisor knows to re-enroll it
  *
@@ -80,6 +91,11 @@ export const getOnePhoneSayOutcomeChecked = async (
       return {
         status: 'FAULTED',
         reason: `${outcome.reason}; receiver transcript unreadable (${asErrorCauseText({ error: read.error })})`,
+      };
+    if (read.story.length === 0)
+      return {
+        status: 'FAULTED',
+        reason: `${outcome.reason}${PHONE_REASON_TAIL_STORY_UNLINKED}`,
       };
     const isFound = isPhoneTextInStory({
       story: read.story,

@@ -14,6 +14,7 @@ import {
   getOnePhoneSayOutcomeChecked,
   PHONE_REASON_TAIL_BUNDLE_STALE,
   PHONE_REASON_TAIL_NOT_IN_STORY,
+  PHONE_REASON_TAIL_STORY_UNLINKED,
 } from './getOnePhoneSayOutcomeChecked';
 
 const FOREMAN =
@@ -142,6 +143,42 @@ const TEST_CASES: {
       outcome: {
         status: 'FAULTED',
         reason: `absent: no-rise-observed${PHONE_REASON_TAIL_NOT_IN_STORY}`,
+      },
+      reads: { story: 1, bundle: 0 },
+      logs: [],
+    },
+  },
+  {
+    description:
+      '[case13] absent, and the story has no turns (a resumed seat: no transcript linked) → FAULTED, the read proves naught',
+    given: {
+      raw: asSayFailed({ verdict: 'absent', reason: 'no-rise-observed' }),
+      story: [],
+      spawnedAt: null,
+      bundleWrittenAt: null,
+    },
+    expect: {
+      outcome: {
+        status: 'FAULTED',
+        reason: `absent: no-rise-observed${PHONE_REASON_TAIL_STORY_UNLINKED}`,
+      },
+      reads: { story: 1, bundle: 0 },
+      logs: [],
+    },
+  },
+  {
+    description:
+      '[case14] unreadable, and the story has no turns → FAULTED, the read proves naught, never "not in the transcript"',
+    given: {
+      raw: asSayFailed({ verdict: 'unreadable', reason: 'screen-unparsed' }),
+      story: [],
+      spawnedAt: null,
+      bundleWrittenAt: null,
+    },
+    expect: {
+      outcome: {
+        status: 'FAULTED',
+        reason: `unreadable: screen-unparsed${PHONE_REASON_TAIL_STORY_UNLINKED}`,
       },
       reads: { story: 1, bundle: 0 },
       logs: [],
