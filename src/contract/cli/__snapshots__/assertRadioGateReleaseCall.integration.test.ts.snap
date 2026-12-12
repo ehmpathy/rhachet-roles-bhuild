@@ -1,0 +1,16 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`assertRadioGateReleaseCall given: [case1] a worktree root that is gone when: [t0] the call names a root that cannot be read then: a malfunction that names both paths, never a raw fs error 1`] = `
+"💥 MalfunctionError: radio-queue-drained could not read the worktree root
+   ├─ ran at: <cwd>
+   ├─ root:   <root>
+   ├─ cause:  ENOENT: no such file or directory, lstat '<tmp>'
+   └─ fix:    run the release from a worktree that still exists"
+`;
+
+exports[`assertRadioGateReleaseCall given: [case2] a cwd that is inside no git worktree when: [t0] the call finds no worktree root then: a malfunction that says no worktree is here, and where to run 1`] = `
+"💥 MalfunctionError: radio-queue-drained must run at the worktree root
+   ├─ ran at: <cwd>
+   ├─ root:   (no git worktree here)
+   └─ fix:    run the release from inside a git worktree, at its root"
+`;

@@ -237,7 +237,7 @@ const asRecordFromText = withRecordMalfunction(
     message: 'radio task record could not be read',
     context: (input) => ({
       where: input.path,
-      fix: 'repair the record file: valid json, in the shape named above. do not remove it: that drops its task unsent',
+      fix: 'repair the record file: valid json. do not remove it: that drops its task unsent',
     }),
   },
 );

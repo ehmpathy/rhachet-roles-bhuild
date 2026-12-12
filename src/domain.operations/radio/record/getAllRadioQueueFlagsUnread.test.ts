@@ -35,7 +35,20 @@ const TEST_CASES = [
       verb: 'get' as const,
       flags: ['repo', 'role', 'skill', 's', 'help', 'h', 'when'],
     },
-    expect: { unread: [], accepted: ['when'] },
+    expect: { unread: [], accepted: ['when', 'into', 'from', 'mode'] },
+  },
+  {
+    description: 'get with the three flags the release seam passes',
+    given: {
+      verb: 'get' as const,
+      flags: ['when', 'into', 'from', 'mode'],
+    },
+    expect: { unread: [], accepted: ['when', 'into', 'from', 'mode'] },
+  },
+  {
+    description: 'get with a flag the gate does not read',
+    given: { verb: 'get' as const, flags: ['when', 'branch'] },
+    expect: { unread: ['branch'], accepted: ['when', 'into', 'from', 'mode'] },
   },
 ];
 
