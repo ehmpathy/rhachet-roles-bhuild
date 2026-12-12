@@ -313,6 +313,11 @@ between clones via the phone.
 - \`phone.daemon\` - check, start, or stop the tree's daemon, which says each text held for its clones over \`rhx clone say\`
 - the onStop hook tells a clone of each text held for it, so a text reaches its clone even when the daemon has failed
 
+## gates
+
+- \`gates/git.release/radio-queue-drained\` - a release gate: refuses (exit 2) while any radio task of the tree is undelivered, and names each task and its fix; the same read as \`radio.task.queue get --when gate.release\`
+- 🟡 the gate guards a release only where the host links a role's \`gates/\` dir; rhachet 1.55.2 does not, so until it does the gate file ships and the seam does not find it
+
 ## purpose
 
 enables distributed coordination between humans and clones: tasks via broadcast channels, and
@@ -1591,4 +1596,4 @@ repro: npx rhachet roles cost --what src/domain.roles/supervisor/boot.yml — th
 }
 `;
 
-exports[`roleArtifacts given: [case6] the budget clamp, on each shape it must read when: [t4] a role dir is filtered to what the build ships then: the build command it mirrors is the one reviewed 1`] = `"rsync -a --prune-empty-dirs --include='*/' --exclude='**/.route/**' --exclude='**/.scratch/**' --exclude='**/.behavior/**' --exclude='**/*.test.sh' --include='**/readme.md' --include='**/*.template.md' --include='**/boot.yml' --include='**/briefs/**/*.md' --include='**/briefs/**/*.md.min' --include='**/briefs/*.md' --include='**/briefs/*.md.min' --include='**/skills/**/*.sh' --include='**/skills/*.sh' --include='**/skills/**/*.mjs' --include='**/skills/*.mjs' --include='**/skills/**/*.jsonc' --include='**/skills/*.jsonc' --include='**/inits/**/*.sh' --include='**/inits/*.sh' --include='**/inits/**/*.jsonc' --include='**/inits/*.jsonc' --include='**/templates/**/*.md' --include='**/templates/*.md' --include='**/templates/*.stone' --include='**/templates/*.guard' --include='**/templates/*.guard.*' --include='**/keyrack.yml' --exclude='*' src/ dist/"`;
+exports[`roleArtifacts given: [case6] the budget clamp, on each shape it must read when: [t4] a role dir is filtered to what the build ships then: the build command it mirrors is the one reviewed 1`] = `"rsync -a --prune-empty-dirs --include='*/' --exclude='**/.route/**' --exclude='**/.scratch/**' --exclude='**/.behavior/**' --exclude='**/*.test.sh' --include='**/readme.md' --include='**/*.template.md' --include='**/boot.yml' --include='**/briefs/**/*.md' --include='**/briefs/**/*.md.min' --include='**/briefs/*.md' --include='**/briefs/*.md.min' --include='**/skills/**/*.sh' --include='**/skills/*.sh' --include='**/skills/**/*.mjs' --include='**/skills/*.mjs' --include='**/skills/**/*.jsonc' --include='**/skills/*.jsonc' --include='**/gates/**/*.sh' --include='**/inits/**/*.sh' --include='**/inits/*.sh' --include='**/inits/**/*.jsonc' --include='**/inits/*.jsonc' --include='**/templates/**/*.md' --include='**/templates/*.md' --include='**/templates/*.stone' --include='**/templates/*.guard' --include='**/templates/*.guard.*' --include='**/keyrack.yml' --exclude='*' src/ dist/"`;

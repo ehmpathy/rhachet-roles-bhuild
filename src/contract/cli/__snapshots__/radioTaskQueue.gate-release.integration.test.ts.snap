@@ -1,0 +1,132 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`radio.task.queue.gate-release.integration — the release gate given: [case1] a tree with no .radio dir when: [t0] the seam calls the gate then: exit 0, naught undelivered 1`] = `"🦫 radio queue drained: naught undelivered"`;
+
+exports[`radio.task.queue.gate-release.integration — the release gate given: [case2b] a tree whose one queued task is then drained when: [t0] the gate runs before the drain then: exit 2: the task still waits 1`] = `
+"🦫 release blocked: 1 radio task undelivered
+   ├─ <uuid> wetsuit sizes → sandpine/svc-rentals
+   │  └─ waits: not reached (no fault on record yet)
+   └─ fix, pick one per record
+      ├─ rhx radio.task.queue drain — sends each record whose gate is open; a shut gate sends none, so lift it first, as its line says
+      ├─ rhx radio.task.queue set --uuid <uuid> --auth as-human — amends the auth of one record
+      └─ rhx radio.task.queue del --uuid <uuid> --why "<why>" — drops one record UNSENT: its task never reaches the radio"
+`;
+
+exports[`radio.task.queue.gate-release.integration — the release gate given: [case2c] a tree whose queued task sits behind a shut gate when: [t0] the queue is drained, then the gate runs then: the drain sends none, and the gate still refuses 1`] = `
+"🦫 release blocked: 1 radio task undelivered
+   ├─ <uuid> wetsuit sizes → sandpine/svc-rentals
+   │  ├─ waits: held at gate (radio.uses:blocked — default)
+   │  └─ lift it (human): rhx radio.uses allow
+   └─ fix, pick one per record
+      ├─ rhx radio.task.queue drain — sends each record whose gate is open; a shut gate sends none, so lift it first, as its line says
+      ├─ rhx radio.task.queue set --uuid <uuid> --auth as-human — amends the auth of one record
+      └─ rhx radio.task.queue del --uuid <uuid> --why "<why>" — drops one record UNSENT: its task never reaches the radio"
+`;
+
+exports[`radio.task.queue.gate-release.integration — the release gate given: [case3] a tree with one queued task when: [t0] the seam calls the gate then: exit 2, the task and each fix named 1`] = `
+"🦫 release blocked: 1 radio task undelivered
+   ├─ <uuid> wetsuit sizes → sandpine/svc-rentals
+   │  ├─ waits: held at gate (no fault on record yet)
+   │  └─ lift it (human): rhx radio.uses allow
+   └─ fix, pick one per record
+      ├─ rhx radio.task.queue drain — sends each record whose gate is open; a shut gate sends none, so lift it first, as its line says
+      ├─ rhx radio.task.queue set --uuid <uuid> --auth as-human — amends the auth of one record
+      └─ rhx radio.task.queue del --uuid <uuid> --why "<why>" — drops one record UNSENT: its task never reaches the radio"
+`;
+
+exports[`radio.task.queue.gate-release.integration — the release gate given: [case4] a tree with two queued tasks when: [t0] the seam calls the gate then: exit 2, both tasks named under one header and one fix list 1`] = `
+"🦫 release blocked: 2 radio tasks undelivered
+   ├─ <uuid> wetsuit sizes → sandpine/svc-rentals
+   │  ├─ waits: held at gate (no fault on record yet)
+   │  └─ lift it (human): rhx radio.uses allow
+   ├─ <uuid> board rentals open friday → sandpine/svc-rentals
+   │  ├─ waits: held at gate (no fault on record yet)
+   │  └─ lift it (human): rhx radio.uses allow
+   └─ fix, pick one per record
+      ├─ rhx radio.task.queue drain — sends each record whose gate is open; a shut gate sends none, so lift it first, as its line says
+      ├─ rhx radio.task.queue set --uuid <uuid> --auth as-human — amends the auth of one record
+      └─ rhx radio.task.queue del --uuid <uuid> --why "<why>" — drops one record UNSENT: its task never reaches the radio"
+`;
+
+exports[`radio.task.queue.gate-release.integration — the release gate given: [case4b] a tree with two tasks, set aside and at a gate when: [t0] the seam calls the gate then: exit 2, each task names its own cause 1`] = `
+"🦫 release blocked: 2 radio tasks undelivered
+   ├─ <uuid> wetsuit sizes → surfbeat/svc-leads
+   │  ├─ waits: held at gate (no fault on record yet)
+   │  └─ lift it (human): rhx radio.uses --org surfbeat allow
+   ├─ <uuid> board rentals open friday → sandpine/svc-rentals
+   │  ├─ waits: set aside (upstream:auth)
+   │  ├─ amend it: rhx radio.task.queue set --uuid <uuid> --auth as-human (needs a gh login on this host)
+   │  └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
+   └─ fix, pick one per record
+      ├─ rhx radio.task.queue drain — sends each record whose gate is open; a shut gate sends none, so lift it first, as its line says
+      ├─ rhx radio.task.queue set --uuid <uuid> --auth as-human — amends the auth of one record
+      └─ rhx radio.task.queue del --uuid <uuid> --why "<why>" — drops one record UNSENT: its task never reaches the radio"
+`;
+
+exports[`radio.task.queue.gate-release.integration — the release gate given: [case5] a tree with a record file that is not valid json when: [t0] the seam calls the gate then: a malfunction that names the record and its repair 1`] = `
+"💥 MalfunctionError: radio task record could not be read
+   ├─ where: <tmp>
+   ├─ why:   Unexpected end of JSON input
+   └─ fix:   repair the record file: valid json. do not remove it: that drops its task unsent"
+`;
+
+exports[`radio.task.queue.gate-release.integration — the release gate given: [case5b] a tree with a record the fs cannot read when: [t0] the seam calls the gate then: a malfunction that names the record, never a pass 1`] = `
+"💥 MalfunctionError: radio task record could not be read
+   ├─ where: <tmp>
+   ├─ why:   EISDIR: illegal operation on a directory, read
+   └─ fix:   make the record file readable: a file, with read permission. do not remove it: that drops its task unsent"
+`;
+
+exports[`radio.task.queue.gate-release.integration — the release gate given: [case6] a tree whose queued task sits in another route when: [t0] the seam calls the gate then: exit 2: the whole tree blocks, whichever route queued it 1`] = `
+"🦫 release blocked: 1 radio task undelivered
+   ├─ <uuid> lesson reminder copy → sandpine/svc-rentals
+   │  ├─ waits: held at gate (no fault on record yet)
+   │  └─ lift it (human): rhx radio.uses allow
+   └─ fix, pick one per record
+      ├─ rhx radio.task.queue drain — sends each record whose gate is open; a shut gate sends none, so lift it first, as its line says
+      ├─ rhx radio.task.queue set --uuid <uuid> --auth as-human — amends the auth of one record
+      └─ rhx radio.task.queue del --uuid <uuid> --why "<why>" — drops one record UNSENT: its task never reaches the radio"
+`;
+
+exports[`radio.task.queue.gate-release.integration — the release gate given: [case8] a get that carries seam flags but no gate mode when: [t0] the queue runs then: a constraint that names the mode to add 1`] = `"✋ ConstraintError: --into, --from, and --mode are read only by \`get --when gate.release\`; drop them, or add --when gate.release"`;
+
+exports[`radio.task.queue.gate-release.integration — the release gate given: [case9] a mis-called gate when: [t0] the cwd is below the worktree root then: a malfunction, not a false pass: it names the root it owes 1`] = `
+"💥 MalfunctionError: radio-queue-drained must run at the worktree root
+   ├─ ran at: <tmp>
+   ├─ root:   <tmp>
+   └─ fix:    run the release from the root: cd <tmp>"
+`;
+
+exports[`radio.task.queue.gate-release.integration — the release gate given: [case9] a mis-called gate when: [t1] the seam passes a flag the gate does not read then: a malfunction that names the flag and the call owed 1`] = `
+"💥 MalfunctionError: radio-queue-drained was called with a flag it does not read
+   ├─ flag:  --branch
+   ├─ reads: --into, --from, --mode
+   └─ fix:   call it as: radio-queue-drained.sh --into main|prod --from <branch> --mode plan|apply"
+`;
+
+exports[`radio.task.queue.gate-release.integration — the release gate given: [case9] a mis-called gate when: [t2] the seam passes a stray positional then: a malfunction (exit 1), never a refusal that reads as a queue 1`] = `
+"💥 MalfunctionError: radio-queue-drained was called with a positional it does not read
+   ├─ positional: extra
+   └─ fix:        call it as: radio-queue-drained.sh --into main|prod --from <branch> --mode plan|apply"
+`;
+
+exports[`radio.task.queue.gate-release.integration — the release gate given: [case9] a mis-called gate when: [t3] the seam passes a help flag then: a malfunction, never the help text that reads as a pass 1`] = `
+"💥 MalfunctionError: radio-queue-drained was called with a flag it does not read
+   ├─ flag:  --help
+   ├─ reads: --into, --from, --mode
+   └─ fix:   call it as: radio-queue-drained.sh --into main|prod --from <branch> --mode plan|apply"
+`;
+
+exports[`radio.task.queue.gate-release.integration — the release gate given: [case9] a mis-called gate when: [t4] the seam passes a value outside its set then: a malfunction that names the value and its set 1`] = `
+"💥 MalfunctionError: radio-queue-drained was called with a flag value it does not read
+   ├─ flag:  --into dev
+   ├─ reads: --into main|prod
+   └─ fix:   call it as: radio-queue-drained.sh --into main|prod --from <branch> --mode plan|apply"
+`;
+
+exports[`radio.task.queue.gate-release.integration — the release gate given: [case9] a mis-called gate when: [t5] the seam passes a mode outside its set then: a malfunction that names the value and its set 1`] = `
+"💥 MalfunctionError: radio-queue-drained was called with a flag value it does not read
+   ├─ flag:  --mode dev
+   ├─ reads: --mode plan|apply
+   └─ fix:   call it as: radio-queue-drained.sh --into main|prod --from <branch> --mode plan|apply"
+`;

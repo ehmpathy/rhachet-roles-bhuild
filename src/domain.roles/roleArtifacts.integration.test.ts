@@ -262,6 +262,7 @@ const isRoleFileShipped = (input: { relPath: string }): boolean => {
   if (name === 'boot.yml') return true;
   if (dirs.includes('briefs') && /\.md(\.min)?$/.test(name)) return true;
   if (dirs.includes('skills') && /\.(sh|mjs|jsonc)$/.test(name)) return true;
+  if (dirs.includes('gates') && name.endsWith('.sh')) return true;
   if (dirs.includes('inits') && /\.(sh|jsonc)$/.test(name)) return true;
   if (dirs.includes('templates') && name.endsWith('.md')) return true;
   if (dirLast === 'templates' && /\.(stone|guard)$|\.guard\./.test(name))
@@ -1810,4 +1811,54 @@ describe('roleArtifacts', () => {
       });
     },
   );
+
+  given('[case10] each release gate a role ships', () => {
+    // 🔴 a gate the build leaves out of dist, or ships without its exec bit, is never called:
+    //    the seam finds no file, or cannot run it, and the release passes with no gate. the
+    //    package builds and every test passes, so only this clamp names it
+    when('[t0] every gates/**/*.sh of every role is read', () => {
+      const sceneGates = useBeforeAll(async () => {
+        const gates = readdirSync(DIR_ROLES, { recursive: true })
+          .flatMap((path) => [String(path)])
+          .filter((path) => /\/gates\/.+\.sh$/.test(path))
+          .filter((path) => !path.endsWith('.test.sh'))
+          .sort();
+        return { gates };
+      });
+
+      then('the subject exists — the dispatcher ships its radio gate', () => {
+        expect(sceneGates.gates).toContain(
+          'dispatcher/gates/git.release/radio-queue-drained.sh',
+        );
+      });
+
+      then('🔴 the build ships every gate into dist', () => {
+        expect(
+          sceneGates.gates
+            .filter(
+              (path) =>
+                !isRoleFileShipped({
+                  relPath: path.split('/').slice(1).join('/'),
+                }),
+            )
+            .flatMap((path) => [
+              {
+                path,
+                fix: "add --include='**/gates/**/*.sh' to build:complete:dist in package.json",
+              },
+            ]),
+        ).toEqual([]);
+      });
+
+      // src files are tracked non-executable (a skill too); the build sets the bit on dist
+      then('🔴 the build marks every shipped *.sh executable', () => {
+        const pkg = JSON.parse(
+          readFileSync(join(DIR_REPO, 'package.json'), 'utf8'),
+        ) as { scripts: Record<string, string> };
+        expect(pkg.scripts['build:complete:permissions']).toMatch(
+          /^find dist -name '\*\.sh' -type f -exec chmod \+x/,
+        );
+      });
+    });
+  });
 });

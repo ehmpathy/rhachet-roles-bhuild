@@ -7,6 +7,7 @@ exports[`radio.task.queue.integration — CLI contract given: [case1] --help whe
    ├─ usage
    │  ├─ rhx radio.task.queue get                                   what waits: uuid · task · reason · fix
    │  ├─ rhx radio.task.queue get --when hook.onStop                one-line stop reminder (naught when none)
+   │  ├─ rhx radio.task.queue get --when gate.release               the release gate: exit 2 while any task is undelivered
    │  ├─ rhx radio.task.queue set   --uuid <uuid> --auth as-human   amend one held record (or --description)
    │  ├─ rhx radio.task.queue del   --uuid <uuid> --why "<why>"     drop one, its body and why kept
    │  └─ rhx radio.task.queue drain [--auth as-human]               deliver now; a fault sets one record aside
@@ -20,6 +21,10 @@ exports[`radio.task.queue.integration — CLI contract given: [case1] --help whe
    │  ├─ drain
    │  │  ├─ 0  naught waits, naught refused
    │  │  └─ 2  a record still waits, or this drain refused one (its why is in the output)
+   │  ├─ get --when gate.release
+   │  │  ├─ 0  naught undelivered
+   │  │  ├─ 2  one or more tasks undelivered; each is named, with its fix
+   │  │  └─ 1  a record could not be read, or the call was mis-wired
    │  └─ get, set, del
    │     └─ 0  done, even with records held; 2 only on a bad call
    │
@@ -30,7 +35,8 @@ exports[`radio.task.queue.integration — CLI contract given: [case1] --help whe
       │  └─ drain: sends every held record under this auth, this drain only
       ├─ --description  the new body (set; supports @stdin)
       ├─ --why          why the record is dropped (del, required)
-      ├─ --when         hook.onStop (get)
+      ├─ --when         hook.onStop | gate.release (get)
+      ├─ --into --from --mode  read by gate.release only; into takes main|prod, from takes a branch, mode takes plan|apply
       └─ --help, -h     show this help"
 `;
 
@@ -56,7 +62,7 @@ exports[`radio.task.queue.integration — CLI contract given: [case14] a verb wi
 
 exports[`radio.task.queue.integration — CLI contract given: [case14] a verb with a flag it does not read when: [t1] drain runs with --mode plan, as though it previewed then: it refuses rather than send for real 1`] = `"✋ ConstraintError: drain does not read --mode. drop it, then run again. drain reads --auth (see --help)."`;
 
-exports[`radio.task.queue.integration — CLI contract given: [case15] set with a blank --description when: [t0] the queue skill runs then: it refuses to blank the body 1`] = `"✋ ConstraintError: --description is empty; pass the new body, e.g. --description "reminder: lesson at 9am", or pipe it via @stdin"`;
+exports[`radio.task.queue.integration — CLI contract given: [case15] set with a blank --description when: [t0] the queue skill runs then: it refuses to blank the body 1`] = `"✋ ConstraintError: --description is empty; pass the new body, e.g. --description "reminder: wax the boards", or pipe it via @stdin"`;
 
 exports[`radio.task.queue.integration — a journey across faults, via a stub gh given: [case11] an update the robot may not write, and a create behind it when: [t0] drain runs then: the stdout reads as a human sees it 1`] = `
 "🦫 back in the river! part of the backlog is delivered

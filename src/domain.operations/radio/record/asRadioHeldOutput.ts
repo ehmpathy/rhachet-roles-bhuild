@@ -1,118 +1,12 @@
-import type { RadioTaskRecord } from '@src/domain.objects/RadioTaskRecord';
-
+import { asHeldStateLines } from './asHeldStateLines';
+import { asHeldStates, type HeldEntry, type HeldState } from './asHeldStates';
 import { asRadioAuthShown } from './asRadioAuthShown';
 import { asRadioQueueFixLines } from './asRadioQueueFixLines';
-import { asRadioReasonBehindOnIssue } from './asRadioReasonBehindOnIssue';
 import { asRadioReplayWarnLines } from './asRadioReplayWarnLines';
 import { asRadioTaskRecordLabel } from './asRadioTaskRecordLabel';
-import { asRadioTaskRecordState } from './asRadioTaskRecordState';
 import { asRadioTaskRepoSlug } from './asRadioTaskRepoSlug';
 import { asRadioTreeLines } from './asRadioTreeLines';
-
-type HeldEntry = { record: RadioTaskRecord; lift: string | null };
-type HeldState = ReturnType<typeof asRadioTaskRecordState> | 'behind the halt';
-
-/**
- * .what = the state of each held record, read against the whole backlog, in line order
- * .why = two states turn on the rest of the line, not the record alone:
- *        - a record behind an earlier update waits only while that record is still held; once
- *          it is dropped or delivered, the next drain re-checks it, so a stale `behind:` reason
- *          must not read as a live wait
- *        - the halter and every record behind it carry one halt reason; the first in line with
- *          it met the wall, the rest sat behind it unsent, as the drain's "behind the halt" says
- *
- * .note = `held` is oldest first (getAllRadioTaskRecordsHeld), which is the drain's line order
- */
-const asHeldStates = (input: { held: HeldEntry[] }): HeldState[] => {
-  const keysHeld = new Set(input.held.map(({ record }) => record.key));
-  const states = input.held.map((entry) => asRadioTaskRecordState(entry));
-  return states.map((state, index) => {
-    const { record } = input.held[index]!;
-    const behind = asRadioReasonBehindOnIssue({ reason: record.reason });
-    if (state === 'waits behind' && behind && !keysHeld.has(behind.aheadKey))
-      return 'not reached';
-    const isHalterEarlier = input.held
-      .slice(0, index)
-      .some(
-        (other, indexOther) =>
-          states[indexOther] === 'halted' &&
-          other.record.reason === record.reason,
-      );
-    if (state === 'halted' && isHalterEarlier) return 'behind the halt';
-    return state;
-  });
-};
-
-/**
- * .what = the state of the record this one waits behind on its issue, or null when none is held
- * .why = a wait behind a record with no fault owes no fix; the row must say so
- */
-const asStateAhead = (input: {
-  held: HeldEntry[];
-  states: HeldState[];
-  entry: HeldEntry;
-}): HeldState | null => {
-  const behind = asRadioReasonBehindOnIssue({
-    reason: input.entry.record.reason,
-  });
-  if (!behind) return null;
-  const indexAhead = input.held.findIndex(
-    ({ record }) => record.key === behind.aheadKey,
-  );
-  return indexAhead < 0 ? null : input.states[indexAhead]!;
-};
-
-/**
- * .what = the state lines of one held record: the plain word, the code it rests on, and for a
- *         record behind another, a pointer to the fix that frees it
- * .why = a reader acts on the word (lift, amend, wait); the code is what `asRadioQueueFixLines`
- *        and a search of the logs key on
- */
-const asHeldStateLines = (input: {
-  entry: HeldEntry;
-  state: HeldState;
-  stateAhead: HeldState | null;
-}): string[] => {
-  const { record } = input.entry;
-  const { state } = input;
-  const behind = asRadioReasonBehindOnIssue({ reason: record.reason });
-
-  // behind an earlier update that carries no fault now (e.g. just amended): naught to fix
-  // first, so do not send the reader to fix it again
-  if (state === 'waits behind' && behind && input.stateAhead === 'not reached')
-    return [
-      `state: waits behind ${behind.aheadKey} (same issue #${behind.exid})`,
-      `sends right after ${behind.aheadKey} on the next drain`,
-    ];
-
-  // in line behind the record that met a wall: unsent, it goes once the halt clears
-  if (state === 'behind the halt')
-    return [
-      `state: behind the halt (${record.reason}): unsent, still in line; the next drain sends it once the halt clears`,
-    ];
-
-  // behind an earlier update to the same issue, still held: name it, and point to its fix
-  if (state === 'waits behind' && behind)
-    return [
-      `state: waits behind ${behind.aheadKey} (same issue #${behind.exid})`,
-      `fix ${behind.aheadKey} above (amend, lift, or drop it); this one sends on the next drain after`,
-    ];
-
-  // behind a record no longer held: the wait is stale, the next drain re-checks it
-  if (behind)
-    return [
-      `state: not reached (was behind ${behind.aheadKey}, no longer held; re-checked on next drain)`,
-    ];
-
-  // no reason on record: naught holds it but its turn
-  if (!record.reason)
-    return [`state: ${state} (no fault on record; the next drain sends it)`];
-
-  // a gate reason on a record whose gate has since opened is history, not a cause
-  if (state === 'not reached')
-    return [`state: not reached (last held: ${record.reason}; since opened)`];
-  return [`state: ${state} (${record.reason})`];
-};
+import { asStateAhead } from './asStateAhead';
 
 /**
  * .what = how many held records sit in each state, as stop-line phrases ("2 set aside (upstream:auth)")
@@ -200,6 +94,7 @@ export const asRadioHeldOutput = (input: {
             entry,
             state: states[index]!,
             stateAhead: asStateAhead({ held, states, entry }),
+            lead: 'state',
           });
           return {
             line: `${entry.record.key} ${asRadioTaskRecordLabel(entry)} → ${asRadioTaskRepoSlug({ repo: entry.record.repo })}`,
