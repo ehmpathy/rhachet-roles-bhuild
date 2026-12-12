@@ -1,0 +1,88 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asRadioGateReleaseOutput given: [case1] no task is queued when: [t0] the verdict renders then: it passes, and says naught is undelivered 1`] = `"🦫 radio queue drained: naught undelivered"`;
+
+exports[`asRadioGateReleaseOutput given: [case2] one task is queued, behind a shut gate when: [t0] the verdict renders then: it refuses, names the task, its cause, its lift, and the fixes 1`] = `
+"🦫 release blocked: 1 radio task undelivered
+   ├─ 6d680f1e7a1204c1 fix(husky): stage the lockfile check before lint → ehmpathy/declapract-typescript-ehmpathy
+   │  ├─ waits: held at gate (radio.uses:blocked — global)
+   │  └─ lift it (human): rhx radio.uses --global allow
+   └─ fix, pick one per record
+      ├─ rhx radio.task.queue drain — sends each record whose gate is open; a shut gate sends none, so lift it first, as its line says
+      ├─ rhx radio.task.queue set --uuid <uuid> --auth as-human — amends the auth of one record
+      └─ rhx radio.task.queue del --uuid <uuid> --why "<why>" — drops one record UNSENT: its task never reaches the radio"
+`;
+
+exports[`asRadioGateReleaseOutput given: [case3] two tasks are queued, for two causes when: [t0] the verdict renders then: each task names its own cause, under one count and one fix list 1`] = `
+"🦫 release blocked: 2 radio tasks undelivered
+   ├─ 6d680f1e7a1204c1 fix(husky): stage the lockfile check before lint → ehmpathy/declapract-typescript-ehmpathy
+   │  ├─ waits: held at gate (radio.uses:blocked — global)
+   │  └─ lift it (human): rhx radio.uses --global allow
+   ├─ 98caa36a47a037c0 fix(keyrack): unlock reads the org from the slug → ehmpathy/rhachet
+   │  ├─ waits: set aside (upstream:auth)
+   │  ├─ amend it: rhx radio.task.queue set --uuid 98caa36a47a037c0 --auth as-human (needs a gh login on this host)
+   │  └─ or drop it: rhx radio.task.queue del --uuid 98caa36a47a037c0 --why "<why>"
+   └─ fix, pick one per record
+      ├─ rhx radio.task.queue drain — sends each record whose gate is open; a shut gate sends none, so lift it first, as its line says
+      ├─ rhx radio.task.queue set --uuid <uuid> --auth as-human — amends the auth of one record
+      └─ rhx radio.task.queue del --uuid <uuid> --why "<why>" — drops one record UNSENT: its task never reaches the radio"
+`;
+
+exports[`asRadioGateReleaseOutput given: [case4] two tasks queued on one rate-limit halt when: [t0] the verdict renders then: the first waits halted; the second waits behind the halt 1`] = `
+"🦫 release blocked: 2 radio tasks undelivered
+   ├─ a1a1a1a1a1a1a1a1 fix(husky): stage the lockfile check before lint → ehmpathy/rhachet
+   │  └─ waits: halted (upstream:rate-limit)
+   ├─ b2b2b2b2b2b2b2b2 fix(keyrack): unlock reads the org from the slug → ehmpathy/rhachet
+   │  └─ waits: behind the halt (upstream:rate-limit): unsent, still in line; the next drain sends it once the halt clears
+   └─ fix, pick one per record
+      ├─ rhx radio.task.queue drain — sends each record whose gate is open; a shut gate sends none, so lift it first, as its line says
+      ├─ rhx radio.task.queue set --uuid <uuid> --auth as-human — amends the auth of one record
+      └─ rhx radio.task.queue del --uuid <uuid> --why "<why>" — drops one record UNSENT: its task never reaches the radio"
+`;
+
+exports[`asRadioGateReleaseOutput given: [case5] a task queued behind an earlier update to its issue when: [t0] the verdict renders then: the second waits behind the first, and points to its fix 1`] = `
+"🦫 release blocked: 2 radio tasks undelivered
+   ├─ a1a1a1a1a1a1a1a1 fix(keyrack): unlock reads the org from the slug → ehmpathy/rhachet
+   │  ├─ waits: set aside (upstream:access)
+   │  ├─ amend it: rhx radio.task.queue set --uuid a1a1a1a1a1a1a1a1 --auth as-human (needs a gh login on this host)
+   │  └─ or drop it: rhx radio.task.queue del --uuid a1a1a1a1a1a1a1a1 --why "<why>"
+   ├─ b2b2b2b2b2b2b2b2 fix(keyrack): unlock reads the org from the slug, v2 → ehmpathy/rhachet
+   │  ├─ waits: behind a1a1a1a1a1a1a1a1 (same issue #599)
+   │  └─ fix a1a1a1a1a1a1a1a1 above (amend, lift, or drop it); this one sends on the next drain after
+   └─ fix, pick one per record
+      ├─ rhx radio.task.queue drain — sends each record whose gate is open; a shut gate sends none, so lift it first, as its line says
+      ├─ rhx radio.task.queue set --uuid <uuid> --auth as-human — amends the auth of one record
+      └─ rhx radio.task.queue del --uuid <uuid> --why "<why>" — drops one record UNSENT: its task never reaches the radio"
+`;
+
+exports[`asRadioGateReleaseOutput given: [case6] a task queued behind an update that has since left the queue when: [t0] the verdict renders then: the wait is stale: it says not reached, and that a drain re-checks it 1`] = `
+"🦫 release blocked: 1 radio task undelivered
+   ├─ b2b2b2b2b2b2b2b2 fix(keyrack): unlock reads the org from the slug, v2 → ehmpathy/rhachet
+   │  └─ waits: not reached (was behind a1a1a1a1a1a1a1a1, no longer held; re-checked on next drain)
+   └─ fix, pick one per record
+      ├─ rhx radio.task.queue drain — sends each record whose gate is open; a shut gate sends none, so lift it first, as its line says
+      ├─ rhx radio.task.queue set --uuid <uuid> --auth as-human — amends the auth of one record
+      └─ rhx radio.task.queue del --uuid <uuid> --why "<why>" — drops one record UNSENT: its task never reaches the radio"
+`;
+
+exports[`asRadioGateReleaseOutput given: [case7] a task already on as-human that the auth refused when: [t0] the verdict renders then: the record names its own fix, the gh login, not a repeat of the amend that failed 1`] = `
+"🦫 release blocked: 1 radio task undelivered
+   ├─ c3c3c3c3c3c3c3c3 fix(keyrack): unlock reads the org from the slug → ehmpathy/rhachet
+   │  ├─ waits: set aside (upstream:auth)
+   │  ├─ check the gh login on this host: gh auth status (else: gh auth login), then: rhx radio.task.queue drain
+   │  └─ or drop it: rhx radio.task.queue del --uuid c3c3c3c3c3c3c3c3 --why "<why>"
+   └─ fix, pick one per record
+      ├─ rhx radio.task.queue drain — sends each record whose gate is open; a shut gate sends none, so lift it first, as its line says
+      ├─ rhx radio.task.queue set --uuid <uuid> --auth as-human — amends the auth of one record
+      └─ rhx radio.task.queue del --uuid <uuid> --why "<why>" — drops one record UNSENT: its task never reaches the radio"
+`;
+
+exports[`asRadioGateReleaseOutput given: [case8] a fresh task at a gate that is open when: [t0] the verdict renders, with no lift to name then: it blocks, and asks no human for a lift that is not owed 1`] = `
+"🦫 release blocked: 1 radio task undelivered
+   ├─ d4d4d4d4d4d4d4d4 wetsuit sizes → sandpine/svc-rentals
+   │  └─ waits: not reached (no fault on record yet)
+   └─ fix, pick one per record
+      ├─ rhx radio.task.queue drain — sends each record whose gate is open; a shut gate sends none, so lift it first, as its line says
+      ├─ rhx radio.task.queue set --uuid <uuid> --auth as-human — amends the auth of one record
+      └─ rhx radio.task.queue del --uuid <uuid> --why "<why>" — drops one record UNSENT: its task never reaches the radio"
+`;

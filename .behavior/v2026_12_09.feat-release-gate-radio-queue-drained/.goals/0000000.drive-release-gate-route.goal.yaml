@@ -1,0 +1,15 @@
+slug: 'drive-release-gate-route'
+source: 'peer:human'
+status:
+  choice: 'fulfilled'
+  reason: 'every stone passed; commit and pr follow'
+updatedAt: '2026-12-12'
+why:
+  ask: 'hi, please drive'
+  purpose: 'the commander wants the release gate radio-queue-drained (#810) built via the bound route, pr ready for the commander review'
+  benefit: 'no release ships while a radio task of the tree is undelivered'
+what:
+  outcome: 'every stone passed; pr open in ehmpathy/rhachet-roles-bhuild, suite green, tests red-then-green for empty and one-queued'
+how:
+  task: 'vision, then execution, then verification; dispatch the rhachet gates-link fix'
+  gate: 'route.drive reports no next stone; pr open with green ci'

@@ -19,6 +19,11 @@ between clones via the phone.
 - `phone.daemon` - check, start, or stop the tree's daemon, which says each text held for its clones over `rhx clone say`
 - the onStop hook tells a clone of each text held for it, so a text reaches its clone even when the daemon has failed
 
+## gates
+
+- `gates/git.release/radio-queue-drained` - a release gate: refuses (exit 2) while any radio task of the tree is undelivered, and names each task and its fix; the same read as `radio.task.queue get --when gate.release`
+- 🟡 the gate guards a release only where the host links a role's `gates/` dir; rhachet 1.55.2 does not, so until it does the gate file ships and the seam does not find it
+
 ## purpose
 
 enables distributed coordination between humans and clones: tasks via broadcast channels, and

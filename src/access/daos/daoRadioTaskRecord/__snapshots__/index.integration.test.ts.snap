@@ -4,5 +4,5 @@ exports[`daoRadioTaskRecord given: [case7] a record file with no numeric heldSeq
 "💥 MalfunctionError: radio task record could not be read
    ├─ where: <dir>/record.k1.json
    ├─ why:   the record lacks a positive integer heldSeq, its place in line (found: "first")
-   └─ fix:   repair the record file: valid json, in the shape named above. do not remove it: that drops its task unsent"
+   └─ fix:   repair the record file: valid json. do not remove it: that drops its task unsent"
 `;
