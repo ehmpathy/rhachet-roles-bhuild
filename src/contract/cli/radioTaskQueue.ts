@@ -106,10 +106,11 @@ const HELP_TEXT = `
       │  ├─ values
       │  │  ├─ (none)                  replays the auth each record stored
       │  │  │  └─ saved with no --auth   the ambient-first default of the box that drains
-      │  │  ├─ as-ehmpath              keyrack, then the gh login (ehmpath email + robot login)
+      │  │  ├─ as-ehmpath              as-ehmpath-via-keyrack, then as-ehmpath-via-ambient
       │  │  ├─ as-ehmpath-via-keyrack  keyrack only
       │  │  ├─ as-ehmpath-via-ambient  the gh login only (ehmpath email + robot login)
-      │  │  ├─ as-human                the gh login, any identity
+      │  │  ├─ as-human                the gh login, only where the git email is not ehmpath
+      │  │  ├─ as-ambient              the gh login, any identity
       │  │  └─ as-robot:via-keyrack(owner) · as-robot:env(VAR) · as-robot:shx(cmd)
       │  └─ scope
       │     ├─ set:   amends the one record --uuid names
@@ -128,7 +129,7 @@ const asAuthFromArg = (input: { raw: string | undefined }): string | null => {
   if (input.raw === undefined) return null;
   if (asGithubAuthMode({ auth: input.raw }).kind === 'unknown')
     throw new ConstraintError(
-      `--auth "${input.raw}" is not an auth mode; use as-ehmpath, as-ehmpath-via-keyrack, as-ehmpath-via-ambient, as-human, as-robot:via-keyrack(owner), as-robot:env(VAR), or as-robot:shx(cmd)`,
+      `--auth "${input.raw}" is not an auth mode; use as-ehmpath, as-ehmpath-via-keyrack, as-ehmpath-via-ambient, as-human, as-ambient, as-robot:via-keyrack(owner), as-robot:env(VAR), or as-robot:shx(cmd)`,
     );
   return input.raw;
 };

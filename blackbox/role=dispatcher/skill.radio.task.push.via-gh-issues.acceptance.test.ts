@@ -625,11 +625,12 @@ describe('radio.task.push via gh.issues — usage contract', () => {
         expect(result.output).toContain('--into');
       });
 
-      then('names all four --auth values, each with where it looks', () => {
-        expect(result.output).toContain('as-ehmpath              keyrack, then');
+      then('names every --auth value, each with where it looks', () => {
+        expect(result.output).toContain('as-ehmpath              as-ehmpath-via-keyrack, then as-ehmpath-via-ambient');
         expect(result.output).toContain('as-ehmpath-via-keyrack  keyrack only');
         expect(result.output).toContain('as-ehmpath-via-ambient  the gh login');
-        expect(result.output).toContain('as-human                the gh login');
+        expect(result.output).toContain('as-human                the gh login, only where the git email is not ehmpath');
+        expect(result.output).toContain('as-ambient              the gh login, any identity');
       });
 
       then('the human-readable usage output matches snapshot', () => {

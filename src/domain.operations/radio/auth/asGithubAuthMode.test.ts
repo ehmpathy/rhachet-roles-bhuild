@@ -26,6 +26,11 @@ const TEST_CASES: {
     expect: { kind: 'as-human' },
   },
   {
+    description: 'parses as-ambient',
+    auth: 'as-ambient',
+    expect: { kind: 'as-ambient' },
+  },
+  {
     description: 'parses as-ehmpath as keyrack-then-ambient',
     auth: 'as-ehmpath',
     expect: { kind: 'as-ehmpath', spots: ['keyrack', 'ambient'] },

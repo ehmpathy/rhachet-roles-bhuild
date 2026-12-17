@@ -236,10 +236,17 @@ describe('radio.task.push.integration — CLI contract', () => {
         expect(stdout).toContain('radio.task.push --help');
         expect(stdout).toContain('--via');
         expect(stdout).toContain('--into');
-        expect(stdout).toContain('as-ehmpath              keyrack, then');
+        expect(stdout).toContain(
+          'as-ehmpath              as-ehmpath-via-keyrack, then as-ehmpath-via-ambient',
+        );
         expect(stdout).toContain('as-ehmpath-via-keyrack  keyrack only');
         expect(stdout).toContain('as-ehmpath-via-ambient  the gh login only');
-        expect(stdout).toContain('as-human                the gh login');
+        expect(stdout).toContain(
+          'as-human                the gh login, only where the git email is not ehmpath',
+        );
+        expect(stdout).toContain(
+          'as-ambient              the gh login, any identity',
+        );
         expect(stdout).toMatchSnapshot();
       });
     });

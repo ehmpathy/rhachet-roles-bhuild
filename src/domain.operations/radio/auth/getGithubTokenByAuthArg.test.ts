@@ -294,6 +294,79 @@ describe('getGithubTokenByAuthArg', () => {
         ).rejects.toThrow(ConstraintError);
       });
     });
+
+    when('[t4] as-human on a box whose git email is ehmpath', () => {
+      then(
+        'refuses, so the human label never covers a robot send; names as-ehmpath and as-ambient',
+        async () => {
+          const error = await getError(
+            getGithubTokenByAuthArg(
+              { auth: 'as-human' },
+              { env: {}, shx: mockShx('seaturtle@ehmpath.com\n') },
+            ),
+          );
+          expect(error).toBeInstanceOf(ConstraintError);
+          expect(error.message).toContain('--auth as-human refused: this box');
+          expect(String((error as ConstraintError).metadata?.hint)).toContain(
+            '--auth as-ambient',
+          );
+          expect(String((error as ConstraintError).metadata?.hint)).toContain(
+            '--auth as-ehmpath',
+          );
+          expect(error.message).toMatchSnapshot();
+        },
+      );
+    });
+
+    when('[t5] as-human on a box whose git email is a human one', () => {
+      then('sends as-human under the gh login', async () => {
+        const result = await getGithubTokenByAuthArg(
+          { auth: 'as-human' },
+          { env: {}, shx: mockShx('bert@example.com\n') },
+        );
+        expect(result.token).toBeNull();
+        expect(result.role).toBe('as-human');
+      });
+    });
+  });
+
+  given('[case5b] --auth as-ambient', () => {
+    when('[t0] as-ambient on a box whose git email is ehmpath', () => {
+      then(
+        'sends under the gh login, any identity; no identity is read',
+        async () => {
+          const calls: string[] = [];
+          const result = await getGithubTokenByAuthArg(
+            { auth: 'as-ambient' },
+            {
+              env: {},
+              shx: async (command: string) => {
+                calls.push(command);
+                return { stdout: 'seaturtle@ehmpath.com\n', stderr: '' };
+              },
+            },
+          );
+          expect(result.token).toBeNull();
+          expect(result.role).toBe('as-human');
+          expect(calls).toEqual([]);
+        },
+      );
+    });
+
+    when('[t1] as-ambient in test env (JEST_WORKER_ID set)', () => {
+      then('throws ConstraintError that names as-ambient', async () => {
+        const error = await getError(
+          getGithubTokenByAuthArg(
+            { auth: 'as-ambient' },
+            { env: { JEST_WORKER_ID: '1' }, shx: mockShx('') },
+          ),
+        );
+        expect(error).toBeInstanceOf(ConstraintError);
+        expect(error.message).toContain(
+          '--auth as-ambient is forbidden in test environment',
+        );
+      });
+    });
   });
 
   given('[case6] unrecognized auth mode', () => {

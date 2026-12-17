@@ -207,6 +207,50 @@ describe('getEhmpathTokenFromAmbient.integration', () => {
     },
   );
 
+  given(
+    '[case8] a stub gh with a login, and a repo whose email is ehmpath, sent as a human',
+    () => {
+      when('[t0] --auth as-human derives a token', () => {
+        then(
+          'refuses through the real shell, so the human label never covers a robot send',
+          async () => {
+            const error = await withAmbientStub(
+              {
+                slug: 'case8-human',
+                gh: { login: 'token' },
+                git: { email: 'seaturtle@ehmpath.com' },
+              },
+              async () => getError(runDerive({ auth: 'as-human' })),
+            );
+            expect(error).toBeInstanceOf(ConstraintError);
+            expect(error.message).toContain(
+              '--auth as-human refused: this box',
+            );
+            expect(error.message).toMatchSnapshot();
+          },
+        );
+      });
+
+      when('[t1] --auth as-ambient derives a token', () => {
+        then('sends under the gh login, any identity', async () => {
+          const result = await withAmbientStub(
+            {
+              slug: 'case8-ambient',
+              gh: { login: 'token' },
+              git: { email: 'seaturtle@ehmpath.com' },
+            },
+            async () => runDerive({ auth: 'as-ambient' }),
+          );
+          expect(result).toEqual({
+            token: null,
+            role: 'as-human',
+            authSource: null,
+          });
+        });
+      });
+    },
+  );
+
   given('[case5] a stub gh that is absent from the subprocess PATH', () => {
     when('[t0] the guard step runs', () => {
       then('the guard fails loud; no token is read', async () => {

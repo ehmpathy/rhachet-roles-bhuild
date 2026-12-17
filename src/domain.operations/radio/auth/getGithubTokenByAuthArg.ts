@@ -5,6 +5,7 @@ import { asExecErrorMessage } from '../../../infra/shell/asExecErrorMessage';
 import type { AuthSource } from './AuthSource';
 import { asGithubAuthMode } from './asGithubAuthMode';
 import { genAuthFromKeyrack } from './genAuthFromKeyrack';
+import { getAmbientIdentity } from './getAmbientIdentity';
 import { getEhmpathTokenByVia } from './getEhmpathTokenByVia';
 import { getGithubTokenByAmbientFirst } from './getGithubTokenByAmbientFirst';
 import { isAmbientReadAllowed } from './isAmbientReadAllowed';
@@ -26,7 +27,7 @@ import {
  *
  * .returns
  *   - { token: string; role: 'as-robot' } when token is available
- *   - { token: null; role: 'as-human' } when as-human (use gh cli auto login)
+ *   - { token: null; role: 'as-human' } when as-human or as-ambient (use gh cli auto login)
  *   - authSource: where the identity came from (the as-ehmpath spot that paid, or the default's
  *     as-human email), always where the derive knows it; asAuthSourceShown decides what reads.
  *     null where the value names a source the derive does not trace
@@ -34,7 +35,8 @@ import {
  * .throws
  *   - ConstraintError when as-robot:env(VAR) but VAR not set
  *   - ConstraintError when as-robot:shx(...) command fails or has no output
- *   - ConstraintError when as-human in a test env with no stub gh declared
+ *   - ConstraintError when as-human or as-ambient in a test env with no stub gh declared
+ *   - ConstraintError when as-human on a box whose git email is ehmpath
  *   - ConstraintError when the --auth mode is unrecognized
  *   - (via-keyrack delegates to genAuthFromKeyrack: ConstraintError on any non-granted status — absent, locked, blocked)
  *   - (as-ehmpath* delegates to getEhmpathTokenByVia: ConstraintError that names each spot it checked)
@@ -139,15 +141,23 @@ export const getGithubTokenByAuthArg = async (
     };
   }
 
-  // as-human — the gh cli's stored session; the send strips GH_TOKEN and GITHUB_TOKEN
+  // as-ambient — the gh cli's stored session, any identity; the send strips GH_TOKEN and GITHUB_TOKEN
+  if (mode.kind === 'as-ambient') {
+    assertGhLoginReadAllowed({ auth }, context);
+    return { token: null, role: 'as-human', authSource: null };
+  }
+
+  // as-human — the gh cli's stored session, but never on an ehmpath box, so the human label
+  // never covers a robot send (S2, F30)
   if (mode.kind === 'as-human') {
-    // failfast in a test env with no stub gh — the one guard every ambient path shares
-    if (!isAmbientReadAllowed({ env: context.env }))
+    assertGhLoginReadAllowed({ auth }, context);
+    const identity = await getAmbientIdentity({}, context);
+    if (identity.kind === 'ehmpath')
       throw new ConstraintError(
-        '--auth as-human is forbidden in test environment. use --auth as-robot:env(TOKEN_VAR) or --auth as-robot:shx(command) instead.',
+        `--auth as-human refused: this box's git config user.email = ${identity.email}, an ehmpath email`,
         {
           auth,
-          hint: 'or declare a stub gh: wrap the test in withAmbientStub (src/.test/utils/withAmbientStub.ts), which sets RADIO_GH_STUB=1',
+          hint: 'send as the robot: --auth as-ehmpath; or under the gh login, on purpose: --auth as-ambient',
         },
       );
     return { token: null, role: 'as-human', authSource: null };
@@ -159,14 +169,33 @@ export const getGithubTokenByAuthArg = async (
       `unrecognized --auth mode: ${mode.raw}`,
       '',
       'supported modes',
-      '├─ as-ehmpath                    keyrack, then the gh login (ehmpath email + robot login)',
+      '├─ as-ehmpath                    as-ehmpath-via-keyrack, then as-ehmpath-via-ambient',
       '├─ as-ehmpath-via-keyrack        keyrack only',
       '├─ as-ehmpath-via-ambient        the gh login only (ehmpath email + robot login)',
       '├─ as-robot:via-keyrack(owner)   token from keyrack (default owner: ehmpath)',
       '├─ as-robot:shx(command)         token from the stdout of a shell command',
       '├─ as-robot:env(VAR)             token from an environment variable',
-      '└─ as-human                      the gh login, any identity (interactive)',
+      '├─ as-human                      the gh login, only where the git email is not ehmpath',
+      '└─ as-ambient                    the gh login, any identity',
     ].join('\n'),
     { auth: mode.raw },
+  );
+};
+
+/**
+ * .what = failfast where a gh-login send would reach a real gh: a test env with no stub declared
+ * .why = the one guard every ambient path shares, so no test reaches a real gh login
+ */
+const assertGhLoginReadAllowed = (
+  input: { auth: string },
+  context: { env: NodeJS.ProcessEnv },
+): void => {
+  if (isAmbientReadAllowed({ env: context.env })) return;
+  throw new ConstraintError(
+    `--auth ${input.auth} is forbidden in test environment. use --auth as-robot:env(TOKEN_VAR) or --auth as-robot:shx(command) instead.`,
+    {
+      auth: input.auth,
+      hint: 'or declare a stub gh: wrap the test in withAmbientStub (src/.test/utils/withAmbientStub.ts), which sets RADIO_GH_STUB=1',
+    },
   );
 };

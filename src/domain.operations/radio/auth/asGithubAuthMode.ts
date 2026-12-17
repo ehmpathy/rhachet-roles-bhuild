@@ -12,6 +12,7 @@ export const asGithubAuthMode = (input: {
   | { kind: 'shx'; command: string }
   | { kind: 'env'; envVar: string }
   | { kind: 'as-human' }
+  | { kind: 'as-ambient' }
   | { kind: 'as-ehmpath'; spots: EhmpathSpot[] }
   | { kind: 'unknown'; raw: string } => {
   const { auth } = input;
@@ -36,8 +37,11 @@ export const asGithubAuthMode = (input: {
   const envMatch = auth.match(/^as-robot:env\((.+)\)$/);
   if (envMatch) return { kind: 'env', envVar: envMatch[1]! };
 
-  // as-human — gh cli logged-in session
+  // as-human — gh cli logged-in session, only where the ambient is not ehmpath
   if (auth === 'as-human') return { kind: 'as-human' };
+
+  // as-ambient — gh cli logged-in session, any identity
+  if (auth === 'as-ambient') return { kind: 'as-ambient' };
 
   // no grammar matched — unrecognized mode
   return { kind: 'unknown', raw: auth };

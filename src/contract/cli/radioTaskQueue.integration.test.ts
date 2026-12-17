@@ -69,13 +69,18 @@ describe('radio.task.queue.integration — CLI contract', () => {
         expect(result.stdout).toContain('radio.task.queue get');
         expect(result.stdout).toContain('radio.task.queue drain');
         expect(result.stdout).toContain(
-          'as-ehmpath              keyrack, then',
+          'as-ehmpath              as-ehmpath-via-keyrack, then as-ehmpath-via-ambient',
         );
         expect(result.stdout).toContain('as-ehmpath-via-keyrack  keyrack only');
         expect(result.stdout).toContain(
           'as-ehmpath-via-ambient  the gh login only',
         );
-        expect(result.stdout).toContain('as-human                the gh login');
+        expect(result.stdout).toContain(
+          'as-human                the gh login, only where the git email is not ehmpath',
+        );
+        expect(result.stdout).toContain(
+          'as-ambient              the gh login, any identity',
+        );
         expect(result.stdout).toMatchSnapshot();
       });
     });
@@ -180,6 +185,7 @@ describe('radio.task.queue.integration — CLI contract', () => {
         expect(result.error?.message).toContain('as-ehmpath,');
         expect(result.error?.message).toContain('as-ehmpath-via-keyrack');
         expect(result.error?.message).toContain('as-ehmpath-via-ambient');
+        expect(result.error?.message).toContain('as-ambient,');
         expect(result.error?.message).toContain('as-human');
         expect(result.error?.message).toContain('as-robot:via-keyrack(owner)');
         expect(result.error?.message).toContain('as-robot:env(VAR)');

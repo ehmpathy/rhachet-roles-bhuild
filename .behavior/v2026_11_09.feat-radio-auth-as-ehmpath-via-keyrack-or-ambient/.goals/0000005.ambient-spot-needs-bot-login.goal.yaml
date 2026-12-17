@@ -1,9 +1,9 @@
 slug: 'ambient-spot-needs-bot-login'
 source: 'peer:human'
 status:
-  choice: 'blocked'
-  reason: 'done in the worktree (robot-login rule; all checks green save the two keyrack credential walls); waits on the global commit switch to push'
-updatedAt: '2026-12-04'
+  choice: 'fulfilled'
+  reason: 'pushed as 98d3061 to #712; 26 of 27 checks pass, 1 skipped (github / apply)'
+updatedAt: '2026-12-05'
 why:
   ask: 'the ambient spot counts only where the gh login itself is an ehmpath bot; test the human-login case; align with the eco row and the roles-ehmpathy twin; hold for the global commit switch to push'
   purpose: 'an ehmpath email beside a human gh login holds no ehmpath token, yet sent under the robot label'

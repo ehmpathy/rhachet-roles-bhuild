@@ -57,3 +57,12 @@ fix
   "auth": "as-ehmpath-via-ambient"
 }"
 `;
+
+exports[`getEhmpathTokenFromAmbient.integration given: [case8] a stub gh with a login, and a repo whose email is ehmpath, sent as a human when: [t0] --auth as-human derives a token then: refuses through the real shell, so the human label never covers a robot send 1`] = `
+"✋ ConstraintError: --auth as-human refused: this box's git config user.email = seaturtle@ehmpath.com, an ehmpath email
+
+{
+  "auth": "as-human",
+  "hint": "send as the robot: --auth as-ehmpath; or under the gh login, on purpose: --auth as-ambient"
+}"
+`;

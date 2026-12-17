@@ -138,13 +138,14 @@ const HELP_TEXT = `
       ├─ --idem        idempotency: findsert or upsert
       ├─ --auth        where the token comes from (default: ambient-first)
       │  ├─ (none)                  by this box's git config user.email
-      │  │  ├─ an ehmpath email     its gh login if a robot login, else keyrack
+      │  │  ├─ an ehmpath email     as-ehmpath-via-ambient, then as-ehmpath-via-keyrack
       │  │  ├─ another email        as-human
-      │  │  └─ no email set         keyrack
-      │  ├─ as-ehmpath              keyrack, then the gh login (ehmpath email + robot login)
+      │  │  └─ no email set         as-ehmpath-via-keyrack
+      │  ├─ as-ehmpath              as-ehmpath-via-keyrack, then as-ehmpath-via-ambient
       │  ├─ as-ehmpath-via-keyrack  keyrack only
       │  ├─ as-ehmpath-via-ambient  the gh login only (ehmpath email + robot login)
-      │  ├─ as-human                the gh login, any identity
+      │  ├─ as-human                the gh login, only where the git email is not ehmpath
+      │  ├─ as-ambient              the gh login, any identity
       │  └─ as-robot:via-keyrack(owner) · as-robot:env(VAR) · as-robot:shx(cmd)
       └─ --help, -h    show this help
 `.trim();

@@ -847,11 +847,12 @@ describe('radio.task.push — the radio.recorder', () => {
         expect(sanitizeOutput(result.stdout)).toMatchSnapshot();
       });
 
-      then('it names all four --auth values, each with where it looks', () => {
-        expect(result.stdout).toContain('as-ehmpath              keyrack, then');
+      then('it names every --auth value, each with where it looks', () => {
+        expect(result.stdout).toContain('as-ehmpath              as-ehmpath-via-keyrack, then as-ehmpath-via-ambient');
         expect(result.stdout).toContain('as-ehmpath-via-keyrack  keyrack only');
         expect(result.stdout).toContain('as-ehmpath-via-ambient  the gh login');
-        expect(result.stdout).toContain('as-human                the gh login');
+        expect(result.stdout).toContain('as-human                the gh login, only where the git email is not ehmpath');
+        expect(result.stdout).toContain('as-ambient              the gh login, any identity');
       });
     });
 

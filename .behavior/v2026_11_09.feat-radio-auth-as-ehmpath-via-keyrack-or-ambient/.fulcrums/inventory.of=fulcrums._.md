@@ -31,6 +31,7 @@
 | F27 | the tree commits when the route asks, never to make a review durable | clean | best-guessed | 85% |
 | F28 | an env-token box with a human email names the env token in its miss; no keyrack fall | clean | best-guessed | 80% |
 | F29 | the pre-extant skips stay until a token is provisioned; this stone does not unskip them | dirty (a human fills the token) | best-guessed | 75% |
+| F30 | `as-human` decides "the ambient is ehmpath" by the git email bar | clean | best-guessed | 75% |
 | F30 | the queue auth replay is proven at the cli contract, not by a third blackbox walk | clean | best-guessed; disputed to council (r4 nitpick.1) | 80% |
 | F31 | the transformer unit suites stay data-driven caselists, not given/when/then | clean | best-guessed; disputed to council (r7 nitpick.1) | 85% |
 | F32 | the spot-allow invariants move to the derive suite, not a unit file of their own | clean | best-guessed; disputed to council (r12 nitpick.2) | 85% |
