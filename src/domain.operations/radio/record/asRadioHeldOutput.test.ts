@@ -406,7 +406,7 @@ describe('asRadioHeldOutput', () => {
 
         then('each row names the auth it holds, default when none', () => {
           expect(output).toContain('auth: as-human');
-          expect(output).toContain('auth: default (ambient-first)');
+          expect(output).toContain('auth: default (ehmpath-first)');
         });
 
         then(

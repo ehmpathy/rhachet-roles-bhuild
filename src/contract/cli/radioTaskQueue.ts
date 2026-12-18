@@ -105,7 +105,7 @@ const HELP_TEXT = `
       ├─ --auth         where the token comes from (default: each record's own)
       │  ├─ values
       │  │  ├─ (none)                  replays the auth each record stored
-      │  │  │  └─ saved with no --auth   the ambient-first default of the box that drains
+      │  │  │  └─ saved with no --auth   the default on the box that drains: as-ehmpath, then as-human
       │  │  ├─ as-ehmpath              as-ehmpath-via-keyrack, then as-ehmpath-via-ambient
       │  │  ├─ as-ehmpath-via-keyrack  keyrack only
       │  │  ├─ as-ehmpath-via-ambient  the gh login only (ehmpath email + robot login)

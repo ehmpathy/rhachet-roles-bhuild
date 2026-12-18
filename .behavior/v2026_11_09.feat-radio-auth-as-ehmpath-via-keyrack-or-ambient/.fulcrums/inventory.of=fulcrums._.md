@@ -18,7 +18,7 @@
 | F14 | `withAmbientStub` sets its overlay on `process.env` in place, restored in finally | clean | best-guessed | 85% |
 | F15 | the new auth operations follow the auth folder's extant name and input conventions | clean | best-guessed | 80% |
 | F16 | under the ambient-first default, an ehmpath box with no gh login falls to keyrack | clean | best-guessed | 80% |
-| F17 | a box with no git email, and any test env with no stub gh, keep the keyrack default | clean | best-guessed | 75% |
+| F17 | a box with no git email, and any test env with no stub gh, keep the keyrack default | clean | overturned in part (S3): no email → as-ehmpath, then as-human; test env keeps keyrack | 75% |
 | F18 | an ambient read fault is a ConstraintError, so the drain holds it rather than abort | clean | best-guessed | 85% |
 | F19 | a record with no `--auth` replays box-relative, named; its identity is not pinned | clean | best-guessed | 75% |
 | F20 | the default on a human box checks the gh login before it sends | clean | best-guessed | 80% |
@@ -40,3 +40,4 @@
 | F35 | the radio output shapes this route did not author go to a dream, not a reshape here | clean | best-guessed; disputed to council (r11) | 80% |
 | F36 | an as-ehmpath miss names the robot fix first, even on a human box | clean | best-guessed; disputed to council (r11 nitpick.3) | 75% |
 | F37 | the pull list header sets its auth after a `·`, not inside parens | clean | best-guessed; disputed to council (r12 i004 blocker.5) | 80% |
+| F38 | the default's as-ehmpath rung pins the keyrack org, as `--auth as-ehmpath` does | clean | approved (director) | 80% |

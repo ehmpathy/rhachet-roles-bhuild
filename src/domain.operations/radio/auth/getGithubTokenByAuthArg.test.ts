@@ -184,9 +184,9 @@ describe('getGithubTokenByAuthArg', () => {
     });
   });
 
-  given('[case4] default via-keyrack(ehmpath) when no --auth', () => {
+  given('[case4] the default reads keyrack first, as as-ehmpath does', () => {
     when('[t0] keyrack succeeds', () => {
-      then('returns token from keyrack', async () => {
+      then('returns token from keyrack, org pinned (F38)', async () => {
         genAuthFromKeyrack.mockResolvedValue({ token: 'keyrack-token-123' });
 
         const result = await getGithubTokenByAuthArg(
@@ -200,7 +200,7 @@ describe('getGithubTokenByAuthArg', () => {
             owner: 'ehmpath',
             env: 'prep',
             key: 'EHMPATH_BEAVER_GITHUB_TOKEN',
-            org: null,
+            org: 'ehmpathy',
           },
           { shx: expect.any(Function) },
         );

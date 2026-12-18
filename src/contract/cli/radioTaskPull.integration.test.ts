@@ -368,7 +368,7 @@ describe('radio.task.pull.integration — CLI contract', () => {
     },
   );
 
-  given('[case9] no --auth on a human box (ambient-first)', () => {
+  given('[case9] no --auth on a human box (ehmpath-first)', () => {
     when('[t0] the pull skill lists against a stub gh', () => {
       const result = useThen('the pull runs', async () =>
         runListViaGhOnBox({

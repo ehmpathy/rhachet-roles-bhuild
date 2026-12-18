@@ -606,7 +606,7 @@ describe('radio.task.push.integration — CLI contract', () => {
 
   /**
    * .what = run a gh.issues push with NO --auth, under a stub ambient world
-   * .why  = the default is ambient-first; these cases prove what each box sends with
+   * .why  = the default is ehmpath-first; these cases prove what each box sends with
    */
   const runPushDefaultAuthOnBox = async (input: {
     slug: string;
@@ -651,7 +651,7 @@ describe('radio.task.push.integration — CLI contract', () => {
     );
 
   given(
-    '[case10d] no --auth on an ehmpath box with a gh login (ambient-first)',
+    '[case10d] no --auth on an ehmpath box with a gh login (ehmpath-first)',
     () => {
       when('[t0] the push skill runs against a stub gh', () => {
         const result = useThen('the push runs', async () =>
@@ -685,7 +685,7 @@ describe('radio.task.push.integration — CLI contract', () => {
     },
   );
 
-  given('[case10e] no --auth on a human box (ambient-first)', () => {
+  given('[case10e] no --auth on a human box (ehmpath-first)', () => {
     when('[t0] the push skill runs against a stub gh', () => {
       const result = useThen('the push runs', async () =>
         runPushDefaultAuthOnBox({
@@ -835,10 +835,10 @@ describe('radio.task.push.integration — CLI contract', () => {
           },
         );
         then(
-          'the fix names the robot amend and the gh login, never an as-human amend (the identity that just failed)',
+          'the fix names the robot token and the gh login, never an as-human amend (the identity that just failed)',
           () => {
-            expect(result.stdout).toContain('but gh holds no login');
-            expect(result.stdout).toContain('--auth as-ehmpath-via-keyrack');
+            expect(result.stdout).toContain('as-human: gh holds no login');
+            expect(result.stdout).toContain('rhx keyrack');
             expect(result.stdout).toContain('gh auth login');
             expect(result.stdout).not.toContain(
               '--auth as-human (needs a gh login on this host)',
@@ -886,8 +886,7 @@ describe('radio.task.push.integration — CLI contract', () => {
           path.join(os.tmpdir(), `radio-push-cli-${input.slug}-`),
         );
         try {
-          // the default reads keyrack under the cwd repo's org: make the temp cwd a git repo
-          // that declares one, as a real repo does
+          // make the temp cwd a git repo that declares a keyrack, as a real repo does
           execSync(
             'git init -q && git -c user.name=bert -c user.email=bert@example.com commit -q --allow-empty -m root',
             { cwd: home },
@@ -1161,7 +1160,12 @@ describe('radio.task.push.integration — CLI contract', () => {
               'an as-human send never uses the env GH_TOKEN',
             );
             expect(result.stdout).toContain('as-robot:env(GH_TOKEN)');
-            expect(result.stdout).not.toContain('keyrack:');
+
+            // as-ehmpath came first: its keyrack spot is named before the as-human row
+            expect(result.stdout).toContain('keyrack:');
+            expect(result.stdout.indexOf('keyrack:')).toBeLessThan(
+              result.stdout.indexOf('as-human:'),
+            );
           },
         );
         then('the output matches the snapshot', () => {

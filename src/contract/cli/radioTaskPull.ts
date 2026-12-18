@@ -79,7 +79,7 @@ const schemaOfArgs = z.object({
     // required: channel
     via: z.nativeEnum(RadioChannel).optional(),
 
-    // optional: where the gh.issues token comes from (default: ambient-first);
+    // optional: where the gh.issues token comes from (default: ehmpath-first);
     // every value is listed in HELP_TEXT and parsed by asGithubAuthMode
     auth: z.string().optional(),
 
@@ -126,11 +126,8 @@ const HELP_TEXT = `
       ├─ --title       fetch specific task by title
       ├─ --status      filter by status: QUEUED, CLAIMED, DELIVERED
       ├─ --limit       max number of tasks to return
-      ├─ --auth        where the token comes from (default: ambient-first)
-      │  ├─ (none)                  by this box's git config user.email
-      │  │  ├─ an ehmpath email     as-ehmpath-via-ambient, then as-ehmpath-via-keyrack
-      │  │  ├─ another email        as-human
-      │  │  └─ no email set         as-ehmpath-via-keyrack
+      ├─ --auth        where the token comes from (default: ehmpath-first)
+      │  ├─ (none)                  as-ehmpath, then as-human, on every box
       │  ├─ as-ehmpath              as-ehmpath-via-keyrack, then as-ehmpath-via-ambient
       │  ├─ as-ehmpath-via-keyrack  keyrack only
       │  ├─ as-ehmpath-via-ambient  the gh login only (ehmpath email + robot login)

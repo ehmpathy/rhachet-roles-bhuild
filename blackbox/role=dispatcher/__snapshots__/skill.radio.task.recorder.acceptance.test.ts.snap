@@ -27,11 +27,11 @@ exports[`radio.task.push — the radio.recorder given: [case1] a clone on a bran
 🦫 held for the radio
    ├─ <uuid> fix flaky test → recorder-acpt/repo-<run>
    │  ├─ state: held at gate (radio.uses:blocked — default)
-   │  ├─ auth: default (ambient-first)
+   │  ├─ auth: default (ehmpath-first)
    │  └─ lift it (human): rhx radio.uses allow
    ├─ <uuid> guard absent sponsor → recorder-acpt/repo-<run>
    │  ├─ state: held at gate (radio.uses:blocked — default)
-   │  ├─ auth: default (ambient-first)
+   │  ├─ auth: default (ehmpath-first)
    │  └─ lift it (human): rhx radio.uses allow
    └─ then the next push, or \`rhx radio.task.queue drain\`, delivers the backlog"
 `;
@@ -138,7 +138,7 @@ exports[`radio.task.push — the radio.recorder given: [case2] a record file on 
       ├─ --auth         where the token comes from (default: each record's own)
       │  ├─ values
       │  │  ├─ (none)                  replays the auth each record stored
-      │  │  │  └─ saved with no --auth   the ambient-first default of the box that drains
+      │  │  │  └─ saved with no --auth   the default on the box that drains: as-ehmpath, then as-human
       │  │  ├─ as-ehmpath              as-ehmpath-via-keyrack, then as-ehmpath-via-ambient
       │  │  ├─ as-ehmpath-via-keyrack  keyrack only
       │  │  ├─ as-ehmpath-via-ambient  the gh login only (ehmpath email + robot login)
@@ -299,11 +299,11 @@ exports[`radio.task.push — the radio.recorder given: [case6] a clone reads, dr
 🦫 held for the radio
    ├─ <uuid> wetsuit inventory → recorder-acpt-queue/repo-<run>
    │  ├─ state: held at gate (radio.uses:blocked — default)
-   │  ├─ auth: default (ambient-first)
+   │  ├─ auth: default (ehmpath-first)
    │  └─ lift it (human): rhx radio.uses allow
    ├─ <uuid> old lesson reminder → recorder-acpt-queue/repo-<run>
    │  ├─ state: held at gate (radio.uses:blocked — default)
-   │  ├─ auth: default (ambient-first)
+   │  ├─ auth: default (ehmpath-first)
    │  └─ lift it (human): rhx radio.uses allow
    └─ then the next push, or \`rhx radio.task.queue drain\`, delivers the backlog"
 `;

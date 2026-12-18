@@ -13,8 +13,8 @@ const STUB_GH_TOKEN = 'gho_blackbox_stub_never_real_0000';
 /**
  * .what = the real radio.task.pull skill, run as a consumer runs it, against a stub gh first on
  *         the PATH the skill's own subprocess inherits
- * .why  = the default is ambient-first: an ehmpath box pulls with its gh login, a human box pulls
- *         as-human, and an as-ehmpath miss names each spot it checked. only a run through the .sh
+ * .why  = the default is ehmpath-first on every box: as-ehmpath (keyrack, then the robot gh
+ *         login), then as-human; and an as-ehmpath miss names each spot it checked. only a run through the .sh
  *         wrapper proves the stub reaches the real subprocess, so no real gh login is ever read
  *
  * .note = the stub logs the GH_TOKEN each issue call carried, so the test reads which identity

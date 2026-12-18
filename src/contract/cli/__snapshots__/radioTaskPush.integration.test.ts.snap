@@ -25,11 +25,8 @@ exports[`radio.task.push.integration — CLI contract given: [case1] --help (the
       ├─ --exid        external id for updates
       ├─ --status      status: QUEUED, CLAIMED, DELIVERED
       ├─ --idem        idempotency: findsert or upsert
-      ├─ --auth        where the token comes from (default: ambient-first)
-      │  ├─ (none)                  by this box's git config user.email
-      │  │  ├─ an ehmpath email     as-ehmpath-via-ambient, then as-ehmpath-via-keyrack
-      │  │  ├─ another email        as-human
-      │  │  └─ no email set         as-ehmpath-via-keyrack
+      ├─ --auth        where the token comes from (default: ehmpath-first)
+      │  ├─ (none)                  as-ehmpath, then as-human, on every box
       │  ├─ as-ehmpath              as-ehmpath-via-keyrack, then as-ehmpath-via-ambient
       │  ├─ as-ehmpath-via-keyrack  keyrack only
       │  ├─ as-ehmpath-via-ambient  the gh login only (ehmpath email + robot login)
@@ -90,11 +87,8 @@ exports[`radio.task.push.integration — CLI contract given: [case5] -h (the sho
       ├─ --exid        external id for updates
       ├─ --status      status: QUEUED, CLAIMED, DELIVERED
       ├─ --idem        idempotency: findsert or upsert
-      ├─ --auth        where the token comes from (default: ambient-first)
-      │  ├─ (none)                  by this box's git config user.email
-      │  │  ├─ an ehmpath email     as-ehmpath-via-ambient, then as-ehmpath-via-keyrack
-      │  │  ├─ another email        as-human
-      │  │  └─ no email set         as-ehmpath-via-keyrack
+      ├─ --auth        where the token comes from (default: ehmpath-first)
+      │  ├─ (none)                  as-ehmpath, then as-human, on every box
       │  ├─ as-ehmpath              as-ehmpath-via-keyrack, then as-ehmpath-via-ambient
       │  ├─ as-ehmpath-via-keyrack  keyrack only
       │  ├─ as-ehmpath-via-ambient  the gh login only (ehmpath email + robot login)
@@ -230,7 +224,7 @@ exports[`radio.task.push.integration — CLI contract given: [case10c] --auth as
    └─ recorded: .behavior/.radio/"
 `;
 
-exports[`radio.task.push.integration — CLI contract given: [case10d] no --auth on an ehmpath box with a gh login (ambient-first) when: [t0] the push skill runs against a stub gh then: the output matches the snapshot 1`] = `
+exports[`radio.task.push.integration — CLI contract given: [case10d] no --auth on an ehmpath box with a gh login (ehmpath-first) when: [t0] the push skill runs against a stub gh then: the output matches the snapshot 1`] = `
 "🦫 onto the pile!
 
 🎙️ created: tide chart refresh
@@ -244,7 +238,7 @@ exports[`radio.task.push.integration — CLI contract given: [case10d] no --auth
    └─ recorded: .behavior/.radio/"
 `;
 
-exports[`radio.task.push.integration — CLI contract given: [case10e] no --auth on a human box (ambient-first) when: [t0] the push skill runs against a stub gh then: the output matches the snapshot 1`] = `
+exports[`radio.task.push.integration — CLI contract given: [case10e] no --auth on a human box (ehmpath-first) when: [t0] the push skill runs against a stub gh then: the output matches the snapshot 1`] = `
 "🦫 onto the pile!
 
 🎙️ created: tide chart refresh
@@ -284,8 +278,14 @@ exports[`radio.task.push.integration — CLI contract given: [case10g] no --auth
    ├─ status  = QUEUED (upstream:auth)
    ├─ held at = .behavior/.radio/ (no route bound to this branch)
    ├─ backlog = 1 awaits the radio
-   └─ fix it: ✋ ConstraintError: the default auth (no --auth) reads a human email (bert@example.com), so it sends as-human; but gh holds no login
-      ├─ hint: log the human in with \`gh auth login\`, or name the auth: --auth as-ehmpath-via-keyrack
+   └─ fix it: ✋ ConstraintError: the default auth (no --auth) found no token
+      ├─ checked
+      │  ├─ keyrack: not granted (status: absent)
+      │  ├─ ambient: git config user.email = bert@example.com, not an ehmpath email
+      │  └─ as-human: gh holds no login
+      ├─ fix
+      │  ├─ set the robot token: rhx keyrack set --owner ehmpath --key EHMPATH_BEAVER_GITHUB_TOKEN --env prep
+      │  └─ log gh in as yourself: gh auth login
       ├─ amend it to the robot: rhx radio.task.queue set --uuid f1c097b35fed35e4 --auth as-ehmpath-via-keyrack
       ├─ or, to send as yourself, check the gh login on this host: gh auth status (else: gh auth login), then: rhx radio.task.queue drain
       ├─ or drop it: rhx radio.task.queue del --uuid f1c097b35fed35e4 --why "<why>"
@@ -347,6 +347,7 @@ exports[`radio.task.push.integration — CLI contract given: [case10k] no --auth
    ├─ repo: test-owner/example
    ├─ pushedBy: <masked>
    ├─ pushedAt: <date>
+   ├─ auth: as-ehmpath (via keyrack)
    ├─ via: gh.issues
    └─ recorded: .behavior/.radio/"
 `;
@@ -358,8 +359,15 @@ exports[`radio.task.push.integration — CLI contract given: [case10l] no --auth
    ├─ status  = QUEUED (upstream:auth)
    ├─ held at = .behavior/.radio/ (no route bound to this branch)
    ├─ backlog = 1 awaits the radio
-   └─ fix it: ✋ ConstraintError: the default auth (no --auth) reads a human email (bert@example.com), so it sends as-human; but gh holds no stored login, and an as-human send never uses the env GH_TOKEN
-      ├─ hint: send with that token, on purpose: --auth 'as-robot:env(GH_TOKEN)'; or as the robot: --auth as-ehmpath-via-keyrack; or log the human in: gh auth login
+   └─ fix it: ✋ ConstraintError: the default auth (no --auth) found no token
+      ├─ checked
+      │  ├─ keyrack: not granted (status: absent)
+      │  ├─ ambient: git config user.email = bert@example.com, not an ehmpath email
+      │  └─ as-human: gh holds no stored login, and an as-human send never uses the env GH_TOKEN
+      ├─ fix
+      │  ├─ set the robot token: rhx keyrack set --owner ehmpath --key EHMPATH_BEAVER_GITHUB_TOKEN --env prep
+      │  ├─ log gh in as yourself: gh auth login
+      │  └─ or send with the env token, on purpose: --auth 'as-robot:env(GH_TOKEN)'
       ├─ amend it to the robot: rhx radio.task.queue set --uuid f1c097b35fed35e4 --auth as-ehmpath-via-keyrack
       ├─ or, to send as yourself, check the gh login on this host: gh auth status (else: gh auth login), then: rhx radio.task.queue drain
       ├─ or drop it: rhx radio.task.queue del --uuid f1c097b35fed35e4 --why "<why>"

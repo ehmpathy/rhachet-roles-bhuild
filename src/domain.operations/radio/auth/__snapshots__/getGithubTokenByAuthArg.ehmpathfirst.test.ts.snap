@@ -1,0 +1,105 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`getGithubTokenByAuthArg.ehmpathfirst given: [case2] a human email when: [t2] a send names no --auth, keyrack holds none, and gh holds no login then: it misses loud: each ehmpath spot, then as-human, then the fixes 1`] = `
+"✋ ConstraintError: the default auth (no --auth) found no token
+
+checked
+├─ keyrack: not granted (status: absent)
+├─ ambient: git config user.email = bert@example.com, not an ehmpath email
+└─ as-human: gh holds no login
+
+fix
+├─ set the robot token: rhx keyrack set --owner ehmpath --key EHMPATH_BEAVER_GITHUB_TOKEN --env prep
+└─ log gh in as yourself: gh auth login
+
+{
+  "auth": null,
+  "email": "bert@example.com",
+  "envTokenName": null
+}"
+`;
+
+exports[`getGithubTokenByAuthArg.ehmpathfirst given: [case2b] a human email whose gh auth is an env token alone when: [t0] a send names no --auth; keyrack holds none; GH_TOKEN is set, no stored login then: the miss names the env token it cannot use, and the value that sends it 1`] = `
+"✋ ConstraintError: the default auth (no --auth) found no token
+
+checked
+├─ keyrack: not granted (status: absent)
+├─ ambient: git config user.email = bert@example.com, not an ehmpath email
+└─ as-human: gh holds no stored login, and an as-human send never uses the env GH_TOKEN
+
+fix
+├─ set the robot token: rhx keyrack set --owner ehmpath --key EHMPATH_BEAVER_GITHUB_TOKEN --env prep
+├─ log gh in as yourself: gh auth login
+└─ or send with the env token, on purpose: --auth 'as-robot:env(GH_TOKEN)'
+
+{
+  "auth": null,
+  "email": "bert@example.com",
+  "envTokenName": "GH_TOKEN"
+}"
+`;
+
+exports[`getGithubTokenByAuthArg.ehmpathfirst given: [case2c] a human email, keyrack holds none, and the gh read faults when: [t0] gh exits 127 then: the send holds loud with the read, its exit, and its fix 1`] = `
+"✋ AmbientReadFaultError: the ambient read \`env -u GH_TOKEN -u GITHUB_TOKEN gh auth token\` failed (exit 127); this box cannot say who it is
+
+{
+  "command": "env -u GH_TOKEN -u GITHUB_TOKEN gh auth token",
+  "exitCode": 127,
+  "execError": "Command failed: env -u GH_TOKEN -u GITHUB_TOKEN gh auth token",
+  "hint": "check that \`env -u GH_TOKEN -u GITHUB_TOKEN gh auth token\` runs on this box, or name the auth: --auth as-ehmpath-via-keyrack | --auth as-human"
+}"
+`;
+
+exports[`getGithubTokenByAuthArg.ehmpathfirst given: [case3] an ehmpath email with no gh login when: [t0] keyrack holds none either then: the miss names both spots, refuses as-human, and offers as-ambient 1`] = `
+"✋ ConstraintError: the default auth (no --auth) found no token
+
+checked
+├─ keyrack: not granted (status: absent)
+├─ ambient: ehmpath email, but gh holds no login
+└─ as-human: refused, git config user.email = seaturtle@ehmpath.com is an ehmpath email
+
+fix
+├─ set the robot token: rhx keyrack set --owner ehmpath --key EHMPATH_BEAVER_GITHUB_TOKEN --env prep
+├─ log gh in as the ehmpath account: gh auth login
+└─ or send under the gh login, on purpose: --auth as-ambient
+
+{
+  "auth": null
+}"
+`;
+
+exports[`getGithubTokenByAuthArg.ehmpathfirst given: [case6] an ehmpath email, and the gh read faults when: [t0] gh exits 127, and keyrack holds none then: the fault is the ambient spot miss: named with its exit, beside the keyrack row 1`] = `
+"✋ ConstraintError: the default auth (no --auth) found no token
+
+checked
+├─ keyrack: not granted (status: absent)
+├─ ambient: the ambient read \`env -u GH_TOKEN -u GITHUB_TOKEN gh auth token\` failed (exit 127) — Command failed: env -u GH_TOKEN -u GITHUB_TOKEN gh auth token
+└─ as-human: refused, git config user.email = seaturtle@ehmpath.com is an ehmpath email
+
+fix
+├─ set the robot token: rhx keyrack set --owner ehmpath --key EHMPATH_BEAVER_GITHUB_TOKEN --env prep
+├─ check that \`env -u GH_TOKEN -u GITHUB_TOKEN gh auth token\` runs on this box, or skip the ambient spot: --auth as-ehmpath-via-keyrack
+└─ or send under the gh login, on purpose: --auth as-ambient
+
+{
+  "auth": null
+}"
+`;
+
+exports[`getGithubTokenByAuthArg.ehmpathfirst given: [case8] an ehmpath email, but gh holds a human login (a mislabeled box) when: [t1] a send names no --auth, and keyrack is locked then: it refuses, names the human login and the fixes; the token never shows 1`] = `
+"✋ ConstraintError: the default auth (no --auth) found no token
+
+checked
+├─ keyrack: not granted (status: locked)
+├─ ambient: ehmpath email, but gh login = bert-surfs, neither a seaturtle bot nor a listed robot user
+└─ as-human: refused, git config user.email = seaturtle@ehmpath.com is an ehmpath email
+
+fix
+├─ unlock the robot token: rhx keyrack unlock --owner ehmpath --key EHMPATH_BEAVER_GITHUB_TOKEN --env prep
+├─ log gh in as the ehmpath account: gh auth login
+└─ or send under the gh login, on purpose: --auth as-ambient
+
+{
+  "auth": null
+}"
+`;

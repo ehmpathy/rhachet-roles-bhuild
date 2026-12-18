@@ -5,4 +5,4 @@
 - **rework**: clean — swap the fallback in `getGithubTokenFromKeyrackDefault`
 - **confidence**: 75%. the director may want a box with no email to send as-human
 - **where**: `src/domain.operations/radio/auth/getGithubTokenByAmbientFirst.ts`; unit `getGithubTokenByAuthArg.ambientfirst.test.ts` case4, case5
-- **verdict**: —
+- **verdict**: overturned in part by the commander (S3). the default is `coalesce(as-ehmpath, as-human)` on every box, so a box with no email reads keyrack, then the ambient spot, then sends as-human under its gh login. a test env with no stub gh still reads keyrack alone, so no test reaches a real gh login

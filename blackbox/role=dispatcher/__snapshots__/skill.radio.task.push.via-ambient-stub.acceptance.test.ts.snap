@@ -91,3 +91,19 @@ exports[`radio.task.push via the ambient default, through the real skill given: 
    ├─ via: gh.issues
    └─ recorded: .behavior/.radio/"
 `;
+
+exports[`radio.task.push via the ambient default, through the real skill given: [case6] no --auth on a human box where keyrack grants: as-ehmpath comes first when: [t0] the real skill pushes then: the output a human reads matches snapshot 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
+
+🦫 onto the pile!
+
+🎙️ created: tide chart refresh
+   ├─ exid: 7
+   ├─ status: QUEUED
+   ├─ repo: test-owner/example
+   ├─ pushedBy: test-fns
+   ├─ pushedAt: <day>
+   ├─ auth: as-ehmpath (via keyrack)
+   ├─ via: gh.issues
+   └─ recorded: .behavior/.radio/"
+`;

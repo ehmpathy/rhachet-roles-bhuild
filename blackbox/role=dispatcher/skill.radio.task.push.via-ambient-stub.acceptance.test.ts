@@ -24,9 +24,9 @@ const asStableWalkOutput = (input: { output: string }): string =>
 /**
  * .what = the real radio.task.push skill, run as a consumer runs it, with no --auth, against a
  *         stub gh first on the PATH the skill's own subprocess inherits
- * .why  = the default is ambient-first: an ehmpath box sends with its gh login, a human box sends
- *         as-human. only a run through the .sh wrapper proves the stub reaches the real
- *         subprocess, so no real gh login is ever read
+ * .why  = the default is ehmpath-first on every box: as-ehmpath (keyrack, then the robot gh
+ *         login), then as-human. only a run through the .sh wrapper proves the stub reaches the
+ *         real subprocess, so no real gh login is ever read
  *
  * .note = the stub logs the GH_TOKEN each issue call carried, so the test reads which identity
  *         reached gh; a human send carries none, since gh then uses its own stored login
@@ -258,6 +258,33 @@ describe('radio.task.push via the ambient default, through the real skill', () =
 
       then('the output names the spot that paid: keyrack, never the token', () => {
         expect(result.output).toContain('auth: as-ehmpath (via keyrack)');
+        expect(result.output).not.toContain(TOKEN_KEYRACK_FAKE);
+      });
+
+      then('the output a human reads matches snapshot', () => {
+        expect(asStableWalkOutput({ output: result.output })).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case6] no --auth on a human box where keyrack grants: as-ehmpath comes first', () => {
+    when('[t0] the real skill pushes', () => {
+      const result = useBeforeAll(async () =>
+        runPushDefault(await genScene({ slug: 'default-keyrack', email: 'bert@example.com' }), {
+          authArgs: '',
+          keyrackEnv: TOKEN_KEYRACK_FAKE,
+        }),
+      );
+
+      then('the push is delivered as the robot, never as-human', () => {
+        expect(result.exitCode).toEqual(0);
+        expect(result.output).toContain('🦫 onto the pile!');
+        expect(new Set(result.ghTokensSeen)).toEqual(new Set([TOKEN_KEYRACK_FAKE]));
+      });
+
+      then('the output names the spot that paid: keyrack, never the token', () => {
+        expect(result.output).toContain('auth: as-ehmpath (via keyrack)');
+        expect(result.output).not.toContain('as-human (via');
         expect(result.output).not.toContain(TOKEN_KEYRACK_FAKE);
       });
 

@@ -7,7 +7,7 @@ import { asGithubAuthMode } from './asGithubAuthMode';
 import { genAuthFromKeyrack } from './genAuthFromKeyrack';
 import { getAmbientIdentity } from './getAmbientIdentity';
 import { getEhmpathTokenByVia } from './getEhmpathTokenByVia';
-import { getGithubTokenByAmbientFirst } from './getGithubTokenByAmbientFirst';
+import { getGithubTokenByEhmpathFirst } from './getGithubTokenByEhmpathFirst';
 import { isAmbientReadAllowed } from './isAmbientReadAllowed';
 import {
   KEYRACK_EHMPATH_COORDINATE,
@@ -19,8 +19,8 @@ import {
  * .why = centralizes auth derivation logic for gh.issues channel
  *
  * .note
- *   - with no --auth, ambient-first (getGithubTokenByAmbientFirst): an ehmpath box sends with
- *     its gh login, a human's box sends as-human, a box with no git email reads keyrack
+ *   - with no --auth, ehmpath-first (getGithubTokenByEhmpathFirst) on every box:
+ *     coalesce(as-ehmpath, as-human), where as-ehmpath = coalesce(via-keyrack, via-ambient)
  *   - the shx(...) pattern enables token retrieval from adhoc remote sources,
  *     such as 1password, vault, aws secrets manager, or any cli tool that
  *     outputs a token
@@ -58,8 +58,8 @@ export const getGithubTokenByAuthArg = async (
   | { token: string; role: 'as-robot'; authSource: AuthSource | null }
   | { token: null; role: 'as-human'; authSource: AuthSource | null }
 > => {
-  // no --auth: the box's own identity first (ehmpath → its gh login; human → as-human)
-  if (input.auth === null) return getGithubTokenByAmbientFirst({}, context);
+  // no --auth: as-ehmpath first, then as-human
+  if (input.auth === null) return getGithubTokenByEhmpathFirst({}, context);
   const auth = input.auth;
 
   // parse the auth arg into a typed mode, then branch on it
