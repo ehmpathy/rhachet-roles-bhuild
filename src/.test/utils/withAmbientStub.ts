@@ -19,7 +19,13 @@ export const STUB_GH_TOKEN = 'gho_stub_never_real_0000';
  *         naught) with GIT_CONFIG_NOSYSTEM=1; the callback starts in a bare temp repo, and a
  *         callback that moves cwd elsewhere still reads that identity alone
  * .note = RADIO_GH_STUB=1 declares the stub, which the ambient derive demands in a test env
+ * .note = the keyrack env passthrough (EHMPATH_BEAVER_GITHUB_TOKEN) is unset in the stub world:
+ *         the default reads keyrack first, so a real token in the host env (ci sets one) would
+ *         pay before the stub and reach the stub gh. a case that wants keyrack to grant sets a
+ *         fake one inside the callback
  */
+const KEYRACK_ENV_PASSTHROUGH = 'EHMPATH_BEAVER_GITHUB_TOKEN';
+
 export const withAmbientStub = async <T>(
   input: {
     slug: string;
@@ -102,10 +108,14 @@ export const withAmbientStub = async <T>(
   // must see the same stub declaration the shell does; jest runs one test file per worker,
   // and the callbacks here run serially, so no concurrent reader shares the window
   const envBefore = Object.fromEntries(
-    Object.keys(envOverlay).map((key) => [key, process.env[key]]),
+    [...Object.keys(envOverlay), KEYRACK_ENV_PASSTHROUGH].map((key) => [
+      key,
+      process.env[key],
+    ]),
   );
   const cwdBefore = process.cwd();
   Object.assign(process.env, envOverlay);
+  delete process.env[KEYRACK_ENV_PASSTHROUGH];
   process.chdir(repoDir);
   try {
     await assertStubGhOnPath({ stubPath });

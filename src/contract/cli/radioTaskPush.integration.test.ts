@@ -712,6 +712,47 @@ describe('radio.task.push.integration — CLI contract', () => {
         expect(asStdoutStable(result)).toMatchSnapshot();
       });
     });
+
+    when(
+      '[t1] the host env holds a keyrack token, as ci does, outside the stub world',
+      () => {
+        // the clamp for a host token that leaks into the stub world: ci sets the keyrack env
+        // passthrough, and the default reads keyrack first, so without the stub's unset the
+        // host token pays and reaches the stub gh (.note = deliberate mutation, restored below)
+        const TOKEN_HOST = 'ghs_host_lookalike_never_real_0000';
+        const result = useThen('the push runs', async () => {
+          const tokenEnvBefore = process.env.EHMPATH_BEAVER_GITHUB_TOKEN;
+          process.env.EHMPATH_BEAVER_GITHUB_TOKEN = TOKEN_HOST;
+          try {
+            const pushed = await runPushWithKeyrackEnv({
+              slug: 'push-case10e-host-token',
+              email: 'bert@example.com',
+              ghLogin: 'token',
+              keyrackEnv: 'as-stub-left-it',
+              auth: null,
+            });
+            return {
+              ...pushed,
+              hostTokenAfter: process.env.EHMPATH_BEAVER_GITHUB_TOKEN,
+            };
+          } finally {
+            if (tokenEnvBefore === undefined)
+              delete process.env.EHMPATH_BEAVER_GITHUB_TOKEN;
+            if (tokenEnvBefore !== undefined)
+              process.env.EHMPATH_BEAVER_GITHUB_TOKEN = tokenEnvBefore;
+          }
+        });
+        then('the host token never reaches gh: it sends as-human', () => {
+          expect(new Set(result.ghTokensSeen)).toEqual(new Set(['(none)']));
+          expect(result.stdout).toContain(
+            'auth: as-human (via ambient email bert@example.com)',
+          );
+        });
+        then('the stub world restores the host token after', () => {
+          expect(result.hostTokenAfter).toEqual(TOKEN_HOST);
+        });
+      },
+    );
   });
 
   given(
@@ -862,7 +903,9 @@ describe('radio.task.push.integration — CLI contract', () => {
     slug: string;
     email: string | null;
     ghLogin: 'token' | 'none';
-    keyrackEnv: string | null;
+    // a token to set, null to unset, or 'as-stub-left-it' to touch naught (the clamp case:
+    // proves what the stub world itself does with a host token)
+    keyrackEnv: string | null | 'as-stub-left-it';
     auth: string | null;
     ghTokenEnv?: string;
   }) =>
@@ -877,7 +920,7 @@ describe('radio.task.push.integration — CLI contract', () => {
         const tokenEnvBefore = process.env.EHMPATH_BEAVER_GITHUB_TOKEN;
         if (input.keyrackEnv === null)
           delete process.env.EHMPATH_BEAVER_GITHUB_TOKEN;
-        if (input.keyrackEnv !== null)
+        if (input.keyrackEnv !== null && input.keyrackEnv !== 'as-stub-left-it')
           process.env.EHMPATH_BEAVER_GITHUB_TOKEN = input.keyrackEnv;
         const ghTokenEnvBefore = process.env.GH_TOKEN;
         if (input.ghTokenEnv !== undefined)
