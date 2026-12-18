@@ -1546,6 +1546,9 @@ describe('radio.task.queue.integration — a journey across faults, via a stub g
               scene,
               argvTail: ['drain'],
               envAdd: { RADIO_GH_STUB: '1' },
+              // the default reads keyrack first, so a host keyrack token (ci sets one) would pay
+              // before the stub gh; this case proves the ambient rungs, so keyrack holds none
+              envOmit: ['EHMPATH_BEAVER_GITHUB_TOKEN'],
             });
             return { ...run, calls: getStubCalls().slice(callsBefore) };
           });
