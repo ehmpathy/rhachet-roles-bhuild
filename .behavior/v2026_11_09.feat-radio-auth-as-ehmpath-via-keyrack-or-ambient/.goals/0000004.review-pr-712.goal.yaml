@@ -1,0 +1,14 @@
+slug: 'review-pr-712'
+source: 'peer:human'
+status:
+  choice: 'blocked'
+  reason: 'waits on the commander via fleet.asks nheuron-directive-rhachet-ktlo-review-radio-auth-712'
+why:
+  ask: 'review of #712 waits on the commander as fleet.asks nheuron-directive-rhachet-ktlo-review-radio-auth-712'
+  purpose: 'the pr needs a review before it may merge'
+  benefit: 'the ambient-first default ships to every clone'
+what:
+  outcome: '#712 reviewed by the commander'
+how:
+  task: 'hold; act on the review when it lands'
+  gate: 'the fleet.asks row lands with a verdict'

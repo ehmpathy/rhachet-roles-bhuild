@@ -1,0 +1,14 @@
+slug: 'pr-712-description'
+source: 'peer:human'
+status:
+  choice: 'fulfilled'
+  reason: 'read back sha256 2556b9e8, 5860 bytes'
+why:
+  ask: 'pr #712 description states the default change and carries each skill --help'
+  purpose: 'a reviewer must see the default flip and the new values'
+  benefit: 'the review reads the contract without a checkout'
+what:
+  outcome: '#712 body holds the default-change table and push, pull, queue --help'
+how:
+  task: 'rhx git.pull.description set --auth as-human --mode apply'
+  gate: 'read-back hash matches'
