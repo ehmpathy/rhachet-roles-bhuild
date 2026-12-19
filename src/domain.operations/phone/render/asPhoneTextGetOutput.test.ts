@@ -180,6 +180,118 @@ const TEST_CASES = [
       lacks: 'daemon: DOWN',
     },
   },
+  {
+    description:
+      '[case8] a text whose say read no rise, confirmed by the receiver transcript',
+    given: {
+      entries: [
+        genEntry({
+          uuid: '07a6b127-3c1d-4e2f-9a8b-5d6e7f809a1b',
+          way: 'out',
+          status: 'DELIVERED',
+          reason: 'confirmed by transcript (say read no rise)',
+          re: null,
+          what: 'the lesson-reminder copy is in;\nnext, wire the sms send',
+        }),
+      ],
+      unreadable: [],
+      daemon: 'LIVE' as const,
+    },
+    expect: {
+      contains: 'DELIVERED · confirmed by transcript (say read no rise)',
+    },
+  },
+  {
+    description:
+      '[case9] a text that waits on a clone older than its tree rhachet bundle',
+    given: {
+      entries: [
+        genEntry({
+          uuid: '4f2a6b13-5e7d-4a8c-9b01-2c3d4e5f6a70',
+          way: 'out',
+          status: 'QUEUED',
+          reason:
+            'peer not at its prompt (mid-turn, or an unrecognized screen); clone older than its bundle — its supervisor re-enrolls it once idle',
+          re: null,
+          what: 'ready for review?',
+        }),
+      ],
+      unreadable: [],
+      daemon: 'LIVE' as const,
+    },
+    expect: {
+      contains:
+        'clone older than its bundle — its supervisor re-enrolls it once idle',
+    },
+  },
+  {
+    description:
+      '[case10] a text whose say read an unreadable screen, confirmed by the receiver transcript',
+    given: {
+      entries: [
+        genEntry({
+          uuid: '5be2d410-8a1c-4f3e-b2d9-0e6a7c4f1b38',
+          way: 'out',
+          status: 'DELIVERED',
+          reason: 'confirmed by transcript (say read an unreadable screen)',
+          re: null,
+          what: 'the wetsuit inventory is in',
+        }),
+      ],
+      unreadable: [],
+      daemon: 'LIVE' as const,
+    },
+    expect: {
+      contains:
+        'DELIVERED · confirmed by transcript (say read an unreadable screen)',
+    },
+  },
+  {
+    description:
+      '[case11] a text whose say read no rise, and whose receiver transcript could not be read',
+    given: {
+      entries: [
+        genEntry({
+          uuid: '6ce3e521-2c3d-4e4f-9a51-6b7c8d9e0f13',
+          way: 'out',
+          status: 'FAULTED',
+          reason:
+            'absent: no-rise-observed; receiver transcript unreadable (rhachet clone get exit 1)',
+          re: null,
+          what: 'the tide forecast is wired',
+        }),
+      ],
+      unreadable: [],
+      daemon: 'LIVE' as const,
+    },
+    expect: {
+      contains:
+        'FAULTED · absent: no-rise-observed; receiver transcript unreadable (rhachet clone get exit 1)',
+    },
+  },
+  {
+    description:
+      '[case12] a text whose say read no rise, and the receiver transcript lacks it',
+    given: {
+      entries: [
+        genEntry({
+          uuid: '7df4f632-3d4e-4f50-8b62-7c8d9e0f1a24',
+          way: 'out',
+          status: 'FAULTED',
+          reason:
+            'absent: no-rise-observed; not in the receiver transcript when read',
+          re: null,
+          what: 'board rental rates updated',
+        }),
+      ],
+      unreadable: [],
+      daemon: 'LIVE' as const,
+    },
+    expect: {
+      contains:
+        'FAULTED · absent: no-rise-observed; not in the receiver transcript when read',
+    },
+  },
 ];
 
 describe('asPhoneTextGetOutput', () => {

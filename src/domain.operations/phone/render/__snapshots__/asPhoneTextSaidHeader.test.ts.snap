@@ -1,0 +1,9 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asPhoneTextSaidHeader given: [case1] a text to one peer when: [t0] the header is rendered then: it matches the snapshot 1`] = `"🦫🔔 text 07a6b127 from phone://grove=grove-sandpine-v20260901/tree=svc-lessons.beav.feat-book-a-lesson/clone=foreman"`;
+
+exports[`asPhoneTextSaidHeader given: [case2] a reply to a text when: [t0] the header is rendered then: it matches the snapshot 1`] = `"🦫🔔 text 07a6b127 from phone://grove=grove-sandpine-v20260901/tree=svc-lessons.beav.feat-book-a-lesson/clone=foreman (re 9d41e7c0)"`;
+
+exports[`asPhoneTextSaidHeader given: [case3] a text to a group when: [t0] the header is rendered then: it matches the snapshot 1`] = `"🦫🔔 text 07a6b127 from phone://grove=grove-sandpine-v20260901/tree=svc-lessons.beav.feat-book-a-lesson/clone=foreman to group:c0ffee12"`;
+
+exports[`asPhoneTextSaidHeader given: [case4] a reply to a group text when: [t0] the header is rendered then: it matches the snapshot 1`] = `"🦫🔔 text 07a6b127 from phone://grove=grove-sandpine-v20260901/tree=svc-lessons.beav.feat-book-a-lesson/clone=foreman to group:c0ffee12 (re 9d41e7c0)"`;

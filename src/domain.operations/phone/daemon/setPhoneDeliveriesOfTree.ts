@@ -1,4 +1,5 @@
 import { ConstraintError } from 'helpful-errors';
+import { type IsoTimeStamp, now } from 'iso-time';
 import { types } from 'util';
 
 import {
@@ -14,11 +15,11 @@ import { setPhoneTextFaultedIfSayStale } from '../text/setPhoneTextFaultedIfSayS
 import { setPhoneTextStatus } from '../text/setPhoneTextStatus';
 import { withPhoneRosterMemo } from '../withPhoneRosterMemo';
 import { asPhoneReasonOfError } from './asPhoneReasonOfError';
-import { asPhoneSayOutcome } from './asPhoneSayOutcome';
 import {
   getOnePhoneDeliveryLookup,
   type PhoneDeliveryLookup,
 } from './getOnePhoneDeliveryLookup';
+import { getOnePhoneSayOutcomeChecked } from './getOnePhoneSayOutcomeChecked';
 import type { PhoneDaemonContext } from './PhoneDaemonContext';
 import { setPhoneTextFailNotice } from './setPhoneTextFailNotice';
 import { setPhoneTextReasonIfChanged } from './setPhoneTextReasonIfChanged';
@@ -239,7 +240,7 @@ const setOnePhoneDeliveryUnderClaim = async (
   }
 
   return setOnePhoneDeliverySaid(
-    { entry, treeDir, clone: lookup.clone },
+    { entry, treeDir, clone: lookup.clone, spawnedAt: lookup.spawnedAt },
     context,
   );
 };
@@ -248,9 +249,16 @@ const setOnePhoneDeliveryUnderClaim = async (
  * .what = says one readied text into its seat's pane, and settles it
  * .note = the claim reads `say` from the instant before the say until its outcome is known; all
  *         after the say is a local write, plus the mirror to the sender
+ * .note = an unproven say is checked against the receiver's story before it settles, so a text
+ *         the receiver took reads DELIVERED (`getOnePhoneSayOutcomeChecked`)
  */
 const setOnePhoneDeliverySaid = async (
-  input: { entry: PhoneMailboxEntry; treeDir: string; clone: string },
+  input: {
+    entry: PhoneMailboxEntry;
+    treeDir: string;
+    clone: string;
+    spawnedAt: IsoTimeStamp | null;
+  },
   context: PhoneDaemonContext,
 ): Promise<PhoneDeliveryFate> => {
   const { entry, treeDir } = input;
@@ -258,6 +266,7 @@ const setOnePhoneDeliverySaid = async (
 
   // say it into the seat; from the mark on, a crash may follow a say that landed
   await daoPhoneMailbox.setClaimAct({ path: entry.path, act: 'say' });
+  const saidSince = now();
   const raw = await context.sdkClone
     .say({ treeDir, clone: input.clone, what: asPhoneTextSaid({ record }) })
     .catch(async (error: unknown) => {
@@ -267,7 +276,17 @@ const setOnePhoneDeliverySaid = async (
         await daoPhoneMailbox.setClaimAct({ path: entry.path, act: 'prep' });
       throw error;
     });
-  const outcome = asPhoneSayOutcome({ raw });
+  const outcome = await getOnePhoneSayOutcomeChecked(
+    {
+      raw,
+      record,
+      treeDir,
+      clone: input.clone,
+      spawnedAt: input.spawnedAt,
+      saidSince,
+    },
+    context,
+  );
 
   // still waits: the say did not land, so the claim reads `prep` again; keep it QUEUED, say why,
   // and log only a new reason, so a seat held at a modal costs one line, not one per tick
@@ -287,10 +306,12 @@ const setOnePhoneDeliverySaid = async (
   // delivered: settle the `in` copy, and mirror it onto the sender's `out` copy
   if (outcome.status === 'DELIVERED') {
     await setPhoneTextStatus(
-      { entry, status: 'DELIVERED', reason: null, treeDir },
+      { entry, status: 'DELIVERED', reason: outcome.reason, treeDir },
       context,
     );
-    context.log(`text ${record.uuid} → ${record.to}: DELIVERED`);
+    context.log(
+      `text ${record.uuid} → ${record.to}: DELIVERED${outcome.reason ? ` (${outcome.reason})` : ''}`,
+    );
     return 'said';
   }
 

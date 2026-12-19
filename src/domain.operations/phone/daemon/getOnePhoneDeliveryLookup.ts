@@ -1,3 +1,4 @@
+import type { IsoTimeStamp } from 'iso-time';
 import { basename } from 'path';
 
 import { daoPhoneContacts } from '@src/access/daos/daoPhoneContacts';
@@ -23,14 +24,15 @@ import type { PhoneDaemonContext } from './PhoneDaemonContext';
 export type PhoneDeliveryLookup =
   | { kind: 'wait'; reason: string }
   | { kind: 'refuse'; reason: string }
-  | { kind: 'ready'; clone: string }
+  | { kind: 'ready'; clone: string; spawnedAt: IsoTimeStamp | null }
   | { kind: 'fault'; error: unknown };
 
 /**
  * .what = reads whether one text held for a seat in this tree waits, is refused, or is ready
  * .why = this table is the delivery policy. it is read-only, so it runs with no claim held; the
- *        claim then spans only local writes and the say, and a withdraw is refused only while one
- *        of those is in flight
+ *        claim then spans only local writes, the say, and the read-only check of its outcome (the
+ *        receiver's story, the tree's bundle age), and a withdraw is refused only while one of
+ *        those is in flight
  *
  * .note = the seat is in this tree, so its roster is this tree's own: the daemon says into its
  *         own panes alone, and reaches no other tree's clones
@@ -103,7 +105,11 @@ export const getOnePhoneDeliveryLookup = async (
       }),
     };
 
-  return { kind: 'ready', clone: seat.slug ?? seat.serial };
+  return {
+    kind: 'ready',
+    clone: seat.slug ?? seat.serial,
+    spawnedAt: seat.spawnedAt,
+  };
 };
 
 /**

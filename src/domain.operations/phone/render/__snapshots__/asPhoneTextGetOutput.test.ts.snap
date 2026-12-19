@@ -74,3 +74,49 @@ exports[`asPhoneTextGetOutput given: [case7] a QUEUED text this clone sent, and 
    └─ 0c5e8f1a → phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic   QUEUED
       └─ text me when green"
 `;
+
+exports[`asPhoneTextGetOutput given: [case8] a text whose say read no rise, confirmed by the receiver transcript when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=notebook/clone=director
+   └─ 07a6b127 → phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic   DELIVERED · confirmed by transcript (say read no rise)
+      ├─ the lesson-reminder copy is in;
+      └─ next, wire the sms send"
+`;
+
+exports[`asPhoneTextGetOutput given: [case9] a text that waits on a clone older than its tree rhachet bundle when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=notebook/clone=director
+   └─ 4f2a6b13 → phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic   QUEUED · peer not at its prompt (mid-turn, or an unrecognized screen); clone older than its bundle — its supervisor re-enrolls it once idle
+      └─ ready for review?"
+`;
+
+exports[`asPhoneTextGetOutput given: [case10] a text whose say read an unreadable screen, confirmed by the receiver transcript when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=notebook/clone=director
+   └─ 5be2d410 → phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic   DELIVERED · confirmed by transcript (say read an unreadable screen)
+      └─ the wetsuit inventory is in"
+`;
+
+exports[`asPhoneTextGetOutput given: [case11] a text whose say read no rise, and whose receiver transcript could not be read when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=notebook/clone=director
+   └─ 6ce3e521 → phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic   FAULTED · absent: no-rise-observed; receiver transcript unreadable (rhachet clone get exit 1)
+      └─ the tide forecast is wired"
+`;
+
+exports[`asPhoneTextGetOutput given: [case12] a text whose say read no rise, and the receiver transcript lacks it when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=notebook/clone=director
+   └─ 7df4f632 → phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic   FAULTED · absent: no-rise-observed; not in the receiver transcript when read
+      └─ board rental rates updated"
+`;

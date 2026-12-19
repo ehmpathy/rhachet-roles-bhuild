@@ -1,3 +1,5 @@
+import type { IsoTimeStamp } from 'iso-time';
+
 /**
  * .what = whether a clone can take a text now
  * .note = LIVE answers a say; DEAF is an active clone with no socket; DEAD is gone
@@ -25,4 +27,11 @@ export interface PhoneTreeClone {
    * whether it can take a text now
    */
   reachState: PhoneReachState;
+
+  /**
+   * when the clone was spawned; null when rhachet did not report it
+   * .why = a live clone keeps the rhachet bundle it started with, so its spawn against the
+   *        tree's bundle says whether it runs an older build
+   */
+  spawnedAt: IsoTimeStamp | null;
 }

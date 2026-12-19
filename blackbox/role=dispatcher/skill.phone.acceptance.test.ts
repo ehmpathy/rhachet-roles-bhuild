@@ -2343,6 +2343,356 @@ describe('phone skills', () => {
     });
   });
 
+  given('[case15] a foreman whose say reads no rise, then one on a stale build, on a stub rhachet', () => {
+    // a tree of its own, so its says and its story reads are this journey's alone
+    const repo = useBeforeAll(async () =>
+      genConsumerRepo({ prefix: 'phone-skills-proof', branchName: 'main' }),
+    );
+    const rosterOf = (foreman: Omit<RhachetStubClone, 'serial' | 'slug'>) => ({
+      [basename(repo.repoDir)]: [
+        { serial: SERIAL_MECHANIC, slug: 'mechanic' },
+        { serial: SERIAL_FOREMAN, slug: 'foreman', ...foreman },
+      ],
+    });
+    const stub = useBeforeAll(async () =>
+      genRhachetStubBin({
+        slug: 'phone-stub-rhachet-proof',
+        rosters: rosterOf({ say: 'absent', story: 'echo' }),
+      }),
+    );
+    const runAs = (input: { skill: string; args: string; serial?: string }) =>
+      runPhoneCli({
+        repo: 'bhuild',
+        role: 'dispatcher',
+        skill: input.skill,
+        args: input.args,
+        repoDir: repo.repoDir,
+        env: {
+          ...stub.env,
+          PHONE_GROVE: 'bert-laptop',
+          RHACHET_CLONE_SERIAL: input.serial ?? SERIAL_MECHANIC,
+          __I_AM_HUMAN: '',
+        },
+        timeout: 90000,
+      });
+    const asSnap = (outputs: string[]) =>
+      asSnapOfStepsWithTextRefs({
+        outputs: outputs.map((output) =>
+          asMaskedOfTree({ output: sanitizeOutput(output), repoDir: repo.repoDir }),
+        ),
+      });
+
+    // the journey starts its own daemon on the stub; stop it, however the journey ends
+    afterAll(() => runAs({ skill: 'phone.daemon', args: 'del' }));
+
+    when('[t0] the mechanic texts the foreman, the say reads no rise, and the foreman took it', () => {
+      const result = useThen('the text reads DELIVERED, confirmed by the transcript', async () => {
+        const sent = runAs({ skill: 'phone.text', args: "set --into @:foreman --what 'is the swell up?'" });
+        await getSaidWhen({ stub, count: 1 });
+        const thread = await getThreadWhen({
+          run: () => runAs({ skill: 'phone.text', args: 'get' }),
+          has: 'DELIVERED',
+        });
+        return { sent, thread, said: stub.getAllSaid(), storied: stub.getAllStoried() };
+      });
+
+      then('the text reads DELIVERED, confirmed by transcript, never FAULTED', () => {
+        expect(result.sent.exitCode).toEqual(0);
+        expect(result.thread.stdout).toContain('DELIVERED · confirmed by transcript (say read no rise)');
+        expect(result.thread.stdout).not.toContain('FAULTED');
+      });
+
+      then('the foreman is said it once, and the mechanic hears no notice', () => {
+        expect(result.said.filter((one) => one.to === 'foreman')).toHaveLength(1);
+        expect(result.said.filter((one) => one.to === 'mechanic')).toHaveLength(0);
+      });
+
+      then("the proof reads the foreman's last 200 turns, as json, in the foreman's tree", () => {
+        expect(result.storied).toEqual([
+          {
+            to: 'foreman',
+            cwd: basename(repo.repoDir),
+            args: 'clone get @:foreman --what story --tail 200 --output json',
+          },
+        ]);
+      });
+
+      then('the send and the thread match their snapshot', () => {
+        expect(asSnap([result.sent.stdout, result.thread.stdout])).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] the mechanic texts the foreman, the say reads no rise, and the transcript lacks it', () => {
+      const result = useThen('the text settles FAULTED, and the mechanic hears of it', async () => {
+        stub.setRosters(rosterOf({ say: 'absent', story: 'lacks' }));
+        const sent = runAs({ skill: 'phone.text', args: "set --into @:foreman --what 'board count?'" });
+        await getSaidWhen({ stub, count: 3 });
+        const thread = await getThreadWhen({
+          run: () => runAs({ skill: 'phone.text', args: 'get' }),
+          has: 'FAULTED',
+        });
+        return { sent, thread, said: stub.getAllSaid() };
+      });
+
+      then('the text reads FAULTED, with what the read found', () => {
+        expect(result.sent.exitCode).toEqual(0);
+        expect(result.thread.stdout).toContain(
+          'FAULTED · absent: no-rise-observed; not in the receiver transcript when read',
+        );
+      });
+
+      then('it is said once, never resaid, and the notice keeps the double-say hedge', () => {
+        const toForeman = result.said.filter((one) => one.to === 'foreman');
+        const notice = result.said.filter((one) => one.to === 'mechanic');
+        expect(toForeman.filter((one) => one.what.includes('board count?'))).toHaveLength(1);
+        expect(notice).toHaveLength(1);
+        expect(notice[0]!.what).toContain('a resend may say it twice');
+        expect(notice[0]!.what).not.toContain('resend is safe');
+      });
+
+      then('the thread and the notice match their snapshot', () => {
+        const notice = result.said.find((one) => one.to === 'mechanic')!;
+        expect(asSnap([result.thread.stdout, notice.what])).toMatchSnapshot();
+      });
+    });
+
+    when('[t2] the foreman shows a screen rhachet can not read, and it started before its bundle', () => {
+      const result = useThen('the wait names the stale build, then the text lands once', async () => {
+        const stale = { spawnedAt: '2020-01-01T00:00:00.000Z' };
+        stub.setRosters(
+          rosterOf({ say: 'withheld', sayReason: 'focus-unrecognized', ...stale }),
+        );
+        const sent = runAs({ skill: 'phone.text', args: "set --into @:foreman --what 'wax on the rack?'" });
+        const threadStale = await getThreadWhen({
+          run: () => runAs({ skill: 'phone.text', args: 'get' }),
+          has: 'its supervisor re-enrolls it',
+        });
+        const saidBefore = stub.getAllSaid().length;
+        stub.setRosters(rosterOf({ ...stale }));
+        await getSaidOfWhen({ stub, has: 'wax on the rack?' });
+        return { sent, threadStale, said: stub.getAllSaid().slice(saidBefore) };
+      });
+
+      then("the text waits QUEUED, the reason names the clone older than its tree's bundle", () => {
+        expect(result.sent.exitCode).toEqual(0);
+        expect(result.threadStale.stdout).toContain(
+          "QUEUED · peer not at its prompt (mid-turn, or an unrecognized screen); clone older than its bundle",
+        );
+      });
+
+      then('once the foreman can take it, it is said once', () => {
+        expect(result.said.filter((one) => one.what.includes('wax on the rack?'))).toHaveLength(1);
+      });
+
+      then('the thread, with the QUEUED text and its stale clause, matches its snapshot', () => {
+        expect(asSnap([result.threadStale.stdout])).toMatchSnapshot();
+      });
+    });
+
+    when('[t3] the say reads no rise, and the transcript can not be read', () => {
+      const result = useThen('the text settles FAULTED, and names the read that failed', async () => {
+        // no `story` key: the stub's story read exits 1, as a real read of an unreachable seat does
+        stub.setRosters(rosterOf({ say: 'absent' }));
+        const saidBefore = stub.getAllSaid().length;
+        const sent = runAs({ skill: 'phone.text', args: "set --into @:foreman --what 'leash on?'" });
+        await getSaidOfWhen({ stub, has: 'leash on?' });
+        const thread = await getThreadWhen({
+          run: () => runAs({ skill: 'phone.text', args: 'get' }),
+          has: 'receiver transcript unreadable',
+        });
+        await getSaidOfWhen({
+          stub,
+          has: 'reason: absent: no-rise-observed; receiver transcript unreadable',
+        });
+        return { sent, thread, said: stub.getAllSaid().slice(saidBefore) };
+      });
+
+      then('the text reads FAULTED, and the reason names the failed read, never a guess', () => {
+        expect(result.sent.exitCode).toEqual(0);
+        expect(result.thread.stdout).toContain(
+          'FAULTED · absent: no-rise-observed; receiver transcript unreadable (rhachet clone get exit 1)',
+        );
+      });
+
+      then('it is said once, never resaid', () => {
+        expect(result.said.filter((one) => one.what.includes('leash on?'))).toHaveLength(1);
+      });
+
+      then('the mechanic hears one notice, with the double-say hedge', () => {
+        const notice = result.said.filter(
+          (one) => one.to === 'mechanic' && one.what.includes('was FAULTED'),
+        );
+        expect(notice).toHaveLength(1);
+        expect(notice[0]!.what).toContain('a resend may say it twice');
+      });
+
+      then('the thread and the notice match their snapshot', () => {
+        const notice = result.said.find(
+          (one) => one.to === 'mechanic' && one.what.includes('was FAULTED'),
+        )!;
+        expect(asSnap([result.thread.stdout, notice.what])).toMatchSnapshot();
+      });
+    });
+
+    when('[t4] the say reads an unreadable screen, and the foreman took it', () => {
+      const result = useThen('the text reads DELIVERED, confirmed by the transcript', async () => {
+        stub.setRosters(rosterOf({ say: 'unreadable', story: 'echo' }));
+        const saidBefore = stub.getAllSaid().length;
+        const sent = runAs({ skill: 'phone.text', args: "set --into @:foreman --what 'fins in?'" });
+        await getSaidOfWhen({ stub, has: 'fins in?' });
+        const thread = await getThreadWhen({
+          run: () => runAs({ skill: 'phone.text', args: 'get' }),
+          has: 'say read an unreadable screen',
+        });
+        return { sent, thread, said: stub.getAllSaid().slice(saidBefore) };
+      });
+
+      then('the text reads DELIVERED, and names the unsure verdict it overrode', () => {
+        expect(result.sent.exitCode).toEqual(0);
+        expect(result.thread.stdout).toContain(
+          'DELIVERED · confirmed by transcript (say read an unreadable screen)',
+        );
+      });
+
+      then('it is said once, never resaid', () => {
+        expect(result.said.filter((one) => one.what.includes('fins in?'))).toHaveLength(1);
+      });
+
+      then('the thread matches its snapshot', () => {
+        expect(asSnap([result.thread.stdout])).toMatchSnapshot();
+      });
+    });
+
+    when('[t5] the say reads an unreadable screen, and the transcript lacks it', () => {
+      const result = useThen('the text settles FAULTED, with what the read found', async () => {
+        stub.setRosters(rosterOf({ say: 'unreadable', story: 'lacks' }));
+        const saidBefore = stub.getAllSaid().length;
+        const sent = runAs({ skill: 'phone.text', args: "set --into @:foreman --what 'tide chart?'" });
+        await getSaidOfWhen({ stub, has: 'tide chart?' });
+        const thread = await getThreadWhen({
+          run: () => runAs({ skill: 'phone.text', args: 'get' }),
+          // an earlier text reads the same tail, so wait on it above this text's own words
+          has: 'not in the receiver transcript when read\n      └─ tide chart?',
+        });
+        await getSaidOfWhen({ stub, has: 'reason: unreadable: ' });
+        return { sent, thread, said: stub.getAllSaid().slice(saidBefore) };
+      });
+
+      then('the text reads FAULTED, and the reason says the transcript lacks it', () => {
+        expect(result.sent.exitCode).toEqual(0);
+        expect(result.thread.stdout).toMatch(
+          /FAULTED · unreadable[^\n]*; not in the receiver transcript when read\n\s+└─ tide chart\?/,
+        );
+      });
+
+      then('the mechanic hears one notice, with the double-say hedge', () => {
+        const notice = result.said.filter(
+          (one) => one.to === 'mechanic' && one.what.includes('was FAULTED'),
+        );
+        expect(notice).toHaveLength(1);
+        expect(notice[0]!.what).toContain('a resend may say it twice');
+      });
+
+      then('the thread and the notice match their snapshot', () => {
+        const notice = result.said.find(
+          (one) => one.to === 'mechanic' && one.what.includes('was FAULTED'),
+        )!;
+        expect(asSnap([result.thread.stdout, notice.what])).toMatchSnapshot();
+      });
+    });
+
+    // the shape of a live false fault: the say read `absent: no-rise-observed`, yet the receiver
+    // took the text and answered it by its id within minutes
+    when('[t6] the say reads no rise, and the foreman answers the text by its id', () => {
+      const result = useThen('the text reads DELIVERED, and the answer links to it', async () => {
+        stub.setRosters(rosterOf({ say: 'absent', story: 'echo' }));
+        const saidBefore = stub.getAllSaid().length;
+        const sent = runAs({ skill: 'phone.text', args: "set --into @:foreman --what 'rash guard on?'" });
+        const alias = sent.output.match(/text: ([0-9a-f]{8})/)?.[1] ?? null;
+        await getSaidOfWhen({ stub, has: 'rash guard on?' });
+        await getThreadWhen({
+          run: () => runAs({ skill: 'phone.text', args: 'get' }),
+          has: 'confirmed by transcript (say read no rise)\n      └─ rash guard on?',
+        });
+        const replied = runAs({
+          serial: SERIAL_FOREMAN,
+          skill: 'phone.text',
+          args: `set --into @:mechanic --re ${alias} --what 'yes, and booties'`,
+        });
+        await getSaidOfWhen({ stub, has: 'yes, and booties' });
+        const thread = runAs({ skill: 'phone.text', args: 'get' });
+        return { sent, alias, replied, thread, said: stub.getAllSaid().slice(saidBefore) };
+      });
+
+      then('the text reads DELIVERED by transcript, never FAULTED', () => {
+        expect(result.sent.exitCode).toEqual(0);
+        expect(result.thread.stdout).toMatch(
+          /DELIVERED · confirmed by transcript \(say read no rise\)\n[\s│]+└─ rash guard on\?/,
+        );
+        expect(result.thread.stdout).toContain(`DELIVERED · re ${result.alias}`);
+      });
+
+      then('the answer arrives re the text, and the mechanic hears no fault notice', () => {
+        expect(result.replied.exitCode).toEqual(0);
+        const answer = result.said.find((one) => one.what.includes('yes, and booties'));
+        expect(answer?.to).toEqual('mechanic');
+        expect(answer?.what).toContain(`(re ${result.alias})`);
+        expect(
+          result.said.filter((one) => one.to === 'mechanic' && one.what.includes('was FAULTED')),
+        ).toHaveLength(0);
+      });
+    });
+
+    // a long-lived seat: it resumed an older session, so its transcript began before it spawned,
+    // and rhachet links none to it. its story reads back with no turns, exit 0, as measured on a
+    // live resumed seat (`clone get --what story` → `messages: []`, `total: 0`)
+    when('[t7] the say reads no rise, and the foreman is a resumed seat rhachet linked no transcript to', () => {
+      const result = useThen('the text settles FAULTED, and says the read proves naught', async () => {
+        stub.setRosters(rosterOf({ say: 'absent', story: 'empty' }));
+        const saidBefore = stub.getAllSaid().length;
+        const sent = runAs({ skill: 'phone.text', args: "set --into @:foreman --what 'wetsuit dry?'" });
+        await getSaidOfWhen({ stub, has: 'wetsuit dry?' });
+        const thread = await getThreadWhen({
+          run: () => runAs({ skill: 'phone.text', args: 'get' }),
+          has: 'no receiver transcript linked',
+        });
+        await getSaidOfWhen({ stub, has: 'no receiver transcript linked' });
+        return { sent, thread, said: stub.getAllSaid().slice(saidBefore), storied: stub.getAllStoried() };
+      });
+
+      then('the story was read for it, and came back with no turns', () => {
+        expect(result.storied.at(-1)).toEqual({
+          to: 'foreman',
+          cwd: basename(repo.repoDir),
+          args: 'clone get @:foreman --what story --tail 200 --output json',
+        });
+      });
+
+      then('the text reads FAULTED, and the reason says no transcript was linked, never "not in the transcript"', () => {
+        expect(result.sent.exitCode).toEqual(0);
+        expect(result.thread.stdout).toMatch(
+          /FAULTED · absent: no-rise-observed; no receiver transcript linked, so the read proves naught\n[\s│]+└─ wetsuit dry\?/,
+        );
+      });
+
+      then('it is said once, never resaid, and the mechanic hears one notice with the double-say hedge', () => {
+        expect(result.said.filter((one) => one.what.includes('wetsuit dry?')).filter((one) => one.to === 'foreman')).toHaveLength(1);
+        const notice = result.said.filter(
+          (one) => one.to === 'mechanic' && one.what.includes('was FAULTED'),
+        );
+        expect(notice).toHaveLength(1);
+        expect(notice[0]!.what).toContain('a resend may say it twice');
+      });
+
+      then('the thread and the notice match their snapshot', () => {
+        const notice = result.said.find(
+          (one) => one.to === 'mechanic' && one.what.includes('was FAULTED'),
+        )!;
+        expect(asSnap([result.thread.stdout, notice.what])).toMatchSnapshot();
+      });
+    });
+  });
+
   given('[case13] every phone run this suite made', () => {
     when('[t0] the two streams of each run are read', () => {
       const result = useThen('each run is read', async () => ({ runs: [...RUNS_ALL] }));

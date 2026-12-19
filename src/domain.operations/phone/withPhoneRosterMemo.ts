@@ -14,8 +14,9 @@ export const withPhoneRosterMemo = (input: {
 }): PhoneContext['sdkClone'] => {
   // .note = deliberate mutation: the memo is the wrap's own state, never shared beyond it
   const rosters = new Map<string, Promise<PhoneTreeClone[]>>();
+  // every other method passes through as is, so a method the sdk gains is never dropped here
   return {
-    say: input.sdkClone.say,
+    ...input.sdkClone,
     getAllClones: (call) => {
       const found = rosters.get(call.treeDir);
       if (found) return found;

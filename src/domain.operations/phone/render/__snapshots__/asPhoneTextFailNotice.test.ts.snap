@@ -1,0 +1,29 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asPhoneTextFailNotice given: [case1] FAULTED, and the receiver transcript was read and lacks it: still hedged, since a receiver mid-turn may write the turn later when: [t0] the notice is rendered for the sender then: it matches the snapshot 1`] = `
+"🦫🔔 text 3c9e01aa was FAULTED
+   ├─ into: phone://grove=grove-sandpine-v20260901/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic
+   ├─ reason: absent: no-rise-observed; not in the receiver transcript when read
+   └─ next: rhx phone.text get, then decide: resend, or let it rest (a resend may say it twice)"
+`;
+
+exports[`asPhoneTextFailNotice given: [case2] FAULTED, and the receiver transcript was unreadable when: [t0] the notice is rendered for the sender then: it matches the snapshot 1`] = `
+"🦫🔔 text 3c9e01aa was FAULTED
+   ├─ into: phone://grove=grove-sandpine-v20260901/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic
+   ├─ reason: absent: no-rise-observed; receiver transcript unreadable (rhachet clone get exit 1)
+   └─ next: rhx phone.text get, then decide: resend, or let it rest (a resend may say it twice)"
+`;
+
+exports[`asPhoneTextFailNotice given: [case3] FAULTED with no story read (buffered) when: [t0] the notice is rendered for the sender then: it matches the snapshot 1`] = `
+"🦫🔔 text 3c9e01aa was FAULTED
+   ├─ into: phone://grove=grove-sandpine-v20260901/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic
+   ├─ reason: buffered: still-in-input-box
+   └─ next: rhx phone.text get, then decide: resend, or let it rest (a resend may say it twice)"
+`;
+
+exports[`asPhoneTextFailNotice given: [case4] REFUSED when: [t0] the notice is rendered for the sender then: it matches the snapshot 1`] = `
+"🦫🔔 text 3c9e01aa was REFUSED
+   ├─ into: phone://grove=grove-sandpine-v20260901/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic
+   ├─ reason: phone://grove=grove-sandpine-v20260901/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic is no longer a contact of phone://grove=grove-sandpine-v20260901/tree=svc-lessons.beav.feat-book-a-lesson/clone=foreman
+   └─ next: rhx phone.contacts get, then text a peer that answers"
+`;

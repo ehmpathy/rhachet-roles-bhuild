@@ -16,6 +16,16 @@ const PATH_SETTINGS = join(
 );
 
 /**
+ * .what = the dispatch manifest rhachet init writes beside the settings
+ * .why = from rhachet 1.54, settings call one dispatch command per event, and each hook command
+ *        lives here instead; a clamp that read the settings alone would read an empty set
+ */
+const PATH_MANIFEST = join(
+  __dirname,
+  '../../../.agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest',
+);
+
+/**
  * .what = the package specifiers a hook may import, as package.json `exports` declares them
  */
 const SPECIFIERS_EXPORTED = [
@@ -39,6 +49,17 @@ const getAllHookCommands = (input: { settings: unknown }): string[] => {
   );
 };
 
+/**
+ * .what = every hook entry in the dispatch manifest, one data line each
+ * .why = a data line carries its command among \x1f-split fields, whose order the manifest
+ *        version owns; the cli-call pattern finds the call anywhere in the line, so no field
+ *        position is assumed. a `#` line is a human echo of the same entry, so it is skipped
+ */
+const getAllManifestEntries = (input: { manifest: string }): string[] =>
+  input.manifest
+    .split('\n')
+    .filter((line) => line.length > 0 && !line.startsWith('#'));
+
 describe('cliOfRepoSettingsHooks', () => {
   given('[case1] the committed repo settings', () => {
     when('[t0] each hook that calls this package cli is read', () => {
@@ -47,7 +68,12 @@ describe('cliOfRepoSettingsHooks', () => {
         const settings: unknown = JSON.parse(
           readFileSync(PATH_SETTINGS, 'utf8'),
         );
-        const calls = getAllHookCommands({ settings }).flatMap((command) =>
+        const manifest = readFileSync(PATH_MANIFEST, 'utf8');
+        const commands = [
+          ...getAllHookCommands({ settings }),
+          ...getAllManifestEntries({ manifest }),
+        ];
+        const calls = commands.flatMap((command) =>
           [
             ...command.matchAll(
               /import\('([^']+)'\)\.then\(m => m\.cli\.(\w+)\(\)\)/g,

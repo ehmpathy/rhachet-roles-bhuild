@@ -6,8 +6,8 @@ never write a timestamp into a tracked file. a timestamp is any value that carri
 
 | kind | e.g. | verdict | enforced by |
 |---|---|---|---|
-| iso datetime | `YYYY-MM-DDTHH:MM:SSZ` | ⛔ forbidden | the gate |
-| bare clock time | `HH:MM:SS` | ⛔ forbidden | the gate |
+| iso datetime | `YYYY-MM-DDTHH:MM:SSZ`, `YYYY-MM-DDTHH-MM-SSZ` | ⛔ forbidden | the gate |
+| bare clock time | `HH:MM:SS`, `HH:MM` | ⛔ forbidden | the gate |
 | epoch number | milliseconds or seconds since 1970 | ⛔ forbidden | 🟡 review + the writer's own test — the gate cannot tell an epoch from any other number |
 | datestamp | `YYYY-MM-DD`, `vYYYY_MM_DD` | ✅ allowed | — |
 | iso duration | `PT30M`, `PT12:30:00` | ✅ allowed — a span, not an instant | the gate strips it before the scan |
@@ -17,6 +17,8 @@ task files, route artifacts, snapshots, fixtures — and every file a human or c
 
 ## .why
 
+- **a timestamp is a privacy leak.** it says when a person worked, and ships to every clone and
+  fork, forever
 - **a timestamp churns with no change in sense.** a rerun of the same act on another day
   writes new bytes, so every diff shows noise and a real change hides inside it
 - **it breaks snapshots.** a snapshot that holds a clock value can never match twice
@@ -36,8 +38,11 @@ a datestamp is allowed: it changes at most once a day, it names a coarse fact a 
 | any untracked or gitignored file | never enters a diff |
 | a lock or cache envelope under a dir that ignores itself (`.gitignore` of `*`) | the dir can never be staged |
 | the git commit's own date | git already records when; the file need not |
-| an upstream's own field (a gh issue `createdAt`) | the remote holds it, not the repo |
-| a declared data store (`.eco/*`, the prioritizer's plaintext store) | a store row's `createdAt` is a fact of the data, not churn from a rerun; the gate exempts `.eco/*` by name |
+| an upstream's own field (a gh issue `createdAt`) | the remote keeps it, not the repo |
+
+a tracked data file is no home, even a declared one (`.eco/*`): the gate scans every staged file
+but `.ts` / `.sh`, and takes no exemption. such a file records a day, or keeps its clock out of
+tracked text.
 
 ## .how
 
@@ -83,17 +88,15 @@ pushed_at: 2026-10-08
 
 - a timestamp written into a tracked file by repo code = **blocker**, unless the file is a home the
   `.where a timestamp may live instead` table names
-- a timestamp committed by hand into a tracked file outside `.ts` / `.sh` = **blocker**, with the
-  same exemptions (the gate exempts `.eco/*` by name)
+- a timestamp committed by hand into a tracked file outside `.ts` / `.sh` = **blocker**; the gate
+  takes no exemption
 - a writer with no test that proves its output holds no timestamp = **blocker**
 - a datestamp = **false positive** (allowed)
 
 ## .see also
 
-- `.husky/check.timestamps.sh` — the gate; adopted from declapract-typescript-ehmpathy, with
-  repo-local additions marked inline (the `.eco/*` exemption, class-qualified headers, both halt
-  branches on stderr, git's stderr kept out of the scan, the halt names "tracked files", staged paths listed raw so a
-  non-ascii name reads). a
-  declapract upgrade is not a no-op here
+- `.husky/check.timestamps.sh` — the gate; the husky practice's own copy
+  (declapract-typescript-ehmpathy), with no local edit. `.husky/check.timestamps.lock.sh` halts
+  every commit where the gate differs from the practice, so an exemption cannot be added here
 - `rule.forbid.any-time` (mechanic) — represent time with iso-time types inside code
 - `rule.require.snapshots` (mechanic) — snapshots must be stable to be useful

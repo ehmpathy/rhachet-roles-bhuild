@@ -1,0 +1,17 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`crewwork given: [case31] a revive of a husk seat, its stdout rendered whole when: [t0] heal plans the revive of a mechanic at a bare shell then: the stdout matches the snapshot 1`] = `
+"🦫 chew on it
+
+🪵 crew.heal --mode plan
+💀 somerepo.beav.fix-thing/mechanic: husk (bare shell, no banner) — a mechanic sits where claude belongs, safe to heal
+   └─ plan: would crew.reboot, then resume claude as @:mechanic — rerun with --mode apply
+__EXIT__=0
+"
+`;
+
+exports[`crewwork given: [case31] a revive of a husk seat, its stdout rendered whole when: [t1] the revive applies, and the pane reads a live box after then: the stdout matches the snapshot 1`] = `
+"   └─ ✨ revived — claude box is live again, enrolled with --as @:mechanic, resumed with a 'continue' nudge
+__EXIT__=0
+"
+`;

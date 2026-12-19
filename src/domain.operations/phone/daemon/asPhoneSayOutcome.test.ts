@@ -55,6 +55,16 @@ const TEST_CASES = [
     },
   },
   {
+    description:
+      'a clean exit with a blank verdict and no reason → FAULTED, the reason never blank',
+    given: {
+      exitCode: 0,
+      stdout: JSON.stringify({ delivered: false, verdict: '', serial: SERIAL }),
+      stderr: '',
+    },
+    expect: { status: 'FAULTED', reason: 'say returned no verdict' },
+  },
+  {
     description: 'enqueued → DELIVERED',
     given: {
       exitCode: 0,
