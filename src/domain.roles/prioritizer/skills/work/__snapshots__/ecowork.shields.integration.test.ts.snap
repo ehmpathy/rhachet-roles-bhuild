@@ -1,0 +1,151 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`ecowork.shields given: [case1] an entry that names its crew tree when: [t0] a human sets eyes on then: it exits 0 and the entry renders 👀 1`] = `
+"🦫 chew on it
+
+🔦 eco.priority set --slug bigrock://coachbook
+   ├─ into: <tmp>/priority.db
+   ├─ wrote: updated
+   └─ held
+   │
+   └─ 👀 p2 · 1w · bigrock://coachbook  🪨 mainquest ❔
+         ├─ what: coach reservations
+         ├─ why:  —
+         ├─ state: enqueued  👋 ready
+         ├─ opine ─ sev p2 · urg 1w
+         ├─ quant ─ asks 1 (rung 1)
+         │         gain  —
+         │         cost  —
+         │         work  —
+         │         ⇒ ❔ no cash measured — this row cannot earn a ⚖️
+         ├─ task: —
+         └─ tree: coachbook
+
+🦫 dam fine! bigrock://coachbook is updated
+"
+`;
+
+exports[`ecowork.shields given: [case1] an entry that names its crew tree when: [t3] a caller with no terminal sets eyes then: it is refused with exit 2, and the fix names a human 1`] = `
+"✋ ConstraintError: --eyes is a human's act, and this caller has no terminal
+   ├─ why: a clone that could shield its own crew would void the budget the sweep enforces
+   └─ fix: a human runs it at a terminal: rhx eco.priority set --slug <slug> --eyes on
+"
+`;
+
+exports[`ecowork.shields given: [case1] an entry that names its crew tree when: [t4] eyes takes a value other than on or off then: it is refused with exit 2 1`] = `
+"✋ ConstraintError: --eyes 'yes' is not on or off
+   └─ fix: rhx eco.priority set --slug <slug> --eyes on
+"
+`;
+
+exports[`ecowork.shields given: [case2] an entry that names no tree when: [t0] a human sets eyes on then: it is refused: eyes would shield no crew 1`] = `
+"✋ ConstraintError: --eyes on shields a crew, and 'bigrock://treeless' names no tree, so it would shield none
+   ├─ fix: name the crew's tree on this entry in the same call: rhx eco.priority set --slug bigrock://treeless --ref-tree <tree> --eyes on
+   └─ fix: rhx eco.priority --help
+"
+`;
+
+exports[`ecowork.shields given: [case3] a fire route binds an entry when: [t0] the route binds itself then: the entry renders 🔥 and reads fire 1`] = `
+"🦫 chew on it
+
+🔦 eco.priority set --slug bigrock://forecast
+   ├─ into: <tmp>/priority.db
+   ├─ wrote: updated
+   └─ held
+   │
+   └─ 🔥 p0 · 1d · bigrock://forecast  🪨 mainquest ❔
+         ├─ what: forecast down
+         ├─ why:  —
+         ├─ state: enqueued  👋 ready
+         ├─ opine ─ sev p0 · urg 1d
+         ├─ quant ─ asks 1 (rung 1)
+         │         gain  —
+         │         cost  —
+         │         work  —
+         │         ⇒ ❔ no cash measured — this row cannot earn a ⚖️
+         ├─ task: —
+         └─ tree: forecast
+
+🦫 dam fine! bigrock://forecast is updated
+"
+`;
+
+exports[`ecowork.shields given: [case4] a database with an urgent entry and a starred entry when: [t1] a get names a flag that is no shield then: it is refused with exit 2 and names the valid set 1`] = `
+"✋ ConstraintError: --flags 'star' names no shield flag, and the shield flags are eyes, fire, urgent
+   ├─ fix: rhx eco.priority get --flags eyes,fire,urgent
+   └─ fix: rhx eco.priority --help
+"
+`;
+
+exports[`ecowork.shields given: [case4] a database with an urgent entry and a starred entry when: [t2] the sweep reads the flags as json then: the json is the exact shape the sweep parses 1`] = `
+{
+  "count": 1,
+  "priorities": [
+    {
+      "flags": {
+        "eyes": false,
+        "fire": false,
+        "fireRoute": null,
+        "urgent": true,
+      },
+      "gainRolled": null,
+      "gatedBy": [],
+      "gatedByOpen": [],
+      "gates": [],
+      "goalKind": "bigrock",
+      "goalPath": null,
+      "goalRoot": "tide-feed",
+      "goalSurgoals": [],
+      "kind": null,
+      "opine": {
+        "sev": "p1",
+        "urg": "1h",
+      },
+      "partsOpen": [],
+      "quant": {
+        "askRung": 1,
+        "asks": 1,
+        "cashMeasured": false,
+        "cashPerHour": null,
+        "cashPerHourCents": null,
+        "cost": {
+          "cash": null,
+          "cashTotal": null,
+          "duration": "1y",
+          "durationDays": 365,
+          "hours": null,
+          "per": "once",
+          "repeats": 1,
+          "time": null,
+        },
+        "gain": {
+          "cash": null,
+          "cashTotal": null,
+          "duration": "1y",
+          "durationDays": 365,
+          "hours": null,
+          "per": "once",
+          "repeats": 1,
+          "time": null,
+        },
+        "netCashTotal": null,
+      },
+      "quantClimb": null,
+      "ready": false,
+      "refPull": [],
+      "refTask": [],
+      "refTree": [],
+      "seenAt": "<at>",
+      "seenTreeAt": null,
+      "setAt": "<at>",
+      "slug": "bigrock://tide-feed",
+      "sponsored": false,
+      "sponsoredUntil": null,
+      "status": "inflight",
+      "what": "tide feed stale",
+      "why": null,
+    },
+  ],
+  "verb": "get",
+}
+`;

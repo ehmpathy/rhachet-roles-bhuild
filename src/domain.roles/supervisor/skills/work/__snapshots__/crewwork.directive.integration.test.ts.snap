@@ -1,0 +1,106 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`crewwork.directive given: [case1] a crew with no directive record on its grove when: [t0] it is moved with no --org then: it refuses with exit 2: the org it falls to is unknown 1`] = `
+"✋ ConstraintError: git.crew.directive set: no org is recorded for 'svc-lessons.beav.fix-queue'
+   ├─ why: the crew was sprouted before directives were recorded, so its org is unknown on the grove
+   └─ fix: name it once: --org <org>
+"
+`;
+
+exports[`crewwork.directive given: [case1] a crew with no directive record on its grove when: [t1] it is moved with --org then: the render names was and now 1`] = `
+"🦫 dam set
+
+🥽 git.crew.directive set --tree svc-lessons.beav.fix-queue --directive book-a-lesson
+   ├─ was: none recorded
+   └─ now: directive:book-a-lesson · billed from the next stow tick
+"
+`;
+
+exports[`crewwork.directive given: [case2] a crew sprouted under its org when: [t0] it is moved to a directive, then moved again the same way then: the first move reads the org off the record and bills the directive 1`] = `
+"🦫 dam set
+
+🥽 git.crew.directive set --tree svc-lessons.beav.fix-queue --directive book-a-lesson
+   ├─ was: org:sandpine · directiveless
+   └─ now: directive:book-a-lesson · billed from the next stow tick
+"
+`;
+
+exports[`crewwork.directive given: [case2] a crew sprouted under its org when: [t0] it is moved to a directive, then moved again the same way then: the second move changes naught 1`] = `
+"🦫 dam set
+
+🥽 git.crew.directive set --tree svc-lessons.beav.fix-queue --directive book-a-lesson
+   ├─ was: directive:book-a-lesson
+   └─ now: directive:book-a-lesson · unchanged
+"
+`;
+
+exports[`crewwork.directive given: [case2] a crew sprouted under its org when: [t2] it is read then: it names the bound it bills, and no grove for a local crew 1`] = `
+"🦫 here's the lodge
+
+🥽 git.crew.directive get --tree svc-lessons.beav.fix-queue
+   └─ bills: org:sandpine · directiveless
+"
+`;
+
+exports[`crewwork.directive given: [case3] a crew on a remote grove, per the ledger when: [t0] it is moved then: the record is written through ssh to that grove, never this box 1`] = `
+"🦫 dam set
+
+🥽 git.crew.directive set --tree svc-lessons.beav.fix-queue --directive book-a-lesson
+   ├─ grove: cloud://grove-1
+   ├─ was: none recorded
+   └─ now: directive:book-a-lesson · billed from the next stow tick
+"
+`;
+
+exports[`crewwork.directive given: [case4] input the verb refuses when: [t0] each refused shape is tried then: each exits 2 with a ConstraintError that names a fix 1`] = `
+[
+  {
+    "command": "crew.directive",
+    "stderr": "✋ ConstraintError: git.crew.directive: a verb is owed — get or set
+   └─ fix: rhx git.crew.directive set --tree <tree> --directive <slug|none>
+",
+  },
+  {
+    "command": "crew.directive set --directive x",
+    "stderr": "✋ ConstraintError: git.crew.directive: --tree is owed
+   └─ fix: rhx git.crew.directive set --tree <tree> ...
+",
+  },
+  {
+    "command": "crew.directive set --tree t",
+    "stderr": "✋ ConstraintError: git.crew.directive set: --directive is owed
+   └─ fix: --directive <slug> to bill a directive, or --directive none to bill the org
+",
+  },
+  {
+    "command": "crew.directive set --tree t --directive 'Book A Lesson'",
+    "stderr": "✋ ConstraintError: git.crew.directive set: --directive 'Book A Lesson' is not a slug
+   └─ fix: lowercase letters, digits, dots, and dashes (e.g. book-a-lesson), or none
+",
+  },
+  {
+    "command": "crew.directive get --tree t --zzz 1",
+    "stderr": "✋ ConstraintError: git.crew.directive: unknown argument '--zzz'
+   └─ fix: see the flags with: rhx git.crew.directive --help
+",
+  },
+]
+`;
+
+exports[`crewwork.directive given: [case5] the budget lines of a sprout render when: [t0] --why names a directive then: the crew bills that directive 1`] = `
+"   ├─ budget: directive:book-a-lesson
+"
+`;
+
+exports[`crewwork.directive given: [case5] the budget lines of a sprout render when: [t1] --why is absent then: the crew bills its org, and the line names the way out 1`] = `
+"   ├─ budget: org:sandpine · directiveless
+   │  └─ to bill a directive instead, sprout with --why <directive>
+"
+`;
+
+exports[`crewwork.directive given: [case6] a directive record that jq cannot read when: [t0] it is read then: it exits 1 as a malfunction, never as no record 1`] = `
+"💥 MalfunctionError: git.crew.directive: the record of 'svc-lessons.beav.fix-queue' could not be read on this grove
+   ├─ fix: check the tailnet (tailscale status lists the peers), then retry
+   └─ or: a corrupt record file at ~/.crewwork/directives/ on the grove; repair it by hand
+"
+`;

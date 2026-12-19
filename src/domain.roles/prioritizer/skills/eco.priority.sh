@@ -50,9 +50,11 @@
 #                        [--sponsor --sponsor-who <who> --sponsor-why <why>
 #                          [--sponsor-since <ts>] [--sponsor-until <ts>]]
 #                        [--unsponsor]
+#                        [--eyes on|off] [--fire-route <route>|none]
 #   rhx eco.priority get [--slug <s>] [--sev <s>] [--urg <u>]
 #                        [--status <s>] [--ready]
 #                        [--sponsored | --unsponsored]
+#                        [--flags eyes,fire,urgent]
 #                        [--ref-task <ref>] [--ref-tree <ref>] [--output json]
 #   rhx eco.priority del --slug <slug>
 #   rhx eco.priority goal.mv --from <goal-uri> --to <goal-uri>
@@ -238,14 +240,16 @@
 #   --sev         p0 | p1 | p2 | p3 | p5     how bad it is if unfixed
 #   --urg         1h | 1d | 3d | 1w | 1m     by when it stops to be worth it
 #
-# 🔥 .1h is the SHARP end, and it means hotfix
-#                 drop it all — prod bleeds while you read this. a row at
-#                 1h that is not yet `done` renders 🔥, ahead of even the
-#                 ⭐, and the fire GOES OUT the moment its status is done.
+# ⚡ .1h is the SHARP end, and it means hotfix
+#                 drop it all — prod bleeds while you read this. an entry
+#                 at 1h that is not yet `done` renders ⚡ urgent, ahead of
+#                 even the ⭐, and it GOES OUT the moment its status is done.
 #
-#                 ⚠️ the glyph is DERIVED from urg + status, never stored.
-#                 a `hotfix` column would be a second name for a fact the
+#                 🟡 the glyph is DERIVED from urg + status, never persisted.
+#                 an `urgent` column would be a second name for a fact the
 #                 opine already carries, and a second name drifts.
+#                 ⚡ is not 🔥: fire is an entry bound to an open init.fire
+#                 route, and is never derived from urg.
 #
 #                 🔴 .why the ladder reaches down here at all: the
 #                 widened-gap argument cuts both ways. precision is real
@@ -350,6 +354,19 @@
 #                 `--sponsor` ACTS (on set) · `--sponsored` ASKS (on get).
 #                 one label, one sense — and the filter reads the DERIVED
 #                 flag, so a lapsed row leaves the funded set by itself
+#
+#   SHIELDS — what the grove's stow sweep never stows
+#   --eyes on|off   👀 a human watches this entry's crew. on opens the
+#                   episode, off closes it; both idempotent. a human's act:
+#                   a caller with no terminal is refused. the entry must
+#                   name its crew's tree (--ref-tree), or it shields none
+#   --fire-route    🔥 bind this entry to the open init.fire route that names
+#                   it; `none` closes the bind. the fire route writes this,
+#                   never a human, and urg never derives it
+#   ⚡ urgent       derived — urg 1h and not done. no flag sets it
+#   ⭐ alone is no shield
+#   --flags         on get — entries that carry any listed shield:
+#                   eyes, fire, urgent. the sweep reads it with --output json
 #
 #   ⇒ `--gates`/`--gated-by` REPLACE that side, exactly as the refs do:
 #     an omitted flag preserves, and `none` clears

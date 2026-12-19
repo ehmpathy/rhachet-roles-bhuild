@@ -375,7 +375,7 @@ for key in "${GROVES[@]}"; do
         state="🔴 refused (rc=$rc)"
         hint="$(__grove_refused_cure name="${GROVE_PROBER[$key]}" host="${GROVE_HOST[$key]}" port="${GROVE_PORT[$key]}")"
       fi
-      echo "   🌳 $names"
+      echo "   🥽 $names"
       echo "      └─ $state"
       echo "         └─ $hint"
       echo ""
@@ -396,7 +396,7 @@ for key in "${GROVES[@]}"; do
   if [[ "$MODE" == "boot" ]]; then
     town=$(awk -F= '/^total_own_ticks=/{print $2}' "$out")
     tkid=$(awk -F= '/^total_kid_ticks=/{print $2}' "$out")
-    echo "   🌳 $names  ($host · ${ncpu} cores · up $(awk -v s="$up" 'BEGIN{printf "%.1fd", s/86400}'))"
+    echo "   🥽 $names  ($host · ${ncpu} cores · up $(awk -v s="$up" 'BEGIN{printf "%.1fd", s/86400}'))"
     awk -v town="$town" -v tkid="$tkid" '
       BEGIN {
         tot = town + tkid
@@ -428,7 +428,7 @@ for key in "${GROVES[@]}"; do
   el=$(awk -F= '/^t_elapsed=/{print $2}' "$out")
   fd=$(awk -F= '/^forks_delta=/{print $2}' "$out")
   cx=$(awk -F= '/^ctxt_delta=/{print $2}' "$out")
-  echo "   🌳 $names  ($host · ${ncpu} cores · ${el}s window)"
+  echo "   🥽 $names  ($host · ${ncpu} cores · ${el}s window)"
   awk -v el="$el" -v fd="$fd" -v cx="$cx" 'BEGIN{
     printf "      ├─ %.0f forks/s · %.0f ctxt-switch/s\n", el ? fd/el : 0, el ? cx/el : 0 }' /dev/null
 

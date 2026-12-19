@@ -77,6 +77,9 @@ this package, at `ehmpathy/rhachet-roles-bhuild:.agent/repo=.this/role=any/brief
 | **ask** | a message that hands the reader the work of an answer | query, prompt, poke |
 | **escalate** | transfer a decision to the human, since it is not yours to render | raise, flag, block |
 | **crew.resume** | return a clone to work with its prior context intact | reboot, revive, wake |
+| **crew.stow** | end a seat's live process, keep its session on disk, so it resumes | freeze, suspend, evict |
+| **crew.directive** | the goal a crew serves, which decides whose brain budget it bills | purpose, mandate, bill |
+| **crew.shield** | a fact about a seat that bars a stow of it | guard, exemption, immunity |
 | **duct.reboot** | replace the program in a duct's pane; the duct, name, and cwd survive | recycle, bounce, kill |
 | **duct.refresh** | repaint every attached terminal and return its geometry — a VIEW repair | resync, reset |
 | **auth** | sign a brain in on a grove — carry an oauth handshake across to a browser | connect, link, pair, enroll |

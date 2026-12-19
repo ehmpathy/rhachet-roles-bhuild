@@ -45,7 +45,7 @@ import { assertSlugIsGoalUri, assertVocabularies, assertTreeGrain } from './ecow
 /**
  * .what = every slug reachable by a walk FORWARD along gate edges
  * .why  = the cycle check. a walk rather than a recursive CTE because
- *         the graph is small and a walk is legible at 3am
+ *         the graph is small and a walk is legible on call
  */
 export const getGateReach = (db, from) => {
   const seen = new Set();
@@ -335,6 +335,89 @@ export const setSponsorship = (db, input) => {
     input.until === CLEAR ? null : (input.until ?? null),
     input.now,
   );
+};
+
+/**
+ * .what = open or close the 👀 eyes episode on one goal
+ * .why  = eyes shield a crew from the grove's stow sweep, so a human must be
+ *         able to set it, lift it, and see it kept. open and close are both
+ *         idempotent: each names an end, and a goal already there is left as is
+ *
+ * 🔴 .why --eyes on REFUSES an entry that names no tree
+ *   the sweep finds the crew an eye shields through the entry's one
+ *   'ref_tree'. eyes on an entry with no tree would shield no crew and read
+ *   as though it did, which is a false report (term=false-report)
+ */
+export const setEyes = (db, input) => {
+  if (input.eyes !== true && input.eyes !== false) return { changed: false };
+  const uuid = genGoalUuid(db, { uri: input.slug, now: input.now });
+  const live = db
+    .prepare(
+      `SELECT * FROM goal_eyes
+        WHERE goal = ? AND since <= ? AND (until IS NULL OR until > ?)
+        ORDER BY since DESC`,
+    )
+    .get(uuid, input.now, input.now);
+
+  if (input.eyes === false) {
+    if (!live) return { changed: false };
+    db.prepare('UPDATE goal_eyes SET until = ?, set_at = ? WHERE uuid = ?').run(
+      input.now,
+      input.now,
+      live.uuid,
+    );
+    return { changed: true };
+  }
+
+  if (!input.refTree || input.refTree.length === 0)
+    throw new ConstraintError(
+      `✋ ConstraintError: --eyes on shields a crew, and '${input.slug}' names no tree, so it would shield none\n` +
+        `   ├─ fix: name the crew's tree on this entry in the same call: rhx eco.priority set --slug ${input.slug} --ref-tree <tree> --eyes on`,
+    );
+  if (live) return { changed: false };
+  db.prepare(
+    'INSERT INTO goal_eyes (uuid, goal, who, since, until, set_at) VALUES (?, ?, ?, ?, ?, ?)',
+  ).run(randomUUID(), uuid, input.eyesWho ?? null, input.now, null, input.now);
+  return { changed: true };
+};
+
+/**
+ * .what = bind or unbind this goal to an open 'init.fire' route — the 🔥 bind
+ * .why  = fire is active harm, and the route that opens a fire is its one
+ *         writer. 'none' closes the bind; the same route again is a no-op
+ */
+export const setFire = (db, input) => {
+  if (input.fireRoute === undefined || input.fireRoute === null) return { changed: false };
+  const uuid = genGoalUuid(db, { uri: input.slug, now: input.now });
+  const live = db
+    .prepare(
+      `SELECT * FROM goal_fire
+        WHERE goal = ? AND since <= ? AND (until IS NULL OR until > ?)
+        ORDER BY since DESC`,
+    )
+    .get(uuid, input.now, input.now);
+
+  if (input.fireRoute === 'none') {
+    if (!live) return { changed: false };
+    db.prepare('UPDATE goal_fire SET until = ?, set_at = ? WHERE uuid = ?').run(
+      input.now,
+      input.now,
+      live.uuid,
+    );
+    return { changed: true };
+  }
+
+  if (live && live.route === input.fireRoute) return { changed: false };
+  if (live)
+    db.prepare('UPDATE goal_fire SET until = ?, set_at = ? WHERE uuid = ?').run(
+      input.now,
+      input.now,
+      live.uuid,
+    );
+  db.prepare(
+    'INSERT INTO goal_fire (uuid, goal, route, since, until, set_at) VALUES (?, ?, ?, ?, ?, ?)',
+  ).run(randomUUID(), uuid, input.fireRoute, input.now, null, input.now);
+  return { changed: true };
 };
 
 export const setPriority = (db, input) => {
@@ -628,12 +711,25 @@ export const setPriority = (db, input) => {
     now,
   });
 
+  // 👀 and 🔥 key on the goal as the sponsorship does, so they too write after
+  //   genGoalUuid. eyes reads the MERGED tree: a call may name the tree and
+  //   set the eyes at once
+  const eyes = setEyes(db, {
+    slug: merged.slug,
+    eyes: input.eyes,
+    eyesWho: input.eyesWho,
+    refTree: merged.refTree,
+    now,
+  });
+  const fire = setFire(db, { slug: merged.slug, fireRoute: input.fireRoute, now });
+
   const row = db.prepare('SELECT * FROM priority_live WHERE slug = ?').get(input.slug);
   const [priority] = withGates(db, [asPriority(row)]);
 
   return {
     verb: 'set',
     wrote: prior ? 'updated' : 'created',
+    shields: { eyesChanged: eyes.changed, fireChanged: fire.changed },
     // a rung crossed is a PROMPT for the human to re-judge urg. the store
     // never rewrites urg itself — a measured frequency informs a human's
     // claim, it does not overrule it
@@ -730,6 +826,24 @@ export const getPriority = (db, input) => {
   //   `--sponsored` the moment it lapses. that is the point of the window
   if (input.sponsored === true) clauses.push('sponsored = 1');
   if (input.sponsored === false) clauses.push('sponsored = 0');
+
+  // 🛡️ --flags eyes,fire,urgent = the shield read the grove's stow sweep makes.
+  //   an entry matches when it carries ANY listed flag. urgent is derived here
+  //   exactly as the render derives ⚡: urg 1h and not done
+  if (Array.isArray(input.flags) && input.flags.length > 0) {
+    const asFlagClause = {
+      eyes: 'eyes = 1',
+      fire: 'fire_route IS NOT NULL',
+      urgent: "(opine_urg = '1h' AND status != 'done')",
+    };
+    const unknown = input.flags.filter((f) => !asFlagClause[f]);
+    if (unknown.length)
+      throw new ConstraintError(
+        `✋ ConstraintError: --flags '${unknown.join(',')}' names no shield flag, and the shield flags are eyes, fire, urgent\n` +
+          `   ├─ fix: rhx eco.priority get --flags eyes,fire,urgent`,
+      );
+    clauses.push(`(${input.flags.map((f) => asFlagClause[f]).join(' OR ')})`);
+  }
 
   if (input.status) {
     if (!STATUS_ALLOWED.includes(input.status))

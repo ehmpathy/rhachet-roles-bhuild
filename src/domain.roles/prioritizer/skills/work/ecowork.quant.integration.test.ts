@@ -763,7 +763,7 @@ describe('ecowork.db', () => {
     //    prod crash loop `1h` and the store refused the word.
     then('[t8e] it teaches the 1h rung, and that 1h means hotfix', () => {
       expect(help.stdout).toMatch(/--urg\s+1h \| 1d \| 3d \| 1w \| 1m/);
-      expect(help.stdout).toContain('🔥');
+      expect(help.stdout).toContain('⚡');
       expect(help.stdout).toContain('hotfix');
     });
 
@@ -1196,7 +1196,8 @@ describe('ecowork.db', () => {
           const shell = (args: string) =>
             spawnSync('bash', ['-c', `source '${PATH_ECOWORK_SH}'\n${args}`], {
               encoding: 'utf8',
-              env: { ...process.env, ECOWORK_DB: db },
+              // __I_AM_HUMAN stands in for the terminal --eyes demands
+              env: { ...process.env, ECOWORK_DB: db, __I_AM_HUMAN: 'true' },
               timeout: 30_000,
             });
 
@@ -1247,8 +1248,14 @@ describe('ecowork.db', () => {
             //   which holds only the flags that TAKE a value
             ['--sponsor-who', 'the sponsor name'],
             ['--sponsor-why', 'the sponsor reason'],
-            ['--sponsor-since', '2026-09-01T00:00:00.000Z'],
-            ['--sponsor-until', '2027-01-01T00:00:00.000Z'],
+            // built at runtime: no clock sits in the source
+            ['--sponsor-since', new Date(Date.UTC(2026, 8, 1)).toJSON()],
+            ['--sponsor-until', new Date(Date.UTC(2027, 0, 1)).toJSON()],
+            // 👀 eyes takes on|off; its episode lands in `goal_eyes.csv` with the
+            //   caller as its who, so the value probed is the route of the fire
+            //   bind beside it, and eyes is proven by the flag read in the json
+            ['--eyes', 'on'],
+            ['--fire-route', '.fire/v2026_12_06.intake-probe'],
           ];
 
           // 🔴 the COVERAGE check — the probe table is graded against the parser,
@@ -1263,7 +1270,14 @@ describe('ecowork.db', () => {
             .map((arm) => arm.flag)
             .filter(
               (flag) =>
-                !['--from', '--to', '--output', '--goal'].includes(flag),
+                ![
+                  '--from',
+                  '--to',
+                  '--output',
+                  '--goal',
+                  // `--flags` filters a get; it describes no column
+                  '--flags',
+                ].includes(flag),
             )
             .filter((flag) => !stated.some(([probed]) => probed === flag));
           if (owed.length)

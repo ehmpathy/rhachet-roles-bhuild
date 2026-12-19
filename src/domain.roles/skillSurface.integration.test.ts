@@ -1,6 +1,6 @@
 /**
- * .what = the collapsed dimensional walk of every skill entrypoint the two
- *         lifted roles ship — `supervisor` (45) and `prioritizer` (2)
+ * .what = the collapsed dimensional walk of every skill entrypoint the roles
+ *         in scope ship — `supervisor`, `prioritizer`, and `director`
  *
  * .why  = 🔴 this lift moves 47 entrypoints into a PUBLISHED package, and not
  *         one of them has ever been graded on its invocation contract. the
@@ -77,7 +77,7 @@
  *         whole point of a matrix walk over a per-skill list.
  */
 import { execFileSync } from 'child_process';
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { basename, join } from 'path';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
@@ -87,10 +87,14 @@ import { tempDirs } from './.test/tempDirs';
 const DIR_ROLES = join(__dirname);
 
 /**
- * .what = the two roles this lift graduates, and the only two in scope
- * .why  = the peer roles were gated in their origin repo; these two never were
+ * .what = the roles in scope: the two this lift graduates (`supervisor`,
+ *         `prioritizer`) and `director`, which ships `directive.budget`
+ * .why  = the peer roles were gated in their origin repo; the two lifted roles
+ *         never were, and `director` is a new role whose one entrypoint meets
+ *         the same invocation contract, so it joins the walk rather than ship
+ *         ungated
  */
-const ROLES_LIFTED = ['supervisor', 'prioritizer'] as const;
+const ROLES_LIFTED = ['supervisor', 'prioritizer', 'director'] as const;
 
 /**
  * .what = a flag no entrypoint declares, used to probe the unknown-input cell
@@ -140,7 +144,7 @@ const ARGS_PASSTHROUGH = [
 ];
 
 /**
- * .what = every entrypoint the two lifted roles ship, read from disk
+ * .what = every entrypoint the roles in scope ship, read from disk
  *
  * .why  = a skill is an entrypoint when it sits at the TOP of `skills/`.
  *         `skills/work/*.sh` are libs, and they declare it themselves —
@@ -200,10 +204,13 @@ const runEntrypoint = (input: {
 };
 
 describe('the lifted skill surface', () => {
-  given('[case1] every entrypoint the two lifted roles ship', () => {
+  given('[case1] every entrypoint the roles in scope ship', () => {
     const scene = useBeforeAll(async () => ({
       entrypoints: getAllEntrypoints(),
-      libs: ROLES_LIFTED.flatMap((role) =>
+      // a role with no `work/` libs (the director) contributes none
+      libs: ROLES_LIFTED.filter((role) =>
+        existsSync(join(DIR_ROLES, role, 'skills', 'work')),
+      ).flatMap((role) =>
         getAllFilesRecursive({
           dir: join(DIR_ROLES, role, 'skills', 'work'),
         }).filter((path) => path.endsWith('.sh')),
@@ -219,7 +226,9 @@ describe('the lifted skill surface', () => {
           scene.entrypoints.filter((e) => e.role === 'supervisor').length >= 40,
         prioritizer:
           scene.entrypoints.filter((e) => e.role === 'prioritizer').length >= 2,
-      }).toEqual({ supervisor: true, prioritizer: true });
+        director:
+          scene.entrypoints.filter((e) => e.role === 'director').length >= 1,
+      }).toEqual({ supervisor: true, prioritizer: true, director: true });
     });
 
     // the entrypoint/lib split is the matrix's SUBJECT boundary, so it is

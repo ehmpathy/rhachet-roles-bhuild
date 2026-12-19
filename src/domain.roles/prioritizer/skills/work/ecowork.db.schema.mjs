@@ -328,6 +328,42 @@ export const SCHEMA = `
     until  TEXT,
     set_at TEXT NOT NULL
   );
+
+  /*
+   * 👀 EYES — a human watches this goal's crew. the EPISODE, as sponsorship is
+   *
+   * a crew with eyes on it is never stowed by the grove's sweep. so this is a
+   * shield, and a shield that silently lapses or silently sticks is a defect:
+   * open and close are both episodes, and a close sets 'until', never deletes.
+   *
+   * .why it keys on goal(uuid) = the same reason sponsorship does: it survives
+   *   a rename and a 'goal.mv'. the crew it shields is found through the
+   *   entry's one 'ref_tree'
+   */
+  CREATE TABLE IF NOT EXISTS goal_eyes (
+    uuid   TEXT PRIMARY KEY,
+    goal   TEXT NOT NULL REFERENCES goal(uuid) ON DELETE CASCADE,
+    who    TEXT,
+    since  TEXT NOT NULL,
+    until  TEXT,
+    set_at TEXT NOT NULL
+  );
+
+  /*
+   * 🔥 FIRE — this goal is bound to an open 'init.fire' route: active harm
+   *
+   * fire is never derived from urg (that is ⚡ urgent) and never a flag a human
+   * flips. the route that opens a fire writes the bind; the bind is open while
+   * 'until' is null. 'route' names that route so a reader can go to it
+   */
+  CREATE TABLE IF NOT EXISTS goal_fire (
+    uuid   TEXT PRIMARY KEY,
+    goal   TEXT NOT NULL REFERENCES goal(uuid) ON DELETE CASCADE,
+    route  TEXT NOT NULL,
+    since  TEXT NOT NULL,
+    until  TEXT,
+    set_at TEXT NOT NULL
+  );
 `;
 
 /**
@@ -355,10 +391,10 @@ export const SCHEMA = `
  *         date type, so `since <= now` is a string compare on the raw text.
  *
  *         ⇒ the two spellings must match to the character. sqlite's own
- *           `datetime('now')` yields `2026-09-15 17:33:17` — a space where
+ *           `datetime('now')` yields `YYYY-MM-DD hh:mm:ss` — a space where
  *           the js form has a `T`, no milliseconds, no `Z`. compare that
- *           against `2026-09-15T17:33:17.762Z` and `'2026-09-15 …' < '2026-09-15T…'`
- *           holds for EVERY row, because a space sorts below `T`.
+ *           against `YYYY-MM-DDThh:mm:ss.sssZ` and `'YYYY-MM-DD …' < 'YYYY-MM-DDT…'`
+ *           is true for EVERY record, because a space sorts below `T`.
  *
  * 🔴 .why that defect would not announce itself
  *         it does not throw. it renders every sponsorship as live, forever,
@@ -408,7 +444,7 @@ export const VIEWS = `
    * ⚠️ .why the clock is sqlite's and not the caller's
    *   a view takes no parameter, so 'now' must come from sqlite. the format
    *   string below is chosen to match 'new Date().toISOString()' EXACTLY —
-   *   '2026-09-15T17:33:17.762Z' — because every timestamp this store writes
+   *   'YYYY-MM-DDThh:mm:ss.sssZ' — because every timestamp this store writes
    *   is a js ISO string and the comparison is lexicographic. drop the 'Z',
    *   use a space instead of the 'T', or take '%S' over '%f', and the
    *   comparison silently reads every sponsorship as lapsed.
@@ -434,7 +470,23 @@ export const VIEWS = `
              WHERE g.uri = p.slug
                AND s.until IS NOT NULL
                AND s.since <= ${SQL_NOW}
-               AND s.until > ${SQL_NOW}) AS sponsored_until
+               AND s.until > ${SQL_NOW}) AS sponsored_until,
+           CASE WHEN EXISTS (
+             SELECT 1
+               FROM goal_eyes e
+               JOIN goal g ON g.uuid = e.goal
+              WHERE g.uri = p.slug
+                AND e.since <= ${SQL_NOW}
+                AND (e.until IS NULL OR e.until > ${SQL_NOW})
+           ) THEN 1 ELSE 0 END AS eyes,
+           (SELECT f.route
+              FROM goal_fire f
+              JOIN goal g ON g.uuid = f.goal
+             WHERE g.uri = p.slug
+               AND f.since <= ${SQL_NOW}
+               AND (f.until IS NULL OR f.until > ${SQL_NOW})
+             ORDER BY f.since DESC
+             LIMIT 1) AS fire_route
       FROM priority p;
 `;
 

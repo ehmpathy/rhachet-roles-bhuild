@@ -52,7 +52,7 @@ while [[ $# -gt 0 ]]; do
     --skill|--repo|--role) shift 2 ;;
     --) shift; [[ -z "$GROVE" ]] && { GROVE="${1:-}"; shift 2>/dev/null || true; } ;;
     -h|--help)
-      echo "🌳 git.grove.send — run a command on a grove, or put a file onto one"
+      echo "🥽 git.grove.send — run a command on a grove, or put a file onto one"
       echo ""
       echo "  usage:"
       echo "    rhx git.grove.send <grove> --what 'ls -la ~/git'"
@@ -151,7 +151,7 @@ if [[ -n "$FILE" ]]; then
     INTO_Q="'$INTO'"
   fi
 
-  echo "🌳 git.grove.send $GROVE --file $FILE --into $INTO"
+  echo "🥽 git.grove.send $GROVE --file $FILE --into $INTO"
   echo "   ├─ bytes: $bytes_want"
 
   # .why the destination is single-quoted HERE, and the content never is
@@ -193,7 +193,7 @@ fi
 ######################################################################
 # the command arm
 ######################################################################
-echo "🌳 git.grove.send $GROVE --what '$WHAT'"
+echo "🥽 git.grove.send $GROVE --what '$WHAT'"
 echo ""
 
 # .why NO `-n` here either: a caller may pipe into the remote command, which is

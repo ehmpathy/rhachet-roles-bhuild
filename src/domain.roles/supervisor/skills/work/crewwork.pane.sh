@@ -2,7 +2,7 @@
 ######################################################################
 # crewwork.pane — ONE clone's pane: crew.read, crew.send, crew.reboot
 #
-# 🔴 .a PART of crewwork.sh — sourced, never executed, and only BY crewwork.sh.
+# 🔴 .a part of crewwork.sh — sourced, never executed, and only by crewwork.sh.
 #     a caller sources crewwork.sh, which loads every part. see
 #     __crew_load_parts there for why the lib is cut into parts at all.
 #
@@ -56,7 +56,7 @@
 #   in. measured 2026-09-19 on one pane inside ~40s, the same slot rendered
 #   all three of:
 #
-#     You've used 91% of your weekly limit · resets Sep 24, 6pm (UTC)
+#     You've used 91% of your weekly limit · resets Sep 24, 6xx (UTC)
 #     3% until auto-compact
 #     (empty)
 #

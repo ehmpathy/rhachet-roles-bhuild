@@ -60,6 +60,7 @@
 #                    [--ref-task <ref>] [--ref-tree <ref>]
 #                    [--status <s>] [--gates <slug>] [--gated-by <slug>]
 #                    [--sponsor | --unsponsor]
+#                    [--eyes on|off] [--fire-route <route>|none]
 #   eco.priority get [--slug <s>] [--sev <s>] [--urg <u>] [--status <s>]
 #                    [--ready] [--ref-task <ref>] [--ref-tree <ref>]
 #                    [--output json|rootstruct]
@@ -276,6 +277,7 @@ __eco_render_one() {
   local cost_time cost_hours net_total per_hour
   local status status_shown gates gated_shut ready parts_open
   local sponsored until surgoals rolled_derived rolled_total
+  local flag_eyes flag_fire urgent eyes fire
 
   # 🔴 ONE jq per row, never one per field. the render once spawned ~45 jq
   #   processes a row, so a 25-row store cost ~1,100 of them and crossed a
@@ -300,6 +302,7 @@ __eco_render_one() {
     net_total per_hour tasks trees \
     status ready gates gated_shut parts_open status_shown \
     sponsored until surgoals rolled_derived rolled_total \
+    flag_eyes flag_fire \
     < <(jq -j '
       def list(f): if (f | length) == 0 then "—" else (f | join(", ")) end;
       [
@@ -325,7 +328,8 @@ __eco_render_one() {
           elif .status == "held"     then "held      💤 parked on purpose"
           else .status end ),
         .sponsored, (.sponsoredUntil // ""), list(.goalSurgoals // []),
-        (.gainRolled.derived // false), (.gainRolled.cashTotal // "—")
+        (.gainRolled.derived // false), (.gainRolled.cashTotal // "—"),
+        (.flags.eyes // false), (.flags.fire // false)
       ]
       | map(if type == "string" then . else tojson end)
       | join("\u001f"), "\u001e"' <<<"$row")
@@ -353,23 +357,31 @@ __eco_render_one() {
   star=""
   if [[ "$sponsored" == "true" ]]; then star="⭐ "; fi
 
-  # 🔥 = a hotfix still alight — urg 1h, and not yet done.
+  # ⚡ = URGENT — urg 1h, and not yet done.
   #
   # 🔴 it leads even the ⭐, because the two answer different questions. ⭐
-  #   says "a human committed budget"; 🔥 says "this burns RIGHT NOW". a
-  #   funded row can wait a month; a 1h row cannot wait an hour, and a
-  #   reader who scans the rank must meet that first.
+  #   says "a human committed budget"; ⚡ says "this cannot wait an hour". a
+  #   funded entry can wait a month; a 1h entry cannot, and a reader who
+  #   scans the rank must meet that first.
   #
-  # ⚠️ it goes OUT when the row is done, and that is the whole ask — a 🔥
+  # 🟡 it goes OUT when the entry is done, and that is the whole ask — a ⚡
   #   that never clears is decoration, and a reader looks past it within a
   #   week. so the glyph is DERIVED from urg + status on every render and
-  #   never stored: the fire is a state of the work, not a label on it.
+  #   never persisted: urgency is a condition of the work, not a label on it.
   #
-  #   ⇒ a stored `hotfix` column would also be a second name for a fact the
-  #     opine already carries, which is a synonym, which drifts
+  #   ⇒ a persisted `urgent` column would also be a second name for a fact
+  #     the opine already carries, which is a synonym, which drifts
   #     (rule.forbid.domain-term-synonyms)
-  fire=""
-  if [[ "$urg" == "1h" && "$status" != "done" ]]; then fire="🔥 "; fi
+  #
+  # 🟡 ⚡ is not 🔥. 🔥 fire is an entry bound to an open `init.fire` route,
+  #   active harm only, and is never derived from urg. the two may both show
+  urgent=""
+  if [[ "$urg" == "1h" && "$status" != "done" ]]; then urgent="⚡ "; fi
+
+  # 🔥 fire (a bound init.fire route) and 👀 eyes (a human watches its crew)
+  #   lead with ⚡: the three are the shields the grove's stow sweep obeys
+  fire=""; [[ "$flag_fire" == "true" ]] && fire="🔥 "
+  eyes=""; [[ "$flag_eyes" == "true" ]] && eyes="👀 "
 
   # 🔴 a BOUNDED sponsorship announces its own lapse, and that is the whole
   #   reason `until` is stored rather than left to prose.
@@ -402,7 +414,7 @@ __eco_render_one() {
   #   the one fact the uri does not state in words — `bigrock` vs
   #   `altrock`, three letters apart and opposite in sense. a reader who
   #   scans a rank must not decode that (see `kindmark` above)
-  echo "   $lead ${fire}${star}$sev · $urg · $slug$kindmark$flag$lapse"
+  echo "   $lead ${fire}${urgent}${eyes}${star}$sev · $urg · $slug$kindmark$flag$lapse"
   echo "   $rail     ├─ what: $what"
   echo "   $rail     ├─ why:  $why"
 
@@ -500,6 +512,7 @@ eco.priority() {
   local COST_CASH="" COST_PER="" COST_FOR="" COST_TIME=""
   local ASKS="" ASK="false" STATUS="" READY="false" SPONSORED=""
   local SPONSOR_WHO="" SPONSOR_WHY="" SPONSOR_SINCE="" SPONSOR_UNTIL=""
+  local EYES="" FIRE_ROUTE="" FLAGS=""
   local FROM="" TO=""
   local -a REF_TASK=() REF_TREE=() GATES=() GATED_BY=() SURGOAL=()
 
@@ -574,6 +587,15 @@ eco.priority() {
       --sponsor-why)    SPONSOR_WHY="${2:-}"; shift 2 ;;
       --sponsor-since)  SPONSOR_SINCE="${2:-}"; shift 2 ;;
       --sponsor-until)  SPONSOR_UNTIL="${2:-}"; shift 2 ;;
+      # 👀 EYES — a human watches this entry's crew, so the grove's stow
+      #   sweep never stows it. on opens the episode, off closes it; both are
+      #   idempotent. a human's act alone: a non-tty caller is refused below
+      --eyes)           EYES="${2:-}"; shift 2 ;;
+      # 🔥 the FIRE bind — the route that opens a fire names itself here; `none`
+      #   closes the bind. no human flag sets fire, and urg never derives it
+      --fire-route)     FIRE_ROUTE="${2:-}"; shift 2 ;;
+      # 🛡️ the SHIELD read — entries that carry any listed flag
+      --flags)          FLAGS="${2:-}"; shift 2 ;;
       # ORCHESTRATION — one edge, two ends. `--gates x` and `--gated-by x`
       # write the same fact from opposite rows, so the store holds it once
       --gates)      GATES+=("${2:-}"); shift 2 ;;
@@ -664,6 +686,37 @@ eco.priority() {
     return 2
   fi
 
+  # 👀 --eyes takes on|off, and only on a set, and only from a human. a clone
+  #   that could shield its own crew from the sweep would void the budget the
+  #   sweep enforces, so the act is refused for a caller with no terminal
+  if [[ -n "$EYES" ]]; then
+    if [[ "$EYES" != "on" && "$EYES" != "off" ]]; then
+      echo "✋ ConstraintError: --eyes '$EYES' is not on or off" >&2
+      echo "   └─ fix: rhx eco.priority set --slug <slug> --eyes on" >&2
+      return 2
+    fi
+    if [[ "$verb" != "set" ]]; then
+      echo "✋ ConstraintError: --eyes acts on a set, not a $verb" >&2
+      echo "   └─ fix: rhx eco.priority set --slug <slug> --eyes $EYES" >&2
+      return 2
+    fi
+    if [[ ! -t 0 && "${__I_AM_HUMAN:-}" != "true" ]]; then
+      echo "✋ ConstraintError: --eyes is a human's act, and this caller has no terminal" >&2
+      echo "   ├─ why: a clone that could shield its own crew would void the budget the sweep enforces" >&2
+      echo "   └─ fix: a human runs it at a terminal: rhx eco.priority set --slug <slug> --eyes $EYES" >&2
+      return 2
+    fi
+  fi
+  if [[ -n "$FIRE_ROUTE" && "$verb" != "set" ]]; then
+    echo "✋ ConstraintError: --fire-route acts on a set, not a $verb" >&2
+    return 2
+  fi
+  if [[ -n "$FLAGS" && "$verb" != "get" ]]; then
+    echo "✋ ConstraintError: --flags filters a get, not a $verb" >&2
+    echo "   └─ fix: rhx eco.priority get --flags eyes,fire,urgent" >&2
+    return 2
+  fi
+
   case "$verb" in
     set|get|del|goal.mv) ;;
     "")  echo "✋ eco.priority: a verb is required — one of: set get del goal.mv" >&2; return 2 ;;
@@ -749,6 +802,8 @@ eco.priority() {
     --arg sponsored "$SPONSORED" \
     --arg sponsorWho "$SPONSOR_WHO" --arg sponsorWhy "$SPONSOR_WHY" \
     --arg sponsorSince "$SPONSOR_SINCE" --arg sponsorUntil "$SPONSOR_UNTIL" \
+    --arg eyes "$EYES" --arg eyesWho "${USER:-}" \
+    --arg fireRoute "$FIRE_ROUTE" --arg flags "$FLAGS" \
     --argjson refTask "$(__eco_json_array "${REF_TASK[@]+"${REF_TASK[@]}"}")" \
     --argjson refTree "$(__eco_json_array "${REF_TREE[@]+"${REF_TREE[@]}"}")" \
     --argjson gates "$(__eco_json_array "${GATES[@]+"${GATES[@]}"}")" \
@@ -759,6 +814,10 @@ eco.priority() {
        sponsored: (if $sponsored == "" then null else ($sponsored == "true") end),
        sponsorWho: $sponsorWho, sponsorWhy: $sponsorWhy,
        sponsorSince: $sponsorSince, sponsorUntil: $sponsorUntil,
+       eyes: (if $eyes == "" then null else ($eyes == "on") end),
+       eyesWho: (if $eyes == "on" then $eyesWho else "" end),
+       fireRoute: $fireRoute,
+       flags: (if $flags == "" then null else ($flags | split(",")) end),
        why: (if $why == "" then null else $why end),
        gainCash: $gainCash, gainPer: $gainPer,
        gainDuration: $gainDuration, gainTime: $gainTime,
@@ -1003,7 +1062,7 @@ eco.priority() {
           | map(tostring) | join("\u001f")' <<<"$verdict" \
         | while IFS=$'\037' read -r prefix label hasRow sev urg mark kindmark perHour inherit spon; do
             if [[ "$hasRow" == "true" ]]; then
-              local val star suffix fire
+              local val star suffix urgent
               # a cashless node shows NO value — the rootstruct is the
               # decomposition view, so an absent figure is left blank rather
               # than marked ❔ (the ❔ flag lives in the flat view, where it
@@ -1013,23 +1072,23 @@ eco.priority() {
               else val=""; fi
               # ⭐ = sponsored — a human authorized budget; leads the label
               star=""; [[ "$spon" == "true" ]] && star="⭐ "
-              # 🔥 = a hotfix still alight — urg 1h, and not yet done. it leads
-              # even the ⭐: budget says "a human paid", fire says "it burns
-              # NOW", and only the second one cannot wait
+              # ⚡ = urgent — urg 1h, and not yet done. it leads even the ⭐:
+              # budget says "a human paid", urgent says "it cannot wait an
+              # hour", and only the second one cannot wait
               #
               # ⚠️ done is read off the LIFECYCLE GLYPH here rather than off
               #   status, because status is not carried into this row. 🌊 is
               #   the one done-glyph across every rung of the ladder above, so
               #   the read holds — but it is a JOIN on a rendered value, and a
-              #   new done-glyph would silently leave the fire alight
-              fire=""; [[ "$urg" == "1h" && "$mark" != "🌊" ]] && fire="🔥 "
+              #   new done-glyph would silently leave the ⚡ lit
+              urgent=""; [[ "$urg" == "1h" && "$mark" != "🌊" ]] && urgent="⚡ "
               # the ONE lifecycle glyph leads the node, then ⭐, then label; the
               # value is appended only when present, so no gap trails the row
               suffix=""; [[ -n "$val" ]] && suffix="  ${val}"
               # 🗜️ rides the OPINE, never the label — the kind qualifies the
               # rank ("p1 in a week, and it only bounds the bleed"), so it
               # sits where the rank is read rather than where the name is
-              echo "   ${prefix}${mark} ${fire}${star}${label} — ${sev}·${urg}${kindmark}${suffix}"
+              echo "   ${prefix}${mark} ${urgent}${star}${label} — ${sev}·${urg}${kindmark}${suffix}"
             else
               echo "   ${prefix}${label}/"
             fi

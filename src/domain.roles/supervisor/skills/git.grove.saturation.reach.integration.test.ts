@@ -10,9 +10,9 @@
  *           - the prober rode whichever entry sorted first, which is `.ground`,
  *             where every supervisor reach rides camper (fulcrum F03)
  *
- * .how  = real ssh against 127.0.0.2:1 — a loopback address with no listener,
+ * .how  = real ssh against 127.0.0.72:1 — a loopback address with no listener,
  *         so ssh's own `Connection refused` comes back at once with no fleet
- *         in reach (rule.require.hermetic-tests). 127.0.0.2 is not one of the
+ *         in reach (rule.require.hermetic-tests). 127.0.0.72 is not one of the
  *         relic hosts, so the reach reader keeps it as the host.
  *
  * .note = a PART of the `git.grove.saturation` suite; shared fixtures live in
@@ -30,7 +30,7 @@ const ROW_CAMPER = {
   name: 'grove-sandpine-v20260901',
   sshAlias: 'grove-sandpine-v20260901',
   user: 'camper',
-  host: '127.0.0.2',
+  host: '127.0.0.72',
   port: 1,
   exid: 'grove-sandpine-v20260901',
   account: '000000000000',
@@ -43,7 +43,7 @@ const ROW_GROUND = {
 };
 const ROW_HETZNER = {
   name: 'grove-sandpine-hetzner-v20261022',
-  host: '127.0.0.2',
+  host: '127.0.0.72',
   port: 2,
 };
 /** a tailnet name under `.invalid` (rfc 6761): it never names a box, so it fails at once with no dns in reach */
@@ -129,7 +129,7 @@ const asSkeleton = (text: string): string =>
     .split('\n')
     .flatMap((line) => {
       // the grove header: its row name holds; the facts the box reports do not
-      const header = line.match(/^(\s*🌳 \S+)/u);
+      const header = line.match(/^(\s*🥽 \S+)/u);
       if (header) return [`${header[1]}  ·  $BOX`];
 
       // a section at depth 1 or 2: its glyphs and its label, the figures masked
@@ -190,7 +190,7 @@ describe('git.grove.saturation.reach', () => {
 
         then('one grove is reported, under both its entry names', () => {
           expect(run.stdout).toContain(
-            '🌳 grove-sandpine-v20260901.ground + grove-sandpine-v20260901',
+            '🥽 grove-sandpine-v20260901.ground + grove-sandpine-v20260901',
           );
         });
 
@@ -204,10 +204,10 @@ describe('git.grove.saturation.reach', () => {
         });
 
         then('the folded render reads as a snapshot', () => {
-          // a whole-forest sweep reads this box too (`🌳 local`); its live load
+          // a whole-forest sweep reads this box too (`🥽 local`); its live load
           // never holds twice, so the snapshot keeps only the folded grove
-          const folded = run.stdout.split(/\n\s*🌳 local /)[0] ?? '';
-          expect(folded).toContain('🌳 grove-sandpine-v20260901.ground');
+          const folded = run.stdout.split(/\n\s*🥽 local /)[0] ?? '';
+          expect(folded).toContain('🥽 grove-sandpine-v20260901.ground');
           expect(asSnap(folded)).toMatchSnapshot();
         });
       },
@@ -288,7 +288,7 @@ describe('git.grove.saturation.reach', () => {
       );
 
       then('🔴 the probe rides camper at the row host, over ssh', () => {
-        const probes = run.calls.filter((c) => c.includes('camper@127.0.0.2'));
+        const probes = run.calls.filter((c) => c.includes('camper@127.0.0.72'));
         expect(probes).toHaveLength(1);
         expect(probes[0]).toContain('-p 2');
       });
@@ -298,7 +298,7 @@ describe('git.grove.saturation.reach', () => {
         () => {
           // the header names the box by the hostname IT reports, so the stub's box
           expect(run.stdout).toMatch(
-            /🌳 grove-sandpine-hetzner-v20261022 {2}· {2}\S+ {2}· {2}\d+ cpu · /,
+            /🥽 grove-sandpine-hetzner-v20261022 {2}· {2}\S+ {2}· {2}\d+ cpu · /,
           );
           expect(run.stdout).toMatch(/ cpu {4}load \d/);
         },
@@ -306,7 +306,7 @@ describe('git.grove.saturation.reach', () => {
 
       then('the live render reads as a snapshot, its figures masked', () => {
         expect(asSkeleton(run.stdout)).toContain(
-          '🌳 grove-sandpine-hetzner-v20261022  ·  $BOX',
+          '🥽 grove-sandpine-hetzner-v20261022  ·  $BOX',
         );
         expect(asSkeleton(run.stdout)).toMatchSnapshot();
       });

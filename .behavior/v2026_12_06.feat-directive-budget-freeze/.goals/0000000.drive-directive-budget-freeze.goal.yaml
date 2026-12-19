@@ -1,0 +1,15 @@
+slug: 'drive-directive-budget-freeze'
+source: 'peer:human'
+status:
+  choice: 'inflight'
+  reason: '1.vision passed (approved); 5.1.execution.from_vision under way'
+updatedAt: '2026-12-06'
+why:
+  ask: 'hi, please drive'
+  purpose: 'the human wants the bound route v2026_12_06.feat-directive-budget-freeze driven to its end'
+  benefit: 'groves stop to choke on idle crews; each directive lives within a crews budget, enforced by a timer with no brain in the loop'
+what:
+  outcome: 'every stone of the route passed or approved; a pr open with ci green'
+how:
+  task: 'drive 1.vision, then 5.1.execution, then 5.3.verification, one stone at a time'
+  gate: 'rhx route.drive reports no next stone, and the pr''s ci is green'

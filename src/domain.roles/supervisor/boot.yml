@@ -24,7 +24,7 @@
 #   every brief left out. the boot-budget clamp turns red the moment the boot outgrows it.
 #   measure: `npx rhachet roles cost --what src/domain.roles/supervisor/boot.yml`
 budget:
-  tokens: 10_000
+  tokens: 10_100
 
 always:
   briefs:

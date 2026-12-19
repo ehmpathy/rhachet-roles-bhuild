@@ -237,7 +237,7 @@ fi
 echo "🦫 chew on it"
 echo ""
 echo "🔑 git.grove.keyrack set $grove"
-echo "   ├─ 🌳 grove: ${host:-this box}"
+echo "   ├─ 🥽 grove: ${host:-this box}"
 echo "   ├─ 🏛️  org: $org"
 echo "   ├─ 🔑 key: $key"
 echo "   ├─ 🌍 env: $env"

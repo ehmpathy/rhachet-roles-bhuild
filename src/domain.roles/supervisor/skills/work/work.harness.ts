@@ -404,7 +404,10 @@ export const runCrew = (input: {
 
   // the verb runs inside the driver, so its exit rides out in a sentinel
   const marker = result.stdout.match(/__EXIT__=(\d+)/);
-  return { ...result, exit: marker ? Number(marker[1]) : result.exit };
+  // the sentinel is the harness's own line, never the verb's: shed it from stdout
+  // so a snapshot shows only what the verb said
+  const stdout = result.stdout.replace(/^__EXIT__=\d+\n?/m, '');
+  return { ...result, stdout, exit: marker ? Number(marker[1]) : result.exit };
 };
 
 /**

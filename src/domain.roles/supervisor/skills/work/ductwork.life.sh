@@ -97,7 +97,7 @@ duct.open() {
       return 1
     fi
     if [[ $probe -ne 0 ]]; then
-      if ! ssh -n "$DUCT_HOST" "$(__duct_tmux_cmd)new-session -d -s '$DUCT_SESSION'${cwd:+ -c '$cwd'}"; then
+      if ! ssh -n "$DUCT_HOST" "$(__duct_nofile_cmd)$(__duct_tmux_cmd)new-session -d -s '$DUCT_SESSION'${cwd:+ -c '$cwd'}"; then
         echo "💥 duct.open: reached '$DUCT_HOST', but could not create session '$uri'" >&2
         return 1
       fi
@@ -117,7 +117,7 @@ duct.open() {
   else
     # local
     if ! __duct_tmux has-session -t "$DUCT_SESSION" 2>/dev/null; then
-      if ! __duct_tmux new-session -d -s "$DUCT_SESSION" ${cwd:+-c "$cwd"}; then
+      if ! __duct_new_session -d -s "$DUCT_SESSION" ${cwd:+-c "$cwd"}; then
         echo "💥 duct.open: failed to create session '$uri'" >&2
         return 1
       fi

@@ -8,9 +8,9 @@ used to tend the camps — sprout trees, seat crews, and poll them for a verdict
 
 🔴 **read first**: `camper` is neither a clone nor an AWS boundary.
 
-### skills — 45 verbs
+### skills — 49 verbs
 
-- `git.crew.*` (15) — the seats on a tree: poll, read, revive, ledger, prune
+- `git.crew.*` (19) — the seats on a tree: poll, read, revive, ledger, prune, directive, stow, resume, stow.timer
 - `git.grove.*` (8) — the boxes: auth, wake, saturation, prune
 - `git.tree.*` (8) — the worktrees: sprout, sync, supervise, behavior
 - `duct.*` (9) — the tmux/ssh transport a crew is reached over · `term.*` (3) — the local terminal tabs

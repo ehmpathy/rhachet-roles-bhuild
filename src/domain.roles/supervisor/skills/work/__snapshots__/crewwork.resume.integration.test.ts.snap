@@ -1,0 +1,90 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`crewwork.resume given: [case1] a seat stowed with a recorded session id when: [t0] plan then: it names the session and the cwd and opens no duct 1`] = `
+"🦫 here's the lodge
+
+🥽 git.crew.resume --tree svc-lessons.beav.a --who mechanic --mode plan
+   ├─ session: sid-777
+   ├─ cwd: <tmp>/git/sandpine/_worktrees/svc-lessons.beav.a
+   └─ would reopen the seat svc-lessons.beav.a/mechanic and resume that session — rerun with --mode apply
+"
+`;
+
+exports[`crewwork.resume given: [case1] a seat stowed with a recorded session id when: [t1] apply then: it reopens the duct in the worktree and resumes that exact session 1`] = `
+"🦫 dam set
+
+🥽 git.crew.resume --tree svc-lessons.beav.a --who mechanic --mode apply
+   ├─ session: sid-777
+   ├─ cwd: <tmp>/git/sandpine/_worktrees/svc-lessons.beav.a
+   └─ ✨ resumed on its recorded session
+"
+`;
+
+exports[`crewwork.resume given: [case1] a seat stowed with a recorded session id when: [t2] the bare call, with no mode then: it reopens the seat, as the vision sketches the call 1`] = `
+"🦫 dam set
+
+🥽 git.crew.resume --tree svc-lessons.beav.a --who mechanic --mode apply
+   ├─ session: sid-777
+   ├─ cwd: <tmp>/git/sandpine/_worktrees/svc-lessons.beav.a
+   └─ ✨ resumed on its recorded session
+"
+`;
+
+exports[`crewwork.resume given: [case2] a seat with no recorded session id when: [t0] it is resumed then: it refuses with exit 2 and opens no duct 1`] = `
+"✋ ConstraintError: git.crew.resume: no session id is recorded for svc-lessons.beav.a/foreman
+   ├─ why: the seat was never stowed here, or it is a bare shell by design
+   └─ fix: boot it fresh: rhx git.crew.boot --tree svc-lessons.beav.a
+"
+`;
+
+exports[`crewwork.resume given: [case3] a seat whose duct is already live when: [t0] it is resumed then: it reports live and starts no second brain 1`] = `
+"🦫 here's the lodge
+
+🥽 git.crew.resume --tree svc-lessons.beav.a --who mechanic
+   └─ live: the seat is already open, so no resume was needed
+"
+`;
+
+exports[`crewwork.resume given: [case4] a seat whose worktree is gone when: [t0] it is resumed then: it refuses with exit 2 and names the fix 1`] = `
+"✋ ConstraintError: git.crew.resume: the worktree of svc-lessons.beav.gone is not on this grove
+   ├─ why: the tree lives on another grove, or it was removed; this verb reads only the grove it runs on
+   ├─ fix: run it on the grove that has the tree (rhx git.crew.list names the grove of each crew)
+   └─ or: if the tree was removed, sprout it again: rhx git.tree.behavior ...
+"
+`;
+
+exports[`crewwork.resume given: [case5] a duct that opens and a send that fails when: [t0] it is resumed then: it closes the duct it opened, so a retry starts claude 1`] = `
+"💥 MalfunctionError: git.crew.resume: the duct opened but claude was not started in it
+   └─ fix: retry the resume; the duct was closed so the retry starts fresh
+"
+`;
+
+exports[`crewwork.resume given: [case6] a sweep that owns the grove lock when: [t0] it is resumed then: it refuses with exit 1 and opens no duct 1`] = `
+"💥 MalfunctionError: git.crew.resume: the grove's stow lock stayed owned for 1s
+   └─ fix: retry in a minute; a sweep is in flight
+"
+`;
+
+exports[`crewwork.resume given: [case7] input the verb refuses when: [t0] each refused shape is tried then: each exits 2, names its cause, and opens no duct 1`] = `
+[
+  "✋ ConstraintError: git.crew.resume: --tree and --who are owed
+   └─ fix: rhx git.crew.resume --tree <tree> --who <role>
+",
+  "✋ ConstraintError: git.crew.resume: --tree and --who are owed
+   └─ fix: rhx git.crew.resume --tree <tree> --who <role>
+",
+  "✋ ConstraintError: git.crew.resume: --mode 'zzz' is not plan or apply
+   └─ fix: --mode plan to read, --mode apply to resume
+",
+]
+`;
+
+exports[`crewwork.resume given: [case9] a seat whose role carries a dot, stowed under its canonical name when: [t0] it is resumed by the dotted role then: it finds the record and resumes that exact session 1`] = `
+"🦫 dam set
+
+🥽 git.crew.resume --tree svc-lessons.beav.a --who reviewer.take --mode apply
+   ├─ session: sid-888
+   ├─ cwd: <tmp>/git/sandpine/_worktrees/svc-lessons.beav.a
+   └─ ✨ resumed on its recorded session
+"
+`;

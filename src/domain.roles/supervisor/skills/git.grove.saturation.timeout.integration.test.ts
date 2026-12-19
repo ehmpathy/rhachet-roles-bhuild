@@ -172,7 +172,7 @@ describe('git.grove.saturation — the timeout arm', () => {
    *        the box answered at the network layer and could not spare a process.
    *        yet rc is 255, so it fell to the catch-all and rendered:
    *
-   *          🌳 grove-sandpine-v20260901.ground + grove-sandpine-v20260901
+   *          🥽 grove-sandpine-v20260901.ground + grove-sandpine-v20260901
    *             └─ 💥 unreadable — Connection timed out ... banner exchange
    *
    *        no hedge, no cause named, and NO re-read prescribed — where its twin

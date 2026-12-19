@@ -61,6 +61,8 @@ const DIR_ROLES = __dirname;
  *         | boot-budget | supervisor | 23 → 24 | `work.harness` — clamps that a driver the timeout killed throws, never reads as `exit 1` |
  *         | tailnet-reach | supervisor | 24 → 26 | `grovework` (the one reach reader) and `ductwork.unreachable` (the cure follows the cause) |
  *         | F13 | prioritizer | 2 → 8 | `ecowork` cut into seven parts by subject — quant, goal, migrate, graph, render, mirror, commit |
+ *         | directive-budget | supervisor | 26 → 30 | the stow's choice (`stowwork`), the sweep (`crewwork.stow`), the way back (`crewwork.resume`), the directive key (`crewwork.directive`) |
+ *         | directive-budget | prioritizer | 8 → 9 | `ecowork.shields` — the eyes, fire, and urgent flags the sweep reads |
  *
  * 🔴 .and the comment at [t0] used to say "a ratchet floor rather than an
  *         equality, since a suite added later must not turn this red" while the
@@ -71,8 +73,8 @@ const DIR_ROLES = __dirname;
  *         header is a cache, and this one had gone stale against its own line.
  */
 const SUITES_PORTED = [
-  { role: 'supervisor', inWork: true, quant: 26 },
-  { role: 'prioritizer', inWork: true, quant: 8 },
+  { role: 'supervisor', inWork: true, quant: 30 },
+  { role: 'prioritizer', inWork: true, quant: 9 },
 ];
 
 /**
@@ -85,6 +87,8 @@ const SUITES_PORTED = [
  */
 const SUITES_OUTSIDE_WORK = [
   'prioritizer/skills/eco.seed.integration.test.ts',
+  'supervisor/skills/git.crew.help.integration.test.ts',
+  'supervisor/skills/git.crew.stow.timer.integration.test.ts',
   'supervisor/skills/git.grove.list.integration.test.ts',
   'supervisor/skills/git.grove.saturation.census.integration.test.ts',
   'supervisor/skills/git.grove.saturation.forks.integration.test.ts',
