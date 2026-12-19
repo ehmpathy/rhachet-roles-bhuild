@@ -4,6 +4,7 @@ import {
   daoPhoneMailbox,
   type PhoneMailboxEntry,
 } from '@src/access/daos/daoPhoneMailbox';
+import { daoPhoneSpool } from '@src/access/daos/daoPhoneSpool';
 import type { PhoneSelf } from '@src/domain.objects/phone/PhoneSelf';
 import {
   PHONE_TEXT_STATUSES,
@@ -16,6 +17,7 @@ import { asPhoneTextSettledNodes } from '../render/asPhoneTextSettledNodes';
 import { genPhoneRefusal } from '../render/genPhoneRefusal';
 import { getOnePhoneTreeDir } from '../tree/getOnePhoneTreeDir';
 import { asPhoneTextAlias } from './asPhoneTextAlias';
+import { asPhoneTextPullGrove } from './asPhoneTextPullGrove';
 import { delPhoneTextInCopy } from './delPhoneTextInCopy';
 import { getOnePhoneTextByRef } from './getOnePhoneTextByRef';
 
@@ -109,6 +111,46 @@ const delPhoneTextAtPeer = async (
     raw: input.entry.record.to,
     self: { grove: context.groveSelf, tree: input.self.address.tree },
   });
+
+  // a text that awaits a pull waits in this grove's spool, or its puller already has it, and its
+  // fate mirrors back once said (E7, E8). the route is read from the text's own record, never from
+  // the live registry, so a grove that was woken since the send does not turn a spooled text into
+  // a push (F10)
+  const isPullBound =
+    asPhoneTextPullGrove({ record: input.entry.record }) !== null;
+  if (isPullBound) {
+    const spoolKey = {
+      spoolDir: context.spoolDir,
+      grove: to.grove,
+      tree: to.tree,
+      uuid: input.entry.record.uuid,
+    };
+
+    // an entry the pull read still sits unacked until the next pull; it is not withdrawable
+    const isPulled = await daoPhoneSpool.isEntryPulled(spoolKey);
+    const { isRemoved } = isPulled
+      ? { isRemoved: false }
+      : await daoPhoneSpool.del(spoolKey);
+    if (isRemoved)
+      return { outcome: 'WITHDRAWN', statusBefore: 'QUEUED', act: null };
+    throw genPhoneRefusal({
+      vibe: "that one's downstream",
+      headline: `text ${asPhoneTextAlias({ uuid: input.entry.record.uuid })} was already pulled by ${to.grove}`,
+      nodes: [
+        {
+          text: `${to.grove} has it now; its fate mirrors back here once said`,
+        },
+        {
+          text: 'read its fate',
+          children: [
+            {
+              text: `rhx phone.text get --text ${asPhoneTextAlias({ uuid: input.entry.record.uuid })}`,
+            },
+          ],
+        },
+      ],
+    });
+  }
 
   // a peer on another grove: through the grove connection
   if (to.grove !== context.groveSelf) {

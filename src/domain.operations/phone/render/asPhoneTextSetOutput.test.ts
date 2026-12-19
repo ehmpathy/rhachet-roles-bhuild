@@ -211,6 +211,28 @@ const TEST_CASES: {
       ],
     },
   },
+  {
+    description:
+      '[case13] one peer on a laptop no grove reaches, the text spooled here for its pull (E1)',
+    given: {
+      entries: [
+        genEntry({
+          uuid: '7f3e9a02-d9b8-4e15-a6c3-71f20e4d9c05',
+          to: 'phone://grove=pop-os/tree=notebook/clone=director',
+          group: null,
+          re: null,
+          reason: 'awaits pull from pop-os',
+        }),
+      ],
+      daemon: 'NONE',
+      duplicates: 0,
+      group: null,
+    },
+    expect: {
+      contains:
+        'status: QUEUED → pop-os pulls it; this grove does not reach pop-os',
+    },
+  },
 ];
 
 describe('asPhoneTextSetOutput', () => {

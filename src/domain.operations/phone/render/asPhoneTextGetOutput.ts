@@ -1,12 +1,16 @@
+import { toMilliseconds } from 'iso-time';
 import { basename } from 'path';
 
 import type { PhoneMailboxEntry } from '@src/access/daos/daoPhoneMailbox';
 
 import { isPhoneAddressInTreeOf } from '../address/isPhoneAddressInTreeOf';
+import { PHONE_PULL_SPAN } from '../daemon/PHONE_PULL_SPAN';
 import { asPhoneTextAlias } from '../text/asPhoneTextAlias';
 import { asPhoneTextArrow } from '../text/asPhoneTextArrow';
+import { asPhoneTextPullGrove } from '../text/asPhoneTextPullGrove';
 import { isPhoneTextQueuedIn } from '../text/isPhoneTextQueuedIn';
 import { asPhoneOutput } from './asPhoneOutput';
+import { asPhonePullAgeWords } from './asPhonePullAgeWords';
 import type { PhoneTreeNode } from './asPhoneTreeLines';
 
 /**
@@ -21,6 +25,7 @@ export const asPhoneTextGetOutput = (input: {
   unreadable: { path: string; reason: string }[];
   daemon: 'LIVE' | 'DOWN';
   self: string;
+  pullAges: Record<string, number | null>;
 }): string => {
   // name whose thread this is, as `phone.contacts get` does
   const nodeSelf: PhoneTreeNode = { text: `you: ${input.self}` };
@@ -71,7 +76,10 @@ export const asPhoneTextGetOutput = (input: {
     ].join(' · ');
     return {
       text: `${heads[index]!.padEnd(width)}   ${tags}`,
-      children: record.what.split('\n').map((line) => ({ text: line })),
+      children: [
+        ...record.what.split('\n').map((line) => ({ text: line })),
+        ...asPullNodes({ record, pullAges: input.pullAges }),
+      ],
     };
   });
   // a QUEUED text this tree's daemon must say, with no daemon here: say so, and name the cure.
@@ -101,4 +109,31 @@ export const asPhoneTextGetOutput = (input: {
     root: 'phone.text get',
     nodes: [nodeSelf, ...nodes, ...nodesUnreadable, ...nodesDaemon],
   });
+};
+
+/**
+ * .what = the age past which a puller is named quiet: several missed pulls, short of a long sleep
+ * .note = four pull spans, derived from the daemon's own span so the advice tracks its cadence
+ */
+const PULL_QUIET_SECONDS = (toMilliseconds(PHONE_PULL_SPAN) * 4) / 1000;
+
+/**
+ * .what = the line under a text that awaits a pull: how long ago its grove last pulled, and the
+ *         cure once that grove has gone quiet (case=4)
+ * .why = a spooled text can wait with no fault while its laptop sleeps; the sender can tell a
+ *        sleep of a minute from a daemon that never came back only by the age of the last pull
+ */
+const asPullNodes = (input: {
+  record: { way: string; status: string; reason: string | null; to: string };
+  pullAges: Record<string, number | null>;
+}): PhoneTreeNode[] => {
+  const grove = asPhoneTextPullGrove({ record: input.record });
+  if (grove === null || !(grove in input.pullAges)) return [];
+  const cure = `on ${grove}: rhx phone.daemon set`;
+  const seconds = input.pullAges[grove] ?? null;
+  if (seconds === null)
+    return [{ text: `no pull from ${grove} on record; ${cure}` }];
+  const age = `last pull from ${grove}: ${asPhonePullAgeWords({ seconds })} ago`;
+  if (seconds <= PULL_QUIET_SECONDS) return [{ text: age }];
+  return [{ text: `${age}; if it stays quiet, ${cure}` }];
 };

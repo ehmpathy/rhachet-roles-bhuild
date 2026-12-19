@@ -5,12 +5,15 @@ import {
   daoPhoneMailbox,
   type PhoneMailboxEntry,
 } from '@src/access/daos/daoPhoneMailbox';
+import { daoPhoneSpool } from '@src/access/daos/daoPhoneSpool';
 import type { PhonePeer } from '@src/domain.objects/phone/PhonePeer';
 import type { PhoneSelf } from '@src/domain.objects/phone/PhoneSelf';
 import { PhoneTextRecord } from '@src/domain.objects/phone/PhoneTextRecord';
+import { isGitGroveKnown } from '@src/infra/git/isGitGroveKnown';
 
 import type { PhoneContext } from '../PhoneContext';
 import { asPhoneErrorHeadline } from '../render/asPhoneErrorHeadline';
+import { asPhoneReasonAwaitsPull } from './asPhoneReasonAwaitsPull';
 
 /**
  * .what = the answer a peer grove's inbox gives to a `put` of a text
@@ -41,7 +44,7 @@ type PhoneGrovePutAnswer =
  */
 export const setPhoneTextCopies = async (
   input: { record: PhoneTextRecord; peer: PhonePeer; self: PhoneSelf },
-  context: Pick<PhoneContext, 'sdkGrove'>,
+  context: Pick<PhoneContext, 'sdkGrove' | 'forestDir' | 'spoolDir'>,
 ): Promise<PhoneMailboxEntry> => {
   const { record, peer, self } = input;
 
@@ -61,6 +64,30 @@ export const setPhoneTextCopies = async (
       record: recordIn,
     });
     return out;
+  }
+
+  // a peer on another grove this grove can not reach (a laptop that pulls): into its spool here,
+  // where its daemon pulls it; the peer lookup admitted it only as a known puller (F02, F04)
+  const isReachable = await isGitGroveKnown({
+    forestDir: context.forestDir,
+    grove: peer.address.grove,
+  });
+  if (!isReachable) {
+    // the out copy is finished first and the entry published last, so a pull that takes the entry
+    // and mirrors a settle back can never be overwritten by a stale QUEUED status. a crash between
+    // the two leaves an out copy that awaits a pull with no entry: a withdraw of it is refused
+    const outAwaits = await daoPhoneMailbox.set({
+      entry: out,
+      status: 'QUEUED',
+      reason: asPhoneReasonAwaitsPull({ grove: peer.address.grove }),
+    });
+    await daoPhoneSpool.gen({
+      spoolDir: context.spoolDir,
+      grove: peer.address.grove,
+      tree: peer.address.tree,
+      record: recordIn,
+    });
+    return outAwaits;
   }
 
   // a peer on another grove: through the grove connection
@@ -86,6 +113,10 @@ export const setPhoneTextCopies = async (
         !(error instanceof ConstraintError)
       )
         throw error;
+
+      // a constraint means naught landed and the fix is named: a refusal, safe to send again once fixed
+      if (error instanceof ConstraintError)
+        return { outcome: 'REFUSED', reason: asPhoneErrorHeadline({ error }) };
       return {
         outcome: 'FAULT',
         reason: `the grove connection failed: ${asPhoneErrorHeadline({ error })}`,

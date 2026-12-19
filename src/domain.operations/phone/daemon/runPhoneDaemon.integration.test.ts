@@ -62,11 +62,15 @@ const genScene = async (input: {
 const asContext = (input: { gitRoot: string }): PhoneContext => ({
   gitRoot: input.gitRoot,
   forestDir: join(input.gitRoot, '.git.forest'),
+  spoolDir: join(input.gitRoot, '.phone.spool'),
   groveSelf: GROVE,
   // every peer here sits on this grove; a call across groves is a defect
   sdkGrove: {
     call: async () => {
       throw new MalfunctionError('this grove must not be called');
+    },
+    pull: async () => {
+      throw new MalfunctionError('this grove must not be pulled');
     },
   },
   sdkClone: {
@@ -107,7 +111,12 @@ describe('runPhoneDaemon', () => {
       const result = useThen('it delivers, then stops', async () => {
         const scene = await genScene({ slug: 'phone-daemon-run-case1' });
         const run = runPhoneDaemon(
-          { treeDir: scene.treeDir, tick: TICK_TEST, idleExit: IDLE_LONG },
+          {
+            treeDir: scene.treeDir,
+            tick: TICK_TEST,
+            pull: TICK_TEST,
+            idleExit: IDLE_LONG,
+          },
           asContext({ gitRoot: scene.gitRoot }),
         );
         const status = await awaitSettled({ treeDir: scene.treeDir });
@@ -145,7 +154,12 @@ describe('runPhoneDaemon', () => {
       const result = useThen('it exits on its own', async () => {
         const scene = await genScene({ slug: 'phone-daemon-run-case3' });
         const { outcome } = await runPhoneDaemon(
-          { treeDir: scene.treeDir, tick: TICK_TEST, idleExit: IDLE_SHORT },
+          {
+            treeDir: scene.treeDir,
+            tick: TICK_TEST,
+            pull: TICK_TEST,
+            idleExit: IDLE_SHORT,
+          },
           asContext({ gitRoot: scene.gitRoot }),
         );
         const [entry] = await getAllPhoneMailboxEntries({
@@ -192,7 +206,12 @@ describe('runPhoneDaemon', () => {
           await fs.writeFile(corrupt.path, '{ not json');
 
           const { outcome } = await runPhoneDaemon(
-            { treeDir: scene.treeDir, tick: TICK_TEST, idleExit: IDLE_SHORT },
+            {
+              treeDir: scene.treeDir,
+              tick: TICK_TEST,
+              pull: TICK_TEST,
+              idleExit: IDLE_SHORT,
+            },
             asContext({ gitRoot: scene.gitRoot }),
           );
           const after = await daoPhoneMailbox.getOne({ path: entry!.path });
@@ -260,6 +279,7 @@ describe('runPhoneDaemon', () => {
                 {
                   treeDir: scene.treeDir,
                   tick: TICK_TEST,
+                  pull: TICK_TEST,
                   idleExit: IDLE_SHORT,
                 },
                 context,
@@ -298,6 +318,74 @@ describe('runPhoneDaemon', () => {
     },
   );
 
+  given(
+    '[case6] a quiet tree on a laptop whose forest names a grove it pulls from (F03)',
+    () => {
+      when(
+        '[t0] the daemon runs past its idle span, then gets a stop signal',
+        () => {
+          const result = useThen('the daemon pulls and stays up', async () => {
+            const scene = await genScene({ slug: 'phone-daemon-run-case6' });
+            const contextBase = asContext({ gitRoot: scene.gitRoot });
+            await fs.mkdir(join(contextBase.forestDir, 'groves'), {
+              recursive: true,
+            });
+            await fs.writeFile(
+              join(
+                contextBase.forestDir,
+                'groves',
+                'grove-sandpine-v20260901.json',
+              ),
+              '{}',
+            );
+            const pulls: { grove: string; puller: string; tree: string }[] = [];
+            const context: PhoneContext = {
+              ...contextBase,
+              sdkGrove: {
+                ...contextBase.sdkGrove,
+                pull: async (call) => {
+                  pulls.push(call);
+                  return { lines: [] };
+                },
+              },
+            };
+
+            // the idle span is already past at each tick; a grove to pull from must keep it up
+            const run = runPhoneDaemon(
+              {
+                treeDir: scene.treeDir,
+                tick: TICK_TEST,
+                pull: TICK_TEST,
+                idleExit: IDLE_SHORT,
+              },
+              context,
+            );
+            await sleep({ milliseconds: 800 });
+            process.emit('SIGTERM');
+            const { outcome } = await run;
+            return { outcome, pulls };
+          });
+
+          then('the daemon ends on the stop signal, never on idle', () => {
+            expect(result.outcome).toEqual('stopped');
+          });
+
+          then(
+            'each pull span, it pulls the grove for this tree, as this grove',
+            () => {
+              expect(result.pulls.length).toBeGreaterThanOrEqual(2);
+              expect(result.pulls[0]).toMatchObject({
+                grove: 'grove-sandpine-v20260901',
+                puller: GROVE,
+                tree: TREE,
+              });
+            },
+          );
+        },
+      );
+    },
+  );
+
   given('[case4] a tree whose mailbox root can not be read', () => {
     when('[t0] the daemon runs', () => {
       const result = useThen('the fault fails loud', async () => {
@@ -313,7 +401,12 @@ describe('runPhoneDaemon', () => {
 
         const error = await getError(
           runPhoneDaemon(
-            { treeDir: scene.treeDir, tick: TICK_TEST, idleExit: IDLE_LONG },
+            {
+              treeDir: scene.treeDir,
+              tick: TICK_TEST,
+              pull: TICK_TEST,
+              idleExit: IDLE_LONG,
+            },
             asContext({ gitRoot: scene.gitRoot }),
           ),
         );

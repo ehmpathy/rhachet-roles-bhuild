@@ -133,3 +133,14 @@ exports[`asPhoneTextSetOutput given: [case12] one peer on another grove, whose g
    └─ status: naught QUEUED; the fate of each is named above
       └─ read it again: rhx phone.text get"
 `;
+
+exports[`asPhoneTextSetOutput given: [case13] one peer on a laptop no grove reaches, the text spooled here for its pull (E1) when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 tail slapped!
+
+💧 phone.text set
+   ├─ from: phone://grove=bert-laptop/tree=notebook/clone=director
+   ├─ into: phone://grove=pop-os/tree=notebook/clone=director
+   ├─ text: 7f3e9a02
+   └─ status: QUEUED → pop-os pulls it; this grove does not reach pop-os
+      └─ a text that cannot land yet is held, or refused, with the reason: rhx phone.text get"
+`;

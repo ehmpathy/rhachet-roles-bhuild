@@ -1,5 +1,5 @@
 import { promises as fs } from 'fs';
-import { MalfunctionError } from 'helpful-errors';
+import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import { join } from 'path';
 import { genTempDir, getError, given, then, useThen, when } from 'test-fns';
 
@@ -178,6 +178,9 @@ const genFakeSdkGrove = (input: {
         calls.push(call);
         return input.answerOf(call);
       },
+      pull: async (): Promise<{ lines: { uuid: string; json: string }[] }> => {
+        throw new MalfunctionError('this grove must not be pulled');
+      },
     },
   };
 };
@@ -197,6 +200,9 @@ const genSdkGroveUnused = (): PhoneContext['sdkGrove'] => ({
   call: async () => {
     throw new MalfunctionError('this grove must not be called');
   },
+  pull: async () => {
+    throw new MalfunctionError('this grove must not be pulled');
+  },
 });
 
 /**
@@ -209,6 +215,7 @@ const asContext = (input: {
 }): PhoneContext & { log: (line: string) => void } => ({
   gitRoot: input.gitRoot,
   forestDir: join(input.gitRoot, '.git.forest'),
+  spoolDir: join(input.gitRoot, '.phone.spool'),
   groveSelf: GROVE,
   sdkClone: input.sdkClone,
   sdkGrove: input.sdkGrove ?? genSdkGroveUnused(),
@@ -787,6 +794,31 @@ describe('setPhoneText', () => {
       });
     });
 
+    when('[t6f] the peer tree on the far grove has no phone inbox', () => {
+      const result = useThen('the out copy settles REFUSED at once', () =>
+        genSendAcrossGrove({
+          slug: 'phone-text-case2-t6f',
+          isContact: true,
+          answerOf: () => {
+            throw new ConstraintError(
+              `notebook on ${GROVE_REMOTE} has no phone inbox (rhachet-roles-bhuild 0.24.0); upgrade it there: rhx set.package.upgrade rhachet-roles-bhuild`,
+            );
+          },
+        }),
+      );
+
+      then(
+        'the out copy reads REFUSED, never FAULTED, with the upgrade named',
+        () => {
+          expect(result.error).toBeNull();
+          expect(result.mailbox[0]!.record.status).toEqual('REFUSED');
+          expect(result.mailbox[0]!.record.reason).toEqual(
+            `notebook on ${GROVE_REMOTE} has no phone inbox (rhachet-roles-bhuild 0.24.0); upgrade it there: rhx set.package.upgrade rhachet-roles-bhuild`,
+          );
+        },
+      );
+    });
+
     when('[t6e] the peer on another known grove is not a contact', () => {
       const result = useThen('the send is refused, with no grove call', () =>
         genSendAcrossGrove({
@@ -814,14 +846,289 @@ describe('setPhoneText', () => {
       );
 
       then(
-        'the refusal names the grove, and how to list the known ones',
+        'the refusal names the grove, and both cures: a pull from there, or a registry entry here',
         () => {
           expect(result.message).toContain('no grove nowhere is known');
+          expect(result.message).toContain(
+            "nowhere is not in this grove's registry, and has never pulled from here",
+          );
+          expect(result.message).toContain(
+            'on nowhere, rhx phone.daemon set; it pulls from each grove its forest names, so its forest must name this grove',
+          );
+          expect(result.message).toContain('rhx git.grove.wake nowhere');
           expect(result.message).toMatchSnapshot();
           expect(result.mailbox).toEqual([]);
         },
       );
     });
+
+    /**
+     * .what = one send from the mechanic to a seat on a grove this grove can not reach, which
+     *         may have pulled from here; then, if asked, a withdraw of it
+     */
+    const genSendToPuller = async (input: {
+      slug: string;
+      isPuller: boolean;
+      withdraw:
+        | 'none'
+        | 'before-pull'
+        | 'after-read'
+        | 'after-other-tree-pull'
+        | 'after-pull';
+    }) => {
+      const scene = await genScene({ slug: input.slug });
+      const context = asContext({
+        gitRoot: scene.gitRoot,
+        sdkClone: genFakeSdkClone({
+          rosters: scene.rosters,
+          sayAs: sayReleased,
+        }).sdkClone,
+      });
+      if (input.isPuller) {
+        await fs.mkdir(join(context.spoolDir, `grove=${GROVE_REMOTE}`), {
+          recursive: true,
+        });
+        await fs.writeFile(
+          join(context.spoolDir, `grove=${GROVE_REMOTE}`, '.puller'),
+          '',
+        );
+      }
+      await daoPhoneContacts.set({
+        treeDir: scene.treeCrew,
+        clone: 'mechanic',
+        addresses: [DIRECTOR_REMOTE],
+      });
+      const outcome = await setPhoneText(
+        {
+          into: [DIRECTOR_REMOTE],
+          what: 'pr is green',
+          re: null,
+          self: scene.mechanic,
+        },
+        context,
+      ).then(
+        (sent) => ({ sent, error: null }),
+        (error: Error) => ({ sent: null, error }),
+      );
+      const spoolTreeDir = join(
+        context.spoolDir,
+        `grove=${GROVE_REMOTE}`,
+        'tree=notebook',
+      );
+      // only an absent dir reads as an empty spool; any other fs fault fails the test loud
+      const asNoneIfAbsent = (error: NodeJS.ErrnoException): never[] => {
+        if (error.code !== 'ENOENT') throw error;
+        return [];
+      };
+      const spooled: string[] = await fs
+        .readdir(spoolTreeDir)
+        .catch(asNoneIfAbsent);
+
+      // a pull reads the entry and touches the marker, yet leaves the entry until the NEXT pull acks
+      // it; the withdraw then finds the entry present, but older than the marker
+      if (input.withdraw === 'after-read') {
+        const readAt = new Date(Date.now() + 5000);
+        const markerOfTree = join(spoolTreeDir, '.puller');
+        await fs.writeFile(markerOfTree, '');
+        await fs.utimes(markerOfTree, readAt, readAt);
+      }
+
+      // another tree of the same puller pulled: only the grove marker moves, never this tree's
+      if (input.withdraw === 'after-other-tree-pull') {
+        const pulledAt = new Date(Date.now() + 5000);
+        const markerOfGrove = join(
+          context.spoolDir,
+          `grove=${GROVE_REMOTE}`,
+          '.puller',
+        );
+        await fs.utimes(markerOfGrove, pulledAt, pulledAt);
+      }
+
+      // the next pull acks the entry away; the withdraw then finds it gone
+      if (input.withdraw === 'after-pull')
+        for (const name of spooled) await fs.rm(join(spoolTreeDir, name));
+      const withdrawn =
+        input.withdraw === 'none'
+          ? null
+          : await delPhoneText(
+              {
+                text: outcome.sent!.entries[0]!.record.uuid,
+                self: scene.mechanic,
+              },
+              context,
+            ).then(
+              (done) => ({ done, error: null }),
+              (error: Error) => ({ done: null, error }),
+            );
+      const mailbox = await getAllPhoneMailboxEntries({
+        treeDir: scene.treeCrew,
+        clone: 'mechanic',
+      });
+      const spooledAfter: string[] = await fs
+        .readdir(spoolTreeDir)
+        .catch(asNoneIfAbsent);
+      const entry =
+        spooled[0] === undefined
+          ? null
+          : await fs
+              .readFile(join(spoolTreeDir, spooled[0]), 'utf8')
+              .catch((error: NodeJS.ErrnoException) => {
+                if (error.code !== 'ENOENT') throw error;
+                return null;
+              });
+      return { ...outcome, spooled, spooledAfter, entry, withdrawn, mailbox };
+    };
+
+    when(
+      '[t7a] it texts a seat on a grove it can not reach, which has pulled from here (E1)',
+      () => {
+        const result = useThen('the text is spooled for that grove', () =>
+          genSendToPuller({
+            slug: 'phone-text-case2-t7a',
+            isPuller: true,
+            withdraw: 'none',
+          }),
+        );
+
+        then('the out copy reads QUEUED, awaits pull from that grove', () => {
+          expect(result.error).toBeNull();
+          expect(result.mailbox[0]!.record.status).toEqual('QUEUED');
+          expect(result.mailbox[0]!.record.reason).toEqual(
+            `awaits pull from ${GROVE_REMOTE}`,
+          );
+        });
+
+        then(
+          'the in copy sits in the spool, one line of json, by its uuid',
+          () => {
+            const uuid = result.mailbox[0]!.record.uuid;
+            expect(result.spooled).toEqual([`${uuid}.json`]);
+            expect(result.entry!.trim().split('\n')).toHaveLength(1);
+            const parsed = JSON.parse(result.entry!);
+            expect(parsed.record.way).toEqual('in');
+            expect(parsed.record.to).toEqual(DIRECTOR_REMOTE);
+            expect(parsed.record.what).toEqual('pr is green');
+          },
+        );
+      },
+    );
+
+    when(
+      '[t7b] it texts a seat on that grove, which has never pulled from here (E3)',
+      () => {
+        const result = useThen('the send is refused', () =>
+          genSendToPuller({
+            slug: 'phone-text-case2-t7b',
+            isPuller: false,
+            withdraw: 'none',
+          }),
+        );
+
+        then('the refusal names both cures; no copy, no spool entry', () => {
+          expect(result.error?.message).toContain(
+            `no grove ${GROVE_REMOTE} is known`,
+          );
+          expect(result.error?.message).toContain(
+            `on ${GROVE_REMOTE}, rhx phone.daemon set`,
+          );
+          expect(result.mailbox).toEqual([]);
+          expect(result.spooled).toEqual([]);
+        });
+      },
+    );
+
+    when('[t7c] it withdraws a spooled text before the pull (E7)', () => {
+      const result = useThen('the text is taken back', () =>
+        genSendToPuller({
+          slug: 'phone-text-case2-t7c',
+          isPuller: true,
+          withdraw: 'before-pull',
+        }),
+      );
+
+      then('the spool entry is gone and the out copy reads WITHDRAWN', () => {
+        expect(result.withdrawn?.error).toBeNull();
+        expect(result.spooledAfter).toEqual([]);
+        expect(result.mailbox[0]!.record.status).toEqual('WITHDRAWN');
+      });
+    });
+
+    when(
+      '[t7d] it withdraws a spooled text after the pull took it (E8)',
+      () => {
+        const result = useThen('the withdraw is refused', () =>
+          genSendToPuller({
+            slug: 'phone-text-case2-t7d',
+            isPuller: true,
+            withdraw: 'after-pull',
+          }),
+        );
+
+        then(
+          'the refusal says the puller has it; the out copy stays QUEUED',
+          () => {
+            expect(result.withdrawn?.error?.message).toContain(
+              `was already pulled by ${GROVE_REMOTE}`,
+            );
+            expect(result.mailbox[0]!.record.status).toEqual('QUEUED');
+          },
+        );
+
+        then('the refusal reads as its snapshot, the alias masked', () => {
+          expect(
+            result.withdrawn?.error?.message.replace(
+              /\b[0-9a-f]{8}\b/g,
+              'd03e6f91',
+            ),
+          ).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t7f] it withdraws a spooled text after another tree of that puller pulled',
+      () => {
+        const result = useThen('the withdraw lands', () =>
+          genSendToPuller({
+            slug: 'phone-text-case2-t7f',
+            isPuller: true,
+            withdraw: 'after-other-tree-pull',
+          }),
+        );
+
+        then('the text is withdrawn, since this tree never pulled it', () => {
+          expect(result.withdrawn?.error).toBeNull();
+          expect(result.spooledAfter).toEqual([]);
+          expect(result.mailbox[0]!.record.status).toEqual('WITHDRAWN');
+        });
+      },
+    );
+
+    when(
+      '[t7e] it withdraws a spooled text a pull read but has not yet acked (E8)',
+      () => {
+        const result = useThen('the withdraw is refused', () =>
+          genSendToPuller({
+            slug: 'phone-text-case2-t7e',
+            isPuller: true,
+            withdraw: 'after-read',
+          }),
+        );
+
+        then(
+          'the refusal says the puller has it; the entry and the out copy stay',
+          () => {
+            expect(result.withdrawn?.error?.message).toContain(
+              `was already pulled by ${GROVE_REMOTE}`,
+            );
+            expect(
+              result.spooledAfter.filter((name) => name.endsWith('.json')),
+            ).toEqual(result.spooled);
+            expect(result.mailbox[0]!.record.status).toEqual('QUEUED');
+          },
+        );
+      },
+    );
 
     when('[t8] it carries more words than a text may hold', () => {
       const result = useThen('the send is refused', () =>

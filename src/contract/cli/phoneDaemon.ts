@@ -10,7 +10,10 @@
  *   phone.daemon run     the loop itself (what `set` starts, detached)
  *
  * guarantee:
- *   - one daemon per tree, held by a lock; a second start is a no-op
+ *   - one daemon per tree, owned by a lock; a second start is a no-op
+ *   - while this machine's forest names any grove, the daemon never idles out: it ssh-pulls each
+ *     named grove every 15s over one shared connection, since no grove can wake a laptop's daemon.
+ *     a tree on a machine with no named grove still exits after a long idle. stop it with `del`
  *   - the files are the queue: a stop or a crash loses no text
  */
 import type { IsoDuration } from 'iso-time';
@@ -19,6 +22,7 @@ import { z } from 'zod';
 import { delPhoneDaemon } from '@src/domain.operations/phone/daemon/delPhoneDaemon';
 import { genPhoneDaemon } from '@src/domain.operations/phone/daemon/genPhoneDaemon';
 import { getOnePhoneDaemon } from '@src/domain.operations/phone/daemon/getOnePhoneDaemon';
+import { PHONE_PULL_SPAN } from '@src/domain.operations/phone/daemon/PHONE_PULL_SPAN';
 import { runPhoneDaemon } from '@src/domain.operations/phone/daemon/runPhoneDaemon';
 import { asPhoneDaemonDelOutput } from '@src/domain.operations/phone/render/asPhoneDaemonDelOutput';
 import { asPhoneDaemonGetOutput } from '@src/domain.operations/phone/render/asPhoneDaemonGetOutput';
@@ -78,7 +82,12 @@ const _cliPhoneDaemon = async (): Promise<void> => {
   // the loop itself, as the detached start runs it
   if (verb === 'run') {
     await runPhoneDaemon(
-      { treeDir, tick: DAEMON_TICK, idleExit: DAEMON_IDLE_EXIT },
+      {
+        treeDir,
+        tick: DAEMON_TICK,
+        idleExit: DAEMON_IDLE_EXIT,
+        pull: DAEMON_PULL,
+      },
       getPhoneContextFromEnv({ env: process.env, roster: 'live' }),
     );
     return;
@@ -112,5 +121,11 @@ const _cliPhoneDaemon = async (): Promise<void> => {
  */
 const DAEMON_TICK: IsoDuration = { seconds: 3 };
 const DAEMON_IDLE_EXIT: IsoDuration = { minutes: 30 };
+
+/**
+ * .what = the span between two pulls of each known grove (F03)
+ * .why = a grove can not reach a laptop; 15s keeps a text's wait short at one cheap ssh per grove
+ */
+const DAEMON_PULL: IsoDuration = PHONE_PULL_SPAN;
 
 export const cliPhoneDaemon = withPhoneRefusalVibe(_cliPhoneDaemon);
