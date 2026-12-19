@@ -1,7 +1,8 @@
+import { chmodSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { genTempDir, getError, given, then, useThen, when } from 'test-fns';
 
-import { sdkRhachetClone } from './sdkRhachetClone';
+import { genSdkRhachetClone, sdkRhachetClone } from './sdkRhachetClone';
 
 /**
  * .what = drives the real rhachet cli this package depends on, in a tree with no clone
@@ -58,6 +59,29 @@ describe('sdkRhachetClone', () => {
           expect(record.message).toContain('no clone answers to');
         },
       );
+    });
+  });
+
+  given('[case3] a rhachet that exits before it reads its stdin', () => {
+    when('[t0] a say larger than a pipe buffer is sent to it', () => {
+      const result = useThen('the say returns its exit, no crash', async () => {
+        const dir = genTempDir({ slug: 'sdk-rhachet-clone-case3', git: true });
+        const bin = join(dir, 'rhachet-exits-at-once');
+        writeFileSync(bin, '#!/usr/bin/env bash\necho "refused" >&2\nexit 7\n');
+        chmodSync(bin, 0o755);
+        // 1 MiB overruns any pipe buffer, so the write meets a closed pipe (EPIPE) every run
+        const raw = await genSdkRhachetClone({ bin }).say({
+          treeDir: dir,
+          clone: 'director',
+          what: 'x'.repeat(1024 * 1024),
+        });
+        return { raw };
+      });
+
+      then("the child's own exit decides, and its stderr is kept", () => {
+        expect(result.raw.exitCode).toEqual(7);
+        expect(result.raw.stderr).toContain('refused');
+      });
     });
   });
 

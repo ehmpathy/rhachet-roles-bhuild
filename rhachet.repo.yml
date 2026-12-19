@@ -22,7 +22,7 @@ roles:
   - slug: dispatcher
     readme: dist/domain.roles/dispatcher/readme.md
     briefs:
-      dirs: []
+      dirs: dist/domain.roles/dispatcher/briefs
     skills:
       dirs: dist/domain.roles/dispatcher/skills
     inits:

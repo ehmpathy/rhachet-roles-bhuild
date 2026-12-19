@@ -1,6 +1,8 @@
 import type { PhoneTextRecord } from '@src/domain.objects/phone/PhoneTextRecord';
 
 import { asPhoneTextAlias } from '../text/asPhoneTextAlias';
+import { asPhoneWakeOfRecord } from '../wake/asPhoneWakeOfRecord';
+import { asPhoneWakeSaid } from '../wake/asPhoneWakeSaid';
 
 /**
  * .what = the message a peer receives in its session: who sent it, the words, and the exact
@@ -13,6 +15,11 @@ import { asPhoneTextAlias } from '../text/asPhoneTextAlias';
  */
 export const asPhoneTextSaid = (input: { record: PhoneTextRecord }): string => {
   const { record } = input;
+
+  // a wake from the bulletin board is one line, with no reply: no seat answers to its sender
+  const wake = asPhoneWakeOfRecord({ record });
+  if (wake) return asPhoneWakeSaid({ post: wake });
+
   const alias = asPhoneTextAlias({ uuid: record.uuid });
   const reTail = record.re
     ? ` (re ${asPhoneTextAlias({ uuid: record.re })})`

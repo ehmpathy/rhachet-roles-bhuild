@@ -11,14 +11,18 @@
 #   internals and the retired `radio.task.held` alias it no longer boots) and the four
 #   phone verbs (text, contacts, contacts.uses, daemon), whose headers boot in full,
 #   like each radio verb's, and name the receiver inbox, the group, the grove leg, and
-#   the stop hook.
+#   the stop hook. the bulletin verb's header boots in full too (~2.4k): it is the board's whole
+#   contract (tag, seen mark, expiry, board dir, wake), which a seat about to post must not guess;
+#   the two bulletin laws boot in their condensed `.md.min` form; the readme names the board.
 #   measure: `npx rhachet roles cost --what src/domain.roles/dispatcher/boot.yml`
 budget:
-  tokens: 4_200
+  tokens: 7_400
 
 always:
+  # the two bulletin laws boot in their condensed form: a seat about to post needs each cue at hand
   briefs:
-    say: []
+    say:
+      - briefs/*.md
     ref: []
 
   skills:

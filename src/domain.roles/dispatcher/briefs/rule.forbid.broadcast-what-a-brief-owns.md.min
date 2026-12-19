@@ -1,0 +1,15 @@
+# rule.forbid.broadcast-what-a-brief-owns
+
+> never broadcast by per-seat sends, and never restate in a broadcast a standard a role brief owns. the broadcast is one bulletin, with its full body.
+
+| ⛔ forbidden | ✅ instead |
+|---|---|
+| a `phone.text set` per seat with one message | one `rhx bulletin set`; each seat's onTalk shows it once, and a parked seat is woken |
+| a standard restated in a bulletin | enbrief it in the role; the bulletin body is `new brief unlocked: <path>` |
+| a pointer posted before its brief is enrolled | write the brief first |
+| a new-brief bulletin with no ttl | `--ttl 3h` |
+| a radio task that only points | a task carries its whole ask: what, why, evidence, acceptance |
+
+a time-bound notice (stopgap, outage, freeze) carries the notice, its why, and its `--expires-if`. a stopgap is a notice, never a role rule.
+
+enforcement: per-seat broadcast · a standard restated or announced before its brief · a radio task with no standalone body · a stopgap written as a role rule = blocker. peer: `rule.forbid.a-law-in-a-bulletin`

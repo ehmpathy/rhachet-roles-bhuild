@@ -1,0 +1,11 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`genBulletinWakeDaemons given: [case4] a daemon that does not start, rendered as the poster reads it when: [t0] the daemon faults flow into the wake output then: the composed output matches its snapshot 1`] = `
+{
+  "stderr": [
+    "💥 MalfunctionError: posted, but could not wake the seats of svc-lessons: the phone daemon did not start. it sees the post at its next prompt",
+    "💥 MalfunctionError: posted, but could not wake the seats of svc-boards: the phone daemon did not start (daemon lock unwritable). it sees the post at its next prompt",
+  ],
+  "stdout": "woke: 2 seats queued (a parked seat reads it at once; a busy one at its next prompt)",
+}
+`;
