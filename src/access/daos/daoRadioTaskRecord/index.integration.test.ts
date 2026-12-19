@@ -151,7 +151,7 @@ describe('daoRadioTaskRecord', () => {
         'the fix rides in the message, with no raw json metadata block',
         () => {
           expect(result.message).toContain(
-            '└─ fix:   repair the record file: valid json, in the shape named above. do not remove it: that drops its task unsent',
+            '└─ fix:   repair the record file: valid json. do not remove it: that drops its task unsent',
           );
           expect(result.message).not.toContain('{"');
         },

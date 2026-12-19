@@ -3,7 +3,7 @@
  * .why = one table names, per verb, what it acts on; any other flag is one it would ignore
  */
 const FLAGS_READ_BY_VERB: Record<'get' | 'set' | 'del' | 'drain', string[]> = {
-  get: ['when'],
+  get: ['when', 'into', 'from', 'mode'],
   set: ['uuid', 'auth', 'description', 'title'],
   del: ['uuid', 'why'],
   drain: ['auth'],
