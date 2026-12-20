@@ -45,6 +45,7 @@ const genScene = async (input: { slug: string }) => {
   const context: PhoneContext = {
     gitRoot,
     forestDir: join(gitRoot, '.git.forest'),
+    spoolDir: join(gitRoot, '.phone.spool'),
     groveSelf: GROVE,
     sdkClone: {
       getAllClones: async (call) => rosters[call.treeDir] ?? [],

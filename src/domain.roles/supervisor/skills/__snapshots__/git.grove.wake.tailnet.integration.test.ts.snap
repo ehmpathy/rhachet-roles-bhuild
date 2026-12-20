@@ -12,6 +12,83 @@ exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever,
 
 🌳 grove's awake!
    ├─ reach:  camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+   ├─ phone:  exchange: LIVE, pid 5151; told to reconcile its tethers with the forest
+   └─ reach it with:
+      ├─ ssh grove-sandpine-hetzner-v20261022
+      └─ rhx git.grove.send grove-sandpine-hetzner-v20261022 --what '<cmd>'
+"
+`;
+
+exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever, a tailnet host when: [t0b] [i012] it is woken, and this laptop has no phone to reconcile then: the wake reads as a snapshot 1`] = `
+"🐢 heres the wave...
+
+🌳 git.grove.wake grove-sandpine-hetzner-v20261022 --mode apply
+   ├─ power: none — no aws lever; this grove does not sleep
+   ├─ reach: camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+   └─ drive
+      ├─ ssh  answered as camper@grove-sandpine-hetzner-v20261022-1:22
+      └─ ssh  [SET] alias 'grove-sandpine-hetzner-v20261022' written (camper@grove-sandpine-hetzner-v20261022-1:22)
+
+🌳 grove's awake!
+   ├─ reach:  camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+   ├─ phone:  no exchange told; to text a seat here from it: rhx phone.daemon set
+   └─ reach it with:
+      ├─ ssh grove-sandpine-hetzner-v20261022
+      └─ rhx git.grove.send grove-sandpine-hetzner-v20261022 --what '<cmd>'
+"
+`;
+
+exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever, a tailnet host when: [t0c] [i012] it is woken, and the phone says the forest names no grove to reach then: the wake reads as a snapshot 1`] = `
+"🐢 heres the wave...
+
+🌳 git.grove.wake grove-sandpine-hetzner-v20261022 --mode apply
+   ├─ power: none — no aws lever; this grove does not sleep
+   ├─ reach: camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+   └─ drive
+      ├─ ssh  answered as camper@grove-sandpine-hetzner-v20261022-1:22
+      └─ ssh  [SET] alias 'grove-sandpine-hetzner-v20261022' written (camper@grove-sandpine-hetzner-v20261022-1:22)
+
+🌳 grove's awake!
+   ├─ reach:  camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+   ├─ phone:  exchange: none; the forest names no grove to reach
+   └─ reach it with:
+      ├─ ssh grove-sandpine-hetzner-v20261022
+      └─ rhx git.grove.send grove-sandpine-hetzner-v20261022 --what '<cmd>'
+"
+`;
+
+exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever, a tailnet host when: [t0d] [i012] it is woken, and the phone faults then: the wake reads as a snapshot 1`] = `
+"🐢 heres the wave...
+
+🌳 git.grove.wake grove-sandpine-hetzner-v20261022 --mode apply
+   ├─ power: none — no aws lever; this grove does not sleep
+   ├─ reach: camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+   └─ drive
+      ├─ ssh  answered as camper@grove-sandpine-hetzner-v20261022-1:22
+      └─ ssh  [SET] alias 'grove-sandpine-hetzner-v20261022' written (camper@grove-sandpine-hetzner-v20261022-1:22)
+
+🌳 grove's awake!
+   ├─ reach:  camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+   ├─ phone:  no exchange told; the phone said MalfunctionError: the exchange did not surface; to retry: rhx phone.daemon set
+   └─ reach it with:
+      ├─ ssh grove-sandpine-hetzner-v20261022
+      └─ rhx git.grove.send grove-sandpine-hetzner-v20261022 --what '<cmd>'
+"
+`;
+
+exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever, a tailnet host when: [t0e] [i012] it is woken, and the phone fails with no qualified error then: the wake reads as a snapshot 1`] = `
+"🐢 heres the wave...
+
+🌳 git.grove.wake grove-sandpine-hetzner-v20261022 --mode apply
+   ├─ power: none — no aws lever; this grove does not sleep
+   ├─ reach: camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+   └─ drive
+      ├─ ssh  answered as camper@grove-sandpine-hetzner-v20261022-1:22
+      └─ ssh  [SET] alias 'grove-sandpine-hetzner-v20261022' written (camper@grove-sandpine-hetzner-v20261022-1:22)
+
+🌳 grove's awake!
+   ├─ reach:  camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+   ├─ phone:  no exchange told; the phone said rhx: phone.daemon: command not found; to retry: rhx phone.daemon set
    └─ reach it with:
       ├─ ssh grove-sandpine-hetzner-v20261022
       └─ rhx git.grove.send grove-sandpine-hetzner-v20261022 --what '<cmd>'
@@ -74,6 +151,7 @@ exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever,
 
 🌳 grove's awake!
    ├─ reach:  camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+   ├─ phone:  exchange: LIVE, pid 5151; told to reconcile its tethers with the forest
    └─ reach it with:
       ├─ ssh grove-sandpine-hetzner-v20261022
       └─ rhx git.grove.send grove-sandpine-hetzner-v20261022 --what '<cmd>'
@@ -196,6 +274,7 @@ exports[`git.grove.wake.tailnet given: [case2] an ec2 grove whose row is an ssm-
 🌳 grove's awake!
    ├─ box:    i-0sandpine0box0001 (exid=grove-sandpine-v20260901, account 000000000000)
    ├─ reach:  camper@grove-sandpine-v20260901:22, over the tailnet
+   ├─ phone:  exchange: LIVE, pid 5151; told to reconcile its tethers with the forest
    └─ reach it with:
       ├─ ssh grove-sandpine-v20260901
       └─ rhx git.grove.send grove-sandpine-v20260901 --what '<cmd>'
@@ -219,6 +298,7 @@ exports[`git.grove.wake.tailnet given: [case2] an ec2 grove whose row is an ssm-
 🌳 grove's awake!
    ├─ box:    i-0sandpine0box0001 (exid=grove-sandpine-v20260901, account 000000000000)
    ├─ reach:  camper@grove-sandpine-v20260901:22, over the tailnet
+   ├─ phone:  exchange: LIVE, pid 5151; told to reconcile its tethers with the forest
    └─ reach it with:
       ├─ ssh grove-sandpine-v20260901
       └─ rhx git.grove.send grove-sandpine-v20260901 --what '<cmd>'
@@ -324,6 +404,7 @@ exports[`git.grove.wake.tailnet given: [case6] an ec2 grove whose box is stopped
 🌳 grove's awake!
    ├─ box:    i-0sandpine0box0001 (exid=grove-sandpine-v20260901, account 000000000000)
    ├─ reach:  camper@grove-sandpine-v20260901:22, over the tailnet
+   ├─ phone:  exchange: LIVE, pid 5151; told to reconcile its tethers with the forest
    └─ reach it with:
       ├─ ssh grove-sandpine-v20260901
       └─ rhx git.grove.send grove-sandpine-v20260901 --what '<cmd>'
@@ -381,6 +462,7 @@ exports[`git.grove.wake.tailnet given: [case6] an ec2 grove whose box is stopped
 🌳 grove's awake!
    ├─ box:    i-0sandpine0box0001 (exid=grove-sandpine-v20260901, account 000000000000)
    ├─ reach:  camper@grove-sandpine-v20260901:22, over the tailnet
+   ├─ phone:  exchange: LIVE, pid 5151; told to reconcile its tethers with the forest
    └─ reach it with:
       ├─ ssh grove-sandpine-v20260901
       └─ rhx git.grove.send grove-sandpine-v20260901 --what '<cmd>'

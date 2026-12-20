@@ -85,8 +85,15 @@ echo "tailscale $*" >> "$STUB_LOG"
 [[ -n "\${TS_STUB_SAID:-}" ]] && echo "$TS_STUB_SAID"
 exit "\${TS_STUB_EXIT:-0}"
 `;
+// the phone reconcile prints RHX_STUB_PHONE_SAID (by default the line a live
+// exchange's reconcile renders) and exits per RHX_STUB_PHONE_EXIT; every other
+// call is the keyrack, locked
 const STUB_RHX = `#!/usr/bin/env bash
 echo "rhx $*" >> "$STUB_LOG"
+if [[ "$1" == "phone.daemon" ]]; then
+  printf '%s\\n' "\${RHX_STUB_PHONE_SAID-   └─ exchange: LIVE, pid 5151; told to reconcile its tethers with the forest}"
+  exit "\${RHX_STUB_PHONE_EXIT:-0}"
+fi
 echo "🔐 keyrack: AWS_PROFILE is locked 🔒 — rhx keyrack unlock" >&2
 exit 2
 `;
@@ -183,8 +190,24 @@ describe('git.grove.wake.tailnet', () => {
 
       then('it never calls aws, nor the keyrack', () => {
         expect(result.calls.filter((c) => c.startsWith('aws '))).toEqual([]);
-        expect(result.calls.filter((c) => c.startsWith('rhx '))).toEqual([]);
+        expect(
+          result.calls.filter(
+            (c) => c.startsWith('rhx ') && !c.startsWith('rhx phone.daemon '),
+          ),
+        ).toEqual([]);
       });
+
+      then(
+        '[i012] it tells this laptop exchange to reconcile, once, after the alias',
+        () => {
+          expect(
+            result.calls.filter((c) => c === 'rhx phone.daemon set'),
+          ).toHaveLength(1);
+          expect(result.stdout).toContain(
+            'phone:  exchange: LIVE, pid 5151; told to reconcile its tethers with the forest',
+          );
+        },
+      );
 
       then('it awaits ssh as camper, with the tailnet host pinned', () => {
         const ssh = result.calls.filter((c) => c.startsWith('ssh '));
@@ -249,6 +272,126 @@ describe('git.grove.wake.tailnet', () => {
         expect(result.stdout).toMatchSnapshot();
       });
     });
+
+    when(
+      '[t0b] [i012] it is woken, and this laptop has no phone to reconcile',
+      () => {
+        const result = useBeforeAll(async () =>
+          runWake({
+            row: ROW_HETZNER,
+            args: [ROW_HETZNER.name],
+            sshcfg: null,
+            env: { RHX_STUB_PHONE_EXIT: '2', RHX_STUB_PHONE_SAID: '' },
+            credentials: false,
+          }),
+        );
+
+        then('it still exits 0, since the grove woke', () => {
+          expect(result.exit).toEqual(0);
+        });
+
+        then('it names the reconcile that did not run, and its cure', () => {
+          expect(result.stdout).toContain(
+            'phone:  no exchange told; to text a seat here from it: rhx phone.daemon set',
+          );
+        });
+
+        then('the wake reads as a snapshot', () => {
+          expect(result.stdout).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t0c] [i012] it is woken, and the phone says the forest names no grove to reach',
+      () => {
+        const result = useBeforeAll(async () =>
+          runWake({
+            row: ROW_HETZNER,
+            args: [ROW_HETZNER.name],
+            sshcfg: null,
+            env: {
+              RHX_STUB_PHONE_SAID:
+                '   └─ exchange: none; the forest names no grove to reach',
+            },
+            credentials: false,
+          }),
+        );
+
+        then(
+          'it relays what the phone saw, never a reconcile that did not happen',
+          () => {
+            expect(result.stdout).toContain(
+              'phone:  exchange: none; the forest names no grove to reach',
+            );
+            expect(result.stdout).not.toContain('reconcile');
+          },
+        );
+
+        then('the wake reads as a snapshot', () => {
+          expect(result.stdout).toMatchSnapshot();
+        });
+      },
+    );
+
+    when('[t0d] [i012] it is woken, and the phone faults', () => {
+      const result = useBeforeAll(async () =>
+        runWake({
+          row: ROW_HETZNER,
+          args: [ROW_HETZNER.name],
+          sshcfg: null,
+          env: {
+            RHX_STUB_PHONE_EXIT: '1',
+            RHX_STUB_PHONE_SAID:
+              '💥 MalfunctionError: the exchange did not surface',
+          },
+          credentials: false,
+        }),
+      );
+
+      then('it still exits 0, and relays the fault with its retry', () => {
+        expect(result.exit).toEqual(0);
+        expect(result.stdout).toContain(
+          'phone:  no exchange told; the phone said MalfunctionError: the exchange did not surface; to retry: rhx phone.daemon set',
+        );
+      });
+
+      then('the wake reads as a snapshot', () => {
+        expect(result.stdout).toMatchSnapshot();
+      });
+    });
+
+    when(
+      '[t0e] [i012] it is woken, and the phone fails with no qualified error',
+      () => {
+        const result = useBeforeAll(async () =>
+          runWake({
+            row: ROW_HETZNER,
+            args: [ROW_HETZNER.name],
+            sshcfg: null,
+            env: {
+              RHX_STUB_PHONE_EXIT: '127',
+              RHX_STUB_PHONE_SAID: 'rhx: phone.daemon: command not found',
+            },
+            credentials: false,
+          }),
+        );
+
+        then(
+          'it still exits 0, and names the cause by its last line, never the generic cure alone',
+          () => {
+            expect(result.exit).toEqual(0);
+            expect(result.stdout).toContain(
+              'phone:  no exchange told; the phone said rhx: phone.daemon: command not found; to retry: rhx phone.daemon set',
+            );
+          },
+        );
+
+        then('the wake reads as a snapshot', () => {
+          expect(result.stdout).toMatchSnapshot();
+        });
+      },
+    );
 
     when('[t1] it is woken and ssh does not answer', () => {
       const result = useBeforeAll(async () =>

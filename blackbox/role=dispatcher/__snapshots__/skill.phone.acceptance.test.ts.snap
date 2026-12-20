@@ -165,7 +165,8 @@ exports[`phone skills given: [case3] the phone.daemon, never started when: [t0] 
 💧 phone.daemon
    ├─ state: DOWN
    ├─ start it: rhx phone.daemon set
-   └─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log"
+   ├─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ exchange: DOWN; where the forest names a grove, start it: rhx phone.daemon set"
 `;
 
 exports[`phone skills given: [case4] the phone.daemon, started and stopped by a human when: [t0] it is started twice, read, stopped, and read again then: the set, get, del, and DOWN get outputs match their snapshots 1`] = `
@@ -176,7 +177,8 @@ exports[`phone skills given: [case4] the phone.daemon, started and stopped by a 
 💧 phone.daemon set
    ├─ state: LIVE
    ├─ pid: <pid>
-   └─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   ├─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ exchange: none; the forest names no grove to reach
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
 
@@ -185,7 +187,8 @@ exports[`phone skills given: [case4] the phone.daemon, started and stopped by a 
 💧 phone.daemon set
    ├─ state: LIVE
    ├─ pid: <pid>
-   └─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   ├─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ exchange: none; the forest names no grove to reach
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
 
@@ -194,7 +197,8 @@ exports[`phone skills given: [case4] the phone.daemon, started and stopped by a 
 💧 phone.daemon
    ├─ state: LIVE
    ├─ pid: <pid>
-   └─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   ├─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ exchange: DOWN; where the forest names a grove, start it: rhx phone.daemon set
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
 
@@ -211,7 +215,8 @@ exports[`phone skills given: [case4] the phone.daemon, started and stopped by a 
 💧 phone.daemon
    ├─ state: DOWN
    ├─ start it: rhx phone.daemon set
-   └─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log"
+   ├─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ exchange: DOWN; where the forest names a grove, start it: rhx phone.daemon set"
 `;
 
 exports[`phone skills given: [case5] a verb the phone does not know when: [t0] phone.daemon runs with it then: it exits 2 with a constraint header that names the verbs 1`] = `
@@ -379,10 +384,17 @@ exports[`phone skills given: [case8] the --help of each other phone skill when: 
 🦫 here's the daemon
 
 💧 phone.daemon --help
-   └─ usage
-      ├─ phone.daemon get   is a daemon live in this tree?
-      ├─ phone.daemon set   find the live daemon, or start one
-      └─ phone.daemon del   stop it; no text is lost"
+   ├─ usage
+   │  ├─ phone.daemon get              is a daemon live in this tree?
+   │  ├─ phone.daemon set              find the live daemon, or start one; and this laptop's exchange
+   │  ├─ phone.daemon del              stop this tree's daemon; no text is lost
+   │  └─ phone.daemon del --exchange   stop this laptop's exchange; each grove keeps its spool
+   │
+   └─ the exchange
+      ├─ one per laptop; \`set\` starts it where the forest names another grove
+      ├─ one outbound ssh tether per grove; it opens no inbound port
+      ├─ it takes each text a grove spooled for this laptop, and wakes the tree it is for
+      └─ it outlives this tree; \`del\` alone leaves it up, \`del --exchange\` stops it"
 `;
 
 exports[`phone skills given: [case8] the --help of each other phone skill when: [t1] each runs with a typo, with -h, and with no verb then: the typo refusals match their snapshot 1`] = `
@@ -751,7 +763,13 @@ exports[`phone skills given: [case10] a director tree and a crew tree on one gro
 
 ✋ ConstraintError: no grove grove-nope is known on bert-laptop
    ├─ this grove: bert-laptop
-   └─ see the known groves: rhx git.grove.list
+   ├─ grove-nope is not in this grove's registry, and has never reached this grove
+   └─ fix, one of
+      ├─ grove-nope takes no ssh (a laptop): its exchange reads from each grove its forest names, so on grove-nope
+      │  ├─ name this grove in its forest: rhx git.grove.wake bert-laptop
+      │  ├─ start or reconcile its exchange: rhx phone.daemon set
+      │  └─ then send again once its tether to bert-laptop reads open: rhx phone.daemon get
+      └─ grove-nope takes ssh: register it here, rhx git.grove.wake grove-nope
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
 
@@ -1130,7 +1148,8 @@ exports[`phone skills given: [case11] a foreman at a modal, then one whose say c
 💧 phone.daemon
    ├─ state: DOWN
    ├─ start it: rhx phone.daemon set
-   └─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   ├─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ exchange: DOWN; where the forest names a grove, start it: rhx phone.daemon set
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
 
@@ -1168,7 +1187,8 @@ exports[`phone skills given: [case11] a foreman at a modal, then one whose say c
 💧 phone.daemon
    ├─ state: DOWN
    ├─ start it: rhx phone.daemon set
-   └─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   ├─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ exchange: DOWN; where the forest names a grove, start it: rhx phone.daemon set
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
 
@@ -1177,7 +1197,8 @@ exports[`phone skills given: [case11] a foreman at a modal, then one whose say c
 💧 phone.daemon set
    ├─ state: LIVE
    ├─ pid: <pid>
-   └─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   ├─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ exchange: none; the forest names no grove to reach
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
 
@@ -1399,7 +1420,13 @@ exports[`phone skills given: [case12] a director and a crew tree found by the sh
 
 ✋ ConstraintError: no grove grove-nope is known on $GROVE
    ├─ this grove: $GROVE
-   └─ see the known groves: rhx git.grove.list"
+   ├─ grove-nope is not in this grove's registry, and has never reached this grove
+   └─ fix, one of
+      ├─ grove-nope takes no ssh (a laptop): its exchange reads from each grove its forest names, so on grove-nope
+      │  ├─ name this grove in its forest: rhx git.grove.wake $GROVE
+      │  ├─ start or reconcile its exchange: rhx phone.daemon set
+      │  └─ then send again once its tether to $GROVE reads open: rhx phone.daemon get
+      └─ grove-nope takes ssh: register it here, rhx git.grove.wake grove-nope"
 `;
 
 exports[`phone skills given: [case14] a director on one grove and a crew on another, joined by a stub ssh when: [t0] the director texts the crew mechanic across groves, and the mechanic replies then: every output and every said text matches its snapshot 1`] = `
@@ -1468,4 +1495,244 @@ out past the break
 💧 reply
    ├─ rhx phone.text set --into phone://grove=grove-sandpine-v20260901/tree=$TREE_CREW/clone=mechanic --re <text02> --what '...'
    └─ words with quotes or newlines? pipe them in: --what @stdin"
+`;
+
+exports[`phone skills given: [case15] a director on a laptop no grove can reach, and a crew on a grove its exchange tethers when: [t0] the crew texts the laptop before and after its exchange first reaches the grove, and the director replies then: every output of the journey and every said text matches its snapshot 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
+
+🦫 the daemon dives in
+
+💧 phone.daemon set
+   ├─ state: LIVE
+   ├─ pid: <pid>
+   ├─ log: <tempdir>
+   ├─ exchange: LIVE, pid <pid>; started, it tethers each grove in the forest; see each tether open: rhx phone.daemon get
+   └─ tethers
+      ├─ grove-elsewhere: no answer (ssh: connect to host alias-elsewhere port 22: Connection refused; grove-elsewhere answered and refused the connect; is sshd up there? rhx git.grove.wake grove-elsewhere); redial in <span>; or wake it: rhx git.grove.wake grove-elsewhere
+      └─ a grove not named here is not in this forest; to tether it: rhx git.grove.wake <grove>, then rhx phone.daemon set
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
+
+🦫 the daemon swims
+
+💧 phone.daemon
+   ├─ state: LIVE
+   ├─ pid: <pid>
+   ├─ log: <tempdir>
+   ├─ exchange: LIVE, pid <pid>; log: <tempdir>
+   └─ tethers
+      ├─ grove-elsewhere: no answer (ssh: connect to host alias-elsewhere port 22: Connection refused; grove-elsewhere answered and refused the connect; is sshd up there? rhx git.grove.wake grove-elsewhere); redial in <span>; or wake it: rhx git.grove.wake grove-elsewhere
+      └─ a grove not named here is not in this forest; to tether it: rhx git.grove.wake <grove>, then rhx phone.daemon set
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+   └─ ✋ blocked by constraints
+
+🦫 bummer, no such grove
+
+✋ ConstraintError: no grove pop-os is known on grove-sandpine-v20260901
+   ├─ this grove: grove-sandpine-v20260901
+   ├─ pop-os is not in this grove's registry, and has never reached this grove
+   └─ fix, one of
+      ├─ pop-os takes no ssh (a laptop): its exchange reads from each grove its forest names, so on pop-os
+      │  ├─ name this grove in its forest: rhx git.grove.wake grove-sandpine-v20260901
+      │  ├─ start or reconcile its exchange: rhx phone.daemon set
+      │  └─ then send again once its tether to grove-sandpine-v20260901 reads open: rhx phone.daemon get
+      └─ pop-os takes ssh: register it here, rhx git.grove.wake pop-os
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
+
+🦫 the daemon already swims
+
+💧 phone.daemon set
+   ├─ state: LIVE
+   ├─ pid: <pid>
+   ├─ log: <tempdir>
+   ├─ exchange: LIVE, pid <pid>; told to reconcile its tethers with the forest
+   └─ tethers
+      ├─ grove-sandpine-v20260901: no tether line yet; it dials within seconds of a start
+      └─ a grove not named here is not in this forest; to tether it: rhx git.grove.wake <grove>, then rhx phone.daemon set
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
+
+🦫 the daemon swims
+
+💧 phone.daemon
+   ├─ state: LIVE
+   ├─ pid: <pid>
+   ├─ log: <tempdir>
+   ├─ exchange: LIVE, pid <pid>; log: <tempdir>
+   └─ tethers
+      ├─ grove-sandpine-v20260901: tether open; scan found no entries
+      └─ a grove not named here is not in this forest; to tether it: rhx git.grove.wake <grove>, then rhx phone.daemon set
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
+
+🦫 new friend in the pond
+
+💧 phone.contacts set
+   ├─ granted: phone://grove=pop-os/tree=$TREE_DIRECTOR/clone=director
+   └─ contacts: 1
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 tail slapped!
+
+💧 phone.text set
+   ├─ from: phone://grove=grove-sandpine-v20260901/tree=$TREE_CREW/clone=mechanic
+   ├─ into: phone://grove=pop-os/tree=$TREE_DIRECTOR/clone=director
+   ├─ text: <text01>
+   └─ status: QUEUED → spooled for pop-os; it lands the moment pop-os is connected
+      └─ a text that cannot land yet is held, or refused, with the reason: rhx phone.text get
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=grove-sandpine-v20260901/tree=$TREE_CREW/clone=mechanic
+   └─ <text01> → phone://grove=pop-os/tree=$TREE_DIRECTOR/clone=director   QUEUED · spooled for pop-os
+      ├─ pr is green
+      └─ pop-os last reached this grove <age> ago
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
+
+🦫 the daemon dives in
+
+💧 phone.daemon set
+   ├─ state: LIVE
+   ├─ pid: <pid>
+   ├─ log: <tempdir>
+   ├─ exchange: LIVE, pid <pid>; started, it tethers each grove in the forest; see each tether open: rhx phone.daemon get
+   └─ tethers
+      ├─ grove-sandpine-v20260901: no tether line yet; it dials within seconds of a start
+      └─ a grove not named here is not in this forest; to tether it: rhx git.grove.wake <grove>, then rhx phone.daemon set
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=grove-sandpine-v20260901/tree=$TREE_CREW/clone=mechanic
+   └─ <text01> → phone://grove=pop-os/tree=$TREE_DIRECTOR/clone=director   DELIVERED
+      └─ pr is green
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 tail slapped!
+
+💧 phone.text set
+   ├─ from: phone://grove=pop-os/tree=$TREE_DIRECTOR/clone=director
+   ├─ into: phone://grove=grove-sandpine-v20260901/tree=$TREE_CREW/clone=mechanic
+   ├─ text: <text02>, re <text01>
+   └─ status: QUEUED → into the inbox on its grove; that grove's daemon says it
+      └─ a text that cannot land yet is held, or refused, with the reason: rhx phone.text get
+---
+🦫🔔 text <text01> from phone://grove=grove-sandpine-v20260901/tree=$TREE_CREW/clone=mechanic
+
+pr is green
+
+💧 reply
+   ├─ rhx phone.text set --into phone://grove=grove-sandpine-v20260901/tree=$TREE_CREW/clone=mechanic --re <text01> --what '...'
+   └─ words with quotes or newlines? pipe them in: --what @stdin
+---
+🦫🔔 text <text02> from phone://grove=pop-os/tree=$TREE_DIRECTOR/clone=director (re <text01>)
+
+nice, ship it
+
+💧 reply
+   ├─ rhx phone.text set --into phone://grove=pop-os/tree=$TREE_DIRECTOR/clone=director --re <text02> --what '...'
+   └─ words with quotes or newlines? pipe them in: --what @stdin"
+`;
+
+exports[`phone skills given: [case15] a director on a laptop no grove can reach, and a crew on a grove its exchange tethers when: [t1] the tether meets a torn entry, a seat at a modal, a ghost clone, and a grove that is down then: every human-read output of the edges matches its snapshot 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=grove-sandpine-v20260901/tree=$TREE_CREW/clone=mechanic
+   └─ <text01> → phone://grove=pop-os/tree=$TREE_DIRECTOR/clone=director   QUEUED · peer at a modal
+      └─ pause the release
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+   └─ ✋ blocked by constraints
+
+🦫 that one's downstream
+
+✋ ConstraintError: text <text01> was already taken by pop-os, <age> ago
+   ├─ fix: send a follow-up text; a taken text cannot be withdrawn
+   └─ read its fate
+      └─ rhx phone.text get --text <text01>
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=grove-sandpine-v20260901/tree=$TREE_CREW/clone=mechanic
+   └─ <text02> → phone://grove=pop-os/tree=$TREE_DIRECTOR/clone=ghost   REFUSED · no clone answers to @:ghost in $TREE_DIRECTOR
+      └─ anyone home?
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
+
+🦫 the daemon already swims
+
+💧 phone.daemon set
+   ├─ state: LIVE
+   ├─ pid: <pid>
+   ├─ log: <tempdir>
+   ├─ exchange: LIVE, pid <pid>; told to reconcile its tethers with the forest
+   └─ tethers
+      ├─ grove-down: no tether line yet; it dials within seconds of a start
+      ├─ grove-sandpine-v20260901: tether open; scan found 1 entry: 1 kept
+      └─ a grove not named here is not in this forest; to tether it: rhx git.grove.wake <grove>, then rhx phone.daemon set"
+`;
+
+exports[`phone skills given: [case15] a director on a laptop no grove can reach, and a crew on a grove its exchange tethers when: [t2] the laptop freezes with its tether open, a text waits on it, then the laptop thaws then: every human-read output of the freeze matches its snapshot 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 tail slapped!
+
+💧 phone.text set
+   ├─ from: phone://grove=grove-sandpine-v20260901/tree=$TREE_CREW/clone=mechanic
+   ├─ into: phone://grove=pop-os/tree=$TREE_DIRECTOR/clone=director
+   ├─ text: <text01>
+   └─ status: QUEUED → spooled for pop-os; it lands the moment pop-os is connected
+      └─ a text that cannot land yet is held, or refused, with the reason: rhx phone.text get
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=grove-sandpine-v20260901/tree=$TREE_CREW/clone=mechanic
+   └─ <text01> → phone://grove=pop-os/tree=$TREE_DIRECTOR/clone=director   QUEUED · offered to pop-os, which has not answered yet; no longer withdrawable
+      ├─ while it froze
+      └─ pop-os last reached this grove <age> ago
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+   └─ ✋ blocked by constraints
+
+🦫 that one's downstream
+
+✋ ConstraintError: text <text01> was offered to pop-os, which has not answered yet
+   ├─ an offered text cannot be withdrawn; it lands once that laptop answers
+   ├─ fix: send a follow-up text, if the first no longer applies
+   └─ read its fate
+      └─ rhx phone.text get --text <text01>
+---
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
+
+🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=grove-sandpine-v20260901/tree=$TREE_CREW/clone=mechanic
+   └─ <text01> → phone://grove=pop-os/tree=$TREE_DIRECTOR/clone=director   DELIVERED
+      └─ while it froze"
 `;

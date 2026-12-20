@@ -1,0 +1,43 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asPhoneExchangeLogLine [case1] a second exchange beside a live one 1`] = `"an exchange already runs (pid 5151); to reconcile it: rhx phone.daemon set"`;
+
+exports[`asPhoneExchangeLogLine [case2] a second exchange whose rival lock names no pid 1`] = `"an exchange already runs (pid unknown); to reconcile it: rhx phone.daemon set"`;
+
+exports[`asPhoneExchangeLogLine [case3] the exchange comes up 1`] = `"exchange up (pid 5151)"`;
+
+exports[`asPhoneExchangeLogLine [case4] the exchange goes down 1`] = `"exchange down (pid 5151)"`;
+
+exports[`asPhoneExchangeLogLine [case5] a reconcile that threw 1`] = `"reconcile failed: Error: EACCES; the next reconcile tries again: rhx phone.daemon set"`;
+
+exports[`asPhoneExchangeLogLine [case6] a reconcile that left one tether 1`] = `"reconcile: 1 tether; opened 1, closed 0"`;
+
+exports[`asPhoneExchangeLogLine [case7] a reconcile that left many tethers 1`] = `"reconcile: 3 tethers; opened 1, closed 2"`;
+
+exports[`asPhoneExchangeLogLine [case8] a forest with no registry 1`] = `"forest not read, tethers kept as they are: no forest registry at /home/bert/.git.forest/groves; check it: rhx git.grove.list"`;
+
+exports[`asPhoneExchangeLogLine [case9] a forest record the list can not read 1`] = `"grove-sandpine-v20260901: forest record unreadable, so no tether; re-register it, then: rhx phone.daemon set"`;
+
+exports[`asPhoneExchangeLogLine [case10] a tether open whose scan found no entries 1`] = `"grove-sandpine-v20260901: tether open; scan found no entries"`;
+
+exports[`asPhoneExchangeLogLine [case11] a tether open whose scan found one entry, kept 1`] = `"grove-sandpine-v20260901: tether open; scan found 1 entry: 1 kept"`;
+
+exports[`asPhoneExchangeLogLine [case12] a tether open whose scan found one of every outcome 1`] = `"grove-sandpine-v20260901: tether open; scan found 5 entries: 2 kept, 1 refused, 1 unreadable left in place, 1 not taken, offered again on this tether"`;
+
+exports[`asPhoneExchangeLogLine [case13] a text kept after the scan 1`] = `"grove-sandpine-v20260901: text 7f3e9a02-d9b8-4e15-a6c3-71f20e4d9c05 kept for notebook"`;
+
+exports[`asPhoneExchangeLogLine [case14] a text refused after the scan 1`] = `"grove-sandpine-v20260901: text 7f3e9a02-d9b8-4e15-a6c3-71f20e4d9c05 refused for notebook: no clone answers to @:director in that tree"`;
+
+exports[`asPhoneExchangeLogLine [case15] a text whose take threw 1`] = `"grove-sandpine-v20260901: text 7f3e9a02-d9b8-4e15-a6c3-71f20e4d9c05 not taken, offered again on this tether: Error: ENOSPC"`;
+
+exports[`asPhoneExchangeLogLine [case16] an entry this laptop can not parse 1`] = `"grove-sandpine-v20260901: entry is not json, at phone.spool/grove=pop-os/tree=notebook/7f3e9a02-d9b8-4e15-a6c3-71f20e4d9c05.json there; remove it on grove-sandpine-v20260901, and its sender can resend"`;
+
+exports[`asPhoneExchangeLogLine [case17] a tether gone quiet 1`] = `"grove-sandpine-v20260901: tether quiet for 91s; closed to redial"`;
+
+exports[`asPhoneExchangeLogLine [case18] a tether lost after its reader was heard 1`] = `"grove-sandpine-v20260901: tether lost (ssh exited 255); redial in 2s"`;
+
+exports[`asPhoneExchangeLogLine [case19] a grove that never answered 1`] = `"grove-sandpine-v20260901: no answer (ssh to grove-sandpine-v20260901 timed out); redial in 8s; or wake it: rhx git.grove.wake grove-sandpine-v20260901"`;
+
+exports[`asPhoneExchangeLogLine [case19b] a grove that answered, whose reader did not start 1`] = `"grove-sandpine-v20260901: answered, but its reader did not start (the grove reader exited 2: ✋ ConstraintError: the spool dir is on a network mount); fix it on grove-sandpine-v20260901, and the redial in 8s takes it"`;
+
+exports[`asPhoneExchangeLogLine [case20] a tether closed on stop 1`] = `"grove-sandpine-v20260901: tether closed"`;

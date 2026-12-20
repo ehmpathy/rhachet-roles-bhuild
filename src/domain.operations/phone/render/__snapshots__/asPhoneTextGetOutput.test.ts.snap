@@ -74,3 +74,88 @@ exports[`asPhoneTextGetOutput given: [case7] a QUEUED text this clone sent, and 
    └─ 0c5e8f1a → phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic   QUEUED
       └─ text me when green"
 `;
+
+exports[`asPhoneTextGetOutput given: [case8] a text spooled for a laptop, whose last pull was moments ago (case=4) when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=notebook/clone=director
+   └─ 0c5e8f1a → phone://grove=pop-os/tree=notebook/clone=director   QUEUED · spooled for pop-os
+      ├─ text me once the pr is green
+      └─ pop-os last reached this grove 9s ago"
+`;
+
+exports[`asPhoneTextGetOutput given: [case8b] [i014] a spooled text the laptop took 40s ago, before its mirror lands when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=notebook/clone=director
+   └─ 0c5e8f1a → phone://grove=pop-os/tree=notebook/clone=director   QUEUED · taken by pop-os 40s ago
+      └─ text me once the pr is green"
+`;
+
+exports[`asPhoneTextGetOutput given: [case8c] [i014] a spooled text the laptop refused 40s ago, before its mirror lands when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=notebook/clone=director
+   └─ 0c5e8f1a → phone://grove=pop-os/tree=notebook/clone=director   QUEUED · refused by pop-os 40s ago: no clone answers to @:director in that tree
+      └─ text me once the pr is green"
+`;
+
+exports[`asPhoneTextGetOutput given: [case8d] [i014] a spooled text taken, whose receipt this grove can not read when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=notebook/clone=director
+   └─ 0c5e8f1a → phone://grove=pop-os/tree=notebook/clone=director   QUEUED · taken by pop-os; this grove can not read its receipt: phone spool receipt has an unknown shape; to read it: rhx set.package.upgrade rhachet-roles-bhuild
+      └─ text me once the pr is green"
+`;
+
+exports[`asPhoneTextGetOutput given: [case8e] a spooled text a reader offered, whose laptop has not answered (r10 n3) when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=notebook/clone=director
+   └─ 0c5e8f1a → phone://grove=pop-os/tree=notebook/clone=director   QUEUED · offered to pop-os, which has not answered yet; no longer withdrawable
+      ├─ text me once the pr is green
+      └─ pop-os last reached this grove 9s ago"
+`;
+
+exports[`asPhoneTextGetOutput given: [case9] a text spooled for a laptop that has gone quiet (case=4, E4) when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=notebook/clone=director
+   └─ 0c5e8f1a → phone://grove=pop-os/tree=notebook/clone=director   QUEUED · spooled for pop-os
+      ├─ text me once the pr is green
+      └─ pop-os last reached this grove 2h ago; if it stays away, on pop-os: rhx phone.daemon set"
+`;
+
+exports[`asPhoneTextGetOutput given: [case10] a text spooled for a laptop with no pull on record when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=notebook/clone=director
+   └─ 0c5e8f1a → phone://grove=pop-os/tree=notebook/clone=director   QUEUED · spooled for pop-os
+      ├─ text me once the pr is green
+      └─ pop-os has never reached this grove; on pop-os: rhx phone.daemon set"
+`;
+
+exports[`asPhoneTextGetOutput given: [case11] a text FAULTED at a grove link that timed out (E21), read in the thread when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=notebook/clone=director
+   └─ 1d6f9a2b → phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic   FAULTED · ssh: connect to host grove-sandpine-v20260901 port 22: Connection timed out; is grove-sandpine-v20260901 on the tailnet? tailscale ping grove-sandpine-v20260901; a laptop that takes no ssh reaches this grove by its own exchange instead
+      └─ is the lesson booked?"
+`;
+
+exports[`asPhoneTextGetOutput given: [case12] a text REFUSED by a grove whose tree has no phone inbox (E20), read in the thread when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 here's the thread
+
+💧 phone.text get
+   ├─ you: phone://grove=bert-laptop/tree=notebook/clone=director
+   └─ 2e70ab3c → phone://grove=bert-laptop/tree=svc-lessons.beav.feat-book-a-lesson/clone=mechanic   REFUSED · svc-lessons.beav.feat-book-a-lesson on grove-sandpine-v20260901 has no phone inbox (rhachet-roles-bhuild 0.24.0); upgrade it there: rhx set.package.upgrade rhachet-roles-bhuild
+      └─ is the lesson booked?"
+`;

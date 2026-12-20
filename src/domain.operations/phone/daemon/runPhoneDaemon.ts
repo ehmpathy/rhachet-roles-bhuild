@@ -22,6 +22,8 @@ import { setPhoneDeliveriesOfTree } from './setPhoneDeliveriesOfTree';
  *        idle with no QUEUED text, since the next send to the tree starts one again; a held lock
  *        never outlives it
  *
+ * .note = a text from another grove reaches this tree by the laptop's exchange, which wakes this
+ *         daemon when it keeps one; so the daemon reads no grove, and rests like any other (i012)
  * .note = `tick` is the poll span and `idleExit` the quiet span before it exits (F15); the cli
  *         holds their values, so a test can run the loop to idle in a moment
  * .note = a tick that throws is not caught: the daemon exits loud, its stack lands in its own
@@ -32,7 +34,11 @@ import { setPhoneDeliveriesOfTree } from './setPhoneDeliveriesOfTree';
  *         it finds no live daemon, so its sender starts one. no text is left with no daemon
  */
 export const runPhoneDaemon = async (
-  input: { treeDir: string; tick: IsoDuration; idleExit: IsoDuration },
+  input: {
+    treeDir: string;
+    tick: IsoDuration;
+    idleExit: IsoDuration;
+  },
   context: PhoneContext,
 ): Promise<{ outcome: 'idle' | 'stopped' | 'lock-held' }> => {
   const pid = process.pid;
@@ -111,11 +117,15 @@ const setPhoneTicksUntilRest = async (
   context: PhoneContext & { log: (line: { text: string }) => void },
 ): Promise<void> => {
   const treeSelf = basename(input.treeDir);
+  const contextOfTick = {
+    ...context,
+    log: (line: string) => context.log({ text: line }),
+  };
   const idle = { exitAt: getOnePhoneIdleExitAt(input) }; // .note = deliberate mutation: the idle clock
   while (true) {
     await setPhoneDeliveriesOfTree(
       { treeDir: input.treeDir, treeSelf, state: input.state },
-      { ...context, log: (line: string) => context.log({ text: line }) },
+      contextOfTick,
     );
 
     // a QUEUED text keeps the daemon awake; only a quiet tree counts toward idle, and only a
@@ -136,7 +146,7 @@ const isPast = (input: { at: IsoTimeStamp }): boolean =>
   toMillisecondsSinceEpoch(input.at) <= toMillisecondsSinceEpoch(now());
 
 /**
- * .what = does no mailbox in the tree hold a QUEUED `in` text
+ * .what = may the daemon rest: no mailbox in the tree contains a QUEUED `in` text
  */
 const isMailboxQuiet = async (input: { treeDir: string }): Promise<boolean> => {
   const clones = await daoPhoneMailbox.getAllMailboxClones(input);

@@ -62,6 +62,7 @@ const genScene = async (input: {
 const asContext = (input: { gitRoot: string }): PhoneContext => ({
   gitRoot: input.gitRoot,
   forestDir: join(input.gitRoot, '.git.forest'),
+  spoolDir: join(input.gitRoot, '.phone.spool'),
   groveSelf: GROVE,
   // every peer here sits on this grove; a call across groves is a defect
   sdkGrove: {
@@ -107,7 +108,11 @@ describe('runPhoneDaemon', () => {
       const result = useThen('it delivers, then stops', async () => {
         const scene = await genScene({ slug: 'phone-daemon-run-case1' });
         const run = runPhoneDaemon(
-          { treeDir: scene.treeDir, tick: TICK_TEST, idleExit: IDLE_LONG },
+          {
+            treeDir: scene.treeDir,
+            tick: TICK_TEST,
+            idleExit: IDLE_LONG,
+          },
           asContext({ gitRoot: scene.gitRoot }),
         );
         const status = await awaitSettled({ treeDir: scene.treeDir });
@@ -145,7 +150,11 @@ describe('runPhoneDaemon', () => {
       const result = useThen('it exits on its own', async () => {
         const scene = await genScene({ slug: 'phone-daemon-run-case3' });
         const { outcome } = await runPhoneDaemon(
-          { treeDir: scene.treeDir, tick: TICK_TEST, idleExit: IDLE_SHORT },
+          {
+            treeDir: scene.treeDir,
+            tick: TICK_TEST,
+            idleExit: IDLE_SHORT,
+          },
           asContext({ gitRoot: scene.gitRoot }),
         );
         const [entry] = await getAllPhoneMailboxEntries({
@@ -192,7 +201,11 @@ describe('runPhoneDaemon', () => {
           await fs.writeFile(corrupt.path, '{ not json');
 
           const { outcome } = await runPhoneDaemon(
-            { treeDir: scene.treeDir, tick: TICK_TEST, idleExit: IDLE_SHORT },
+            {
+              treeDir: scene.treeDir,
+              tick: TICK_TEST,
+              idleExit: IDLE_SHORT,
+            },
             asContext({ gitRoot: scene.gitRoot }),
           );
           const after = await daoPhoneMailbox.getOne({ path: entry!.path });
@@ -298,6 +311,48 @@ describe('runPhoneDaemon', () => {
     },
   );
 
+  given(
+    '[case6] a quiet tree on a laptop whose forest names a grove (i012)',
+    () => {
+      when('[t0] the daemon runs past its idle span', () => {
+        const result = useThen(
+          'the daemon rests, and reads no grove',
+          async () => {
+            const scene = await genScene({ slug: 'phone-daemon-run-case6' });
+            const contextBase = asContext({ gitRoot: scene.gitRoot });
+            await fs.mkdir(join(contextBase.forestDir, 'groves'), {
+              recursive: true,
+            });
+            await fs.writeFile(
+              join(
+                contextBase.forestDir,
+                'groves',
+                'grove-sandpine-v20260901.json',
+              ),
+              '{}',
+            );
+            // the idle span is already past at each tick; the exchange, not the daemon, reads
+            // each grove, so a grove in the forest no longer keeps the daemon up. the base
+            // context's grove link throws on any call, so a read of the grove fails loud
+            const { outcome } = await runPhoneDaemon(
+              {
+                treeDir: scene.treeDir,
+                tick: TICK_TEST,
+                idleExit: IDLE_SHORT,
+              },
+              contextBase,
+            );
+            return { outcome };
+          },
+        );
+
+        then('the daemon ends on idle, with no grove read', () => {
+          expect(result.outcome).toEqual('idle');
+        });
+      });
+    },
+  );
+
   given('[case4] a tree whose mailbox root can not be read', () => {
     when('[t0] the daemon runs', () => {
       const result = useThen('the fault fails loud', async () => {
@@ -313,7 +368,11 @@ describe('runPhoneDaemon', () => {
 
         const error = await getError(
           runPhoneDaemon(
-            { treeDir: scene.treeDir, tick: TICK_TEST, idleExit: IDLE_LONG },
+            {
+              treeDir: scene.treeDir,
+              tick: TICK_TEST,
+              idleExit: IDLE_LONG,
+            },
             asContext({ gitRoot: scene.gitRoot }),
           ),
         );

@@ -2,7 +2,7 @@ import { basename } from 'path';
 
 import type { PhoneTextRecord } from '@src/domain.objects/phone/PhoneTextRecord';
 
-import { asPhoneAddressFromInput } from '../address/asPhoneAddressFromInput';
+import { asPhoneAddressFromRecord } from '../address/asPhoneAddressFromRecord';
 import type { PhoneContext } from '../PhoneContext';
 import { getOnePhoneTreeDir } from '../tree/getOnePhoneTreeDir';
 import { setPhoneTextOutMirrorOnDisk } from './setPhoneTextOutMirrorOnDisk';
@@ -16,17 +16,19 @@ import { setPhoneTextOutMirrorOnDisk } from './setPhoneTextOutMirrorOnDisk';
  *         the grove connection. a mirror that can not land is logged, never thrown: the `in`
  *         copy holds the truth, and a lost mirror costs the sender a stale line, not a text
  * .note = the caller holds the claim on the `in` copy, the one point every status write passes
+ * .note = `treeDir` is the receiver's own tree, or null when no one dir answers it here (a text
+ *         refused for that cause); the sender is then always found by search
  */
 export const setPhoneTextOutMirror = async (
-  input: { record: PhoneTextRecord; treeDir: string },
+  input: { record: PhoneTextRecord; treeDir: string | null },
   context: Pick<PhoneContext, 'gitRoot' | 'groveSelf' | 'sdkGrove'> & {
     log: (line: string) => void;
   },
 ): Promise<void> => {
   const { record } = input;
-  const from = asPhoneAddressFromInput({
+  const from = asPhoneAddressFromRecord({
     raw: record.from,
-    self: { grove: context.groveSelf, tree: basename(input.treeDir) },
+    groveSelf: context.groveSelf,
   });
 
   // a sender on another grove: through the grove connection
@@ -57,7 +59,7 @@ export const setPhoneTextOutMirror = async (
     {
       tree: from.tree,
       treeDirSelf: input.treeDir,
-      treeSelf: basename(input.treeDir),
+      treeSelf: input.treeDir === null ? null : basename(input.treeDir),
     },
     context,
   );

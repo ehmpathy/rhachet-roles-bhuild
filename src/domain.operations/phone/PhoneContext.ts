@@ -24,6 +24,12 @@ export interface PhoneContext {
   groveSelf: string;
 
   /**
+   * where this grove spools a text for a laptop with no inbound port; the laptop's exchange
+   * reads it down a tether
+   */
+  spoolDir: string;
+
+  /**
    * the rhachet clone boundary
    */
   sdkClone: {
