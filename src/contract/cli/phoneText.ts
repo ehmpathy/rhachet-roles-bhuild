@@ -30,7 +30,8 @@ import { asPhoneTextGetOutput } from '@src/domain.operations/phone/render/asPhon
 import { asPhoneTextSetOutput } from '@src/domain.operations/phone/render/asPhoneTextSetOutput';
 import { getOnePhoneSelf } from '@src/domain.operations/phone/self/getOnePhoneSelf';
 import { delPhoneText } from '@src/domain.operations/phone/text/delPhoneText';
-import { getAllPhonePullAges } from '@src/domain.operations/phone/text/getAllPhonePullAges';
+import { getAllPhoneReachAges } from '@src/domain.operations/phone/text/getAllPhoneReachAges';
+import { getAllPhoneTextReceipts } from '@src/domain.operations/phone/text/getAllPhoneTextReceipts';
 import { getAllPhoneTexts } from '@src/domain.operations/phone/text/getAllPhoneTexts';
 import { getOnePhoneTextByRef } from '@src/domain.operations/phone/text/getOnePhoneTextByRef';
 import { setPhoneText } from '@src/domain.operations/phone/text/setPhoneText';
@@ -222,9 +223,13 @@ const _cliPhoneText = async (): Promise<void> => {
         }
       : await getAllPhoneTexts({ self });
   const { lock } = await getOnePhoneDaemon({ treeDir: self.treeDir });
-  const pullAges = await getAllPhonePullAges(
+  const reachAges = await getAllPhoneReachAges(
     { entries },
     { spoolDir: context.spoolDir },
+  );
+  const receipts = await getAllPhoneTextReceipts(
+    { entries },
+    { spoolDir: context.spoolDir, groveSelf: context.groveSelf },
   );
   console.log(
     asPhoneTextGetOutput({
@@ -232,7 +237,8 @@ const _cliPhoneText = async (): Promise<void> => {
       unreadable,
       daemon: lock?.state === 'LIVE' ? 'LIVE' : 'DOWN',
       self: asPhoneAddressString(self.address),
-      pullAges,
+      reachAges,
+      receipts,
     }),
   );
 };

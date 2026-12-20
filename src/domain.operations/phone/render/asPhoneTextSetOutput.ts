@@ -2,7 +2,7 @@ import type { PhoneMailboxEntry } from '@src/access/daos/daoPhoneMailbox';
 import type { PhoneGroup } from '@src/domain.objects/phone/PhoneGroup';
 
 import { asPhoneTextAlias } from '../text/asPhoneTextAlias';
-import { asPhoneTextPullGrove } from '../text/asPhoneTextPullGrove';
+import { asPhoneTextSpoolGrove } from '../text/asPhoneTextSpoolGrove';
 import { asPhoneOutput } from './asPhoneOutput';
 import type { PhoneTreeNode } from './asPhoneTreeLines';
 
@@ -40,16 +40,16 @@ export const asPhoneTextSetOutput = (input: {
 
   // a text spooled for a grove that pulls (a laptop) sits on this grove, in no inbox, until that
   // grove pulls it; the status must say so, never promise an inbox the text is not in
-  const groveOfPull = asPullGroveOfAll({ entries: input.entries });
-  const statusNodeOfPull: PhoneTreeNode | null = groveOfPull
+  const groveOfSpool = asSpoolGroveOfAll({ entries: input.entries });
+  const statusNodeOfSpool: PhoneTreeNode | null = groveOfSpool
     ? {
-        text: `status: QUEUED → ${groveOfPull} pulls ${pronoun}; this grove does not reach ${groveOfPull}`,
+        text: `status: QUEUED → spooled for ${groveOfSpool}; ${pronoun === 'it' ? 'it lands' : 'they land'} the moment ${groveOfSpool} is connected`,
         children: [nodeOfLand],
       }
     : null;
   const statusNode: PhoneTreeNode = !isAnyQueued
     ? statusNodeOfNoneQueued
-    : (statusNodeOfPull ??
+    : (statusNodeOfSpool ??
       {
         FOUND: {
           text: `status: QUEUED → the receiver's daemon says ${pronoun}`,
@@ -137,12 +137,12 @@ export const asPhoneTextSetOutput = (input: {
  * .what = the one grove every QUEUED text of this send awaits a pull from; null if any QUEUED text
  *         awaits none, or they await two groves
  */
-const asPullGroveOfAll = (input: {
+const asSpoolGroveOfAll = (input: {
   entries: PhoneMailboxEntry[];
 }): string | null => {
   const groves = input.entries
     .filter((entry) => entry.record.status === 'QUEUED')
-    .map((entry) => asPhoneTextPullGrove({ record: entry.record }));
+    .map((entry) => asPhoneTextSpoolGrove({ record: entry.record }));
   const [first] = groves;
   if (!first || groves.some((grove) => grove !== first)) return null;
   return first;

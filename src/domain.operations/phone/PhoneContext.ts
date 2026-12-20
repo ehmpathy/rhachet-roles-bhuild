@@ -24,7 +24,8 @@ export interface PhoneContext {
   groveSelf: string;
 
   /**
-   * where this grove spools a text for a grove that pulls it: a laptop with no inbound port
+   * where this grove spools a text for a laptop with no inbound port; the laptop's exchange
+   * reads it down a tether
    */
   spoolDir: string;
 
@@ -51,16 +52,5 @@ export interface PhoneContext {
       verb: PhoneGroveVerb;
       payload: object;
     }) => Promise<Record<string, unknown>>;
-
-    /**
-     * pulls the texts a grove spooled for one tree on this grove, and acks the uuids taken last
-     * pull; each line is `<uuid>\t<json>`, parsed by the caller
-     */
-    pull: (input: {
-      grove: string;
-      puller: string;
-      tree: string;
-      acks: string[];
-    }) => Promise<{ lines: { uuid: string; json: string }[] }>;
   };
 }

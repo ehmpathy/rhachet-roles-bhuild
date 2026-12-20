@@ -579,10 +579,28 @@ else
   echo "      └─ ssh  [SET] alias '$SSH_ALIAS' written ($USER_NAME@$HOST:$PORT)"
 fi
 
+######################################################################
+# phone — tell this laptop's exchange to reconcile its tethers with the forest
+#
+# .why a grove that takes ssh from here may text a seat here that takes none;
+#      the exchange tethers each grove the forest names, and learns of a grove
+#      new to the forest only on a reconcile (i012). the wake is the step a human
+#      runs right after `git grove set`, so the wake asks for it
+# .why best effort: a laptop with no phone, or a wake run outside a clone tree,
+#      still woke the grove. a reconcile that did not run is named with its cure,
+#      and never fails the wake
+######################################################################
+if rhx phone.daemon set >/dev/null 2>&1; then
+  PHONE_SAID="its exchange reconciled with the forest"
+else
+  PHONE_SAID="no exchange told; to text a seat here from it: rhx phone.daemon set"
+fi
+
 echo ""
 echo "🌳 grove's awake!"
 [[ -n "$BOX_ID" ]] && echo "   ├─ box:    $BOX_ID (exid=$EXID, account $ACCOUNT_ACTIVE)"
 echo "   ├─ reach:  $USER_NAME@$HOST:$PORT, over the tailnet"
+echo "   ├─ phone:  $PHONE_SAID"
 echo "   └─ reach it with:"
 echo "      ├─ ssh $SSH_ALIAS"
 echo "      └─ rhx git.grove.send $GROVE --what '<cmd>'"

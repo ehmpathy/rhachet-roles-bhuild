@@ -35,18 +35,25 @@ exports[`setPhoneText given: [case2] a mechanic with no contacts when: [t5] it c
    └─ pass words: --what '...', or pipe them: --what @stdin"
 `;
 
-exports[`setPhoneText given: [case2] a mechanic with no contacts when: [t7] it texts a peer on an unknown grove then: the refusal names the grove, and both cures: a pull from there, or a registry entry here 1`] = `
+exports[`setPhoneText given: [case2] a mechanic with no contacts when: [t7] it texts a peer on an unknown grove then: the refusal names the grove, and both cures: an exchange there, or a registry entry here 1`] = `
 "✋ ConstraintError: no grove nowhere is known on bert-laptop
    ├─ this grove: bert-laptop
-   ├─ nowhere is not in this grove's registry, and has never pulled from here
+   ├─ nowhere is not in this grove's registry, and has never reached this grove
    └─ fix, one of
-      ├─ nowhere takes no ssh (a laptop): on nowhere, rhx phone.daemon set; it pulls from each grove its forest names, so its forest must name this grove
+      ├─ nowhere takes no ssh (a laptop): on nowhere, rhx phone.daemon set; its exchange reads from each grove it reaches
       └─ nowhere takes ssh: register it here, rhx git.grove.wake nowhere"
 `;
 
 exports[`setPhoneText given: [case2] a mechanic with no contacts when: [t7d] it withdraws a spooled text after the pull took it (E8) then: the refusal reads as its snapshot, the alias masked 1`] = `
-"✋ ConstraintError: text d03e6f91 was already pulled by grove-sandpine-v20260901
-   ├─ grove-sandpine-v20260901 has it now; its fate mirrors back here once said
+"✋ ConstraintError: text d03e6f91 was already taken by grove-sandpine-v20260901
+   ├─ fix: send a follow-up text; a taken text cannot be withdrawn
+   └─ read its fate
+      └─ rhx phone.text get --text d03e6f91"
+`;
+
+exports[`setPhoneText given: [case2] a mechanic with no contacts when: [t7g] [i014] it withdraws a text the laptop took 40s ago; the entry is gone, its receipt stays then: the refusal reads as its snapshot, the alias masked 1`] = `
+"✋ ConstraintError: text d03e6f91 was already taken by grove-sandpine-v20260901, 40s ago
+   ├─ fix: send a follow-up text; a taken text cannot be withdrawn
    └─ read its fate
       └─ rhx phone.text get --text d03e6f91"
 `;

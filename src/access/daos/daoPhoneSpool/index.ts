@@ -1,9 +1,14 @@
 import { promises as fs } from 'fs';
 import { MalfunctionError } from 'helpful-errors';
-import { asIsoTimeStamp, type IsoTimeStamp } from 'iso-time';
+import {
+  asIsoTimeStamp,
+  type IsoTimeStamp,
+  toMillisecondsSinceEpoch,
+} from 'iso-time';
 import { join } from 'path';
 import { z } from 'zod';
 
+import { PhoneTextReceipt } from '@src/domain.objects/phone/PhoneTextReceipt';
 import { PhoneTextRecord } from '@src/domain.objects/phone/PhoneTextRecord';
 import { PHONE_TEXT_STATUSES } from '@src/domain.objects/phone/PhoneTextStatus';
 import { asErrorCode } from '@src/infra/errors/asErrorCode';
@@ -211,6 +216,165 @@ const isEntryPulled = async (input: {
   return entry.mtimeMs <= marker.mtimeMs;
 };
 
+/**
+ * .what = the shape of one receipt file, `<uuid>.receipt.json`
+ */
+const schemaOfReceipt = z.object({
+  v: z.literal(PHONE_SPOOL_ENTRY_VERSION),
+  receipt: z.object({
+    text: z.object({ uuid: z.string() }),
+    tree: z.string(),
+    takenBy: z.string(),
+    takenAt: z.string(),
+    answer: z.enum(['KEPT', 'REFUSED']),
+    reason: z.string().nullable(),
+  }),
+});
+
+/**
+ * .what = the path of one receipt, `<spool>/grove=<grove>/tree=<tree>/<uuid>.receipt.json`
+ * .note = the suffix keeps it out of every `*.json` entry scan that excludes `*.receipt.json`
+ */
+const asReceiptPath = (input: {
+  spoolDir: string;
+  grove: string;
+  tree: string;
+  uuid: string;
+}): string => {
+  assertNamePlain({ kind: 'tree', name: input.tree });
+  assertNamePlain({ kind: 'uuid', name: input.uuid });
+  return join(
+    asGroveDir(input),
+    `tree=${input.tree}`,
+    `${input.uuid}.receipt.json`,
+  );
+};
+
+/**
+ * .what = findserts the receipt of one text a laptop answered; a receipt already there is kept
+ * .why = the receipt is the grove's own proof the text was taken (i014); a repeat ack must not
+ *        overwrite the first answer, so the write is exclusive, as an entry's is (i011)
+ */
+const genReceipt = async (input: {
+  spoolDir: string;
+  grove: string;
+  receipt: PhoneTextReceipt;
+}): Promise<{ path: string }> => {
+  const path = asReceiptPath({
+    spoolDir: input.spoolDir,
+    grove: input.grove,
+    tree: input.receipt.tree,
+    uuid: input.receipt.text.uuid,
+  });
+  await fs.mkdir(join(path, '..'), { recursive: true });
+  const shape = { v: PHONE_SPOOL_ENTRY_VERSION, receipt: { ...input.receipt } };
+  await genFileExclusive({ path, bytes: `${JSON.stringify(shape)}\n` });
+  return { path };
+};
+
+/**
+ * .what = reads the receipt of one text; null when there is none, or none this reader can parse
+ */
+const getOneReceipt = async (input: {
+  spoolDir: string;
+  grove: string;
+  tree: string;
+  uuid: string;
+}): Promise<PhoneTextReceipt | null> => {
+  const json = await fs.readFile(asReceiptPath(input), 'utf8').then(
+    (bytes) => bytes,
+    (error: unknown) => {
+      if (asErrorCode({ error }) === 'ENOENT') return null;
+      throw error;
+    },
+  );
+  if (json === null) return null;
+  return asReceiptOfJson({ json });
+};
+
+/**
+ * .what = parses one receipt file; null for a shape this reader does not know
+ */
+const asReceiptOfJson = (input: { json: string }): PhoneTextReceipt | null => {
+  const value = ((): unknown => {
+    try {
+      return JSON.parse(input.json);
+    } catch (error) {
+      if (error instanceof SyntaxError) return null;
+      throw error;
+    }
+  })();
+  const parsed = schemaOfReceipt.safeParse(value);
+  if (!parsed.success) return null;
+  return new PhoneTextReceipt({
+    ...parsed.data.receipt,
+    takenAt: asIsoTimeStamp(parsed.data.receipt.takenAt),
+  });
+};
+
+/**
+ * .what = marks one entry as taken: findserts its receipt, then removes the entry
+ * .why = the order is the invariant (i014): at no moment does the grove lack both the entry and
+ *        its receipt, so a withdraw or a status read mid-ack always finds one of the two
+ * .note = idempotent: a repeat finds the receipt and an absent entry, and changes naught
+ */
+const setEntryAsTaken = async (input: {
+  spoolDir: string;
+  grove: string;
+  receipt: PhoneTextReceipt;
+}): Promise<{ isRemoved: boolean }> => {
+  await genReceipt(input);
+  return del({
+    spoolDir: input.spoolDir,
+    grove: input.grove,
+    tree: input.receipt.tree,
+    uuid: input.receipt.text.uuid,
+  });
+};
+
+/**
+ * .what = removes every receipt of a grove taken at or before `until`
+ * .why = a receipt is kept at least 24h (i014); the grove reader passes `until` = now − 24h on
+ *        start and on each heartbeat, so the bound is a floor, never a cap
+ * .note = an unreadable receipt is kept, never removed blind: its age is unknown
+ */
+const delReceiptsTakenUntil = async (input: {
+  spoolDir: string;
+  grove: string;
+  until: IsoTimeStamp;
+}): Promise<{ removed: string[] }> => {
+  const groveDir = asGroveDir(input);
+  const asNamesOrEmpty = (dir: string) =>
+    fs.readdir(dir).then(
+      (names) => names,
+      (error: unknown) => {
+        if (asErrorCode({ error }) === 'ENOENT') return [] as string[];
+        throw error;
+      },
+    );
+  const treeDirs = (await asNamesOrEmpty(groveDir)).filter((name) =>
+    name.startsWith('tree='),
+  );
+  const untilMs = toMillisecondsSinceEpoch(input.until);
+  const removed: string[] = [];
+  for (const treeDir of treeDirs) {
+    const names = (await asNamesOrEmpty(join(groveDir, treeDir))).filter(
+      (name) => name.endsWith('.receipt.json'),
+    );
+    for (const name of names) {
+      const path = join(groveDir, treeDir, name);
+      const receipt = asReceiptOfJson({
+        json: await fs.readFile(path, 'utf8'),
+      });
+      if (!receipt) continue;
+      if (toMillisecondsSinceEpoch(receipt.takenAt) > untilMs) continue;
+      await fs.rm(path, { force: true });
+      removed.push(path);
+    }
+  }
+  return { removed };
+};
+
 export const daoPhoneSpool = {
   isPullerKnown,
   getOnePullerSeenAt,
@@ -218,4 +382,8 @@ export const daoPhoneSpool = {
   gen,
   del,
   asRecordOfEntry,
+  genReceipt,
+  getOneReceipt,
+  setEntryAsTaken,
+  delReceiptsTakenUntil,
 };

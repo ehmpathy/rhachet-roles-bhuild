@@ -26,9 +26,11 @@ always:
       - skills/*.sh
     # the tests and their snapshots never ship, so they never boot; listed here so a
     # `roles cost` on the src spec reads what a seat is handed.
-    # the radio.uses internals are sourced by the radio.uses verbs, never run by a seat
+    # the radio.uses internals are sourced by the radio.uses verbs, never run by a seat;
+    # the grove reader is shipped down a tether by the exchange, never run by a seat (F21)
     not:
       - skills/**/*.ts
       - skills/__snapshots__/**
       - skills/radio.uses.operations.sh
       - skills/radio.uses.output.sh
+      - skills/work/phone.spool.read.mjs

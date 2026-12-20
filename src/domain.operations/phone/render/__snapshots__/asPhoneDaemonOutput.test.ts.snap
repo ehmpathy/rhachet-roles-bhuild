@@ -24,7 +24,8 @@ exports[`asPhoneDaemon*Output given: [case3] set, a live daemon found when: [t0]
 💧 phone.daemon set
    ├─ state: LIVE
    ├─ pid: 4242
-   └─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log"
+   ├─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ exchange: LIVE, pid 5151; started, it tethers each grove in the forest"
 `;
 
 exports[`asPhoneDaemon*Output given: [case4] set, a daemon started when: [t0] the output is rendered then: it matches the snapshot 1`] = `
@@ -33,7 +34,8 @@ exports[`asPhoneDaemon*Output given: [case4] set, a daemon started when: [t0] th
 💧 phone.daemon set
    ├─ state: LIVE
    ├─ pid: 4242
-   └─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log"
+   ├─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ exchange: LIVE, pid 5151; started, it tethers each grove in the forest"
 `;
 
 exports[`asPhoneDaemon*Output given: [case5] set, a daemon spawned that never showed a live lock when: [t0] the output is rendered then: it matches the snapshot 1`] = `
@@ -43,6 +45,7 @@ exports[`asPhoneDaemon*Output given: [case5] set, a daemon spawned that never sh
    ├─ state: DOWN
    ├─ no lock was seen LIVE within the wait
    ├─ read why in its log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   ├─ exchange: LIVE, pid 5151; started, it tethers each grove in the forest
    └─ then try again: rhx phone.daemon set"
 `;
 
@@ -77,4 +80,44 @@ exports[`asPhoneDaemon*Output given: [case9] get, a stale lock a dead daemon lef
    ├─ state: DOWN
    ├─ start it: rhx phone.daemon set
    └─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log"
+`;
+
+exports[`asPhoneDaemon*Output given: [case10] set, a live exchange told to reconcile (F23) when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 the daemon already swims
+
+💧 phone.daemon set
+   ├─ state: LIVE
+   ├─ pid: 4242
+   ├─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ exchange: LIVE, pid 5151; told to reconcile its tethers with the forest"
+`;
+
+exports[`asPhoneDaemon*Output given: [case11] set, an exchange started (i012) when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 the daemon already swims
+
+💧 phone.daemon set
+   ├─ state: LIVE
+   ├─ pid: 4242
+   ├─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ exchange: LIVE, pid 5151; started, it tethers each grove in the forest"
+`;
+
+exports[`asPhoneDaemon*Output given: [case12] set, no grove in the forest to reach (F24) when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 the daemon already swims
+
+💧 phone.daemon set
+   ├─ state: LIVE
+   ├─ pid: 4242
+   ├─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ exchange: none; the forest names no grove to reach"
+`;
+
+exports[`asPhoneDaemon*Output given: [case13] set, an exchange spawned that never showed a live lock when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 bummer, the exchange did not surface
+
+💥 MalfunctionError: the exchange did not surface
+   ├─ daemon: LIVE, pid 4242
+   ├─ exchange: no lock was seen LIVE within the wait
+   ├─ read why in its log: /home/bert/.rhachet/storage/repo=bhuild/role=dispatcher/phone.exchange/exchange.log
+   └─ then try again: rhx phone.daemon set"
 `;

@@ -69,9 +69,6 @@ const asContext = (input: { gitRoot: string }): PhoneContext => ({
     call: async () => {
       throw new MalfunctionError('this grove must not be called');
     },
-    pull: async () => {
-      throw new MalfunctionError('this grove must not be pulled');
-    },
   },
   sdkClone: {
     getAllClones: async () => [
@@ -114,7 +111,6 @@ describe('runPhoneDaemon', () => {
           {
             treeDir: scene.treeDir,
             tick: TICK_TEST,
-            pull: TICK_TEST,
             idleExit: IDLE_LONG,
           },
           asContext({ gitRoot: scene.gitRoot }),
@@ -157,7 +153,6 @@ describe('runPhoneDaemon', () => {
           {
             treeDir: scene.treeDir,
             tick: TICK_TEST,
-            pull: TICK_TEST,
             idleExit: IDLE_SHORT,
           },
           asContext({ gitRoot: scene.gitRoot }),
@@ -209,7 +204,6 @@ describe('runPhoneDaemon', () => {
             {
               treeDir: scene.treeDir,
               tick: TICK_TEST,
-              pull: TICK_TEST,
               idleExit: IDLE_SHORT,
             },
             asContext({ gitRoot: scene.gitRoot }),
@@ -279,7 +273,6 @@ describe('runPhoneDaemon', () => {
                 {
                   treeDir: scene.treeDir,
                   tick: TICK_TEST,
-                  pull: TICK_TEST,
                   idleExit: IDLE_SHORT,
                 },
                 context,
@@ -319,12 +312,12 @@ describe('runPhoneDaemon', () => {
   );
 
   given(
-    '[case6] a quiet tree on a laptop whose forest names a grove it pulls from (F03)',
+    '[case6] a quiet tree on a laptop whose forest names a grove (i012)',
     () => {
-      when(
-        '[t0] the daemon runs past its idle span, then gets a stop signal',
-        () => {
-          const result = useThen('the daemon pulls and stays up', async () => {
+      when('[t0] the daemon runs past its idle span', () => {
+        const result = useThen(
+          'the daemon rests, and reads no grove',
+          async () => {
             const scene = await genScene({ slug: 'phone-daemon-run-case6' });
             const contextBase = asContext({ gitRoot: scene.gitRoot });
             await fs.mkdir(join(contextBase.forestDir, 'groves'), {
@@ -338,51 +331,25 @@ describe('runPhoneDaemon', () => {
               ),
               '{}',
             );
-            const pulls: { grove: string; puller: string; tree: string }[] = [];
-            const context: PhoneContext = {
-              ...contextBase,
-              sdkGrove: {
-                ...contextBase.sdkGrove,
-                pull: async (call) => {
-                  pulls.push(call);
-                  return { lines: [] };
-                },
-              },
-            };
-
-            // the idle span is already past at each tick; a grove to pull from must keep it up
-            const run = runPhoneDaemon(
+            // the idle span is already past at each tick; the exchange, not the daemon, reads
+            // each grove, so a grove in the forest no longer keeps the daemon up. the base
+            // context's grove link throws on any call, so a read of the grove fails loud
+            const { outcome } = await runPhoneDaemon(
               {
                 treeDir: scene.treeDir,
                 tick: TICK_TEST,
-                pull: TICK_TEST,
                 idleExit: IDLE_SHORT,
               },
-              context,
+              contextBase,
             );
-            await sleep({ milliseconds: 800 });
-            process.emit('SIGTERM');
-            const { outcome } = await run;
-            return { outcome, pulls };
-          });
+            return { outcome };
+          },
+        );
 
-          then('the daemon ends on the stop signal, never on idle', () => {
-            expect(result.outcome).toEqual('stopped');
-          });
-
-          then(
-            'each pull span, it pulls the grove for this tree, as this grove',
-            () => {
-              expect(result.pulls.length).toBeGreaterThanOrEqual(2);
-              expect(result.pulls[0]).toMatchObject({
-                grove: 'grove-sandpine-v20260901',
-                puller: GROVE,
-                tree: TREE,
-              });
-            },
-          );
-        },
-      );
+        then('the daemon ends on idle, with no grove read', () => {
+          expect(result.outcome).toEqual('idle');
+        });
+      });
     },
   );
 
@@ -404,7 +371,6 @@ describe('runPhoneDaemon', () => {
             {
               treeDir: scene.treeDir,
               tick: TICK_TEST,
-              pull: TICK_TEST,
               idleExit: IDLE_LONG,
             },
             asContext({ gitRoot: scene.gitRoot }),

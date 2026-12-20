@@ -2348,9 +2348,10 @@ describe('phone skills', () => {
     });
   });
 
-  given('[case15] a director on a laptop no grove can reach, and a crew on a grove it pulls from', () => {
-    // the laptop's registry names the crew grove; the crew grove's registry names no laptop. the
-    // stub ssh carries only laptop → grove calls, as a laptop with no inbound port would
+  given('[case15] a director on a laptop no grove can reach, and a crew on a grove its exchange tethers', () => {
+    // the laptop's forest names the crew grove; the crew grove's forest names no laptop. the stub
+    // ssh carries only laptop → grove calls, as a laptop with no inbound port would. the text
+    // rides the laptop's exchange down one tether, never a poll
     const groves = useBeforeAll(async () => {
       const crew = genConsumerRepo({ prefix: 'phone-pull-crew', branchName: 'main' });
       const director = genConsumerRepo({ prefix: 'phone-pull-director', branchName: 'main' });
@@ -2366,7 +2367,9 @@ describe('phone skills', () => {
             `${JSON.stringify({ name: input.peer.name, sshAlias: input.peer.alias })}\n`,
           );
         const spoolDir = genTempDir({ slug: `${input.slug}-phone-spool` });
-        return { gitRoot, forestDir, spoolDir };
+        // the exchange's lock and log, one per grove, so no other suite's exchange is found
+        const exchangeDir = genTempDir({ slug: `${input.slug}-phone-exchange` });
+        return { gitRoot, forestDir, spoolDir, exchangeDir };
       };
       const groveLaptop = asGrove({
         slug: 'phone-pull-laptop',
@@ -2375,7 +2378,7 @@ describe('phone skills', () => {
       });
       const groveCrew = asGrove({ slug: 'phone-pull-grove', repoDir: crew.repoDir, peer: null });
 
-      // the stub ssh: reaches the crew grove only; a pull leads with options the stub skips
+      // the stub ssh: reaches the crew grove only; a call or a tether leads with options it skips
       const binDir = genTempDir({ slug: 'phone-pull-stub-ssh' });
       const sshBin = path.join(binDir, 'ssh');
       fs.writeFileSync(
@@ -2432,6 +2435,7 @@ describe('phone skills', () => {
           PHONE_GIT_ROOT: grove.gitRoot,
           GIT_FOREST_DIR: grove.forestDir,
           PHONE_SPOOL_DIR: grove.spoolDir,
+          PHONE_EXCHANGE_DIR: grove.exchangeDir,
           PHONE_SSH_BIN: groves.sshBin,
           RHACHET_CLONE_SERIAL: input.side === 'director' ? SERIAL_DIRECTOR : SERIAL_MECHANIC,
           __I_AM_HUMAN: input.isHuman ? 'true' : '',
@@ -2440,14 +2444,41 @@ describe('phone skills', () => {
       });
     };
 
-    // the laptop daemon never rests while its forest names a grove; stop both, however it ends
-    afterAll(() => {
+    /**
+     * .what = stops the laptop's exchange, as a laptop that sleeps has none live
+     * .note = the exchange serves every tree on the laptop, so no one tree's `phone.daemon del`
+     *         stops it; a signal to the pid its lock names does, and its tethers close with it
+     */
+    const delExchange = async (): Promise<void> => {
+      const lockPath = path.join(groves.groveLaptop.exchangeDir, 'exchange.lock');
+      if (!fs.existsSync(lockPath)) return;
+      const pid = Number(/^(\d+)/.exec(fs.readFileSync(lockPath, 'utf8'))?.[1] ?? 'NaN');
+      if (!Number.isInteger(pid)) return;
+      const isAlive = (): boolean => {
+        try {
+          process.kill(pid, 0);
+          return true;
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code === 'ESRCH') return false;
+          throw error;
+        }
+      };
+      if (!isAlive()) return;
+      process.kill(pid, 'SIGTERM');
+      for (let attempt = 0; attempt < 100 && isAlive(); attempt++)
+        await new Promise((done) => setTimeout(done, 100));
+      if (isAlive()) throw new Error(`the exchange pid ${pid} outlived its SIGTERM by 10s`);
+    };
+
+    // the exchange outlives every tree's daemon; stop all three, however it ends
+    afterAll(async () => {
       runOn({ side: 'director', args: 'phone.daemon del' });
       runOn({ side: 'crew', args: 'phone.daemon del' });
+      await delExchange();
     });
 
-    when('[t0] the crew texts the laptop before and after its daemon first pulls, and the director replies', () => {
-      const result = useThen('the text is pulled, said, and answered over push', async () => {
+    when('[t0] the crew texts the laptop before and after its exchange first reaches the grove, and the director replies', () => {
+      const result = useThen('the text rides the tether, is said, and is answered over push', async () => {
         const director = `phone://grove=pop-os/tree=${groves.directorTree}/clone=director`;
 
         // before first contact: no route from the grove to the laptop (E3)
@@ -2456,7 +2487,8 @@ describe('phone skills', () => {
           args: `phone.text set --into ${director} --what 'are you there?'`,
         });
 
-        // the laptop starts its daemon; its first pull marks it a puller on the grove (E12)
+        // the laptop sets its phone up; its exchange tethers the grove, and the grove reader marks
+        // the laptop as one that reaches it (E12)
         const daemon = runOn({ side: 'director', args: 'phone.daemon set' });
         const markerPath = path.join(groves.groveCrew.spoolDir, 'grove=pop-os', '.puller');
         for (let attempt = 0; attempt < 100 && !fs.existsSync(markerPath); attempt++)
@@ -2469,7 +2501,9 @@ describe('phone skills', () => {
           isHuman: true,
         });
 
-        // the laptop sleeps: its daemon stops, and the send spools and waits, never FAULTED (E4)
+        // the laptop sleeps: its exchange and its daemon stop, and the send spools and waits, never
+        // FAULTED (E4)
+        await delExchange();
         runOn({ side: 'director', args: 'phone.daemon del' });
         await getThreadWhen({
           run: () => runOn({ side: 'director', args: 'phone.daemon get' }),
@@ -2481,7 +2515,8 @@ describe('phone skills', () => {
         });
         const threadAsleep = runOn({ side: 'crew', args: 'phone.text get' });
 
-        // the laptop wakes: its first pull says the text, once (E1, E4)
+        // the laptop wakes: its exchange tethers again, takes the text down, and its daemon says it,
+        // once (E1, E4)
         const woken = runOn({ side: 'director', args: 'phone.daemon set' });
         const alias = sent.output.match(/text: ([0-9a-f]{8})/)?.[1] ?? null;
         const asJourneyState = () =>
@@ -2524,33 +2559,33 @@ describe('phone skills', () => {
         };
       });
 
-      then('before the laptop ever pulls, the send is refused with both cures (E3)', () => {
+      then('before the laptop ever reaches the grove, the send is refused with both cures (E3)', () => {
         expect(result.beforeContact.exitCode).toEqual(2);
         expect(result.beforeContact.output).toContain('no grove pop-os is known');
         expect(result.beforeContact.output).toContain('on pop-os, rhx phone.daemon set');
       });
 
-      then('the laptop daemon marks itself a puller on the grove, and the crew may grant it (E12)', () => {
+      then('the laptop starts its exchange, which marks the laptop on the grove; the crew may grant it (E12)', () => {
         expect(result.daemon.exitCode).toEqual(0);
+        expect(result.daemon.stdout).toContain('exchange: LIVE');
         expect(result.isMarked).toBe(true);
         expect(result.granted.exitCode).toEqual(0);
       });
 
       then('while the laptop sleeps, the send spools and waits QUEUED, never FAULTED (E4)', () => {
         expect(result.sent.exitCode).toEqual(0);
-        expect(result.sent.output).toContain(
-          'status: QUEUED → pop-os pulls it; this grove does not reach pop-os',
-        );
-        expect(result.threadAsleep.output).toContain('QUEUED · awaits pull from pop-os');
+        expect(result.sent.output).toContain('status: QUEUED → spooled for pop-os');
+        expect(result.threadAsleep.output).toContain('QUEUED · spooled for pop-os');
         expect(result.threadAsleep.output).not.toContain('FAULTED');
       });
 
-      then("the sender's thread names how long ago the laptop last pulled (case=4)", () => {
-        expect(result.threadAsleep.output).toMatch(/last pull from pop-os: \d+s ago/);
+      then("the sender's thread names how long ago the laptop last reached the grove (case=4)", () => {
+        expect(result.threadAsleep.output).toMatch(/pop-os last reached this grove \d+s ago/);
       });
 
-      then('once the laptop wakes, its daemon says the text, once (E1, E4)', () => {
+      then('once the laptop wakes, its exchange takes the text down and its daemon says it, once (E1, E4)', () => {
         expect(result.woken.exitCode).toEqual(0);
+        expect(result.woken.stdout).toContain('exchange: LIVE');
         const saidGreen = result.said.filter((one) => one.what.includes('pr is green'));
         expect(saidGreen).toHaveLength(1);
         expect(saidGreen[0]?.to).toEqual('director');

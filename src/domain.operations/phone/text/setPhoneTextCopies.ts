@@ -6,14 +6,14 @@ import {
   type PhoneMailboxEntry,
 } from '@src/access/daos/daoPhoneMailbox';
 import { daoPhoneSpool } from '@src/access/daos/daoPhoneSpool';
+import { sdkGroveList } from '@src/access/sdks/sdkGroveList';
 import type { PhonePeer } from '@src/domain.objects/phone/PhonePeer';
 import type { PhoneSelf } from '@src/domain.objects/phone/PhoneSelf';
 import { PhoneTextRecord } from '@src/domain.objects/phone/PhoneTextRecord';
-import { isGitGroveKnown } from '@src/infra/git/isGitGroveKnown';
 
 import type { PhoneContext } from '../PhoneContext';
 import { asPhoneErrorHeadline } from '../render/asPhoneErrorHeadline';
-import { asPhoneReasonAwaitsPull } from './asPhoneReasonAwaitsPull';
+import { asPhoneReasonSpooled } from './asPhoneReasonSpooled';
 
 /**
  * .what = the answer a peer grove's inbox gives to a `put` of a text
@@ -66,12 +66,14 @@ export const setPhoneTextCopies = async (
     return out;
   }
 
-  // a peer on another grove this grove can not reach (a laptop that pulls): into its spool here,
-  // where its daemon pulls it; the peer lookup admitted it only as a known puller (F02, F04)
-  const isReachable = await isGitGroveKnown({
-    forestDir: context.forestDir,
-    grove: peer.address.grove,
-  });
+  // a peer on another grove this grove can not reach (a laptop with no inbound port): into its
+  // spool here, where its exchange reads it down a tether; the peer lookup admitted it only as a
+  // grove whose exchange has reached here (F02, F04). the forest is read via its list (i013)
+  const isReachable =
+    (await sdkGroveList.getOne({
+      forestDir: context.forestDir,
+      grove: peer.address.grove,
+    })) !== null;
   if (!isReachable) {
     // the out copy is finished first and the entry published last, so a pull that takes the entry
     // and mirrors a settle back can never be overwritten by a stale QUEUED status. a crash between
@@ -79,7 +81,7 @@ export const setPhoneTextCopies = async (
     const outAwaits = await daoPhoneMailbox.set({
       entry: out,
       status: 'QUEUED',
-      reason: asPhoneReasonAwaitsPull({ grove: peer.address.grove }),
+      reason: asPhoneReasonSpooled({ grove: peer.address.grove }),
     });
     await daoPhoneSpool.gen({
       spoolDir: context.spoolDir,

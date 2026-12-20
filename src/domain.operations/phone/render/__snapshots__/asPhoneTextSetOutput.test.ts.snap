@@ -141,6 +141,6 @@ exports[`asPhoneTextSetOutput given: [case13] one peer on a laptop no grove reac
    ├─ from: phone://grove=bert-laptop/tree=notebook/clone=director
    ├─ into: phone://grove=pop-os/tree=notebook/clone=director
    ├─ text: 7f3e9a02
-   └─ status: QUEUED → pop-os pulls it; this grove does not reach pop-os
+   └─ status: QUEUED → spooled for pop-os; it lands the moment pop-os is connected
       └─ a text that cannot land yet is held, or refused, with the reason: rhx phone.text get"
 `;

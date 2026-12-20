@@ -38,12 +38,12 @@ const genEntry = (input: {
 /**
  * .what = a text the director sent to a laptop seat, spooled here until pop-os pulls it
  */
-const genEntryAwaitsPull = (): PhoneMailboxEntry => {
+const genEntrySpooled = (): PhoneMailboxEntry => {
   const entry = genEntry({
     uuid: '0c5e8f1a-41c6-4b0e-9d2a-0c5e8f1a3b77',
     way: 'out',
     status: 'QUEUED',
-    reason: 'awaits pull from pop-os',
+    reason: 'spooled for pop-os',
     re: null,
     what: 'text me once the pr is green',
   });
@@ -205,41 +205,86 @@ const TEST_CASES = [
     description:
       '[case8] a text spooled for a laptop, whose last pull was moments ago (case=4)',
     given: {
-      entries: [genEntryAwaitsPull()],
+      entries: [genEntrySpooled()],
       unreadable: [],
       daemon: 'LIVE' as const,
-      pullAges: { 'pop-os': 9 },
+      reachAges: { 'pop-os': 9 },
     },
     expect: {
-      contains: 'last pull from pop-os: 9s ago',
+      contains: 'pop-os last reached this grove 9s ago',
       lacks: 'rhx phone.daemon set',
+    },
+  },
+  {
+    description:
+      '[case8b] [i014] a spooled text the laptop took 40s ago, before its mirror lands',
+    given: {
+      entries: [genEntrySpooled()],
+      unreadable: [],
+      daemon: 'LIVE' as const,
+      reachAges: { 'pop-os': 9 },
+      receipts: {
+        '0c5e8f1a-41c6-4b0e-9d2a-0c5e8f1a3b77': {
+          takenBy: 'pop-os',
+          seconds: 40,
+          answer: 'KEPT' as const,
+          reason: null,
+        },
+      },
+    },
+    expect: {
+      contains: 'QUEUED · taken by pop-os 40s ago',
+      lacks: 'last reached this grove',
+    },
+  },
+  {
+    description:
+      '[case8c] [i014] a spooled text the laptop refused 40s ago, before its mirror lands',
+    given: {
+      entries: [genEntrySpooled()],
+      unreadable: [],
+      daemon: 'LIVE' as const,
+      reachAges: { 'pop-os': 9 },
+      receipts: {
+        '0c5e8f1a-41c6-4b0e-9d2a-0c5e8f1a3b77': {
+          takenBy: 'pop-os',
+          seconds: 40,
+          answer: 'REFUSED' as const,
+          reason: 'no clone answers to @:director in that tree',
+        },
+      },
+    },
+    expect: {
+      contains:
+        'QUEUED · refused by pop-os 40s ago: no clone answers to @:director in that tree',
+      lacks: 'spooled for pop-os',
     },
   },
   {
     description:
       '[case9] a text spooled for a laptop that has gone quiet (case=4, E4)',
     given: {
-      entries: [genEntryAwaitsPull()],
+      entries: [genEntrySpooled()],
       unreadable: [],
       daemon: 'LIVE' as const,
-      pullAges: { 'pop-os': 2 * 3600 + 120 },
+      reachAges: { 'pop-os': 2 * 3600 + 120 },
     },
     expect: {
       contains:
-        'last pull from pop-os: 2h ago; if it stays quiet, on pop-os: rhx phone.daemon set',
+        'pop-os last reached this grove 2h ago; if it stays away, on pop-os: rhx phone.daemon set',
     },
   },
   {
     description: '[case10] a text spooled for a laptop with no pull on record',
     given: {
-      entries: [genEntryAwaitsPull()],
+      entries: [genEntrySpooled()],
       unreadable: [],
       daemon: 'LIVE' as const,
-      pullAges: { 'pop-os': null },
+      reachAges: { 'pop-os': null },
     },
     expect: {
       contains:
-        'no pull from pop-os on record; on pop-os: rhx phone.daemon set',
+        'pop-os has never reached this grove; on pop-os: rhx phone.daemon set',
     },
   },
   {
@@ -252,7 +297,7 @@ const TEST_CASES = [
           way: 'out',
           status: 'FAULTED',
           reason:
-            'ssh: connect to host grove-sandpine-v20260901 port 22: Connection timed out; is grove-sandpine-v20260901 on the tailnet? tailscale ping grove-sandpine-v20260901; a grove that takes no ssh is reached by its own pull instead',
+            'ssh: connect to host grove-sandpine-v20260901 port 22: Connection timed out; is grove-sandpine-v20260901 on the tailnet? tailscale ping grove-sandpine-v20260901; a laptop that takes no ssh reaches this grove by its own exchange instead',
           re: null,
           what: 'is the lesson booked?',
         }),
@@ -295,7 +340,8 @@ describe('asPhoneTextGetOutput', () => {
       when('[t0] the output is rendered', () => {
         const rendered = useThen('it renders', () => ({
           output: asPhoneTextGetOutput({
-            pullAges: {},
+            reachAges: {},
+            receipts: {},
             ...thisCase.given,
             self: DIRECTOR,
           }),

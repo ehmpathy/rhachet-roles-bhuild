@@ -1,8 +1,11 @@
-import { execFile } from 'child_process';
+import { execFile, spawn } from 'child_process';
 import { promises as fs } from 'fs';
 import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import { join } from 'path';
+import { createInterface } from 'readline';
 import { z } from 'zod';
+
+import { sdkGroveList } from './sdkGroveList';
 
 /**
  * .what = the inbox verbs a peer grove's phone answers over the grove connection
@@ -17,10 +20,6 @@ export type PhoneGroveVerb = 'put' | 'del' | 'set';
  *        space, or shell char, so it can not break out of the command it sits in
  */
 const PATTERN_TREE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
-
-const schemaOfRegistry = z
-  .object({ sshAlias: z.string().optional(), name: z.string().optional() })
-  .passthrough();
 
 /**
  * .what = the remote command that finds a tree on the peer grove and runs its phone inbox there
@@ -69,21 +68,21 @@ const asStderrTail = (input: { stderr: string }): string | null => {
 /**
  * .what = the headline of a grove connection fault: its cause, and the cure where ssh itself failed
  * .note = ssh exits 255 on its own failure (connect, auth, route); any other code is the far side's
- * .note = a push that can not reach a grove names the other road too: a grove that takes no ssh
- *         (a laptop) is reached by its own pull. a pull fault never says so; it is that road
+ * .note = a push that can not reach a grove names the other road too: a laptop that takes no ssh
+ *         reaches a grove by its own exchange. a tether fault never says so; it is that road
  */
 const asFaultHeadline = (input: {
   grove: string;
   exitCode: number;
   stderrTail: string | null;
   isTimedOut: boolean;
-  via: 'push' | 'pull';
+  via: 'push' | 'tether';
 }): string => {
-  const cureOfPull =
+  const cureOfTether =
     input.via === 'push'
-      ? '; a grove that takes no ssh is reached by its own pull instead'
+      ? '; a laptop that takes no ssh reaches this grove by its own exchange instead'
       : '';
-  const cure = `is ${input.grove} on the tailnet? tailscale ping ${input.grove}${cureOfPull}`;
+  const cure = `is ${input.grove} on the tailnet? tailscale ping ${input.grove}${cureOfTether}`;
   if (input.isTimedOut) return `ssh to ${input.grove} timed out; ${cure}`;
   if (input.stderrTail === null) return 'the grove connection gave no answer';
   if (input.exitCode === 255) return `${input.stderrTail}; ${cure}`;
@@ -91,39 +90,28 @@ const asFaultHeadline = (input: {
 };
 
 /**
- * .what = the ssh alias a grove is reached by, from the grove registry
- * .why = the registry is the supervisor's; a wake writes the alias, and `git.grove.send` reads it
- *        the same way, so the phone reaches a grove by the one path a human already uses
+ * .what = the ssh alias a grove is reached by, from the forest
+ * .why = the forest is the supervisor's (i013); a wake writes the alias, `git.grove.list --json`
+ *        reads it, and `git.grove.send` reaches a grove by it, so the phone reaches a grove by the
+ *        one path a human already uses
  */
 const getOneSshAlias = async (input: {
   forestDir: string;
   grove: string;
 }): Promise<string> => {
-  const path = join(input.forestDir, 'groves', `${input.grove}.json`);
-  const text = await fs
-    .readFile(path, 'utf8')
-    .catch((error: NodeJS.ErrnoException) => {
-      if (error.code === 'ENOENT') return null;
-      throw error;
-    });
-  if (text === null)
+  const found = await sdkGroveList.getOne(input);
+  if (!found)
     throw new ConstraintError(`grove ${input.grove} is not registered`, {
-      path,
+      forestDir: input.forestDir,
       hint: 'see the known groves: rhx git.grove.list',
     });
-  const parsed = schemaOfRegistry.safeParse(
-    ((): unknown => {
-      try {
-        return JSON.parse(text);
-      } catch (error) {
-        if (error instanceof SyntaxError) return null;
-        throw error;
-      }
-    })(),
-  );
-  if (!parsed.success)
-    throw new MalfunctionError('grove registry file is not json', { path });
-  return parsed.data.sshAlias ?? parsed.data.name ?? input.grove;
+  if (!found.readable)
+    throw new MalfunctionError('grove registry file is not json', {
+      forestDir: input.forestDir,
+      grove: input.grove,
+      hint: 'rhx git.grove.list names its fix',
+    });
+  return found.sshAlias ?? found.name;
 };
 
 /**
@@ -242,50 +230,13 @@ const runSsh = (
   });
 
 /**
- * .what = the remote command of a pull: ack the uuids taken last pull, mark this grove a puller,
- *         then print each entry spooled for this tree as `<uuid>\t<json>`, and a last json line
- * .why = plain shell, no node: the pull needs no package on the grove, only its spool on disk.
- *        acks ride stdin, one uuid per line; a line not of uuid shape is skipped, never run
- * .note = each entry is one line of json, as `daoPhoneSpool.gen` writes it; `tr` drops a stray
- *         newline so a torn entry still sits on one line, where the reader names it unreadable
- * .note = the marker is touched twice: before the acks, so a grove that pulls is known even if a
- *         later step fails. the grove marker proves the route, and it is shared by every tree of
- *         the puller
- * .note = the TREE marker, `tree=<t>/.puller`, is touched before each entry is read and once
- *         after the loop, so it is never older than an entry this tree's pull has read. that is how
- *         a withdraw tells a pulled entry from an unread one, and a pull of another tree can not
- *         make it lie. an entry that landed mid-pull reads as pulled: the safe direction, since the
- *         next pull takes it
- */
-const asPullCommand = (input: { puller: string; tree: string }): string =>
-  [
-    'spool="${PHONE_SPOOL_DIR:-$HOME/.rhachet/storage/repo=bhuild/role=dispatcher/phone.spool}"',
-    `peer="$spool/grove=${input.puller}"`,
-    `dir="$peer/tree=${input.tree}"`,
-    'mkdir -p "$dir" || exit 1',
-    'touch "$peer/.puller" || exit 1',
-    'while IFS= read -r uuid; do',
-    `  case "$uuid" in ''|*[!A-Za-z0-9-]*) continue ;; esac`,
-    '  rm -f "$dir/$uuid.json"',
-    'done',
-    'for file in "$dir"/*.json; do',
-    '  [ -e "$file" ] || continue',
-    '  touch "$dir/.puller" || exit 1',
-    `  printf '%s\\t%s\\n' "$(basename "$file" .json)" "$(tr -d '\\n' < "$file")"`,
-    'done',
-    'touch "$dir/.puller" || exit 1',
-    `echo '{"outcome":"PULLED"}'`,
-  ].join('\n');
-
-/**
  * .what = the ssh options of every grove call: one shared connection per grove, kept a minute
- * .why = a pull runs every tick of every tree's daemon, and a send may burst; a shared connection
- *        makes each call after the first a few ms, with no new handshake
+ * .why = a send may burst; a shared connection makes each call after the first a few ms, with no
+ *        new handshake
  * .note = the socket sits in ~/.ssh, not the phone's dir: a unix socket path caps at ~104 bytes,
  *         and the phone's storage path plus `%r@%h:%p` can pass it (F08)
  * .note = BatchMode and a ConnectTimeout, as every supervisor ssh sets them: a prompt can never
- *         hang the call, and a grove that is down fails in 10s, so the next grove in a pull tick
- *         waits 10s, not the whole call timeout (C5)
+ *         hang the call, and a grove that is down fails in 10s, not the whole call timeout (C5)
  */
 const SSH_ARGS_SHARED = [
   '-o',
@@ -301,64 +252,180 @@ const SSH_ARGS_SHARED = [
 ];
 
 /**
- * .what = pulls the texts a grove spooled for one tree of the puller, and acks the last pull's
- * .why = a laptop takes no inbound port; it reaches out to each grove it knows, and the grove
- *        answers with what waits for it
+ * .what = the grove reader's source, shipped down each tether so a grove needs node alone (F21)
+ * .note = the path is the same under src and dist: the build carries skills' `.mjs` beside the code
  */
-const pull = async (
-  input: { grove: string; puller: string; tree: string; acks: string[] },
+const PATH_READER = join(
+  __dirname,
+  '..',
+  '..',
+  'domain.roles',
+  'dispatcher',
+  'skills',
+  'work',
+  'phone.spool.read.mjs',
+);
+
+/**
+ * .what = the ssh options of a tether: its own connection, never the shared one, kept alive
+ * .why = a tether lives for hours; on the shared socket its life would pin the master, and a
+ *        dead master would cut every call at once. ServerAlive ends a tether whose route died
+ *        within 45s, so the redial starts then, not at the next tcp timeout (i009)
+ */
+const SSH_ARGS_TETHER = [
+  '-o',
+  'BatchMode=yes',
+  '-o',
+  'ConnectTimeout=10',
+  '-o',
+  'ControlMaster=no',
+  '-o',
+  'ControlPath=none',
+  '-o',
+  'ServerAliveInterval=15',
+  '-o',
+  'ServerAliveCountMax=3',
+];
+
+/**
+ * .what = the remote command of a tether: run the reader this laptop shipped, on the grove's spool
+ * .note = the source rides as base64 in single quotes, so no byte of it can break the shell. `_`
+ *         fills argv[1], since `node -e` puts the first extra arg there, and the reader reads from
+ *         argv[2] as it does when run as a file
+ */
+const asTetherCommand = (input: {
+  source: string;
+  laptop: string;
+  heartbeatMs: number;
+  scanMs: number;
+}): string =>
+  [
+    'spool="${PHONE_SPOOL_DIR:-$HOME/.rhachet/storage/repo=bhuild/role=dispatcher/phone.spool}"',
+    `exec node --input-type=module -e "$(printf %s '${Buffer.from(input.source).toString('base64')}' | base64 -d)" _ "$spool" ${input.laptop} ${input.heartbeatMs} ${input.scanMs}`,
+  ].join('\n');
+
+/**
+ * .what = one line down a tether, parsed; a line of no known shape is dropped by the caller
+ */
+export type PhoneTetherLine =
+  | { kind: 'heartbeat' }
+  | { kind: 'caught-up' }
+  | { kind: 'entry'; tree: string; uuid: string; json: string };
+
+/**
+ * .what = parses one line the grove reader wrote; null for a line of no known shape
+ */
+const asTetherLine = (input: { line: string }): PhoneTetherLine | null => {
+  const [verb, tree, uuid, ...rest] = input.line.split('\t');
+  if (verb === 'heartbeat') return { kind: 'heartbeat' };
+  if (verb === 'caught-up') return { kind: 'caught-up' };
+  if (verb !== 'entry' || !tree || !uuid || rest.length === 0) return null;
+  return { kind: 'entry', tree, uuid, json: rest.join('\t') };
+};
+
+/**
+ * .what = an open tether: send an ack up, close it, and learn how it ended
+ */
+export type PhoneTether = {
+  ack: (input: {
+    tree: string;
+    uuid: string;
+    answer: 'kept' | 'refused';
+    reason: string | null;
+  }) => void;
+  close: () => void;
+  exited: Promise<{ exitCode: number | null; headline: string }>;
+};
+
+/**
+ * .what = opens one long-lived ssh to a grove, which runs the grove reader on this laptop's spool
+ * .why = a laptop takes no inbound port; the tether is the one road a grove's text takes to it.
+ *        each entry spooled for this laptop comes down the moment it lands, and each answer goes up
+ * .note = exited never rejects: a spawn fault, an ssh fault, and a reader exit each settle it
+ *         with a headline the caller logs, so the caller's redial loop has one path
+ */
+const tether = async (
+  input: {
+    grove: string;
+    laptop: string;
+    heartbeatMs: number;
+    scanMs: number;
+    onLine: (line: PhoneTetherLine) => void;
+  },
   context: { sshBin: string; forestDir: string },
-): Promise<{ lines: { uuid: string; json: string }[] }> => {
+): Promise<PhoneTether> => {
   // a name that could break the remote command is refused before any ssh
-  if (!PATTERN_TREE.test(input.tree) || !PATTERN_TREE.test(input.puller))
-    throw new ConstraintError('pull names are not plain names', {
-      tree: input.tree,
-      puller: input.puller,
+  if (!PATTERN_TREE.test(input.laptop))
+    throw new ConstraintError('tether laptop name is not a plain name', {
+      laptop: input.laptop,
     });
   const alias = await getOneSshAlias({
     forestDir: context.forestDir,
     grove: input.grove,
   });
-  const raw = await runSsh(
-    {
-      grove: input.grove,
-      args: [
-        ...SSH_ARGS_SHARED,
-        alias,
-        asPullCommand({ puller: input.puller, tree: input.tree }),
-      ],
-      stdin: input.acks.length > 0 ? `${input.acks.join('\n')}\n` : '',
-      timeoutMs: 30_000,
-    },
-    context,
+  const source = await fs.readFile(PATH_READER, 'utf8');
+  const child = spawn(
+    context.sshBin,
+    [
+      ...SSH_ARGS_TETHER,
+      alias,
+      asTetherCommand({
+        source,
+        laptop: input.laptop,
+        heartbeatMs: input.heartbeatMs,
+        scanMs: input.scanMs,
+      }),
+    ],
+    { stdio: ['pipe', 'pipe', 'pipe'], env: process.env },
   );
 
-  // the last line must say PULLED; else the pull faulted, named with its stderr
-  const lines = raw.stdout.split('\n').filter((line) => line.length > 0);
-  const lineLast = lines.pop() ?? '';
-  if (raw.exitCode !== 0 || lineLast !== '{"outcome":"PULLED"}')
-    throw new MalfunctionError(
-      asFaultHeadline({
-        grove: input.grove,
-        exitCode: raw.exitCode,
-        stderrTail: asStderrTail({ stderr: raw.stderr }),
-        isTimedOut: raw.isTimedOut,
-        via: 'pull',
-      }),
-      {
-        grove: input.grove,
-        tree: input.tree,
-        verb: 'pull',
-        exitCode: raw.exitCode,
-        stderr: raw.stderr.slice(0, 2000),
-      },
-    );
+  // each line down becomes a call; stderr keeps only its tail, for the exit headline
+  createInterface({ input: child.stdout }).on('line', (line) => {
+    const parsed = asTetherLine({ line });
+    if (parsed) input.onLine(parsed);
+  });
+  const stderrChunks: string[] = [];
+  child.stderr.on('data', (chunk: Buffer) => {
+    stderrChunks.push(chunk.toString('utf8'));
+    if (stderrChunks.length > 20) stderrChunks.shift();
+  });
+
+  // a write after the reader left is dropped, never thrown: the exit says why
+  child.stdin.on('error', () => undefined);
+  const exited = new Promise<{ exitCode: number | null; headline: string }>(
+    (done) => {
+      child.on('error', (error: NodeJS.ErrnoException) =>
+        done({
+          exitCode: null,
+          headline: `could not run ssh to ${input.grove}: ${error.code ?? error.message}`,
+        }),
+      );
+      child.on('close', (code) =>
+        done({
+          exitCode: code,
+          headline: asFaultHeadline({
+            grove: input.grove,
+            exitCode: code ?? 1,
+            stderrTail: asStderrTail({ stderr: stderrChunks.join('') }),
+            isTimedOut: false,
+            via: 'tether',
+          }),
+        }),
+      );
+    },
+  );
   return {
-    lines: lines.flatMap((line) => {
-      const tab = line.indexOf('\t');
-      if (tab < 1) return [];
-      return [{ uuid: line.slice(0, tab), json: line.slice(tab + 1) }];
-    }),
+    ack: (one) => {
+      const fields = ['ack', one.tree, one.uuid, one.answer];
+      if (one.answer === 'refused')
+        fields.push((one.reason ?? 'refused').replace(/[\t\n\r]+/g, ' '));
+      if (child.stdin.writable) child.stdin.write(`${fields.join('\t')}\n`);
+    },
+    close: () => {
+      child.stdin.end();
+      child.kill('SIGTERM');
+    },
+    exited,
   };
 };
 
@@ -393,11 +460,12 @@ export const genSdkPhoneGrove = (input: {
       verb: PhoneGroveVerb;
       payload: object;
     }) => call(one, context),
-    pull: (one: {
+    tether: (one: {
       grove: string;
-      puller: string;
-      tree: string;
-      acks: string[];
-    }) => pull(one, context),
+      laptop: string;
+      heartbeatMs: number;
+      scanMs: number;
+      onLine: (line: PhoneTetherLine) => void;
+    }) => tether(one, context),
   };
 };

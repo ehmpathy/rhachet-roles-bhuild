@@ -3,10 +3,46 @@ import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import * as path from 'path';
 import { genTempDir, getError, given, then, useThen, when } from 'test-fns';
 
-import { genSdkPhoneGrove } from './sdkPhoneGrove';
+import { daoPhoneSpool } from '@src/access/daos/daoPhoneSpool';
+import { PhoneTextRecord } from '@src/domain.objects/phone/PhoneTextRecord';
+
+import { genSdkPhoneGrove, type PhoneTetherLine } from './sdkPhoneGrove';
 
 const GROVE = 'grove-sandpine-v20260901';
 const TREE = 'svc-lessons.beav.feat-book-a-lesson';
+const UUID_KEPT = '7f3e9a02-41c6-4b0e-9d2a-0c5e8f1a3b77';
+const UUID_REFUSED = '1a2b3c4d-5e6f-4a1b-8c2d-3e4f5a6b7c8d';
+
+/**
+ * .what = a text a crew on the grove spooled for the laptop director
+ */
+const genRecord = (input: { uuid: string }) =>
+  new PhoneTextRecord({
+    uuid: input.uuid,
+    way: 'in',
+    group: null,
+    re: null,
+    from: `phone://grove=${GROVE}/tree=${TREE}/clone=mechanic`,
+    to: 'phone://grove=pop-os/tree=notebook/clone=director',
+    what: 'pr is green',
+    status: 'QUEUED',
+    reason: null,
+  });
+
+/**
+ * .what = waits until a check passes, or fails loud after a bound
+ */
+const waitUntil = async (
+  check: () => boolean,
+  boundMs = 10_000,
+): Promise<void> => {
+  const until = Date.now() + boundMs;
+  while (!check()) {
+    if (Date.now() > until)
+      throw new MalfunctionError('the check did not pass in time', { boundMs });
+    await new Promise((done) => setTimeout(done, 25));
+  }
+};
 
 /**
  * .what = a grove registry, a git root with one tree, and a stub ssh that runs the remote command
@@ -125,11 +161,11 @@ describe('sdkPhoneGrove', () => {
       });
 
       then(
-        'the headline names the tailnet cure, and the pull for a grove that takes no ssh',
+        'the headline names the tailnet cure, and the exchange for a laptop that takes no ssh',
         () => {
           expect(asHeadline(result.error)).toContain(`tailscale ping ${GROVE}`);
           expect(asHeadline(result.error)).toContain(
-            'a grove that takes no ssh is reached by its own pull instead',
+            'a laptop that takes no ssh reaches this grove by its own exchange instead',
           );
         },
       );
@@ -183,7 +219,7 @@ describe('sdkPhoneGrove', () => {
         expect(result.answer).toEqual({ outcome: 'QUEUED' });
       });
 
-      then('the put shares one connection per grove, as a pull does', () => {
+      then('the put shares one connection per grove, kept a minute', () => {
         expect(result.args).toContain('BatchMode=yes');
         expect(result.args).toContain('ControlMaster=auto');
         expect(result.args).toContain('ControlPersist=60s');
@@ -192,75 +228,155 @@ describe('sdkPhoneGrove', () => {
   });
 
   given(
-    '[case4] a laptop pulls a grove with naught spooled for it (F03, E12)',
+    '[case6] a tether runs the reader this laptop ships, on the grove spool (F21)',
     () => {
-      when('[t0] a pull is called', () => {
-        const result = useThen('it answers with no lines', async () => {
-          const sdk = genGroveFixture({
-            slug: 'sdk-grove-c4',
+      when('[t0] two entries land, one is kept and one refused', () => {
+        const result = useThen('both answers reach the grove', async () => {
+          const fixture = genGroveFixture({
+            slug: 'sdk-grove-c6',
             ssh: 'run',
             packageOfTree: 'absent',
           });
-          const pulled = await sdk.pull({
+          const dirTree = path.join(
+            fixture.spoolDir,
+            'grove=pop-os',
+            `tree=${TREE}`,
+          );
+          for (const uuid of [UUID_KEPT, UUID_REFUSED])
+            await daoPhoneSpool.gen({
+              spoolDir: fixture.spoolDir,
+              grove: 'pop-os',
+              tree: TREE,
+              record: genRecord({ uuid }),
+            });
+          const lines: PhoneTetherLine[] = [];
+          const tether = await fixture.tether({
             grove: GROVE,
-            puller: 'pop-os',
-            tree: TREE,
-            acks: [],
+            laptop: 'pop-os',
+            heartbeatMs: 60_000,
+            scanMs: 50,
+            onLine: (line) => lines.push(line),
           });
+          await waitUntil(
+            () => lines.filter((line) => line.kind === 'entry').length === 2,
+          );
+          tether.ack({
+            tree: TREE,
+            uuid: UUID_KEPT,
+            answer: 'kept',
+            reason: null,
+          });
+          tether.ack({
+            tree: TREE,
+            uuid: UUID_REFUSED,
+            answer: 'refused',
+            reason: 'no clone answers\tto @:ghost',
+          });
+          await waitUntil(() =>
+            [UUID_KEPT, UUID_REFUSED].every((uuid) =>
+              fs.existsSync(path.join(dirTree, `${uuid}.receipt.json`)),
+            ),
+          );
+          tether.close();
+          const exit = await tether.exited;
           return {
-            pulled,
-            args: sdk.getArgs(),
-            isPullerMarked: fs.existsSync(
-              path.join(sdk.spoolDir, 'grove=pop-os', '.puller'),
+            lines,
+            exit,
+            args: fixture.getArgs(),
+            names: fs.readdirSync(dirTree),
+            receiptRefused: JSON.parse(
+              fs.readFileSync(
+                path.join(dirTree, `${UUID_REFUSED}.receipt.json`),
+                'utf8',
+              ),
             ),
           };
         });
 
+        then('the reader says it is alive before it offers aught', () => {
+          expect(result.lines[0]).toEqual({ kind: 'heartbeat' });
+        });
+
         then(
-          'no lines come back, and no package on the grove was needed',
+          'each entry comes down whole, and parses as the grove wrote it',
           () => {
-            expect(result.pulled).toEqual({ lines: [] });
+            const entries = result.lines.filter(
+              (line): line is Extract<PhoneTetherLine, { kind: 'entry' }> =>
+                line.kind === 'entry',
+            );
+            expect(Array.from(entries, (line) => line.uuid).sort()).toEqual(
+              [UUID_KEPT, UUID_REFUSED].sort(),
+            );
+            for (const line of entries)
+              expect(
+                daoPhoneSpool.asRecordOfEntry({ json: line.json }).record,
+              ).not.toBeNull();
           },
         );
 
-        then('the grove now knows pop-os pulls from it', () => {
-          expect(result.isPullerMarked).toBe(true);
+        then(
+          'each answer leaves a receipt and removes its entry (i014)',
+          () => {
+            expect(result.names.sort()).toEqual(
+              [
+                '.puller',
+                `${UUID_KEPT}.receipt.json`,
+                `${UUID_REFUSED}.receipt.json`,
+              ].sort(),
+            );
+          },
+        );
+
+        then('a reason keeps its words, with no tab to split the line', () => {
+          expect(result.receiptRefused.receipt).toMatchObject({
+            takenBy: 'pop-os',
+            answer: 'REFUSED',
+            reason: 'no clone answers to @:ghost',
+          });
         });
 
-        then('the ssh shares one connection per grove, kept a minute', () => {
-          expect(result.args).toContain('BatchMode=yes');
-          expect(result.args).toContain('ConnectTimeout=10');
-          expect(result.args).toContain('ControlMaster=auto');
-          expect(result.args).toContain('ControlPersist=60s');
+        then('the tether rides its own connection, kept alive', () => {
+          expect(result.args).toContain('ControlMaster=no');
+          expect(result.args).toContain('ControlPath=none');
+          expect(result.args).toContain('ServerAliveInterval=15');
         });
       });
     },
   );
 
-  given('[case5] a pull meets ssh that can not reach the grove', () => {
-    when('[t0] a pull is called', () => {
-      const result = useThen('it throws a malfunction', async () => ({
-        error: await getError(
-          genGroveFixture({
-            slug: 'sdk-grove-c5',
-            ssh: 'fail-255',
-            packageOfTree: 'absent',
-          }).pull({ grove: GROVE, puller: 'pop-os', tree: TREE, acks: [] }),
-        ),
-      }));
+  given('[case7] a tether meets ssh that can not reach the grove', () => {
+    when('[t0] the tether is opened', () => {
+      const result = useThen('it ends at once, with its cause', async () => {
+        const lines: PhoneTetherLine[] = [];
+        const tether = await genGroveFixture({
+          slug: 'sdk-grove-c7',
+          ssh: 'fail-255',
+          packageOfTree: 'absent',
+        }).tether({
+          grove: GROVE,
+          laptop: 'pop-os',
+          heartbeatMs: 60_000,
+          scanMs: 50,
+          onLine: (line) => lines.push(line),
+        });
+        return { lines, exit: await tether.exited };
+      });
 
-      then('the headline keeps the ssh line and names the tailnet cure', () => {
-        expect(result.error).toBeInstanceOf(MalfunctionError);
-        const headline = result.error.message.split('\n')[0] ?? '';
-        expect(headline).toContain('Connection timed out');
-        expect(headline).toContain(`tailscale ping ${GROVE}`);
+      then('no line came down', () => {
+        expect(result.lines).toEqual([]);
+      });
+
+      then('the exit keeps the ssh line and names the tailnet cure', () => {
+        expect(result.exit.exitCode).toEqual(255);
+        expect(result.exit.headline).toContain('Connection timed out');
+        expect(result.exit.headline).toContain('tailscale');
+        expect(result.exit.headline).toContain(GROVE);
       });
 
       then(
-        'the headline never offers the pull as a cure, since a pull is that road',
+        'the exit never offers the exchange as a cure, since a tether is that road',
         () => {
-          const headline = result.error.message.split('\n')[0] ?? '';
-          expect(headline).not.toContain('reached by its own pull');
+          expect(result.exit.headline).not.toContain('by its own exchange');
         },
       );
     });

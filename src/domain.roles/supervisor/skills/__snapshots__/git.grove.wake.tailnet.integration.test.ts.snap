@@ -12,6 +12,7 @@ exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever,
 
 🌳 grove's awake!
    ├─ reach:  camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+   ├─ phone:  its exchange reconciled with the forest
    └─ reach it with:
       ├─ ssh grove-sandpine-hetzner-v20261022
       └─ rhx git.grove.send grove-sandpine-hetzner-v20261022 --what '<cmd>'
@@ -74,6 +75,7 @@ exports[`git.grove.wake.tailnet given: [case1] a hetzner grove — no aws lever,
 
 🌳 grove's awake!
    ├─ reach:  camper@grove-sandpine-hetzner-v20261022-1:22, over the tailnet
+   ├─ phone:  its exchange reconciled with the forest
    └─ reach it with:
       ├─ ssh grove-sandpine-hetzner-v20261022
       └─ rhx git.grove.send grove-sandpine-hetzner-v20261022 --what '<cmd>'
@@ -196,6 +198,7 @@ exports[`git.grove.wake.tailnet given: [case2] an ec2 grove whose row is an ssm-
 🌳 grove's awake!
    ├─ box:    i-0sandpine0box0001 (exid=grove-sandpine-v20260901, account 000000000000)
    ├─ reach:  camper@grove-sandpine-v20260901:22, over the tailnet
+   ├─ phone:  its exchange reconciled with the forest
    └─ reach it with:
       ├─ ssh grove-sandpine-v20260901
       └─ rhx git.grove.send grove-sandpine-v20260901 --what '<cmd>'
@@ -219,6 +222,7 @@ exports[`git.grove.wake.tailnet given: [case2] an ec2 grove whose row is an ssm-
 🌳 grove's awake!
    ├─ box:    i-0sandpine0box0001 (exid=grove-sandpine-v20260901, account 000000000000)
    ├─ reach:  camper@grove-sandpine-v20260901:22, over the tailnet
+   ├─ phone:  its exchange reconciled with the forest
    └─ reach it with:
       ├─ ssh grove-sandpine-v20260901
       └─ rhx git.grove.send grove-sandpine-v20260901 --what '<cmd>'
@@ -324,6 +328,7 @@ exports[`git.grove.wake.tailnet given: [case6] an ec2 grove whose box is stopped
 🌳 grove's awake!
    ├─ box:    i-0sandpine0box0001 (exid=grove-sandpine-v20260901, account 000000000000)
    ├─ reach:  camper@grove-sandpine-v20260901:22, over the tailnet
+   ├─ phone:  its exchange reconciled with the forest
    └─ reach it with:
       ├─ ssh grove-sandpine-v20260901
       └─ rhx git.grove.send grove-sandpine-v20260901 --what '<cmd>'
@@ -381,6 +386,7 @@ exports[`git.grove.wake.tailnet given: [case6] an ec2 grove whose box is stopped
 🌳 grove's awake!
    ├─ box:    i-0sandpine0box0001 (exid=grove-sandpine-v20260901, account 000000000000)
    ├─ reach:  camper@grove-sandpine-v20260901:22, over the tailnet
+   ├─ phone:  its exchange reconciled with the forest
    └─ reach it with:
       ├─ ssh grove-sandpine-v20260901
       └─ rhx git.grove.send grove-sandpine-v20260901 --what '<cmd>'

@@ -1,16 +1,15 @@
-import { toMilliseconds } from 'iso-time';
 import { basename } from 'path';
 
 import type { PhoneMailboxEntry } from '@src/access/daos/daoPhoneMailbox';
 
 import { isPhoneAddressInTreeOf } from '../address/isPhoneAddressInTreeOf';
-import { PHONE_PULL_SPAN } from '../daemon/PHONE_PULL_SPAN';
 import { asPhoneTextAlias } from '../text/asPhoneTextAlias';
 import { asPhoneTextArrow } from '../text/asPhoneTextArrow';
-import { asPhoneTextPullGrove } from '../text/asPhoneTextPullGrove';
+import { asPhoneTextSpoolGrove } from '../text/asPhoneTextSpoolGrove';
+import type { PhoneTextReceiptSeen } from '../text/getAllPhoneTextReceipts';
 import { isPhoneTextQueuedIn } from '../text/isPhoneTextQueuedIn';
 import { asPhoneOutput } from './asPhoneOutput';
-import { asPhonePullAgeWords } from './asPhonePullAgeWords';
+import { asPhoneReachAgeWords } from './asPhoneReachAgeWords';
 import type { PhoneTreeNode } from './asPhoneTreeLines';
 
 /**
@@ -25,7 +24,8 @@ export const asPhoneTextGetOutput = (input: {
   unreadable: { path: string; reason: string }[];
   daemon: 'LIVE' | 'DOWN';
   self: string;
-  pullAges: Record<string, number | null>;
+  reachAges: Record<string, number | null>;
+  receipts: Record<string, PhoneTextReceiptSeen>;
 }): string => {
   // name whose thread this is, as `phone.contacts get` does
   const nodeSelf: PhoneTreeNode = { text: `you: ${input.self}` };
@@ -69,16 +69,20 @@ export const asPhoneTextGetOutput = (input: {
   const width = Math.max(...heads.map((head) => head.length));
   const nodes: PhoneTreeNode[] = input.entries.map((entry, index) => {
     const record = entry.record;
+    const receipt = input.receipts[record.uuid] ?? null;
+    const reasonShown = receipt ? asReceiptWords({ receipt }) : record.reason;
     const tags = [
       record.status,
-      ...(record.reason ? [record.reason] : []),
+      ...(reasonShown ? [reasonShown] : []),
       ...(record.re ? [`re ${asPhoneTextAlias({ uuid: record.re })}`] : []),
     ].join(' · ');
     return {
       text: `${heads[index]!.padEnd(width)}   ${tags}`,
       children: [
         ...record.what.split('\n').map((line) => ({ text: line })),
-        ...asPullNodes({ record, pullAges: input.pullAges }),
+        ...(receipt
+          ? []
+          : asSpoolNodes({ record, reachAges: input.reachAges })),
       ],
     };
   });
@@ -112,28 +116,39 @@ export const asPhoneTextGetOutput = (input: {
 };
 
 /**
- * .what = the age past which a puller is named quiet: several missed pulls, short of a long sleep
- * .note = four pull spans, derived from the daemon's own span so the advice tracks its cadence
+ * .what = the age past which a laptop is named away: its tether has missed two heartbeats (Q6)
+ * .why = the grove reader touches the reach marker each 30s heartbeat while the tether lives (i009);
+ *        one missed beat is a slow box, two are a tether gone, and the cure is then worth a line
  */
-const PULL_QUIET_SECONDS = (toMilliseconds(PHONE_PULL_SPAN) * 4) / 1000;
+const REACH_QUIET_SECONDS = 60;
 
 /**
- * .what = the line under a text that awaits a pull: how long ago its grove last pulled, and the
- *         cure once that grove has gone quiet (case=4)
+ * .what = the line under a spooled text: how long ago its laptop last reached this grove, and the
+ *         cure once that laptop has stayed away (case=4)
  * .why = a spooled text can wait with no fault while its laptop sleeps; the sender can tell a
- *        sleep of a minute from a daemon that never came back only by the age of the last pull
+ *        sleep of a minute from an exchange that never came back only by that age
  */
-const asPullNodes = (input: {
+const asSpoolNodes = (input: {
   record: { way: string; status: string; reason: string | null; to: string };
-  pullAges: Record<string, number | null>;
+  reachAges: Record<string, number | null>;
 }): PhoneTreeNode[] => {
-  const grove = asPhoneTextPullGrove({ record: input.record });
-  if (grove === null || !(grove in input.pullAges)) return [];
+  const grove = asPhoneTextSpoolGrove({ record: input.record });
+  if (grove === null || !(grove in input.reachAges)) return [];
   const cure = `on ${grove}: rhx phone.daemon set`;
-  const seconds = input.pullAges[grove] ?? null;
+  const seconds = input.reachAges[grove] ?? null;
   if (seconds === null)
-    return [{ text: `no pull from ${grove} on record; ${cure}` }];
-  const age = `last pull from ${grove}: ${asPhonePullAgeWords({ seconds })} ago`;
-  if (seconds <= PULL_QUIET_SECONDS) return [{ text: age }];
-  return [{ text: `${age}; if it stays quiet, ${cure}` }];
+    return [{ text: `${grove} has never reached this grove; ${cure}` }];
+  const age = `${grove} last reached this grove ${asPhoneReachAgeWords({ seconds })} ago`;
+  if (seconds <= REACH_QUIET_SECONDS) return [{ text: age }];
+  return [{ text: `${age}; if it stays away, ${cure}` }];
+};
+
+/**
+ * .what = the words that replace a spooled text's reason once its laptop answered (i014)
+ */
+const asReceiptWords = (input: { receipt: PhoneTextReceiptSeen }): string => {
+  const age = `${asPhoneReachAgeWords({ seconds: input.receipt.seconds })} ago`;
+  if (input.receipt.answer === 'KEPT')
+    return `taken by ${input.receipt.takenBy} ${age}`;
+  return `refused by ${input.receipt.takenBy} ${age}: ${input.receipt.reason ?? 'no reason given'}`;
 };

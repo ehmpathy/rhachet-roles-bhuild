@@ -277,6 +277,34 @@ describe('git.grove.list', () => {
           expect(JSON.parse(result.stdout)).toMatchSnapshot();
         });
       });
+
+      when('[t3] it is listed as json, with no probe', () => {
+        const result = useBeforeAll(async () =>
+          runList({
+            rows: [...ROWS_ALL, { name: 'grove-sandpine-nameless' }],
+            args: ['--json', '--no-probe'],
+          }),
+        );
+
+        then('every record is in the array, each by its name', () => {
+          expect(result.exit).toEqual(0);
+          const records: { name: string }[] = JSON.parse(result.stdout);
+          expect(Array.from(records, (r) => r.name).sort()).toEqual(
+            [
+              ...Array.from(ROWS_ALL, (r) => r.name),
+              'grove-sandpine-nameless',
+              'grove-sandpine-corrupt',
+            ].sort(),
+          );
+        });
+
+        then('the corrupt record is kept and marked, never dropped', () => {
+          const records: { name: string }[] = JSON.parse(result.stdout);
+          expect(
+            records.find((r) => r.name === 'grove-sandpine-corrupt'),
+          ).toEqual({ name: 'grove-sandpine-corrupt', row: 'unreadable' });
+        });
+      });
     },
   );
 

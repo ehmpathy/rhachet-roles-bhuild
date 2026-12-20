@@ -221,7 +221,7 @@ const TEST_CASES: {
           to: 'phone://grove=pop-os/tree=notebook/clone=director',
           group: null,
           re: null,
-          reason: 'awaits pull from pop-os',
+          reason: 'spooled for pop-os',
         }),
       ],
       daemon: 'NONE',
@@ -230,7 +230,7 @@ const TEST_CASES: {
     },
     expect: {
       contains:
-        'status: QUEUED → pop-os pulls it; this grove does not reach pop-os',
+        'status: QUEUED → spooled for pop-os; it lands the moment pop-os is connected',
     },
   },
 ];

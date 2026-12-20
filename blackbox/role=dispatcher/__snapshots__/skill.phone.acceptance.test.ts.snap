@@ -176,7 +176,8 @@ exports[`phone skills given: [case4] the phone.daemon, started and stopped by a 
 💧 phone.daemon set
    ├─ state: LIVE
    ├─ pid: <pid>
-   └─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   ├─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ exchange: none; the forest names no grove to reach
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
 
@@ -185,7 +186,8 @@ exports[`phone skills given: [case4] the phone.daemon, started and stopped by a 
 💧 phone.daemon set
    ├─ state: LIVE
    ├─ pid: <pid>
-   └─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   ├─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ exchange: none; the forest names no grove to reach
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.daemon
 
@@ -751,9 +753,9 @@ exports[`phone skills given: [case10] a director tree and a crew tree on one gro
 
 ✋ ConstraintError: no grove grove-nope is known on bert-laptop
    ├─ this grove: bert-laptop
-   ├─ grove-nope is not in this grove's registry, and has never pulled from here
+   ├─ grove-nope is not in this grove's registry, and has never reached this grove
    └─ fix, one of
-      ├─ grove-nope takes no ssh (a laptop): on grove-nope, rhx phone.daemon set; it pulls from each grove its forest names, so its forest must name this grove
+      ├─ grove-nope takes no ssh (a laptop): on grove-nope, rhx phone.daemon set; its exchange reads from each grove it reaches
       └─ grove-nope takes ssh: register it here, rhx git.grove.wake grove-nope
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.contacts
@@ -1180,7 +1182,8 @@ exports[`phone skills given: [case11] a foreman at a modal, then one whose say c
 💧 phone.daemon set
    ├─ state: LIVE
    ├─ pid: <pid>
-   └─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   ├─ log: $REPO/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ exchange: none; the forest names no grove to reach
 ---
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=phone.text
 
@@ -1402,9 +1405,9 @@ exports[`phone skills given: [case12] a director and a crew tree found by the sh
 
 ✋ ConstraintError: no grove grove-nope is known on $GROVE
    ├─ this grove: $GROVE
-   ├─ grove-nope is not in this grove's registry, and has never pulled from here
+   ├─ grove-nope is not in this grove's registry, and has never reached this grove
    └─ fix, one of
-      ├─ grove-nope takes no ssh (a laptop): on grove-nope, rhx phone.daemon set; it pulls from each grove its forest names, so its forest must name this grove
+      ├─ grove-nope takes no ssh (a laptop): on grove-nope, rhx phone.daemon set; its exchange reads from each grove it reaches
       └─ grove-nope takes ssh: register it here, rhx git.grove.wake grove-nope"
 `;
 

@@ -85,8 +85,11 @@ echo "tailscale $*" >> "$STUB_LOG"
 [[ -n "\${TS_STUB_SAID:-}" ]] && echo "$TS_STUB_SAID"
 exit "\${TS_STUB_EXIT:-0}"
 `;
+// the phone reconcile answers per RHX_STUB_PHONE_EXIT; every other call is the
+// keyrack, locked
 const STUB_RHX = `#!/usr/bin/env bash
 echo "rhx $*" >> "$STUB_LOG"
+[[ "$1" == "phone.daemon" ]] && exit "\${RHX_STUB_PHONE_EXIT:-0}"
 echo "🔐 keyrack: AWS_PROFILE is locked 🔒 — rhx keyrack unlock" >&2
 exit 2
 `;
@@ -183,8 +186,24 @@ describe('git.grove.wake.tailnet', () => {
 
       then('it never calls aws, nor the keyrack', () => {
         expect(result.calls.filter((c) => c.startsWith('aws '))).toEqual([]);
-        expect(result.calls.filter((c) => c.startsWith('rhx '))).toEqual([]);
+        expect(
+          result.calls.filter(
+            (c) => c.startsWith('rhx ') && !c.startsWith('rhx phone.daemon '),
+          ),
+        ).toEqual([]);
       });
+
+      then(
+        '[i012] it tells this laptop exchange to reconcile, once, after the alias',
+        () => {
+          expect(
+            result.calls.filter((c) => c === 'rhx phone.daemon set'),
+          ).toHaveLength(1);
+          expect(result.stdout).toContain(
+            'phone:  its exchange reconciled with the forest',
+          );
+        },
+      );
 
       then('it awaits ssh as camper, with the tailnet host pinned', () => {
         const ssh = result.calls.filter((c) => c.startsWith('ssh '));
@@ -249,6 +268,31 @@ describe('git.grove.wake.tailnet', () => {
         expect(result.stdout).toMatchSnapshot();
       });
     });
+
+    when(
+      '[t0b] [i012] it is woken, and this laptop has no phone to reconcile',
+      () => {
+        const result = useBeforeAll(async () =>
+          runWake({
+            row: ROW_HETZNER,
+            args: [ROW_HETZNER.name],
+            sshcfg: null,
+            env: { RHX_STUB_PHONE_EXIT: '2' },
+            credentials: false,
+          }),
+        );
+
+        then('it still exits 0, since the grove woke', () => {
+          expect(result.exit).toEqual(0);
+        });
+
+        then('it names the reconcile that did not run, and its cure', () => {
+          expect(result.stdout).toContain(
+            'phone:  no exchange told; to text a seat here from it: rhx phone.daemon set',
+          );
+        });
+      },
+    );
 
     when('[t1] it is woken and ssh does not answer', () => {
       const result = useBeforeAll(async () =>

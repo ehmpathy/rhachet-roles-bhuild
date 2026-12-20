@@ -1,5 +1,4 @@
 import {
-  addDuration,
   type IsoDuration,
   type IsoTimeStamp,
   now,
@@ -10,14 +9,12 @@ import { basename } from 'path';
 
 import { daoPhoneDaemon } from '@src/access/daos/daoPhoneDaemon';
 import { daoPhoneMailbox } from '@src/access/daos/daoPhoneMailbox';
-import { getAllGitGroveNames } from '@src/infra/git/getAllGitGroveNames';
 import { genProcessStopHandlers } from '@src/infra/process/genProcessStopHandlers';
 
 import type { PhoneContext } from '../PhoneContext';
 import { isPhoneTextQueuedIn } from '../text/isPhoneTextQueuedIn';
 import { getOnePhoneIdleExitAt } from './getOnePhoneIdleExitAt';
 import { setPhoneDeliveriesOfTree } from './setPhoneDeliveriesOfTree';
-import { type PhonePullAcks, setPhonePullsOfTree } from './setPhonePullsOfTree';
 
 /**
  * .what = the daemon's loop: claim the lock, tick until idle, release the lock
@@ -25,8 +22,8 @@ import { type PhonePullAcks, setPhonePullsOfTree } from './setPhonePullsOfTree';
  *        idle with no QUEUED text, since the next send to the tree starts one again; a held lock
  *        never outlives it
  *
- * .note = `pull` is the span between two pulls of each grove the forest names; while it names
- *         any, the daemon never rests, since no grove can wake it
+ * .note = a text from another grove reaches this tree by the laptop's exchange, which wakes this
+ *         daemon when it keeps one; so the daemon reads no grove, and rests like any other (i012)
  * .note = `tick` is the poll span and `idleExit` the quiet span before it exits (F15); the cli
  *         holds their values, so a test can run the loop to idle in a moment
  * .note = a tick that throws is not caught: the daemon exits loud, its stack lands in its own
@@ -41,7 +38,6 @@ export const runPhoneDaemon = async (
     treeDir: string;
     tick: IsoDuration;
     idleExit: IsoDuration;
-    pull: IsoDuration;
   },
   context: PhoneContext,
 ): Promise<{ outcome: 'idle' | 'stopped' | 'lock-held' }> => {
@@ -82,7 +78,7 @@ export const runPhoneDaemon = async (
         log({ text: 'stopped; lock released' });
         return { outcome: 'stopped' };
       }
-      if (await isTreeQuiet({ treeDir: input.treeDir }, context)) {
+      if (await isMailboxQuiet({ treeDir: input.treeDir })) {
         log({ text: 'idle; lock released' });
         return { outcome: 'idle' };
       }
@@ -116,7 +112,6 @@ const setPhoneTicksUntilRest = async (
     treeDir: string;
     tick: IsoDuration;
     idleExit: IsoDuration;
-    pull: IsoDuration;
     state: { isStopped: boolean };
   },
   context: PhoneContext & { log: (line: { text: string }) => void },
@@ -127,18 +122,7 @@ const setPhoneTicksUntilRest = async (
     log: (line: string) => context.log({ text: line }),
   };
   const idle = { exitAt: getOnePhoneIdleExitAt(input) }; // .note = deliberate mutation: the idle clock
-  const pulls = { acks: {} as PhonePullAcks, nextAt: now() }; // .note = deliberate mutation: the pull clock and its acks
   while (true) {
-    // pull what each known grove spooled for this tree, at most once per pull span, before the
-    // deliveries, so a text pulled this tick is said this tick
-    if (isPast({ at: pulls.nextAt })) {
-      const { acks } = await setPhonePullsOfTree(
-        { treeDir: input.treeDir, treeSelf, acks: pulls.acks },
-        contextOfTick,
-      );
-      pulls.acks = acks;
-      pulls.nextAt = addDuration(now(), input.pull);
-    }
     await setPhoneDeliveriesOfTree(
       { treeDir: input.treeDir, treeSelf, state: input.state },
       contextOfTick,
@@ -147,7 +131,7 @@ const setPhoneTicksUntilRest = async (
     // a QUEUED text keeps the daemon awake; only a quiet tree counts toward idle, and only a
     // quiet tree may rest. a rest with a text still held would release the lock, find the text,
     // and reclaim it, once per tick, for as long as the text waits
-    const isQuiet = await isTreeQuiet({ treeDir: input.treeDir }, context);
+    const isQuiet = await isMailboxQuiet({ treeDir: input.treeDir });
     if (!isQuiet) idle.exitAt = getOnePhoneIdleExitAt(input);
     if (input.state.isStopped) return;
     if (isQuiet && isPast({ at: idle.exitAt })) return;
@@ -162,21 +146,7 @@ const isPast = (input: { at: IsoTimeStamp }): boolean =>
   toMillisecondsSinceEpoch(input.at) <= toMillisecondsSinceEpoch(now());
 
 /**
- * .what = may the daemon rest: no QUEUED `in` text waits, and no known grove is owed a pull
- * .why = a grove can not wake a laptop's daemon, so the daemon stays up while the forest names a
- *        grove it pulls from; a rest would leave each text spooled there unread (F03)
- */
-const isTreeQuiet = async (
-  input: { treeDir: string },
-  context: Pick<PhoneContext, 'forestDir'>,
-): Promise<boolean> => {
-  const groves = await getAllGitGroveNames({ forestDir: context.forestDir });
-  if (groves.length > 0) return false;
-  return isMailboxQuiet(input);
-};
-
-/**
- * .what = does no mailbox in the tree contain a QUEUED `in` text
+ * .what = may the daemon rest: no mailbox in the tree contains a QUEUED `in` text
  */
 const isMailboxQuiet = async (input: { treeDir: string }): Promise<boolean> => {
   const clones = await daoPhoneMailbox.getAllMailboxClones(input);

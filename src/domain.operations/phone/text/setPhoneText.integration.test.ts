@@ -1,5 +1,6 @@
 import { promises as fs } from 'fs';
 import { ConstraintError, MalfunctionError } from 'helpful-errors';
+import { now, subDuration } from 'iso-time';
 import { join } from 'path';
 import { genTempDir, getError, given, then, useThen, when } from 'test-fns';
 
@@ -8,10 +9,12 @@ import { daoPhoneContacts } from '@src/access/daos/daoPhoneContacts';
 import { daoPhoneContactsUses } from '@src/access/daos/daoPhoneContactsUses';
 import { daoPhoneGroup } from '@src/access/daos/daoPhoneGroup';
 import { daoPhoneMailbox } from '@src/access/daos/daoPhoneMailbox';
+import { daoPhoneSpool } from '@src/access/daos/daoPhoneSpool';
 import { getOnePhoneCacheDir } from '@src/access/daos/getOnePhoneCacheDir';
 import type { RhachetCloneSayRaw } from '@src/access/sdks/sdkRhachetClone';
 import { PhoneAddress } from '@src/domain.objects/phone/PhoneAddress';
 import { PhoneSelf } from '@src/domain.objects/phone/PhoneSelf';
+import { PhoneTextReceipt } from '@src/domain.objects/phone/PhoneTextReceipt';
 import { PhoneTextRecord } from '@src/domain.objects/phone/PhoneTextRecord';
 import type { PhoneTreeClone } from '@src/domain.objects/phone/PhoneTreeClone';
 
@@ -178,9 +181,6 @@ const genFakeSdkGrove = (input: {
         calls.push(call);
         return input.answerOf(call);
       },
-      pull: async (): Promise<{ lines: { uuid: string; json: string }[] }> => {
-        throw new MalfunctionError('this grove must not be pulled');
-      },
     },
   };
 };
@@ -199,9 +199,6 @@ const answerOfGroveHealthy = (call: GroveCall): Record<string, unknown> => {
 const genSdkGroveUnused = (): PhoneContext['sdkGrove'] => ({
   call: async () => {
     throw new MalfunctionError('this grove must not be called');
-  },
-  pull: async () => {
-    throw new MalfunctionError('this grove must not be pulled');
   },
 });
 
@@ -846,14 +843,14 @@ describe('setPhoneText', () => {
       );
 
       then(
-        'the refusal names the grove, and both cures: a pull from there, or a registry entry here',
+        'the refusal names the grove, and both cures: an exchange there, or a registry entry here',
         () => {
           expect(result.message).toContain('no grove nowhere is known');
           expect(result.message).toContain(
-            "nowhere is not in this grove's registry, and has never pulled from here",
+            "nowhere is not in this grove's registry, and has never reached this grove",
           );
           expect(result.message).toContain(
-            'on nowhere, rhx phone.daemon set; it pulls from each grove its forest names, so its forest must name this grove',
+            'on nowhere, rhx phone.daemon set; its exchange reads from each grove it reaches',
           );
           expect(result.message).toContain('rhx git.grove.wake nowhere');
           expect(result.message).toMatchSnapshot();
@@ -874,7 +871,9 @@ describe('setPhoneText', () => {
         | 'before-pull'
         | 'after-read'
         | 'after-other-tree-pull'
-        | 'after-pull';
+        | 'after-pull'
+        | 'after-take'
+        | 'after-refuse';
     }) => {
       const scene = await genScene({ slug: input.slug });
       const context = asContext({
@@ -947,6 +946,24 @@ describe('setPhoneText', () => {
       // the next pull acks the entry away; the withdraw then finds it gone
       if (input.withdraw === 'after-pull')
         for (const name of spooled) await fs.rm(join(spoolTreeDir, name));
+
+      // the laptop answered 40s ago: the grove reader wrote the receipt, then removed the entry
+      if (input.withdraw === 'after-take' || input.withdraw === 'after-refuse')
+        await daoPhoneSpool.setEntryAsTaken({
+          spoolDir: context.spoolDir,
+          grove: GROVE_REMOTE,
+          receipt: new PhoneTextReceipt({
+            text: { uuid: outcome.sent!.entries[0]!.record.uuid },
+            tree: 'notebook',
+            takenBy: GROVE_REMOTE,
+            takenAt: subDuration(now(), { seconds: 40 }),
+            answer: input.withdraw === 'after-take' ? 'KEPT' : 'REFUSED',
+            reason:
+              input.withdraw === 'after-take'
+                ? null
+                : 'no clone answers to @:director in that tree',
+          }),
+        });
       const withdrawn =
         input.withdraw === 'none'
           ? null
@@ -990,11 +1007,11 @@ describe('setPhoneText', () => {
           }),
         );
 
-        then('the out copy reads QUEUED, awaits pull from that grove', () => {
+        then('the out copy reads QUEUED, spooled for that grove', () => {
           expect(result.error).toBeNull();
           expect(result.mailbox[0]!.record.status).toEqual('QUEUED');
           expect(result.mailbox[0]!.record.reason).toEqual(
-            `awaits pull from ${GROVE_REMOTE}`,
+            `spooled for ${GROVE_REMOTE}`,
           );
         });
 
@@ -1014,7 +1031,7 @@ describe('setPhoneText', () => {
     );
 
     when(
-      '[t7b] it texts a seat on that grove, which has never pulled from here (E3)',
+      '[t7b] it texts a seat on that grove, which has never reached this grove (E3)',
       () => {
         const result = useThen('the send is refused', () =>
           genSendToPuller({
@@ -1068,7 +1085,7 @@ describe('setPhoneText', () => {
           'the refusal says the puller has it; the out copy stays QUEUED',
           () => {
             expect(result.withdrawn?.error?.message).toContain(
-              `was already pulled by ${GROVE_REMOTE}`,
+              `was already taken by ${GROVE_REMOTE}`,
             );
             expect(result.mailbox[0]!.record.status).toEqual('QUEUED');
           },
@@ -1081,6 +1098,67 @@ describe('setPhoneText', () => {
               'd03e6f91',
             ),
           ).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t7g] [i014] it withdraws a text the laptop took 40s ago; the entry is gone, its receipt stays',
+      () => {
+        const result = useThen('the withdraw is refused', () =>
+          genSendToPuller({
+            slug: 'phone-text-case2-t7g',
+            isPuller: true,
+            withdraw: 'after-take',
+          }),
+        );
+
+        then(
+          'the refusal names the laptop and the age the receipt gives',
+          () => {
+            expect(result.withdrawn?.error?.message).toContain(
+              `was already taken by ${GROVE_REMOTE}, 40s ago`,
+            );
+            expect(result.withdrawn?.error?.message).toContain(
+              'a taken text cannot be withdrawn',
+            );
+          },
+        );
+
+        then('the out copy stays QUEUED until its mirror lands', () => {
+          expect(result.mailbox[0]!.record.status).toEqual('QUEUED');
+        });
+
+        then('the refusal reads as its snapshot, the alias masked', () => {
+          expect(
+            result.withdrawn?.error?.message.replace(
+              /\b[0-9a-f]{8}\b/g,
+              'd03e6f91',
+            ),
+          ).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t7h] [i014] it withdraws a text the laptop refused; its receipt says REFUSED',
+      () => {
+        const result = useThen('the withdraw is refused as settled', () =>
+          genSendToPuller({
+            slug: 'phone-text-case2-t7h',
+            isPuller: true,
+            withdraw: 'after-refuse',
+          }),
+        );
+
+        then('the refusal says the text was already REFUSED', () => {
+          expect(result.withdrawn?.error?.message).toContain(
+            'was already REFUSED',
+          );
+        });
+
+        then('the out copy now reads REFUSED, as the receipt says', () => {
+          expect(result.mailbox[0]!.record.status).toEqual('REFUSED');
         });
       },
     );
@@ -1119,7 +1197,7 @@ describe('setPhoneText', () => {
           'the refusal says the puller has it; the entry and the out copy stay',
           () => {
             expect(result.withdrawn?.error?.message).toContain(
-              `was already pulled by ${GROVE_REMOTE}`,
+              `was already taken by ${GROVE_REMOTE}`,
             );
             expect(
               result.spooledAfter.filter((name) => name.endsWith('.json')),

@@ -60,13 +60,13 @@ const getOnePeer = async (
         nodes: [
           { text: `this grove: ${context.groveSelf}` },
           {
-            text: `${address.grove} is not in this grove's registry, and has never pulled from here`,
+            text: `${address.grove} is not in this grove's registry, and has never reached this grove`,
           },
           {
             text: 'fix, one of',
             children: [
               {
-                text: `${address.grove} takes no ssh (a laptop): on ${address.grove}, rhx phone.daemon set; it pulls from each grove its forest names, so its forest must name this grove`,
+                text: `${address.grove} takes no ssh (a laptop): on ${address.grove}, rhx phone.daemon set; its exchange reads from each grove it reaches`,
               },
               {
                 text: `${address.grove} takes ssh: register it here, rhx git.grove.wake ${address.grove}`,

@@ -56,9 +56,6 @@ const genScene = async (input: { slug: string }) => {
       call: async () => {
         throw new MalfunctionError('this grove must not be called');
       },
-      pull: async () => {
-        throw new MalfunctionError('this grove must not be pulled');
-      },
     },
   };
   const director = new PhoneSelf({

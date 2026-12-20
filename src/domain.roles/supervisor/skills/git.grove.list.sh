@@ -199,7 +199,14 @@ if [[ "$FORMAT" == "json" ]]; then
   # one array, so a reader can pipe it straight to jq without a join
   if [[ ${#FILES[@]} -eq 0 ]]; then echo "[]"; exit 0; fi
   if [[ -z "$PROBE" ]]; then
-    jq -s '.' "${FILES[@]}"
+    # .why each record carries `.name` from its file, as the probe path does, so a
+    #      reader never needs the registry's filenames to know which grove it is
+    #      an unreadable record stays in the array, marked, as the probe path keeps it
+    for f in "${FILES[@]}"; do
+      name="$(basename "$f" .json)"
+      jq --arg name "$name" '. + { name: (.name // $name) }' "$f" 2>/dev/null \
+        || jq -n --arg name "$name" '{ name: $name, row: "unreadable" }'
+    done | jq -s '.'
     exit 0
   fi
   # .why the fields beside the row, one axis each, never mixed:
