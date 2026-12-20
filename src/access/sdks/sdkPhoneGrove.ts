@@ -82,11 +82,36 @@ const asFaultHeadline = (input: {
     input.via === 'push'
       ? '; a laptop that takes no ssh reaches this grove by its own exchange instead'
       : '';
-  const cure = `is ${input.grove} on the tailnet? tailscale ping ${input.grove}${cureOfTether}`;
-  if (input.isTimedOut) return `ssh to ${input.grove} timed out; ${cure}`;
+  const cureOfTailnet = `is ${input.grove} on the tailnet? tailscale ping ${input.grove}${cureOfTether}`;
+  if (input.isTimedOut)
+    return `ssh to ${input.grove} timed out; ${cureOfTailnet}`;
   if (input.stderrTail === null) return 'the grove connection gave no answer';
-  if (input.exitCode === 255) return `${input.stderrTail}; ${cure}`;
+  if (input.exitCode === 255)
+    return `${input.stderrTail}; ${asSshCauseCure({ grove: input.grove, stderrTail: input.stderrTail }) ?? cureOfTailnet}`;
   return `the grove answered exit ${input.exitCode}: ${input.stderrTail}`;
+};
+
+/**
+ * .what = the cure for an ssh fault where the grove answered: the key, the host key, or sshd
+ * .why = each of these means the tailnet path works, so a tailnet check would send the human the
+ *        wrong way; the wake names each cure in full, as its own refusals do. null for a fault where
+ *        the grove never answered (a timeout, a name with no address): the tailnet cure fits
+ */
+const asSshCauseCure = (input: {
+  grove: string;
+  stderrTail: string;
+}): string | null => {
+  const wake = `rhx git.grove.wake ${input.grove}`;
+  if (input.stderrTail.includes('Permission denied'))
+    return `${input.grove} answered and refused our key; the tailnet works, so the key is the cause: ${wake}`;
+  if (
+    input.stderrTail.includes('REMOTE HOST IDENTIFICATION HAS CHANGED') ||
+    input.stderrTail.includes('Host key verification failed')
+  )
+    return `${input.grove} answered with a host key this laptop does not trust; to see the fix: ${wake}`;
+  if (input.stderrTail.includes('Connection refused'))
+    return `${input.grove} answered and refused the connect; is sshd up there? ${wake}`;
+  return null;
 };
 
 /**
@@ -267,6 +292,30 @@ const PATH_READER = join(
 );
 
 /**
+ * .what = the reader source, read once per process and kept
+ * .why = the exchange lives for days and redials often; were each dial to read the file, a prune or
+ *        an upgrade of the tree that started it would fail every redial after, under a cure that
+ *        does not apply. the first dial is at the exchange's start, so the source it keeps is the
+ *        one its own code shipped with
+ * .note = deliberate mutation: a one-slot cache, local to this module
+ */
+const READER_SOURCE_CACHE: { source: Promise<string> | null } = {
+  source: null,
+};
+const getOneReaderSource = (): Promise<string> => {
+  if (READER_SOURCE_CACHE.source) return READER_SOURCE_CACHE.source;
+
+  // a failed read is not kept, so the next dial reads again
+  READER_SOURCE_CACHE.source = fs
+    .readFile(PATH_READER, 'utf8')
+    .catch((error: unknown) => {
+      READER_SOURCE_CACHE.source = null;
+      throw error;
+    });
+  return READER_SOURCE_CACHE.source;
+};
+
+/**
  * .what = the ssh options of a tether: its own connection, never the shared one, kept alive
  * .why = a tether lives for hours; on the shared socket its life would pin the master, and a
  *        dead master would cut every call at once. ServerAlive ends a tether whose route died
@@ -324,6 +373,62 @@ const asTetherLine = (input: { line: string }): PhoneTetherLine | null => {
 };
 
 /**
+ * .what = the one line an ack sends up to the grove reader: `ack`, tree, uuid, answer, and for a
+ *         refusal its reason, split by tabs
+ * .why = the reader splits on tabs and lines, so a reason is flattened to one tab-free line
+ */
+const asTetherAckLine = (input: {
+  tree: string;
+  uuid: string;
+  answer: 'kept' | 'refused';
+  reason: string | null;
+}): string => {
+  const reason =
+    input.answer === 'refused'
+      ? [(input.reason ?? 'refused').replace(/[\t\n\r]+/g, ' ')]
+      : [];
+  return `${['ack', input.tree, input.uuid, input.answer, ...reason].join('\t')}\n`;
+};
+
+/**
+ * .what = the line a laptop sends up each heartbeat, so the reader knows its laptop is still there
+ */
+const LINE_TETHER_BEAT = 'beat\n';
+
+/**
+ * .what = the headline of a tether whose ssh could not even start
+ */
+const asTetherSpawnHeadline = (input: {
+  grove: string;
+  error: NodeJS.ErrnoException;
+}): string =>
+  `could not run ssh to ${input.grove}: ${input.error.code ?? input.error.message}`;
+
+/**
+ * .what = the stdin faults a tether expects once its reader has left: the pipe is closed or gone
+ */
+const CODES_STDIN_EXPECTED = ['EPIPE', 'ERR_STREAM_DESTROYED', 'ECONNRESET'];
+
+/**
+ * .what = which side ended a tether: ssh could not start here, ssh itself failed, or the grove
+ *         answered and its reader exited
+ * .why = each has its own cure: a wake fixes an ssh fault, but no wake installs node or moves a
+ *        spool, so a reader that refused to start must never be told to wake its grove
+ * .note = ssh exits 255 on its own failure; any other code is the far command's own; a null code
+ *         is a signal, which this laptop sent on close, so it reads as ssh's side
+ */
+export type PhoneTetherFault = 'spawn' | 'ssh' | 'reader';
+
+/**
+ * .what = how a tether ended: its exit code, the headline to log, and which side ended it
+ */
+export type PhoneTetherExit = {
+  exitCode: number | null;
+  headline: string;
+  fault: PhoneTetherFault;
+};
+
+/**
  * .what = an open tether: send an ack up, close it, and learn how it ended
  */
 export type PhoneTether = {
@@ -334,7 +439,31 @@ export type PhoneTether = {
     reason: string | null;
   }) => void;
   close: () => void;
-  exited: Promise<{ exitCode: number | null; headline: string }>;
+  exited: Promise<PhoneTetherExit>;
+};
+
+/**
+ * .what = the side that ended a tether, from the exit code ssh returned
+ */
+const asTetherFaultOfCode = (input: {
+  exitCode: number | null;
+}): PhoneTetherFault =>
+  input.exitCode === null || input.exitCode === 255 ? 'ssh' : 'reader';
+
+/**
+ * .what = the headline of a tether whose grove answered but whose reader exited
+ * .note = exit 127 is the far shell's "command not found": the reader needs node on the path the
+ *         grove's ssh login reads, so that cure is named outright
+ */
+const asTetherReaderHeadline = (input: {
+  grove: string;
+  exitCode: number;
+  stderrTail: string | null;
+}): string => {
+  const said = input.stderrTail ?? 'no stderr';
+  if (input.exitCode === 127)
+    return `the grove reader could not run (exit 127: ${said}); install node on ${input.grove}, on the path its ssh login reads`;
+  return `the grove reader exited ${input.exitCode}: ${said}`;
 };
 
 /**
@@ -363,7 +492,7 @@ const tether = async (
     forestDir: context.forestDir,
     grove: input.grove,
   });
-  const source = await fs.readFile(PATH_READER, 'utf8');
+  const source = await getOneReaderSource();
   const child = spawn(
     context.sshBin,
     [
@@ -380,46 +509,68 @@ const tether = async (
   );
 
   // each line down becomes a call; stderr keeps only its tail, for the exit headline
+  // .note = deliberate mutation: the stderr tail is a bounded buffer local to this one tether
+  // a line of no known shape (a newer reader, or a drifted one) is skipped, so the tether keeps on,
+  // and named in the stderr tail, so the exit headline carries it
+  const stderrChunks: string[] = [];
   createInterface({ input: child.stdout }).on('line', (line) => {
     const parsed = asTetherLine({ line });
-    if (parsed) input.onLine(parsed);
+    if (parsed) return input.onLine(parsed);
+    stderrChunks.push(`tether line of no known shape: ${line.slice(0, 80)}\n`);
   });
-  const stderrChunks: string[] = [];
   child.stderr.on('data', (chunk: Buffer) => {
     stderrChunks.push(chunk.toString('utf8'));
     if (stderrChunks.length > 20) stderrChunks.shift();
   });
 
-  // a write after the reader left is dropped, never thrown: the exit says why
-  child.stdin.on('error', () => undefined);
-  const exited = new Promise<{ exitCode: number | null; headline: string }>(
-    (done) => {
-      child.on('error', (error: NodeJS.ErrnoException) =>
-        done({
-          exitCode: null,
-          headline: `could not run ssh to ${input.grove}: ${error.code ?? error.message}`,
-        }),
-      );
-      child.on('close', (code) =>
-        done({
-          exitCode: code,
-          headline: asFaultHeadline({
-            grove: input.grove,
-            exitCode: code ?? 1,
-            stderrTail: asStderrTail({ stderr: stderrChunks.join('') }),
-            isTimedOut: false,
-            via: 'tether',
-          }),
-        }),
-      );
-    },
-  );
+  // a write after the reader left is dropped, never thrown: the exit says why. any other stdin
+  // fault joins the stderr tail, so the exit headline names it, and the tether is closed
+  child.stdin.on('error', (error: NodeJS.ErrnoException) => {
+    if (CODES_STDIN_EXPECTED.includes(error.code ?? '')) return;
+    stderrChunks.push(`tether stdin fault: ${error.code ?? error.message}\n`);
+    child.kill('SIGTERM');
+  });
+  // a beat goes up each heartbeat, so the reader knows its laptop is still there: a laptop that
+  // sleeps sends no fin, and a reader that hears no beat for three spans exits on its own (i010)
+  const beats = setInterval(() => {
+    if (child.stdin.writable) child.stdin.write(LINE_TETHER_BEAT);
+  }, input.heartbeatMs);
+  const exited = new Promise<PhoneTetherExit>((done) => {
+    child.on('error', (error: NodeJS.ErrnoException) => {
+      clearInterval(beats);
+      done({
+        exitCode: null,
+        headline: asTetherSpawnHeadline({ grove: input.grove, error }),
+        fault: 'spawn',
+      });
+    });
+    child.on('close', (code) => {
+      clearInterval(beats);
+      const fault = asTetherFaultOfCode({ exitCode: code });
+      const stderrTail = asStderrTail({ stderr: stderrChunks.join('') });
+      done({
+        exitCode: code,
+        headline:
+          fault === 'reader' && code !== null
+            ? asTetherReaderHeadline({
+                grove: input.grove,
+                exitCode: code,
+                stderrTail,
+              })
+            : asFaultHeadline({
+                grove: input.grove,
+                exitCode: code ?? 1,
+                stderrTail,
+                isTimedOut: false,
+                via: 'tether',
+              }),
+        fault,
+      });
+    });
+  });
   return {
     ack: (one) => {
-      const fields = ['ack', one.tree, one.uuid, one.answer];
-      if (one.answer === 'refused')
-        fields.push((one.reason ?? 'refused').replace(/[\t\n\r]+/g, ' '));
-      if (child.stdin.writable) child.stdin.write(`${fields.join('\t')}\n`);
+      if (child.stdin.writable) child.stdin.write(asTetherAckLine(one));
     },
     close: () => {
       child.stdin.end();
@@ -446,7 +597,7 @@ const schemaOfNoInbox = z.object({
  * .what = the grove connection sdk, bound to one ssh bin and one grove registry
  * .why = the ssh bin is a dependency: by default `ssh`; an acceptance journey binds a stand-in
  *        that runs the remote command on a second tree root, so a cross-grove text runs end to
- *        end with no second machine
+ *        end with no second grove
  */
 export const genSdkPhoneGrove = (input: {
   sshBin: string | null;

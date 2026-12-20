@@ -13,13 +13,16 @@ const GROVE = 'grove-sandpine-v20260901';
 
 /**
  * .what = a stand-in exchange: it claims the lock with its pid, logs each SIGHUP, and exits on
- *         SIGTERM; it runs in the exchange dir, as the real one does
+ *         SIGTERM; it reads the exchange dir from its one arg, by absolute path, as the real one
+ *         reads its dirs, since its cwd is the caller's (rule.forbid.cwd-override)
  */
 const PROGRAM_STANDIN = [
   "const fs = require('fs');",
-  "process.on('SIGHUP', () => fs.appendFileSync('hup.log', 'hup\\n'));",
+  "const { join } = require('path');",
+  'const dir = process.argv[1];',
+  "process.on('SIGHUP', () => fs.appendFileSync(join(dir, 'hup.log'), 'hup\\n'));",
   "process.on('SIGTERM', () => process.exit(0));",
-  "fs.writeFileSync('exchange.lock', process.pid + '\\n');",
+  "fs.writeFileSync(join(dir, 'exchange.lock'), process.pid + '\\n');",
   'setInterval(() => {}, 1000);',
 ].join(' ');
 
@@ -33,7 +36,10 @@ const waitUntil = async (
   const until = Date.now() + boundMs;
   while (!(await check())) {
     if (Date.now() > until)
-      throw new MalfunctionError('the check did not pass in time', { boundMs });
+      throw new MalfunctionError('the check did not pass in time', {
+        boundMs,
+        hint: 'read the exchange log under the scene temp dir for the step that stalled; on a loaded grove, widen boundMs',
+      });
     await new Promise((done) => setTimeout(done, 25));
   }
 };
@@ -62,7 +68,11 @@ describe('genPhoneExchange', () => {
         const found = await genPhoneExchange(
           {
             exchangeDir: scene.exchangeDir,
-            spawn: { program: PROGRAM_STANDIN, args: [] },
+            spawn: {
+              program: PROGRAM_STANDIN,
+              args: [scene.exchangeDir],
+              env: process.env,
+            },
           },
           scene.context,
         );
@@ -75,7 +85,11 @@ describe('genPhoneExchange', () => {
       });
 
       then('the outcome is NONE, and no lock is written', () => {
-        expect(result.found).toEqual({ lock: null, outcome: 'NONE' });
+        expect(result.found).toEqual({
+          lock: null,
+          outcome: 'NONE',
+          unreadable: [],
+        });
         expect(result.lock).toBeNull();
       });
     });
@@ -90,7 +104,11 @@ describe('genPhoneExchange', () => {
             slug: 'phone-exchange-gen-c2',
             groves: [LAPTOP, GROVE],
           });
-          const spawn = { program: PROGRAM_STANDIN, args: [] };
+          const spawn = {
+            program: PROGRAM_STANDIN,
+            args: [scene.exchangeDir],
+            env: process.env,
+          };
           const first = await genPhoneExchange(
             { exchangeDir: scene.exchangeDir, spawn },
             scene.context,
@@ -140,16 +158,96 @@ describe('genPhoneExchange', () => {
           return genPhoneExchange(
             {
               exchangeDir: scene.exchangeDir,
-              spawn: { program: PROGRAM_STANDIN, args: [] },
+              spawn: {
+                program: PROGRAM_STANDIN,
+                args: [scene.exchangeDir],
+                env: process.env,
+              },
             },
             scene.context,
           );
         });
 
         then('the outcome is NONE', () => {
-          expect(result).toEqual({ lock: null, outcome: 'NONE' });
+          expect(result).toEqual({
+            lock: null,
+            outcome: 'NONE',
+            unreadable: [],
+          });
         });
       },
     );
   });
+
+  given('[case4] a forest whose one other record can not be read', () => {
+    when('[t0] the exchange is findserted', () => {
+      const result = useThen(
+        'none is started, and the record is named',
+        async () => {
+          const scene = genScene({
+            slug: 'phone-exchange-gen-c4',
+            groves: [LAPTOP],
+          });
+          return genPhoneExchange(
+            {
+              exchangeDir: scene.exchangeDir,
+              spawn: {
+                program: PROGRAM_STANDIN,
+                args: [scene.exchangeDir],
+                env: process.env,
+              },
+            },
+            {
+              ...scene.context,
+              sdkGroveList: {
+                getAll: async () => ({ groves: [LAPTOP], unreadable: [GROVE] }),
+              },
+            },
+          );
+        },
+      );
+
+      then('the outcome is NONE, and it names the unreadable record', () => {
+        expect(result).toEqual({
+          lock: null,
+          outcome: 'NONE',
+          unreadable: [GROVE],
+        });
+      });
+    });
+  });
+
+  given(
+    '[case5] an exchange spawned that exits before it claims its lock',
+    () => {
+      when('[t0] the exchange is findserted', () => {
+        // .note = this case waits out the full start bound (30s), since no lock ever shows
+        const result = useThen('the start is not confirmed', async () => {
+          const scene = genScene({
+            slug: 'phone-exchange-gen-c5',
+            groves: [LAPTOP, GROVE],
+          });
+          return genPhoneExchange(
+            {
+              exchangeDir: scene.exchangeDir,
+              spawn: {
+                program: 'process.exit(0);',
+                args: [scene.exchangeDir],
+                env: process.env,
+              },
+            },
+            scene.context,
+          );
+        });
+
+        then('the outcome is UNCONFIRMED, with no lock to name', () => {
+          expect(result).toEqual({
+            lock: null,
+            outcome: 'UNCONFIRMED',
+            unreadable: [],
+          });
+        });
+      });
+    },
+  );
 });

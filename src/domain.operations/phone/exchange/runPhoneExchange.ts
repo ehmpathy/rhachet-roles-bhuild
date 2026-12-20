@@ -1,5 +1,8 @@
 import { daoPhoneExchange } from '@src/access/daos/daoPhoneExchange';
 
+import { asPhoneErrorHeadline } from '../render/asPhoneErrorHeadline';
+import { asPhoneExchangeLogLine } from './asPhoneExchangeLogLine';
+import { delAllPhoneExchangeTethers } from './delAllPhoneExchangeTethers';
 import type { PhoneExchangeContext } from './PhoneExchangeContext';
 import type { PhoneTetherSpans } from './runPhoneTether';
 import {
@@ -38,24 +41,40 @@ export const runPhoneExchange = async (
       exchangeDir: input.exchangeDir,
     });
     context.log(
-      `an exchange already runs (pid ${lock?.pid ?? 'unknown'}); to reconcile it: rhx phone.daemon set`,
+      asPhoneExchangeLogLine({
+        kind: 'exchange.already',
+        pid: lock?.pid ?? null,
+      }),
     );
     return { outcome: 'ALREADY' };
   }
-  context.log(`exchange up (pid ${input.pid})`);
+  context.log(asPhoneExchangeLogLine({ kind: 'exchange.up', pid: input.pid }));
 
   // each reconcile waits for the one before it, so two signals never race on the tethers
   // .note = deliberate mutation: the tether keep and the reconcile chain are this process's own
   const tethers: PhoneExchangeTethers = {};
-  const reconciler = { tail: new Promise<void>((done) => done()) };
+  const reconciler = {
+    tail: new Promise<void>((done) => done()),
+    isStopped: false,
+  };
   const reconcile = (): void => {
+    // once stop begins, no reconcile may open a tether the stop would never close
+    if (reconciler.isStopped) return;
     reconciler.tail = reconciler.tail
       .then(() =>
-        setPhoneExchangeTethers({ tethers, spans: input.spans }, context),
+        reconciler.isStopped
+          ? undefined
+          : setPhoneExchangeTethers({ tethers, spans: input.spans }, context),
       )
       .then(
         () => undefined,
-        (error: unknown) => context.log(`reconcile failed: ${String(error)}`),
+        (error: unknown) =>
+          context.log(
+            asPhoneExchangeLogLine({
+              kind: 'reconcile.failed',
+              cause: asPhoneErrorHeadline({ error }),
+            }),
+          ),
       );
   };
   input.signals.onReconcile(reconcile);
@@ -64,15 +83,19 @@ export const runPhoneExchange = async (
   // reconcile now, then on each signal, until told to stop
   reconcile();
   await stopped;
+
+  // disarm the reconcile, then drain the one in flight, so the tether set is final
+  reconciler.isStopped = true;
   await reconciler.tail;
 
   // close every tether, then free the lock
-  for (const tether of Object.values(tethers)) tether.control.isStopped = true;
-  await Promise.all(Array.from(Object.values(tethers), (tether) => tether.run));
+  await delAllPhoneExchangeTethers({ tethers, groves: Object.keys(tethers) });
   await daoPhoneExchange.del({
     exchangeDir: input.exchangeDir,
     pid: input.pid,
   });
-  context.log(`exchange down (pid ${input.pid})`);
+  context.log(
+    asPhoneExchangeLogLine({ kind: 'exchange.down', pid: input.pid }),
+  );
   return { outcome: 'RAN' };
 };

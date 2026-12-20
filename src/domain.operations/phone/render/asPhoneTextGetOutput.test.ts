@@ -262,6 +262,49 @@ const TEST_CASES = [
   },
   {
     description:
+      '[case8d] [i014] a spooled text taken, whose receipt this grove can not read',
+    given: {
+      entries: [genEntrySpooled()],
+      unreadable: [],
+      daemon: 'LIVE' as const,
+      reachAges: { 'pop-os': 9 },
+      receipts: {
+        '0c5e8f1a-41c6-4b0e-9d2a-0c5e8f1a3b77': {
+          takenBy: 'pop-os',
+          answer: 'UNREADABLE' as const,
+          cause: 'phone spool receipt has an unknown shape',
+        },
+      },
+    },
+    expect: {
+      contains:
+        'QUEUED · taken by pop-os; this grove can not read its receipt: phone spool receipt has an unknown shape; to read it: rhx set.package.upgrade rhachet-roles-bhuild',
+      lacks: 'last reached this grove',
+    },
+  },
+  {
+    description:
+      '[case8e] a spooled text a reader offered, whose laptop has not answered (r10 n3)',
+    given: {
+      entries: [genEntrySpooled()],
+      unreadable: [],
+      daemon: 'LIVE' as const,
+      reachAges: { 'pop-os': 9 },
+      receipts: {
+        '0c5e8f1a-41c6-4b0e-9d2a-0c5e8f1a3b77': {
+          answer: 'OFFERED' as const,
+          offeredTo: 'pop-os',
+        },
+      },
+    },
+    expect: {
+      contains:
+        'QUEUED · offered to pop-os, which has not answered yet; no longer withdrawable',
+      lacks: 'spooled for pop-os',
+    },
+  },
+  {
+    description:
       '[case9] a text spooled for a laptop that has gone quiet (case=4, E4)',
     given: {
       entries: [genEntrySpooled()],

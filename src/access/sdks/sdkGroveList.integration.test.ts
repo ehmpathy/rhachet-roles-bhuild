@@ -134,7 +134,7 @@ describe('sdkGroveList.getAll', () => {
     });
   });
 
-  given('[case2] a grove box with no forest registry at all', () => {
+  given('[case2] a grove with no forest registry at all', () => {
     when('[t0] every grove is asked for', () => {
       const result = useThen('it reads the forest', async () => ({
         listed: await sdkGroveList.getAll({

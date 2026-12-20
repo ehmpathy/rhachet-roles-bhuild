@@ -159,7 +159,7 @@ describe('setPhoneSpoolEntryIntoInbox', () => {
         then('the answer names the absent tree', () => {
           expect(result.answer).toEqual({
             answer: 'refused',
-            reason: `no tree notebook.absent on ${LAPTOP}`,
+            reason: `no tree notebook.absent on ${LAPTOP}; enroll it there: rhx enroll --roles dispatcher; then send it fresh`,
           });
         });
 
@@ -173,7 +173,7 @@ describe('setPhoneSpoolEntryIntoInbox', () => {
               clone: 'mechanic',
               uuid: UUID,
               status: 'REFUSED',
-              reason: `no tree notebook.absent on ${LAPTOP}`,
+              reason: `no tree notebook.absent on ${LAPTOP}; enroll it there: rhx enroll --roles dispatcher; then send it fresh`,
             },
           });
         });
@@ -181,6 +181,52 @@ describe('setPhoneSpoolEntryIntoInbox', () => {
         then('no tree daemon is woken', () => {
           expect(result.wakes).toEqual([]);
         });
+      });
+    },
+  );
+
+  given(
+    '[case2b] a grove offers a text for a tree name two dirs on this laptop answer (C3)',
+    () => {
+      when('[t0] the entry is offered', () => {
+        const result = useThen('it is refused, never thrown', async () => {
+          const scene = await genScene({ slug: 'phone-seam-c2b' });
+          const treeDirTwin = join(
+            scene.context.gitRoot,
+            'sandpine-archive',
+            '_worktrees',
+            TREE,
+          );
+          await fs.mkdir(treeDirTwin, { recursive: true });
+          await fs.writeFile(join(treeDirTwin, '.git'), 'gitdir: elsewhere\n');
+          const json = await genEntryJson({
+            root: scene.root,
+            tree: TREE,
+            to: 'director',
+          });
+          const answer = await setPhoneSpoolEntryIntoInbox(
+            { grove: GROVE, tree: TREE, uuid: UUID, json },
+            scene.context,
+          );
+          return { answer, calls: scene.calls, wakes: scene.wakes };
+        });
+
+        then('the answer names the two dirs and the cure', () => {
+          expect(result.answer).toEqual({
+            answer: 'refused',
+            reason: `tree ${TREE} names 2 dirs on ${LAPTOP}; rename one of them there, then send it fresh`,
+          });
+        });
+
+        then(
+          'the refusal mirrors to the sender, and no daemon is woken',
+          () => {
+            expect(result.calls[0]).toMatchObject({
+              payload: { status: 'REFUSED' },
+            });
+            expect(result.wakes).toEqual([]);
+          },
+        );
       });
     },
   );
@@ -253,6 +299,146 @@ describe('setPhoneSpoolEntryIntoInbox', () => {
 
         then('no mirror is sent', () => {
           expect(result.calls).toEqual([]);
+        });
+      });
+    },
+  );
+
+  given(
+    '[case4b] a grove offers an entry whose `to` address does not parse (C6)',
+    () => {
+      when('[t0] the entry is offered', () => {
+        const result = useThen('it is named, never thrown', async () => {
+          const scene = await genScene({ slug: 'phone-seam-c4b' });
+          const jsonValid = await genEntryJson({
+            root: scene.root,
+            tree: TREE,
+            to: 'director',
+          });
+          const json = jsonValid.replace(
+            `phone://grove=${LAPTOP}/tree=${TREE}/clone=director`,
+            'not-an-address',
+          );
+          const answer = await setPhoneSpoolEntryIntoInbox(
+            { grove: GROVE, tree: TREE, uuid: UUID, json },
+            scene.context,
+          );
+          const inbox = await getAllPhoneMailboxEntries({
+            treeDir: scene.treeDir,
+            clone: 'director',
+          });
+          return {
+            json,
+            answer,
+            inbox,
+            logs: scene.logs,
+            calls: scene.calls,
+            wakes: scene.wakes,
+          };
+        });
+
+        then('the fixture carries the bad address', () => {
+          expect(result.json).toContain('not-an-address');
+        });
+
+        then('no answer is returned, so no ack is sent', () => {
+          expect(result.answer).toBeNull();
+        });
+
+        then('the log names the grove, the bad address, and the cure', () => {
+          expect(result.logs).toHaveLength(1);
+          expect(result.logs[0]).toContain(GROVE);
+          expect(result.logs[0]).toContain('bad to address');
+          expect(result.logs[0]).toContain(`remove it on ${GROVE}`);
+        });
+
+        then('no inbox entry, no mirror, and no wake', () => {
+          expect(result.inbox).toEqual([]);
+          expect(result.calls).toEqual([]);
+          expect(result.wakes).toEqual([]);
+        });
+      });
+    },
+  );
+
+  given(
+    '[case5] an entry filed under one tree, but addressed to another',
+    () => {
+      when('[t0] the entry is offered', () => {
+        const result = useThen('it is refused, never landed', async () => {
+          const scene = await genScene({ slug: 'phone-seam-c5' });
+          const json = await genEntryJson({
+            root: scene.root,
+            tree: 'notebook.other',
+            to: 'director',
+          });
+          const answer = await setPhoneSpoolEntryIntoInbox(
+            { grove: GROVE, tree: TREE, uuid: UUID, json },
+            scene.context,
+          );
+          const inbox = await getAllPhoneMailboxEntries({
+            treeDir: scene.treeDir,
+            clone: 'director',
+          });
+          return { answer, inbox, calls: scene.calls, wakes: scene.wakes };
+        });
+
+        then('the answer names both trees', () => {
+          expect(result.answer).toEqual({
+            answer: 'refused',
+            reason: `misfiled: spooled under tree ${TREE}, but addressed to tree notebook.other`,
+          });
+        });
+
+        then('no inbox entry is written in the tree the path named', () => {
+          expect(result.inbox).toEqual([]);
+        });
+
+        then(
+          'the refusal mirrors to the sender, and no daemon is woken',
+          () => {
+            expect(result.calls[0]?.payload).toMatchObject({
+              status: 'REFUSED',
+            });
+            expect(result.wakes).toEqual([]);
+          },
+        );
+      });
+    },
+  );
+
+  given(
+    '[case6] an entry filed under one text uuid, whose record is another text',
+    () => {
+      when('[t0] the entry is offered', () => {
+        const result = useThen('it is refused, never landed', async () => {
+          const scene = await genScene({ slug: 'phone-seam-c6' });
+          const json = await genEntryJson({
+            root: scene.root,
+            tree: TREE,
+            to: 'director',
+          });
+          const answer = await setPhoneSpoolEntryIntoInbox(
+            { grove: GROVE, tree: TREE, uuid: 'other-text-uuid', json },
+            scene.context,
+          );
+          const inbox = await getAllPhoneMailboxEntries({
+            treeDir: scene.treeDir,
+            clone: 'director',
+          });
+          return { answer, inbox, wakes: scene.wakes };
+        });
+
+        then('the answer names both uuids', () => {
+          expect(result.answer).toEqual({
+            answer: 'refused',
+            reason: `misfiled: spooled as text other-text-uuid, but the entry is text ${UUID}`,
+          });
+        });
+
+        then('no inbox entry is written, and no daemon is woken', () => {
+          expect(result.inbox).toEqual([]);
+          expect(result.wakes).toEqual([]);
         });
       });
     },

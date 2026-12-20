@@ -1,6 +1,8 @@
 import { promises as fs } from 'fs';
 import { genTempDir, given, then, useThen, when } from 'test-fns';
 
+import { getOneProcessStart } from '@src/infra/process/getOneProcessStart';
+
 import { daoPhoneDaemon } from './index';
 
 /**
@@ -78,7 +80,9 @@ describe('daoPhoneDaemon', () => {
       then(
         'the second line names the protocol, so a later release can tell it apart',
         () => {
-          expect(result.bytes).toEqual(`${process.pid}\nprotocol: 1\n`);
+          expect(result.bytes).toEqual(
+            `${process.pid}\nprotocol: 1\nstarted: ${getOneProcessStart({ pid: process.pid })}\n`,
+          );
         },
       );
     });

@@ -40,13 +40,24 @@ exports[`setPhoneText given: [case2] a mechanic with no contacts when: [t7] it t
    ├─ this grove: bert-laptop
    ├─ nowhere is not in this grove's registry, and has never reached this grove
    └─ fix, one of
-      ├─ nowhere takes no ssh (a laptop): on nowhere, rhx phone.daemon set; its exchange reads from each grove it reaches
+      ├─ nowhere takes no ssh (a laptop): its exchange reads from each grove its forest names, so on nowhere
+      │  ├─ name this grove in its forest: rhx git.grove.wake bert-laptop
+      │  ├─ start or reconcile its exchange: rhx phone.daemon set
+      │  └─ then send again once its tether to bert-laptop reads open: rhx phone.daemon get
       └─ nowhere takes ssh: register it here, rhx git.grove.wake nowhere"
 `;
 
-exports[`setPhoneText given: [case2] a mechanic with no contacts when: [t7d] it withdraws a spooled text after the pull took it (E8) then: the refusal reads as its snapshot, the alias masked 1`] = `
-"✋ ConstraintError: text d03e6f91 was already taken by grove-sandpine-v20260901
-   ├─ fix: send a follow-up text; a taken text cannot be withdrawn
+exports[`setPhoneText given: [case2] a mechanic with no contacts when: [t7d] it withdraws a spooled text whose entry is gone, with no receipt (E8) then: the refusal reads as its snapshot, the alias masked 1`] = `
+"✋ ConstraintError: text d03e6f91 is gone from the spool for grove-sandpine-v20260901, and no receipt shows a take
+   ├─ fix: if it still matters, send it fresh
+   └─ read its fate
+      └─ rhx phone.text get --text d03e6f91"
+`;
+
+exports[`setPhoneText given: [case2] a mechanic with no contacts when: [t7e] it withdraws a spooled text a reader offered but its laptop has not yet acked (E8) then: the refusal, with no receipt to give an age, reads as its snapshot, the alias masked 1`] = `
+"✋ ConstraintError: text d03e6f91 was offered to grove-sandpine-v20260901, which has not answered yet
+   ├─ an offered text cannot be withdrawn; it lands once that laptop answers
+   ├─ fix: send a follow-up text, if the first no longer applies
    └─ read its fate
       └─ rhx phone.text get --text d03e6f91"
 `;

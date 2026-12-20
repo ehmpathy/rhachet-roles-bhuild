@@ -33,7 +33,7 @@ type GroveListRecord = z.infer<typeof schemaOfList>[number];
 /**
  * .what = the list's raw records, via `git.grove.list --json --no-probe`
  * .note = no probe: a caller that dials the grove is the probe itself
- * .note = a box with no forest registry answers null, never an empty list: to a send it names no
+ * .note = a grove with no forest registry answers null, never an empty list: to a send it names no
  *         grove, but to a live exchange a registry that vanished is a fault, and only the caller
  *         knows which. any other refusal or fault of the list is thrown
  */
@@ -92,7 +92,7 @@ const getAllRecords = (input: {
  *         not answer (F22). a record the list marks unreadable is returned apart, so the caller
  *         can name it, never tether it
  * .note = a list that fails is thrown with its own cure, so the caller keeps its tethers and logs it
- * .note = null where the box has no forest registry: a start reads that as no grove (F24), a
+ * .note = null where the grove has no forest registry: a start reads that as no grove (F24), a
  *         reconcile as a fault that keeps its tethers (i013)
  */
 const getAll = async (input: {

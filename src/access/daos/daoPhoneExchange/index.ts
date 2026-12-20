@@ -1,16 +1,9 @@
 import { promises as fs } from 'fs';
-import {
-  type IsoDuration,
-  now,
-  toMilliseconds,
-  toMillisecondsSinceEpoch,
-} from 'iso-time';
-import { join } from 'path';
+import { ConstraintError } from 'helpful-errors';
+import { isAbsolute, join } from 'path';
 
-import { asErrorCode } from '@src/infra/errors/asErrorCode';
-import { delFileIfUnchanged } from '@src/infra/fs/delFileIfUnchanged';
-import { genFileExclusive } from '@src/infra/fs/genFileExclusive';
-import { isPidAlive } from '@src/infra/process/isPidAlive';
+import { genPidLock } from '@src/infra/process/genPidLock';
+import { getOnePidLock } from '@src/infra/process/getOnePidLock';
 
 /**
  * .what = the exchange's lock, as read off disk
@@ -25,18 +18,30 @@ export interface PhoneExchangeLock {
 }
 
 /**
- * .what = how long a lock with no pid yet still reads LIVE: the gap between create and pid write
+ * .what = the exchange dir, refused unless absolute
+ * .why = a relative or empty dir resolves against whatever cwd the caller runs in, so the lock and
+ *        log would land in a worktree; one check here covers every path this dao builds
  */
-const LOCK_YOUNG: IsoDuration = { seconds: 10 };
+const asExchangeDir = (input: { exchangeDir: string }): string => {
+  if (!isAbsolute(input.exchangeDir))
+    throw new ConstraintError(
+      'the phone exchange dir must be an absolute path',
+      {
+        exchangeDir: input.exchangeDir,
+        hint: 'set PHONE_EXCHANGE_DIR to an absolute path, or unset it for the default',
+      },
+    );
+  return input.exchangeDir;
+};
 
-const getLockPath = (input: { exchangeDir: string }): string =>
-  join(input.exchangeDir, 'exchange.lock');
+const asLockPath = (input: { exchangeDir: string }): string =>
+  join(asExchangeDir(input), 'exchange.lock');
 
 /**
  * .what = the path of the exchange's log
  */
 const getOneLogPath = (input: { exchangeDir: string }): string =>
-  join(input.exchangeDir, 'exchange.log');
+  join(asExchangeDir(input), 'exchange.log');
 
 /**
  * .what = reads the exchange's lock; null when no lock exists
@@ -44,62 +49,24 @@ const getOneLogPath = (input: { exchangeDir: string }): string =>
 const getOne = async (input: {
   exchangeDir: string;
 }): Promise<PhoneExchangeLock | null> => {
-  const path = getLockPath(input);
-  const found = await Promise.all([
-    fs.readFile(path, 'utf8'),
-    fs.stat(path),
-  ]).catch((error: unknown) => {
-    if (asErrorCode({ error }) === 'ENOENT') return null;
-    throw error;
-  });
-  if (!found) return null;
-  const [text, stat] = found;
-  const pidToken = /^(\d+)(\s|$)/.exec(text)?.[1];
-  const pid = pidToken ? Number(pidToken) : null;
-  if (pid === null)
-    return {
-      path,
-      pid,
-      status:
-        toMillisecondsSinceEpoch(now()) - stat.mtimeMs <
-        toMilliseconds(LOCK_YOUNG)
-          ? 'LIVE'
-          : 'STALE',
-    };
-  return { path, pid, status: isPidAlive({ pid }) ? 'LIVE' : 'STALE' };
+  const lock = await getOnePidLock({ path: asLockPath(input) });
+  if (!lock) return null;
+  return {
+    path: lock.path,
+    pid: lock.pid,
+    status: lock.isLive ? 'LIVE' : 'STALE',
+  };
 };
 
 /**
  * .what = claims the lock for this process; false when a live exchange owns it
- * .why = an exclusive create, so two starts at once leave one exchange; a stale lock is removed
- *        only if it still has the bytes read, so a reclaimer that lost the race never removes
- *        the winner's fresh lock
  */
 const gen = async (input: {
   exchangeDir: string;
   pid: number;
 }): Promise<boolean> => {
-  await fs.mkdir(input.exchangeDir, { recursive: true });
-  const path = getLockPath(input);
-
-  // a live lock keeps its owner
-  const lock = await getOne(input);
-  if (lock?.status === 'LIVE') return false;
-
-  // reclaim a stale lock: remove it only if it is still the one read
-  if (lock?.status === 'STALE') {
-    const bytesStale = await fs
-      .readFile(path, 'utf8')
-      .catch((error: unknown) => {
-        if (asErrorCode({ error }) === 'ENOENT') return null;
-        throw error;
-      });
-    const isStaleLost =
-      bytesStale !== null &&
-      !(await delFileIfUnchanged({ path, bytesExpected: bytesStale }));
-    if (isStaleLost) return false;
-  }
-  return genFileExclusive({ path, bytes: `${input.pid}\n` });
+  await fs.mkdir(asExchangeDir(input), { recursive: true });
+  return genPidLock({ path: asLockPath(input), bytes: `${input.pid}\n` });
 };
 
 /**
@@ -107,7 +74,7 @@ const gen = async (input: {
  */
 const del = async (input: {
   exchangeDir: string;
-  pid: number;
+  pid: number | null;
 }): Promise<void> => {
   const lock = await getOne(input);
   if (!lock || lock.pid !== input.pid) return;
@@ -121,8 +88,27 @@ const setLogLine = async (input: {
   exchangeDir: string;
   line: string;
 }): Promise<void> => {
-  await fs.mkdir(input.exchangeDir, { recursive: true });
+  await fs.mkdir(asExchangeDir(input), { recursive: true });
   await fs.appendFile(getOneLogPath(input), `${input.line}\n`);
 };
 
-export const daoPhoneExchange = { getOne, gen, del, setLogLine, getOneLogPath };
+/**
+ * .what = reads the exchange's log whole; empty when no log exists yet
+ * .note = only an absent file reads as empty; any other fs fault is thrown, never hidden
+ */
+const getOneLogText = async (input: { exchangeDir: string }): Promise<string> =>
+  fs
+    .readFile(getOneLogPath(input), 'utf8')
+    .catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'ENOENT') throw error;
+      return '';
+    });
+
+export const daoPhoneExchange = {
+  getOne,
+  gen,
+  del,
+  setLogLine,
+  getOneLogPath,
+  getOneLogText,
+};

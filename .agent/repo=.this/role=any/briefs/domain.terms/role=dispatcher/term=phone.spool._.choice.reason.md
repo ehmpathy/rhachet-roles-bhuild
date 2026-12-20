@@ -8,7 +8,7 @@ here: a producer that cannot hand work to its consumer directly lays it down in 
 consumer takes it.
 
 that is exactly the grove's position. it cannot ssh into a laptop, so it lays the text down and the
-laptop's daemon collects it.
+laptop's exchange takes it, down the tether the laptop dialed out.
 
 ## .why not the rejected words
 
@@ -25,14 +25,15 @@ concept and moved the word, since `mailbox` is a contract name already.
 ## .evidence
 
 - the vision's research appendix (`.behavior/v2026_12_04.feat-phone-grove-to-local-pull/appendix/research.transport-options.md`)
-  weighed six transports; the spool + pull won on efficiency and security, as no port opens on the laptop
-- scenario: a grove clone texts a laptop seat → the grove writes the spool entry → the laptop's
-  daemon pulls within 15s → the seat hears it → the next pull acks it away
+  weighed six transports; a grove-side spool won on security, as no port opens on the laptop
+- scenario: a grove clone texts a laptop seat → the grove writes the spool entry → the grove reader
+  offers it down the laptop's live tether within a second → the laptop keeps it in the seat's inbox
+  and acks it → the reader writes the receipt and removes the entry
 
 ## .invariants
 
 - an entry is one line of json, `{ v: 1, record }`; any other shape is logged with its path and cure, never acked
-- a spool for a peer exists only once that peer has pulled here (`.puller`), so a typo in a grove
+- a spool for a peer exists only once that peer's tether has reached here (`.puller`), so a typo in a grove
   name is refused, never spooled into a void
 
 ## .disputes

@@ -1,21 +1,63 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`asPhoneDaemon*Output given: [case1] get, with a live daemon when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+exports[`asPhoneDaemon*Output given: [case1] get, with a live daemon and a live exchange when: [t0] the output is rendered then: it matches the snapshot 1`] = `
 "🦫 the daemon swims
 
 💧 phone.daemon
    ├─ state: LIVE
    ├─ pid: 4242
-   └─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log"
+   ├─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ exchange: LIVE, pid 5151; log: /home/bert/.rhachet/storage/repo=bhuild/role=dispatcher/phone.exchange/exchange.log"
 `;
 
-exports[`asPhoneDaemon*Output given: [case2] get, with no daemon when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+exports[`asPhoneDaemon*Output given: [case1b] get, a live exchange names each tether as it stands (r10 b1) when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 the daemon swims
+
+💧 phone.daemon
+   ├─ state: LIVE
+   ├─ pid: 4242
+   ├─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   ├─ exchange: LIVE, pid 5151; log: /home/bert/.rhachet/storage/repo=bhuild/role=dispatcher/phone.exchange/exchange.log
+   └─ tethers
+      ├─ grove-sandpine-v20260901: tether open; scan found no entries
+      ├─ grove-sandpine-v20261119: no answer (ssh to grove-sandpine-v20261119 timed out); redial in 8s; or wake it: rhx git.grove.wake grove-sandpine-v20261119
+      ├─ grove-sandpine-v20261201: no tether line yet; it dials within seconds of a start
+      └─ a grove not named here is not in this forest; to tether it: rhx git.grove.wake <grove>, then rhx phone.daemon set"
+`;
+
+exports[`asPhoneDaemon*Output given: [case1c] set, an exchange started names each grove it tethers (r10 b1) when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 the daemon already swims
+
+💧 phone.daemon set
+   ├─ state: LIVE
+   ├─ pid: 4242
+   ├─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   ├─ exchange: LIVE, pid 5151; started, it tethers each grove in the forest; see each tether open: rhx phone.daemon get
+   └─ tethers
+      ├─ grove-sandpine-v20260901: tether open; scan found no entries
+      ├─ grove-sandpine-v20261119: no answer (ssh to grove-sandpine-v20261119 timed out); redial in 8s; or wake it: rhx git.grove.wake grove-sandpine-v20261119
+      ├─ grove-sandpine-v20261201: no tether line yet; it dials within seconds of a start
+      └─ a grove not named here is not in this forest; to tether it: rhx git.grove.wake <grove>, then rhx phone.daemon set"
+`;
+
+exports[`asPhoneDaemon*Output given: [case2] get, with no daemon and no exchange when: [t0] the output is rendered then: it matches the snapshot 1`] = `
 "🦫 the daemon rests
 
 💧 phone.daemon
    ├─ state: DOWN
    ├─ start it: rhx phone.daemon set
-   └─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log"
+   ├─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ exchange: DOWN; where the forest names a grove, start it: rhx phone.daemon set"
+`;
+
+exports[`asPhoneDaemon*Output given: [case2b] get, a live daemon whose exchange is down, as after a reboot when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 the daemon swims
+
+💧 phone.daemon
+   ├─ state: LIVE
+   ├─ pid: 4242
+   ├─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ exchange: DOWN; where the forest names a grove, start it: rhx phone.daemon set"
 `;
 
 exports[`asPhoneDaemon*Output given: [case3] set, a live daemon found when: [t0] the output is rendered then: it matches the snapshot 1`] = `
@@ -25,7 +67,7 @@ exports[`asPhoneDaemon*Output given: [case3] set, a live daemon found when: [t0]
    ├─ state: LIVE
    ├─ pid: 4242
    ├─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
-   └─ exchange: LIVE, pid 5151; started, it tethers each grove in the forest"
+   └─ exchange: LIVE, pid 5151; started, it tethers each grove in the forest; see each tether open: rhx phone.daemon get"
 `;
 
 exports[`asPhoneDaemon*Output given: [case4] set, a daemon started when: [t0] the output is rendered then: it matches the snapshot 1`] = `
@@ -35,7 +77,7 @@ exports[`asPhoneDaemon*Output given: [case4] set, a daemon started when: [t0] th
    ├─ state: LIVE
    ├─ pid: 4242
    ├─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
-   └─ exchange: LIVE, pid 5151; started, it tethers each grove in the forest"
+   └─ exchange: LIVE, pid 5151; started, it tethers each grove in the forest; see each tether open: rhx phone.daemon get"
 `;
 
 exports[`asPhoneDaemon*Output given: [case5] set, a daemon spawned that never showed a live lock when: [t0] the output is rendered then: it matches the snapshot 1`] = `
@@ -45,7 +87,7 @@ exports[`asPhoneDaemon*Output given: [case5] set, a daemon spawned that never sh
    ├─ state: DOWN
    ├─ no lock was seen LIVE within the wait
    ├─ read why in its log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
-   ├─ exchange: LIVE, pid 5151; started, it tethers each grove in the forest
+   ├─ exchange: LIVE, pid 5151; started, it tethers each grove in the forest; see each tether open: rhx phone.daemon get
    └─ then try again: rhx phone.daemon set"
 `;
 
@@ -79,7 +121,8 @@ exports[`asPhoneDaemon*Output given: [case9] get, a stale lock a dead daemon lef
 💧 phone.daemon
    ├─ state: DOWN
    ├─ start it: rhx phone.daemon set
-   └─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log"
+   ├─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ exchange: DOWN; where the forest names a grove, start it: rhx phone.daemon set"
 `;
 
 exports[`asPhoneDaemon*Output given: [case10] set, a live exchange told to reconcile (F23) when: [t0] the output is rendered then: it matches the snapshot 1`] = `
@@ -99,7 +142,7 @@ exports[`asPhoneDaemon*Output given: [case11] set, an exchange started (i012) wh
    ├─ state: LIVE
    ├─ pid: 4242
    ├─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
-   └─ exchange: LIVE, pid 5151; started, it tethers each grove in the forest"
+   └─ exchange: LIVE, pid 5151; started, it tethers each grove in the forest; see each tether open: rhx phone.daemon get"
 `;
 
 exports[`asPhoneDaemon*Output given: [case12] set, no grove in the forest to reach (F24) when: [t0] the output is rendered then: it matches the snapshot 1`] = `
@@ -112,6 +155,16 @@ exports[`asPhoneDaemon*Output given: [case12] set, no grove in the forest to rea
    └─ exchange: none; the forest names no grove to reach"
 `;
 
+exports[`asPhoneDaemon*Output given: [case12b] set, no grove to reach since each forest record is unreadable when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 the daemon already swims
+
+💧 phone.daemon set
+   ├─ state: LIVE
+   ├─ pid: 4242
+   ├─ log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   └─ exchange: none; the forest names no grove it can read; unreadable: grove-sandpine-v20260901; re-register each, then: rhx phone.daemon set"
+`;
+
 exports[`asPhoneDaemon*Output given: [case13] set, an exchange spawned that never showed a live lock when: [t0] the output is rendered then: it matches the snapshot 1`] = `
 "🦫 bummer, the exchange did not surface
 
@@ -120,4 +173,42 @@ exports[`asPhoneDaemon*Output given: [case13] set, an exchange spawned that neve
    ├─ exchange: no lock was seen LIVE within the wait
    ├─ read why in its log: /home/bert/.rhachet/storage/repo=bhuild/role=dispatcher/phone.exchange/exchange.log
    └─ then try again: rhx phone.daemon set"
+`;
+
+exports[`asPhoneDaemon*Output given: [case14] set, neither the daemon nor the exchange showed a live lock when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 bummer, the daemon did not surface
+
+💥 MalfunctionError: the daemon did not surface
+   ├─ state: DOWN
+   ├─ no lock was seen LIVE within the wait
+   ├─ read why in its log: /sandpine/svc-lessons/.agent/.cache/repo=bhuild/role=dispatcher/skill=phone.daemon/daemon.log
+   ├─ exchange: did not surface; read why in its log: /home/bert/.rhachet/storage/repo=bhuild/role=dispatcher/phone.exchange/exchange.log
+   └─ then try again: rhx phone.daemon set"
+`;
+
+exports[`asPhoneDaemon*Output given: [case15] del --exchange, with no exchange when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 the exchange already rests
+
+💧 phone.daemon del --exchange
+   ├─ exchange: DOWN; none ran on this laptop
+   ├─ each grove keeps its spool for this laptop until a tether takes it
+   └─ to start it again: rhx phone.daemon set"
+`;
+
+exports[`asPhoneDaemon*Output given: [case16] del --exchange, the exchange stopped when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 the exchange lets go of its lines
+
+💧 phone.daemon del --exchange
+   ├─ exchange: DOWN; every tether closed
+   ├─ each grove keeps its spool for this laptop until a tether takes it
+   └─ to start it again: rhx phone.daemon set"
+`;
+
+exports[`asPhoneDaemon*Output given: [case17] del --exchange, the exchange still at its close when: [t0] the output is rendered then: it matches the snapshot 1`] = `
+"🦫 the exchange coils its lines
+
+💧 phone.daemon del --exchange
+   ├─ exchange: STOPPING; it closes its tethers, then releases its lock
+   ├─ each grove keeps its spool for this laptop until a tether takes it
+   └─ to start it again: rhx phone.daemon set"
 `;

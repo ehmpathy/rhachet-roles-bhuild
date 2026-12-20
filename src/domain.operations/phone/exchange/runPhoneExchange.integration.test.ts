@@ -33,7 +33,10 @@ const waitUntil = async (
   const until = Date.now() + boundMs;
   while (!(await check())) {
     if (Date.now() > until)
-      throw new MalfunctionError('the check did not pass in time', { boundMs });
+      throw new MalfunctionError('the check did not pass in time', {
+        boundMs,
+        hint: 'read the log lines the scene captured for the step that stalled; on a loaded grove, widen boundMs',
+      });
     await new Promise((done) => setTimeout(done, 25));
   }
 };
@@ -150,7 +153,7 @@ describe('runPhoneExchange', () => {
             await fs.rm(join(scene.forestDir, 'groves', `${GROVE_B}.json`));
             fire.fireReconcile();
             await waitUntil(() =>
-              scene.logs.includes('reconcile: 1 tethers; opened 0, closed 1'),
+              scene.logs.includes('reconcile: 1 tether; opened 0, closed 1'),
             );
             fire.fireStop();
             const outcome = await run;
@@ -192,5 +195,40 @@ describe('runPhoneExchange', () => {
         });
       },
     );
+  });
+
+  given('[case2] an exchange that has stopped (i012)', () => {
+    when('[t0] a reconcile signal lands after the stop', () => {
+      const result = useThen('no tether opens', async () => {
+        const scene = await genScene({ slug: 'phone-exchange-c2' });
+        const fire = genSignals();
+        const run = runPhoneExchange(
+          {
+            exchangeDir: scene.exchangeDir,
+            pid: process.pid,
+            spans: SPANS,
+            signals: fire.signals,
+          },
+          scene.context,
+        );
+        await waitUntil(() =>
+          scene.logs.includes('reconcile: 2 tethers; opened 2, closed 0'),
+        );
+        fire.fireStop();
+        await run;
+
+        // the handler stays registered until the cli drops it, so a late signal still fires
+        fire.fireReconcile();
+        await new Promise((done) => setTimeout(done, 1_000));
+        return { logs: scene.logs };
+      });
+
+      then('the exchange says down last, and opens no tether after', () => {
+        const linesAfterDown = result.logs.slice(
+          result.logs.indexOf(`exchange down (pid ${process.pid})`) + 1,
+        );
+        expect(linesAfterDown).toEqual([]);
+      });
+    });
   });
 });

@@ -589,9 +589,22 @@ fi
 # .why best effort: a laptop with no phone, or a wake run outside a clone tree,
 #      still woke the grove. a reconcile that did not run is named with its cure,
 #      and never fails the wake
+# .why the phone's own `exchange:` line is relayed as it said it, so RECONCILED,
+#      STARTED, and NONE each read true; a fault relays its error headline, so a
+#      real cause is never hidden behind the generic cure
 ######################################################################
-if rhx phone.daemon set >/dev/null 2>&1; then
-  PHONE_SAID="its exchange reconciled with the forest"
+PHONE_EXIT=0
+PHONE_OUT="$(rhx phone.daemon set 2>&1)" || PHONE_EXIT=$?
+PHONE_EXCHANGE="$(printf '%s\n' "$PHONE_OUT" | grep -o -m 1 'exchange: .*' || true)"
+PHONE_FAULT="$(printf '%s\n' "$PHONE_OUT" | grep -o -m 1 -E '(Constraint|Malfunction)Error: .*' || true)"
+# a failure in any other shape (a shell's `command not found`, a crash) is named by its last line
+PHONE_LAST="$(printf '%s\n' "$PHONE_OUT" | grep -v -E '^[[:space:]]*$' | tail -n 1 | sed -E 's/^[[:space:]]+//' || true)"
+if [[ -n "$PHONE_EXCHANGE" ]]; then
+  PHONE_SAID="$PHONE_EXCHANGE"
+elif [[ -n "$PHONE_FAULT" ]]; then
+  PHONE_SAID="no exchange told; the phone said $PHONE_FAULT; to retry: rhx phone.daemon set"
+elif [[ "$PHONE_EXIT" -ne 0 && -n "$PHONE_LAST" ]]; then
+  PHONE_SAID="no exchange told; the phone said $PHONE_LAST; to retry: rhx phone.daemon set"
 else
   PHONE_SAID="no exchange told; to text a seat here from it: rhx phone.daemon set"
 fi

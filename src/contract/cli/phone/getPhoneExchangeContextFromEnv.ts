@@ -5,6 +5,7 @@ import { genSdkPhoneGrove } from '@src/access/sdks/sdkPhoneGrove';
 import { genPhoneDaemon } from '@src/domain.operations/phone/daemon/genPhoneDaemon';
 import type { PhoneExchangeContext } from '@src/domain.operations/phone/exchange/PhoneExchangeContext';
 
+import { asPhoneDirOfEnv } from './asPhoneDirOfEnv';
 import { getPhoneContextFromEnv } from './getPhoneContextFromEnv';
 import { getPhoneDaemonProgram } from './getPhoneDaemonProgram';
 
@@ -28,7 +29,8 @@ export const getPhoneExchangeContextFromEnv = (input: {
     forestDir: base.forestDir,
   });
   const exchangeDir =
-    input.env.PHONE_EXCHANGE_DIR || join(base.spoolDir, '..', 'phone.exchange');
+    asPhoneDirOfEnv({ env: input.env, key: 'PHONE_EXCHANGE_DIR' }) ??
+    join(base.spoolDir, '..', 'phone.exchange');
   const context: PhoneExchangeContext = {
     ...base,
     log: input.log,

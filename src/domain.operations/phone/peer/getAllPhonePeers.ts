@@ -50,7 +50,7 @@ const getOnePeer = async (
 ): Promise<PhonePeer> => {
   const { address, self } = input;
 
-  // a peer on another grove: this grove reaches it (registry), or it pulls from here (spool)
+  // a peer on another grove: this grove reaches it (registry), or its tether reaches here (spool)
   if (address.grove !== context.groveSelf) {
     const isKnown = await isPhoneGroveKnown({ grove: address.grove }, context);
     if (!isKnown)
@@ -66,7 +66,18 @@ const getOnePeer = async (
             text: 'fix, one of',
             children: [
               {
-                text: `${address.grove} takes no ssh (a laptop): on ${address.grove}, rhx phone.daemon set; its exchange reads from each grove it reaches`,
+                text: `${address.grove} takes no ssh (a laptop): its exchange reads from each grove its forest names, so on ${address.grove}`,
+                children: [
+                  {
+                    text: `name this grove in its forest: rhx git.grove.wake ${context.groveSelf}`,
+                  },
+                  {
+                    text: 'start or reconcile its exchange: rhx phone.daemon set',
+                  },
+                  {
+                    text: `then send again once its tether to ${context.groveSelf} reads open: rhx phone.daemon get`,
+                  },
+                ],
               },
               {
                 text: `${address.grove} takes ssh: register it here, rhx git.grove.wake ${address.grove}`,

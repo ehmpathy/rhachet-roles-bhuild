@@ -7,6 +7,7 @@
  *   phone.daemon get     is a daemon live in this tree?
  *   phone.daemon set     find the live daemon, or start one
  *   phone.daemon del     stop it; no text is lost
+ *   phone.daemon del --exchange  stop this laptop's exchange; each grove keeps its spool
  *   phone.daemon run     the loop itself (what `set` starts, detached)
  *   phone.daemon exchange  this laptop's exchange (what `set` starts, detached)
  *
@@ -25,17 +26,20 @@ import { delPhoneDaemon } from '@src/domain.operations/phone/daemon/delPhoneDaem
 import { genPhoneDaemon } from '@src/domain.operations/phone/daemon/genPhoneDaemon';
 import { getOnePhoneDaemon } from '@src/domain.operations/phone/daemon/getOnePhoneDaemon';
 import { runPhoneDaemon } from '@src/domain.operations/phone/daemon/runPhoneDaemon';
+import { delPhoneExchange } from '@src/domain.operations/phone/exchange/delPhoneExchange';
 import { genPhoneExchange } from '@src/domain.operations/phone/exchange/genPhoneExchange';
+import { getAllPhoneTetherLines } from '@src/domain.operations/phone/exchange/getAllPhoneTetherLines';
 import { runPhoneExchange } from '@src/domain.operations/phone/exchange/runPhoneExchange';
-import type { PhoneTetherSpans } from '@src/domain.operations/phone/exchange/runPhoneTether';
 import { asPhoneDaemonDelOutput } from '@src/domain.operations/phone/render/asPhoneDaemonDelOutput';
 import { asPhoneDaemonGetOutput } from '@src/domain.operations/phone/render/asPhoneDaemonGetOutput';
 import { asPhoneDaemonSetOutput } from '@src/domain.operations/phone/render/asPhoneDaemonSetOutput';
+import { asPhoneExchangeDelOutput } from '@src/domain.operations/phone/render/asPhoneExchangeDelOutput';
 import { getOnePhoneTreeDirOfCwd } from '@src/domain.operations/phone/tree/getOnePhoneTreeDirOfCwd';
 import { getCliArgs } from '@src/infra/cli';
 import { genProcessHangupHandlers } from '@src/infra/process/genProcessHangupHandlers';
 import { genProcessStopHandlers } from '@src/infra/process/genProcessStopHandlers';
 
+import { asPhoneExchangeSpansOfEnv } from './phone/asPhoneExchangeSpansOfEnv';
 import { assertPhoneVerbKnown } from './phone/assertPhoneVerbKnown';
 import { getPhoneContextFromEnv } from './phone/getPhoneContextFromEnv';
 import { getPhoneDaemonProgram } from './phone/getPhoneDaemonProgram';
@@ -47,6 +51,7 @@ const schemaOfArgs = z.object({
   named: z.object({
     help: z.boolean().optional(),
     h: z.boolean().optional(),
+    exchange: z.boolean().optional(),
 
     // rhachet passthrough args (optional, ignored)
     repo: z.string().optional(),
@@ -61,10 +66,17 @@ const HELP_TEXT = `
 🦫 here's the daemon
 
 💧 phone.daemon --help
-   └─ usage
-      ├─ phone.daemon get   is a daemon live in this tree?
-      ├─ phone.daemon set   find the live daemon, or start one
-      └─ phone.daemon del   stop it; no text is lost
+   ├─ usage
+   │  ├─ phone.daemon get              is a daemon live in this tree?
+   │  ├─ phone.daemon set              find the live daemon, or start one; and this laptop's exchange
+   │  ├─ phone.daemon del              stop this tree's daemon; no text is lost
+   │  └─ phone.daemon del --exchange   stop this laptop's exchange; each grove keeps its spool
+   │
+   └─ the exchange
+      ├─ one per laptop; \`set\` starts it where the forest names another grove
+      ├─ one outbound ssh tether per grove; it opens no inbound port
+      ├─ it takes each text a grove spooled for this laptop, and wakes the tree it is for
+      └─ it outlives this tree; \`del\` alone leaves it up, \`del --exchange\` stops it
 `.trim();
 
 const _cliPhoneDaemon = async (): Promise<void> => {
@@ -91,6 +103,17 @@ const _cliPhoneDaemon = async (): Promise<void> => {
     await runPhoneExchangeOfEnv();
     return;
   }
+
+  // stop this laptop's exchange; laptop-wide, so no tree lookup
+  if (verb === 'del' && named.exchange) {
+    const { exchangeDir } = getPhoneExchangeContextFromEnv({
+      env: process.env,
+      log: () => undefined,
+    });
+    const { outcome } = await delPhoneExchange({ exchangeDir });
+    console.log(asPhoneExchangeDelOutput({ outcome }));
+    return;
+  }
   const treeDir = getOnePhoneTreeDirOfCwd();
 
   // the loop itself, as the detached start runs it
@@ -104,12 +127,27 @@ const _cliPhoneDaemon = async (): Promise<void> => {
 
   // read
   if (verb === 'get') {
-    console.log(asPhoneDaemonGetOutput(await getOnePhoneDaemon({ treeDir })));
+    const { context, exchangeDir } = getPhoneExchangeContextFromEnv({
+      env: process.env,
+      log: () => undefined,
+    });
+    console.log(
+      asPhoneDaemonGetOutput({
+        ...(await getOnePhoneDaemon({ treeDir })),
+        exchange: {
+          lock: await daoPhoneExchange.getOne({ exchangeDir }),
+          logPath: daoPhoneExchange.getOneLogPath({ exchangeDir }),
+          tethers: await getAllPhoneTetherLines({ exchangeDir }, context),
+        },
+      }),
+    );
     return;
   }
 
   // find or start, and say what was seen; an unconfirmed start is a malfunction, exit 1
   if (verb === 'set') {
+    // a bad beat is refused here, before any start, never left to crash the detached exchange
+    asPhoneExchangeSpansOfEnv({ env: process.env });
     const { lock, outcome } = await genPhoneDaemon({
       treeDir,
       spawn: getPhoneDaemonProgram(),
@@ -122,7 +160,13 @@ const _cliPhoneDaemon = async (): Promise<void> => {
       log: () => undefined,
     });
     const exchange = await genPhoneExchange(
-      { exchangeDir, spawn: getPhoneExchangeProgram({ cwd: treeDir }) },
+      {
+        exchangeDir,
+        spawn: {
+          ...getPhoneExchangeProgram({ cwd: treeDir }),
+          env: process.env,
+        },
+      },
       context,
     );
     console.log(
@@ -134,6 +178,11 @@ const _cliPhoneDaemon = async (): Promise<void> => {
           outcome: exchange.outcome,
           pid: exchange.lock?.pid ?? null,
           logPath: daoPhoneExchange.getOneLogPath({ exchangeDir }),
+          unreadable: exchange.unreadable,
+          tethers:
+            exchange.outcome === 'NONE' || exchange.outcome === 'UNCONFIRMED'
+              ? null
+              : await getAllPhoneTetherLines({ exchangeDir }, context),
         },
       }),
     );
@@ -154,20 +203,6 @@ const DAEMON_TICK: IsoDuration = { seconds: 3 };
 const DAEMON_IDLE_EXIT: IsoDuration = { minutes: 30 };
 
 /**
- * .what = the exchange's tether spans
- * .why = a heartbeat each 30s tells each side the other lives (i010); a scan each second keeps a
- *        text's wait short at a local `stat` per tree dir; a redial backs off from 1s to 60s; three
- *        silent heartbeats close a tether to redial it, past ssh's own keepalive
- */
-const EXCHANGE_SPANS: PhoneTetherSpans = {
-  heartbeatMs: 30_000,
-  scanMs: 1_000,
-  redialMinMs: 1_000,
-  redialMaxMs: 60_000,
-  quietBeats: 3,
-};
-
-/**
  * .what = runs this laptop's exchange until SIGTERM or SIGINT; SIGHUP reconciles its tethers
  * .why = the detached process `phone.daemon set` starts; its stdout is the exchange's log
  */
@@ -183,7 +218,7 @@ const runPhoneExchangeOfEnv = async (): Promise<void> => {
       {
         exchangeDir,
         pid,
-        spans: EXCHANGE_SPANS,
+        spans: asPhoneExchangeSpansOfEnv({ env: process.env }),
         signals: {
           onReconcile: (handler) => {
             const { delHandlers } = genProcessHangupHandlers({

@@ -1,7 +1,7 @@
 /**
  * .what = an age in whole seconds, as the one coarsest unit a human reads at a glance: 12s, 4m, 2h, 3d
- * .why = a thread line names how long ago a grove last pulled; a reader wants the order of size, not
- *        the exact count
+ * .why = a thread line names how long ago a laptop last reached this grove; a reader wants the order
+ *        of size, not the exact count
  */
 export const asPhoneReachAgeWords = (input: { seconds: number }): string => {
   const seconds = Math.max(0, Math.floor(input.seconds));

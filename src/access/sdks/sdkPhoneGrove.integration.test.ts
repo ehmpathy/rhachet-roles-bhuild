@@ -39,7 +39,10 @@ const waitUntil = async (
   const until = Date.now() + boundMs;
   while (!check()) {
     if (Date.now() > until)
-      throw new MalfunctionError('the check did not pass in time', { boundMs });
+      throw new MalfunctionError('the check did not pass in time', {
+        boundMs,
+        hint: 'read the stub ssh log under the scene temp dir for the call that stalled; on a loaded grove, widen boundMs',
+      });
     await new Promise((done) => setTimeout(done, 25));
   }
 };
@@ -47,11 +50,11 @@ const waitUntil = async (
 /**
  * .what = a grove registry, a git root with one tree, and a stub ssh that runs the remote command
  * .why = the grove connection runs a remote shell; a stub ssh runs it here, so each far-side case
- *        (a link fault, an old package, a healthy inbox) is real shell, real node, no second machine
+ *        (a link fault, an old package, a healthy inbox) is real shell, real node, no second grove
  */
 const genGroveFixture = (input: {
   slug: string;
-  ssh: 'run' | 'fail-255';
+  ssh: 'run' | 'fail-255' | { said: string };
   packageOfTree: 'absent' | 'old' | 'healthy';
 }) => {
   const forestDir = genTempDir({ slug: `${input.slug}-forest` });
@@ -101,10 +104,14 @@ const genGroveFixture = (input: {
   const sshBin = path.join(binDir, 'ssh');
   fs.writeFileSync(
     sshBin,
-    input.ssh === 'fail-255'
+    input.ssh !== 'run'
       ? [
           '#!/usr/bin/env bash',
-          `echo "ssh: connect to host ${GROVE} port 22: Connection timed out" >&2`,
+          `echo ${JSON.stringify(
+            input.ssh === 'fail-255'
+              ? `ssh: connect to host ${GROVE} port 22: Connection timed out`
+              : input.ssh.said,
+          )} >&2`,
           'exit 255',
           '',
         ].join('\n')
@@ -170,6 +177,52 @@ describe('sdkPhoneGrove', () => {
         },
       );
     });
+  });
+
+  given('[case1b] ssh fails where the grove answered (exit 255)', () => {
+    const CASES = [
+      {
+        cause: 'our key is refused',
+        said: `alias-${GROVE}: Permission denied (publickey).`,
+        cure: `${GROVE} answered and refused our key; the tailnet works, so the key is the cause: rhx git.grove.wake ${GROVE}`,
+      },
+      {
+        cause: 'the host key changed',
+        said: 'Host key verification failed.',
+        cure: `${GROVE} answered with a host key this laptop does not trust; to see the fix: rhx git.grove.wake ${GROVE}`,
+      },
+      {
+        cause: 'sshd refused the connect',
+        said: `ssh: connect to host ${GROVE} port 22: Connection refused`,
+        cure: `${GROVE} answered and refused the connect; is sshd up there? rhx git.grove.wake ${GROVE}`,
+      },
+    ];
+    CASES.forEach((thisCase, index) =>
+      when(`[t${index}] a put is called, and ${thisCase.cause}`, () => {
+        const result = useThen('it throws a malfunction', async () => ({
+          error: await getError(
+            callPut(
+              genGroveFixture({
+                slug: `sdk-grove-c1b-t${index}`,
+                ssh: { said: thisCase.said },
+                packageOfTree: 'absent',
+              }),
+            ),
+          ),
+        }));
+
+        then(
+          'the headline names the cure of that cause, never the tailnet check',
+          () => {
+            const headline = result.error.message.split('\n')[0] ?? '';
+            expect(headline).toEqual(
+              `💥 MalfunctionError: ${thisCase.said}; ${thisCase.cure}`,
+            );
+            expect(headline).not.toContain('tailscale');
+          },
+        );
+      }),
+    );
   });
 
   given(
@@ -319,7 +372,6 @@ describe('sdkPhoneGrove', () => {
           () => {
             expect(result.names.sort()).toEqual(
               [
-                '.puller',
                 `${UUID_KEPT}.receipt.json`,
                 `${UUID_REFUSED}.receipt.json`,
               ].sort(),

@@ -17,15 +17,24 @@
 //   down (stdout)  heartbeat
 //                  entry <tree> <uuid> <json>
 //                  caught-up                 (once, after the first scan's entries)
-//   up   (stdin)   ack <tree> <uuid> kept
+//   up   (stdin)   beat                      (each heartbeat, from the laptop)
+//                  ack <tree> <uuid> kept
 //                  ack <tree> <uuid> refused <reason>
 //
 // guarantee:
-//   - the read marker is touched before an entry is offered (i6)
+//   - an entry is claimed before it is offered: `<uuid>.json` is renamed to `<uuid>.offered.json`.
+//     a withdraw removes only `<uuid>.json`, so of a withdraw and an offer, exactly one wins (i006)
 //   - a receipt lands before its entry is removed (i014); a repeat ack is a no-op
 //   - receipts are removed only once 24h old, on start and each heartbeat
 //   - the reader exits once a write down the tether fails or stdin ends (i010)
+//   - the reader exits once its laptop is silent for three beats: a laptop that sleeps sends no
+//     fin, so its ssh can sit open for minutes with no one at the far end (i010)
+//   - an entry still unacked two beats after its offer is offered again, the span doubled each
+//     time up to 32 beats: a take that faulted on the laptop is tried again on a tether that
+//     stays up, never only at the next dial. the take is idempotent (E5)
 //   - exit 2 on a spool on a network mount, with the fix named
+//   - exit 2, before any write, on a relative spool, a laptop name that is not plain, or a span
+//     that is not a whole count of ms
 /////////////////////////////////////////////////////////////////////
 
 import { randomUUID } from 'node:crypto';
@@ -36,16 +45,20 @@ import {
   openSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   statfsSync,
   utimesSync,
   writeFileSync,
 } from 'node:fs';
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import { createInterface } from 'node:readline';
 
 const RECEIPT_VERSION = 1;
 const RECEIPT_KEEP_MS = 24 * 60 * 60 * 1000;
+const QUIET_BEATS_UP = 3;
+const REOFFER_BEATS_MIN = 2;
+const REOFFER_BEATS_MAX = 32;
 const PATTERN_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 // filesystems where a write from another machine can reach a local scan late, or not at all
@@ -61,10 +74,28 @@ const [spoolDir, laptop, heartbeatMsRaw, scanMsRaw] = process.argv.slice(2);
 const heartbeatMs = Number(heartbeatMsRaw ?? 30000);
 const scanMs = Number(scanMsRaw ?? 1000);
 
-// refuse bad input before any write
-if (!spoolDir || !laptop || !PATTERN_NAME.test(laptop)) {
+/**
+ * .what = whether a span is a whole count of milliseconds above zero
+ */
+const isSpanMs = (ms) => Number.isInteger(ms) && ms > 0;
+
+// refuse bad input before any write: a relative spool would land in whatever dir the reader runs
+// in, and a shifted argv reads a grove name as the spool and a span as the laptop
+if (
+  !spoolDir ||
+  !isAbsolute(spoolDir) ||
+  !laptop ||
+  !PATTERN_NAME.test(laptop) ||
+  !isSpanMs(heartbeatMs) ||
+  !isSpanMs(scanMs)
+) {
   process.stderr.write(
-    '✋ ConstraintError: usage: phone.spool.read.mjs <spoolDir> <laptop> [heartbeatMs] [scanMs]\n',
+    [
+      '✋ ConstraintError: usage: phone.spool.read.mjs <spoolDir> <laptop> [heartbeatMs] [scanMs]',
+      `   ├─ given: ${JSON.stringify(process.argv.slice(2))}`,
+      '   └─ spoolDir is an absolute path; laptop a plain name; each span a whole count of ms',
+      '',
+    ].join('\n'),
   );
   process.exit(2);
 }
@@ -159,9 +190,19 @@ const sweepReceipts = () => {
 };
 
 /**
- * .what = one heartbeat: the reach marker, the receipt sweep, then the line down the tether (i009)
+ * .what = when the laptop last sent a line up; any line counts, a beat or an ack
+ * .note = deliberate mutation: one clock, local to this reader
+ */
+const laptopHeard = { at: Date.now() };
+
+/**
+ * .what = one heartbeat: end a reader whose laptop went silent, else the reach marker, the receipt
+ *         sweep, then the line down the tether (i009, i010)
+ * .why = the silence check runs first, so a reader with no laptop never marks the grove reached
  */
 const beat = () => {
+  if (Date.now() - laptopHeard.at > QUIET_BEATS_UP * heartbeatMs)
+    process.exit(0);
   touch(join(groveDir, '.puller'));
   sweepReceipts();
   say('heartbeat');
@@ -180,21 +221,78 @@ const asEntryLine = (path) => {
 };
 
 /**
- * .what = offer every entry not yet offered in this reader's life; the read marker first (i6)
- * .note = a redial starts a fresh reader, which offers every entry again: the catch-up scan (i5)
+ * .what = each entry this reader offered, by `<tree>/<uuid>`: when, and the span until it is due again
+ * .note = deliberate mutation: the record is local to this reader's life
  */
-const offered = new Set();
+const offersByKey = {};
+
+/**
+ * .what = whether an entry is due an offer: never offered, or unacked past its span
+ */
+const isOfferDue = (input) => {
+  const last = offersByKey[input.key];
+  return !last || input.at - last.at >= last.beats * heartbeatMs;
+};
+
+/**
+ * .what = the uuid and claim of one name in a tree dir: an entry not yet claimed, one claimed by an
+ *         offer, or null for any other file (a receipt, a temp file, a marker)
+ */
+const asEntryOfName = (name) => {
+  if (name.endsWith('.receipt.json')) return null;
+  if (name.endsWith('.offered.json'))
+    return { uuid: name.slice(0, -'.offered.json'.length), isClaimed: true };
+  if (name.endsWith('.json'))
+    return { uuid: name.slice(0, -'.json'.length), isClaimed: false };
+  return null;
+};
+
+/**
+ * .what = claims an entry for an offer by its rename; false when a withdraw took it first (i006)
+ * .why = a rename is atomic: a withdraw that removes `<uuid>.json` and this claim can not both win
+ */
+const claim = (input) => {
+  try {
+    renameSync(
+      join(input.dir, `${input.uuid}.json`),
+      join(input.dir, `${input.uuid}.offered.json`),
+    );
+    return true;
+  } catch (error) {
+    if (error.code === 'ENOENT') return false;
+    throw error;
+  }
+};
+
+/**
+ * .what = offer every entry due an offer; each is claimed first (i006)
+ * .note = a redial starts a fresh reader, which offers every entry again, claimed or not: the
+ *         catch-up scan (i005)
+ * .note = an entry still here past its span was not acked: its take faulted on the laptop, or the
+ *         ack was lost. it is offered again, and its span doubles, so a text that can never be taken
+ *         costs one line per 32 beats, not one per scan
+ */
 const scan = () => {
+  const at = Date.now();
   for (const treeDir of treesOf()) {
     const tree = treeDir.slice('tree='.length);
-    for (const name of namesOf(join(groveDir, treeDir))) {
-      if (!name.endsWith('.json') || name.endsWith('.receipt.json')) continue;
-      const uuid = name.slice(0, -'.json'.length);
-      if (offered.has(`${tree}/${uuid}`)) continue;
-      touch(join(groveDir, treeDir, '.puller'));
-      const json = asEntryLine(join(groveDir, treeDir, name));
+    const dir = join(groveDir, treeDir);
+    for (const name of namesOf(dir)) {
+      const entry = asEntryOfName(name);
+      if (!entry || !PATTERN_NAME.test(entry.uuid)) continue;
+      const { uuid } = entry;
+      const key = `${tree}/${uuid}`;
+      if (!isOfferDue({ key, at })) continue;
+      if (!entry.isClaimed && !claim({ dir, uuid })) continue;
+      const json = asEntryLine(join(dir, `${uuid}.offered.json`));
       if (json === null) continue;
-      offered.add(`${tree}/${uuid}`);
+      const last = offersByKey[key];
+      offersByKey[key] = {
+        at,
+        beats: last
+          ? Math.min(last.beats * 2, REOFFER_BEATS_MAX)
+          : REOFFER_BEATS_MIN,
+      };
       say(['entry', tree, uuid, json].join('\t'));
     }
   }
@@ -236,12 +334,14 @@ const ack = (input) => {
       },
     })}\n`,
   });
-  rmSync(join(dir, `${input.uuid}.json`), { force: true });
+  rmSync(join(dir, `${input.uuid}.offered.json`), { force: true });
+  delete offersByKey[`${input.tree}/${input.uuid}`];
 };
 
 // the answers come up the tether, one per line; a malformed line is dropped, never acted on
 createInterface({ input: process.stdin })
   .on('line', (line) => {
+    laptopHeard.at = Date.now();
     const [verb, tree, uuid, answer, ...rest] = line.split('\t');
     if (verb !== 'ack') return;
     if (!PATTERN_NAME.test(tree ?? '') || !PATTERN_NAME.test(uuid ?? '')) return;

@@ -1,3 +1,7 @@
+import { asPhoneErrorHeadline } from '../render/asPhoneErrorHeadline';
+import { asPhoneExchangeLogLine } from './asPhoneExchangeLogLine';
+import { delAllPhoneExchangeTethers } from './delAllPhoneExchangeTethers';
+import { getAllPhoneGrovesToTether } from './getAllPhoneGrovesToTether';
 import type { PhoneExchangeContext } from './PhoneExchangeContext';
 import { type PhoneTetherSpans, runPhoneTether } from './runPhoneTether';
 
@@ -8,6 +12,14 @@ export type PhoneExchangeTethers = Record<
   string,
   { control: { isStopped: boolean }; run: Promise<void> }
 >;
+
+/**
+ * .what = the groves of one list that a second list does not name
+ */
+const getAllGrovesAbsentFrom = (input: {
+  groves: string[];
+  from: string[];
+}): string[] => input.groves.filter((grove) => !input.from.includes(grove));
 
 /**
  * .what = reconciles the open tethers to the groves in this laptop's forest: one per grove, none
@@ -26,33 +38,43 @@ export const setPhoneExchangeTethers = async (
   context: PhoneExchangeContext,
 ): Promise<{ opened: string[]; closed: string[] }> => {
   // read the forest; a fault, or a registry that vanished, keeps the tethers as they are (i013)
-  const listed = await context.sdkGroveList
+  const read = await context.sdkGroveList
     .getAll({ forestDir: context.forestDir })
-    .catch((error: unknown) => {
-      context.log(
-        `forest not read, tethers kept as they are: ${String(error)}; check it: rhx git.grove.list`,
-      );
-      return undefined;
-    });
-  if (listed === undefined) return { opened: [], closed: [] };
-  if (listed === null) {
+    .then(
+      (listed) =>
+        listed
+          ? { listed, cause: null }
+          : {
+              listed: null,
+              cause: `no forest registry at ${context.forestDir}`,
+            },
+      (error: unknown) => ({
+        listed: null,
+        cause: asPhoneErrorHeadline({ error }),
+      }),
+    );
+  if (read.listed === null) {
     context.log(
-      `forest not read, tethers kept as they are: no forest registry at ${context.forestDir}; check it: rhx git.grove.list`,
+      asPhoneExchangeLogLine({ kind: 'forest.unread', cause: read.cause }),
     );
     return { opened: [], closed: [] };
   }
 
   // a record the list can not read gets no tether, and is named
-  for (const grove of listed.unreadable)
+  for (const grove of read.listed.unreadable)
     context.log(
-      `${grove}: forest record unreadable, so no tether; re-register it, then: rhx phone.daemon set`,
+      asPhoneExchangeLogLine({ kind: 'forest.record.unreadable', grove }),
     );
 
-  // this laptop never tethers to itself
-  const groves = listed.groves.filter((grove) => grove !== context.groveSelf);
-
   // open a tether to each grove that has none
-  const opened = groves.filter((grove) => !input.tethers[grove]);
+  const groves = getAllPhoneGrovesToTether({
+    groves: read.listed.groves,
+    groveSelf: context.groveSelf,
+  });
+  const opened = getAllGrovesAbsentFrom({
+    groves,
+    from: Object.keys(input.tethers),
+  });
   for (const grove of opened) {
     const control = { isStopped: false };
     input.tethers[grove] = {
@@ -62,19 +84,19 @@ export const setPhoneExchangeTethers = async (
   }
 
   // close the tether of each grove the forest no longer names
-  const closed = Object.keys(input.tethers).filter(
-    (grove) => !groves.includes(grove),
-  );
-  for (const grove of closed) {
-    const tether = input.tethers[grove];
-    if (!tether) continue;
-    tether.control.isStopped = true;
-    await tether.run;
-    delete input.tethers[grove];
-  }
+  const closed = getAllGrovesAbsentFrom({
+    groves: Object.keys(input.tethers),
+    from: groves,
+  });
+  await delAllPhoneExchangeTethers({ tethers: input.tethers, groves: closed });
 
   context.log(
-    `reconcile: ${Object.keys(input.tethers).length} tethers; opened ${opened.length}, closed ${closed.length}`,
+    asPhoneExchangeLogLine({
+      kind: 'reconcile.done',
+      tethers: Object.keys(input.tethers).length,
+      opened: opened.length,
+      closed: closed.length,
+    }),
   );
   return { opened, closed };
 };

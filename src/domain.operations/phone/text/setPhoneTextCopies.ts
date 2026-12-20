@@ -75,9 +75,9 @@ export const setPhoneTextCopies = async (
       grove: peer.address.grove,
     })) !== null;
   if (!isReachable) {
-    // the out copy is finished first and the entry published last, so a pull that takes the entry
+    // the out copy is finished first and the entry published last, so a laptop that takes the entry
     // and mirrors a settle back can never be overwritten by a stale QUEUED status. a crash between
-    // the two leaves an out copy that awaits a pull with no entry: a withdraw of it is refused
+    // the two leaves a spooled out copy with no entry: a withdraw of it is refused
     const outAwaits = await daoPhoneMailbox.set({
       entry: out,
       status: 'QUEUED',

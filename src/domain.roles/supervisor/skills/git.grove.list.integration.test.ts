@@ -304,6 +304,10 @@ describe('git.grove.list', () => {
             records.find((r) => r.name === 'grove-sandpine-corrupt'),
           ).toEqual({ name: 'grove-sandpine-corrupt', row: 'unreadable' });
         });
+
+        then('the json list reads as a snapshot', () => {
+          expect(JSON.parse(result.stdout)).toMatchSnapshot();
+        });
       });
     },
   );

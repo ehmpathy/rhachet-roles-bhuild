@@ -13,7 +13,7 @@ import type { PhoneTreeNode } from './asPhoneTreeLines';
  *         the line says so and names the cure, rather than promise a say no daemon is there to make
  * .note = a send whose every peer is on another grove names NONE: each such grove wakes its own
  *         daemon. a text the grove refused or faulted on is named with its status at once
- * .note = a send whose every QUEUED text awaits one grove's pull (a laptop) names that grove, never
+ * .note = a send whose every QUEUED text is spooled for one laptop names that grove, never
  *         an inbox the text is not in
  * .note = a peer named twice is one peer; the drop is named, never silent
  */
@@ -38,8 +38,8 @@ export const asPhoneTextSetOutput = (input: {
     children: [{ text: 'read it again: rhx phone.text get' }],
   };
 
-  // a text spooled for a grove that pulls (a laptop) sits on this grove, in no inbox, until that
-  // grove pulls it; the status must say so, never promise an inbox the text is not in
+  // a text spooled for a laptop sits on this grove, in no inbox, until that laptop's tether takes
+  // it; the status must say so, never promise an inbox the text is not in
   const groveOfSpool = asSpoolGroveOfAll({ entries: input.entries });
   const statusNodeOfSpool: PhoneTreeNode | null = groveOfSpool
     ? {
@@ -134,8 +134,8 @@ export const asPhoneTextSetOutput = (input: {
 };
 
 /**
- * .what = the one grove every QUEUED text of this send awaits a pull from; null if any QUEUED text
- *         awaits none, or they await two groves
+ * .what = the one grove every QUEUED text of this send is spooled for; null if any QUEUED text is
+ *         not spooled, or they are spooled for two groves
  */
 const asSpoolGroveOfAll = (input: {
   entries: PhoneMailboxEntry[];

@@ -1,8 +1,10 @@
 import { getDuration, type IsoTimeStamp, toMilliseconds } from 'iso-time';
 
 /**
- * .what = the seconds from a grove's last pull to now
- * .note = a pull stamped at or ahead of this clock (skew between the two machines) reads as 0,
+ * .what = the seconds from a laptop's last reach of this grove to now
+ * .why = a thread names how long ago a laptop reached in or took a text, so a stale tether reads
+ *        as stale and a take reads with its age; one cast keeps every such age clamped alike
+ * .note = a reach stamped at or ahead of this clock (skew between the two groves' clocks) reads as 0,
  *         never a negative span
  */
 export const asPhoneReachAgeSeconds = (input: {

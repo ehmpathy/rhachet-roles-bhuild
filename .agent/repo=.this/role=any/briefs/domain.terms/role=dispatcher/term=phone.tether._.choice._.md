@@ -31,6 +31,7 @@ exchange ════════════ tether ═════════
 
 - `.behavior/v2026_12_04.feat-phone-grove-to-local-pull/1.vision.yield.md` — the design
 - `.behavior/v2026_12_04.feat-phone-grove-to-local-pull/constraints/domain=phone.exchange/` — the invariants that govern it
+- `term=phone.exchange._.choice._.md` — the laptop end, which owns every tether
 - `term=phone.spool._.choice._.md` — what a tether reads
 - `term=phone.puller._.choice._.md` — the grove's record that a laptop reads it
 

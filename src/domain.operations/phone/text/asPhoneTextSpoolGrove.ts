@@ -1,15 +1,17 @@
+import type { PhoneTextRecord } from '@src/domain.objects/phone/PhoneTextRecord';
+
 import { asPhoneReasonSpooled } from './asPhoneReasonSpooled';
 
 /**
- * .what = the grove whose pull a sent text awaits, or null when it awaits no pull
- * .why = a text spooled for a puller (a laptop) stays QUEUED on the sender's grove until that grove
- *        pulls it; the sender's thread names the age of that grove's last pull, so it must know
- *        which texts wait on one, and on which grove
+ * .what = the grove a sent text is spooled for, or null when it is not spooled
+ * .why = a text spooled for a laptop stays QUEUED on the sender's grove until that laptop takes it;
+ *        the sender's thread names how long ago that laptop last reached here, so it must know
+ *        which texts are spooled, and for which grove
  * .note = a stored `to` is always the full address, so the grove is read from it; the reason must
  *         then be exactly the one `asPhoneReasonSpooled` writes for that grove
  */
 export const asPhoneTextSpoolGrove = (input: {
-  record: { way: string; status: string; reason: string | null; to: string };
+  record: Pick<PhoneTextRecord, 'way' | 'status' | 'reason' | 'to'>;
 }): string | null => {
   const { record } = input;
   if (record.way !== 'out' || record.status !== 'QUEUED') return null;

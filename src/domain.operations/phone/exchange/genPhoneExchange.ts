@@ -5,15 +5,17 @@ import {
   type PhoneExchangeLock,
 } from '@src/access/daos/daoPhoneExchange';
 import { genProcessDetached } from '@src/infra/process/genProcessDetached';
+import { getOnePollCount } from '@src/infra/process/getOnePollCount';
 import { setProcessSignal } from '@src/infra/process/setProcessSignal';
 
-import { getOnePollCount } from '../daemon/getOnePollCount';
+import { getAllPhoneGrovesToTether } from './getAllPhoneGrovesToTether';
+import { isPhoneExchangeLockLive } from './isPhoneExchangeLockLive';
 import type { PhoneExchangeContext } from './PhoneExchangeContext';
 
 /**
  * .what = how long a start waits to see the new exchange's lock, and how often it looks
  * .why = the same bound as a tree daemon's start: a fresh node process loads the whole package
- *        before it claims the lock, which takes seconds on a loaded box
+ *        before it claims the lock, which takes seconds on a loaded grove
  */
 const START_WAIT: IsoDuration = { seconds: 30 };
 const START_POLL: IsoDuration = { milliseconds: 150 };
@@ -32,11 +34,14 @@ const START_POLL: IsoDuration = { milliseconds: 150 };
  * .note = a live exchange is signalled even when the forest is empty, so its last tethers close
  * .note = a pid that exits between the lock read and the signal reads as no exchange; the start
  *         that follows reclaims the stale lock
+ * .note = `unreadable` names each forest record this call could not read, so a NONE caused by an
+ *         unreadable record is never read as an empty forest; it is [] when the forest was not
+ *         read here, since a live exchange reads it on its reconcile and logs each such record
  */
 export const genPhoneExchange = async (
   input: {
     exchangeDir: string;
-    spawn: { program: string; args: string[] };
+    spawn: { program: string; args: string[]; env: NodeJS.ProcessEnv };
   },
   context: Pick<
     PhoneExchangeContext,
@@ -45,25 +50,31 @@ export const genPhoneExchange = async (
 ): Promise<{
   lock: PhoneExchangeLock | null;
   outcome: 'RECONCILED' | 'NONE' | 'STARTED' | 'UNCONFIRMED';
+  unreadable: string[];
 }> => {
   // a live exchange takes the reconcile signal
   const lockBefore = await daoPhoneExchange.getOne(input);
-  if (lockBefore?.status === 'LIVE' && lockBefore.pid !== null) {
+  const before = { lock: lockBefore };
+  if (isPhoneExchangeLockLive(before)) {
     const { isReceived } = setProcessSignal({
-      pid: lockBefore.pid,
+      pid: before.lock.pid,
       signal: 'SIGHUP',
     });
-    if (isReceived) return { lock: lockBefore, outcome: 'RECONCILED' };
+    if (isReceived)
+      return { lock: lockBefore, outcome: 'RECONCILED', unreadable: [] };
   }
 
   // no grove to tether, or no forest at all: no exchange is owed (F24)
   const listed = await context.sdkGroveList.getAll({
     forestDir: context.forestDir,
   });
-  const grovesToTether = (listed?.groves ?? []).filter(
-    (grove) => grove !== context.groveSelf,
-  );
-  if (grovesToTether.length === 0) return { lock: null, outcome: 'NONE' };
+  const unreadable = listed?.unreadable ?? [];
+  const grovesToTether = getAllPhoneGrovesToTether({
+    groves: listed?.groves ?? [],
+    groveSelf: context.groveSelf,
+  });
+  if (grovesToTether.length === 0)
+    return { lock: null, outcome: 'NONE', unreadable };
 
   // start one, detached, with its output in its own log
   await daoPhoneExchange.setLogLine({
@@ -75,20 +86,24 @@ export const genPhoneExchange = async (
     args: input.spawn.args,
     logPath: daoPhoneExchange.getOneLogPath(input),
     // the exchange serves every tree on this laptop, so it carries no one clone's serial
-    env: { ...process.env, RHACHET_CLONE_SERIAL: '' },
-    cwd: input.exchangeDir,
+    env: { ...input.spawn.env, RHACHET_CLONE_SERIAL: '' },
+    // the caller's cwd, never overridden (rule.forbid.cwd-override): the program is resolved to an
+    // absolute path before the spawn, and every path the exchange touches is absolute
+    cwd: process.cwd(),
   });
 
   // wait for the exchange to claim its lock, so the caller can name its pid
+  // .note = deliberate mutation: the attempt counter is local to this bounded wait
   const polls = getOnePollCount({ wait: START_WAIT, poll: START_POLL });
   for (let attempt = 0; attempt < polls; attempt++) {
     const lock = await daoPhoneExchange.getOne(input);
-    if (lock?.status === 'LIVE' && lock.pid !== null)
-      return { lock, outcome: 'STARTED' };
+    if (isPhoneExchangeLockLive({ lock }))
+      return { lock, outcome: 'STARTED', unreadable };
     await sleep(START_POLL);
   }
   return {
     lock: await daoPhoneExchange.getOne(input),
     outcome: 'UNCONFIRMED',
+    unreadable,
   };
 };

@@ -23,6 +23,11 @@ const TEST_CASES = [
     expect: { output: 'grove grove-nope is not registered' },
   },
   {
+    description: 'a thrown string reads as itself',
+    given: { error: 'spawn ssh ENOENT' as unknown },
+    expect: { output: 'spawn ssh ENOENT' },
+  },
+  {
     description: 'a plain error keeps its first line',
     given: { error: new Error('could not reach\nthe second line') },
     expect: { output: 'could not reach' },

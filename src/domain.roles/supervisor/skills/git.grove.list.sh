@@ -201,11 +201,17 @@ if [[ "$FORMAT" == "json" ]]; then
   if [[ -z "$PROBE" ]]; then
     # .why each record carries `.name` from its file, as the probe path does, so a
     #      reader never needs the registry's filenames to know which grove it is
-    #      an unreadable record stays in the array, marked, as the probe path keeps it
+    #      an unreadable record stays in the array, marked, as the probe path keeps it;
+    #      the one reader both paths share decides it and names its fix on stderr, so
+    #      any other jq fault on a readable record fails loud rather than reads as corrupt
     for f in "${FILES[@]}"; do
       name="$(basename "$f" .json)"
-      jq --arg name "$name" '. + { name: (.name // $name) }' "$f" 2>/dev/null \
-        || jq -n --arg name "$name" '{ name: $name, row: "unreadable" }'
+      IFS=$'\t' read -r _ r_host _ <<< "$(__grove_reach_of "$f")"
+      if [[ -z "$r_host" ]]; then
+        jq -n --arg name "$name" '{ name: $name, row: "unreadable" }'
+        continue
+      fi
+      jq --arg name "$name" '. + { name: (.name // $name) }' "$f"
     done | jq -s '.'
     exit 0
   fi

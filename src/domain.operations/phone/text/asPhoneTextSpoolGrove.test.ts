@@ -1,9 +1,15 @@
+import type { PhoneTextRecord } from '@src/domain.objects/phone/PhoneTextRecord';
+
 import { asPhoneReasonSpooled } from './asPhoneReasonSpooled';
 import { asPhoneTextSpoolGrove } from './asPhoneTextSpoolGrove';
 
 const TO = 'phone://grove=pop-os/tree=notebook/clone=director';
 
-const TEST_CASES = [
+const TEST_CASES: {
+  description: string;
+  given: Pick<PhoneTextRecord, 'way' | 'status' | 'reason' | 'to'>;
+  expect: { grove: string | null };
+}[] = [
   {
     description: 'a QUEUED out text that awaits the pull of its grove',
     given: {
