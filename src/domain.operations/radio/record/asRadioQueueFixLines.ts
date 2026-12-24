@@ -11,8 +11,8 @@ import { isRadioUpstreamReasonCuredByAuth } from './isRadioUpstreamReasonCuredBy
  *        (`get` shows the title only), offers a scrub, then the vouch, then the drop
  *
  * .note = an unreadable read is no flake (a wall halts the drain instead), so no retry line;
- *         an auth-cured read leads with the as-human amend, since a private repo then sends
- *         with no promise
+ *         an auth-cured read leads with the as-ambient amend, since a private repo then sends
+ *         with no promise. as-ambient, not as-human: as-human refuses on an ehmpath box
  */
 const asRadioPromiseFixLines = (input: {
   reason: RadioPromiseHoldReason;
@@ -34,7 +34,7 @@ const asRadioPromiseFixLines = (input: {
       return lines;
     case 'public-repo:unreadable-auth':
       return [
-        `first, try another auth: rhx radio.task.queue set --uuid ${input.key} --auth as-human (a private repo then sends with no promise)`,
+        `first, try another auth: rhx radio.task.queue set --uuid ${input.key} --auth as-ambient (a private repo then sends with no promise)`,
         ...lines,
       ];
   }

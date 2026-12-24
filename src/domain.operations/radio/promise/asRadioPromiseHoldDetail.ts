@@ -19,7 +19,7 @@ const asClaim = (input: { reason: RadioPromiseHoldReason }): string => {
     case 'public-repo:unreadable':
       return 'visibility unreadable — treated as public';
     case 'public-repo:unreadable-auth':
-      return 'visibility unreadable on this auth — try as-human';
+      return 'visibility unreadable on this auth — try as-ambient';
   }
 };
 

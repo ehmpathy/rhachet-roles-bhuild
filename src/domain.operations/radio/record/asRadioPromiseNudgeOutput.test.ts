@@ -109,11 +109,11 @@ describe('asRadioPromiseNudgeOutput', () => {
         backlogBranches: [],
       });
       then(
-        'it leads with the as-human re-run, and its command has no promise',
+        'it leads with the as-ambient re-run, and its command has no promise',
         () => {
           expect(output).toContain('may go to a public repo');
-          expect(output).toContain('first: re-run with --auth as-human');
-          expect(output.split('\n').at(-1)).toContain('--auth as-human');
+          expect(output).toContain('first: re-run with --auth as-ambient');
+          expect(output.split('\n').at(-1)).toContain('--auth as-ambient');
           expect(output.split('\n').at(-1)).not.toContain('--promise');
           expect(output).toMatchSnapshot();
         },
@@ -124,7 +124,7 @@ describe('asRadioPromiseNudgeOutput', () => {
           const lines = output.split('\n');
           const repoLine = lines.find((line) => line.includes('repo: ')) ?? '';
           expect(repoLine).toContain(
-            '(visibility unreadable on this auth — try as-human)',
+            '(visibility unreadable on this auth — try as-ambient)',
           );
           expect(repoLine).not.toContain('401');
           expect(output).toContain(

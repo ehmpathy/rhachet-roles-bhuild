@@ -10,7 +10,7 @@ import { isRadioUpstreamReasonCuredByAuth } from './isRadioUpstreamReasonCuredBy
  *        private from absent, so it fails closed)
  *
  * .note = causeCode is the upstream reason of a failed read (null: none); a cause another
- *         auth may cure marks the hold so its fix leads with `--auth as-human`
+ *         auth may cure marks the hold so its fix leads with `--auth as-ambient`
  */
 export const asRadioPromiseHoldReason = (input: {
   visibility: RadioRepoVisibility;

@@ -35,3 +35,5 @@ a wisher who reads the header rule as "every line that carries an error" would c
 
 `src/domain.operations/radio/record/asRadioLineWithoutClassHeader.ts`, called by `asRadioPushOutput.ts` and
 `asRadioFaultDetailLine.ts`. snaps: `radioTaskPush.integration` case6–10, via-gh-issues case7 and case8.
+the rebase onto main's as-ehmpath auth (#712) routes `asRadioDrainFaultLines` through the same line, so its
+auth-miss case reads the cut form too; a reversal there is one expectation and its snap.

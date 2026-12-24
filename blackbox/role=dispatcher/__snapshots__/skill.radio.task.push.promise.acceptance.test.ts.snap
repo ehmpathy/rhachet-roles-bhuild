@@ -398,7 +398,7 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case8] the 
    └─ backlog = 1 awaits the radio"
 `;
 
-exports[`radio.task.push — the promise gate, via a stub gh given: [case8] the visibility read meets a rate limit, a reset socket, and a rejected token when: [t3] the socket recovers; a push meets a rejected token on the read then: exit 2, and the nudge leads with the auth fix, and its command re-runs as human with no promise 1`] = `
+exports[`radio.task.push — the promise gate, via a stub gh given: [case8] the visibility read meets a rate limit, a reset socket, and a rejected token when: [t3] the socket recovers; a push meets a rejected token on the read then: exit 2, and the nudge leads with the auth fix, and its command re-runs under the gh login with no promise 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
 
 🌊 the backlog
@@ -407,9 +407,9 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case8] the 
    └─ backlog = 0
 
 🦫 hold up — this task may go to a public repo
-   ├─ repo: sandpine/wave-feed (visibility unreadable on this auth — try as-human)
+   ├─ repo: sandpine/wave-feed (visibility unreadable on this auth — try as-ambient)
    │  └─ cause: github auth failed: the robot token was rejected by github (401)
-   ├─ first: re-run with --auth as-human; a private repo then sends with no promise
+   ├─ first: re-run with --auth as-ambient; a private repo then sends with no promise
    ├─ or, with no human login or a public repo: check the text, then add --promise task-to-public-repo-is-anonymized instead
    ├─ the title and body must hold none of
    │  ├─ the source org, repo, route path, or pr / issue numbers
@@ -417,18 +417,18 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case8] the 
    │  └─ customer, revenue or other business detail
    └─ this push: naught sent, naught queued; once checked, re-run the command below
 
-rhx radio.task.push --via gh.issues --into sandpine/wave-feed --title 'wave feed audit' --description 'audit the wave feed' --auth as-human"
+rhx radio.task.push --via gh.issues --into sandpine/wave-feed --title 'wave feed audit' --description 'audit the wave feed' --auth as-ambient"
 `;
 
-exports[`radio.task.push — the promise gate, via a stub gh given: [case8] the visibility read meets a rate limit, a reset socket, and a rejected token when: [t4] a held push meets a rejected token on the read; queue drain then: exit 2, and the row leads with the as-human amend 1`] = `
+exports[`radio.task.push — the promise gate, via a stub gh given: [case8] the visibility read meets a rate limit, a reset socket, and a rejected token when: [t4] a held push meets a rejected token on the read; queue drain then: exit 2, and the row leads with the as-ambient amend 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
 
 🦫 naught delivered; the backlog still waits
    ├─ still held
    │  └─ <uuid> wave feed repair → sandpine/wave-feed (public-repo:unreadable-auth)
-   │     ├─ fault: visibility unreadable on this auth — try as-human
+   │     ├─ fault: visibility unreadable on this auth — try as-ambient
    │     ├─ cause: github auth failed: the robot token was rejected by github (401)
-   │     ├─ first, try another auth: rhx radio.task.queue set --uuid <uuid> --auth as-human (a private repo then sends with no promise)
+   │     ├─ first, try another auth: rhx radio.task.queue set --uuid <uuid> --auth as-ambient (a private repo then sends with no promise)
    │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no source org, repo, route path, pr / issue numbers, internal names, or business detail
    │     ├─ scrub the body if need be: rhx radio.task.queue set --uuid <uuid> --description @stdin
    │     ├─ once checked, vouch: rhx radio.task.queue drain --promise task-to-public-repo-is-anonymized (it promises every held public record)
@@ -446,9 +446,9 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case8] the 
    ├─ held at = .behavior/.radio/ (no route bound to this branch)
    ├─ still held
    │  └─ <uuid> wave feed repair → sandpine/wave-feed (public-repo:unreadable-auth)
-   │     ├─ fault: visibility unreadable on this auth — try as-human
+   │     ├─ fault: visibility unreadable on this auth — try as-ambient
    │     ├─ cause: github auth failed: the robot token was rejected by github (401)
-   │     ├─ first, try another auth: rhx radio.task.queue set --uuid <uuid> --auth as-human (a private repo then sends with no promise)
+   │     ├─ first, try another auth: rhx radio.task.queue set --uuid <uuid> --auth as-ambient (a private repo then sends with no promise)
    │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no source org, repo, route path, pr / issue numbers, internal names, or business detail
    │     ├─ scrub the body if need be: rhx radio.task.queue set --uuid <uuid> --description @stdin
    │     ├─ once checked, vouch: rhx radio.task.queue drain --promise task-to-public-repo-is-anonymized (it promises every held public record)
@@ -559,7 +559,14 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case9] refu
       ├─ --exid        external id for updates
       ├─ --status      status: QUEUED, CLAIMED, DELIVERED
       ├─ --idem        idempotency: findsert or upsert
-      ├─ --auth        mode: as-robot:via-keyrack(owner) | as-robot:env(VAR) | as-robot:shx(cmd) | as-human
+      ├─ --auth        where the token comes from (default: ehmpath-first)
+      │  ├─ (none)                  as-ehmpath, then as-human, on every box
+      │  ├─ as-ehmpath              as-ehmpath-via-keyrack, then as-ehmpath-via-ambient
+      │  ├─ as-ehmpath-via-keyrack  keyrack only
+      │  ├─ as-ehmpath-via-ambient  the gh login only (ehmpath email + robot login)
+      │  ├─ as-human                the gh login, only where the git email is not ehmpath
+      │  ├─ as-ambient              the gh login, any identity
+      │  └─ as-robot:via-keyrack(owner) · as-robot:env(VAR) · as-robot:shx(cmd)
       ├─ --promise     task-to-public-repo-is-anonymized (needed for text into a public repo)
       └─ --help, -h    show this help"
 `;
@@ -596,9 +603,19 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case9] refu
    │
    └─ options
       ├─ --uuid         the record uuid \`get\` prints (set, del)
-      ├─ --auth         as-robot:via-keyrack(owner) | as-robot:env(VAR) | as-robot:shx(cmd) | as-human
-      │  ├─ set:   amends the one record --uuid names
-      │  └─ drain: sends every held record under this auth, this drain only
+      ├─ --auth         where the token comes from (default: each record's own)
+      │  ├─ values
+      │  │  ├─ (none)                  replays the auth each record stored
+      │  │  │  └─ saved with no --auth   the default on the box that drains: as-ehmpath, then as-human
+      │  │  ├─ as-ehmpath              as-ehmpath-via-keyrack, then as-ehmpath-via-ambient
+      │  │  ├─ as-ehmpath-via-keyrack  keyrack only
+      │  │  ├─ as-ehmpath-via-ambient  the gh login only (ehmpath email + robot login)
+      │  │  ├─ as-human                the gh login, only where the git email is not ehmpath
+      │  │  ├─ as-ambient              the gh login, any identity
+      │  │  └─ as-robot:via-keyrack(owner) · as-robot:env(VAR) · as-robot:shx(cmd)
+      │  └─ scope
+      │     ├─ set:   amends the one record --uuid names
+      │     └─ drain: sends every held record under this auth, this drain only
       ├─ --description  the new body (set; supports @stdin)
       ├─ --why          why the record is dropped (del, required)
       ├─ --promise      task-to-public-repo-is-anonymized (drain): promises every held public record

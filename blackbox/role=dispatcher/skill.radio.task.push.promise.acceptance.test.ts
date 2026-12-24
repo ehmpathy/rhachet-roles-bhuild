@@ -1102,10 +1102,10 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
         return { push, record: getOneRecord({ scene, title: 'wave feed audit' }) };
       });
 
-      then('exit 2, and the nudge leads with the auth fix, and its command re-runs as human with no promise', () => {
+      then('exit 2, and the nudge leads with the auth fix, and its command re-runs under the gh login with no promise', () => {
         expect(result.push.exitCode).toEqual(2);
-        expect(result.push.stdout).toContain('first: re-run with --auth as-human');
-        expect(getLastLine({ text: result.push.stdout })).toContain('--auth as-human');
+        expect(result.push.stdout).toContain('first: re-run with --auth as-ambient');
+        expect(getLastLine({ text: result.push.stdout })).toContain('--auth as-ambient');
         expect(getLastLine({ text: result.push.stdout })).not.toContain('--promise');
         expect(result.record.recordStatus).toEqual('DROPPED');
         expect(result.record.reason).toEqual('public-repo:unreadable-auth');
@@ -1122,7 +1122,7 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
         return { drain, record: getOneRecord({ scene, title: 'wave feed repair' }) };
       });
 
-      then('exit 2, and the row leads with the as-human amend', () => {
+      then('exit 2, and the row leads with the as-ambient amend', () => {
         expect(result.drain.exitCode).toEqual(2);
         expect(result.record.recordStatus).toEqual('QUEUED');
         expect(result.record.reason).toEqual('public-repo:unreadable-auth');

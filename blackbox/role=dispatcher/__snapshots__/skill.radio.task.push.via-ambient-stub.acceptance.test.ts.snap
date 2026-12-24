@@ -41,7 +41,7 @@ exports[`radio.task.push via the ambient default, through the real skill given: 
    ├─ status  = QUEUED (upstream:auth)
    ├─ held at = .behavior/.radio/ (no route bound to this branch)
    ├─ backlog = 1 awaits the radio
-   └─ fix it: ✋ ConstraintError: --auth as-ehmpath found no ehmpath token
+   └─ fix it: --auth as-ehmpath found no ehmpath token
       ├─ checked
       │  ├─ keyrack: not granted (status: absent)
       │  └─ ambient: git config user.email = bert@example.com, not an ehmpath email

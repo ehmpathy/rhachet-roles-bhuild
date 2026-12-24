@@ -25,7 +25,7 @@ const CHECKLIST = [
 /**
  * .what = the label beside the repo: its visibility, or why it could not be read
  * .why = a token fault must read apart from a true public repo, or the caller vouches for a
- *        repo it could have reached as-human, and never learns the read failed
+ *        repo it could have reached as-ambient, and never learns the read failed
  *
  * .note = the claim alone; the read's cause renders as a child line (asRadioPromiseHoldCauseLine),
  *         so gh's own parens never nest inside this label's pair
@@ -96,7 +96,7 @@ const asBehindBranches = (input: {
  * .note = layout: the backlog the push carried (if any), the tree, a blank line, then the command
  *         flush-left as the last line. a rail would prefix each line of a multi-line body, and a
  *         railed body would re-run changed; flush-left, it copies and re-runs byte for byte
- * .note = unreadable on an auth fault: the command is the `--auth as-human` re-run, with no
+ * .note = unreadable on an auth fault: the command is the `--auth as-ambient` re-run, with no
  *         promise, since a private repo then sends with none
  */
 export const asRadioPromiseNudgeOutput = (input: {
@@ -119,7 +119,7 @@ export const asRadioPromiseNudgeOutput = (input: {
   // the command to re-run: the auth cure, or the push with its body re-passed and the promise
   const command = isAuthCure
     ? asRadioPushCommandWithPromise({
-        args: { ...args, auth: 'as-human' },
+        args: { ...args, auth: 'as-ambient' },
         promise: null,
       })
     : asRadioPushCommandWithPromise({
@@ -142,7 +142,7 @@ export const asRadioPromiseNudgeOutput = (input: {
     ...(isAuthCure
       ? [
           {
-            line: 'first: re-run with --auth as-human; a private repo then sends with no promise',
+            line: 'first: re-run with --auth as-ambient; a private repo then sends with no promise',
             children: [],
           },
           // a peer, not a child: a host with no human login cannot run the cure; the vouch is its way through

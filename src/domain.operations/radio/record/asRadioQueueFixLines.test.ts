@@ -188,6 +188,7 @@ describe('asRadioQueueFixLines', () => {
                 ...genRecord({ reason: 'upstream:auth' }),
                 auth: 'as-human',
               }),
+              recordPath: '.behavior/.radio/record.a1b2c3d4e5f60718.json',
               authOverride: null,
               detail: error.message,
             });
@@ -258,8 +259,8 @@ describe('asRadioQueueFixLines', () => {
 
     when('[t1] the visibility read failed on the auth', () => {
       const lines = linesOf({ reason: 'public-repo:unreadable-auth' });
-      then('it leads with the as-human amend', () => {
-        expect(lines[0]).toContain('--auth as-human');
+      then('it leads with the as-ambient amend, which runs on any box', () => {
+        expect(lines[0]).toContain('--auth as-ambient');
         expect(lines.join('\n')).toContain('drain --promise');
         expect(lines).toMatchSnapshot();
       });
@@ -268,12 +269,12 @@ describe('asRadioQueueFixLines', () => {
     when('[t2] the visibility read failed on aught else', () => {
       const lines = linesOf({ reason: 'public-repo:unreadable' });
       then(
-        'it leads with the check, never an as-human amend, nor a restated verdict',
+        'it leads with the check, never an auth amend, nor a restated verdict',
         () => {
           // the row's fault or state line already says the read failed; the fix lines carry moves
           expect(lines[0]).toContain('check its title and body');
           expect(lines.join('\n')).not.toContain('visibility');
-          expect(lines.join('\n')).not.toContain('--auth as-human');
+          expect(lines.join('\n')).not.toContain('--auth');
           expect(lines).toMatchSnapshot();
         },
       );

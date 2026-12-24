@@ -388,7 +388,7 @@ describe('setRadioTaskRecordHeldOnPromiseGate', () => {
         expect(result.rejected.onDisk?.reason).toEqual(
           'public-repo:unreadable-auth',
         );
-        expect(result.rejected.fate?.detail).toContain('try as-human');
+        expect(result.rejected.fate?.detail).toContain('try as-ambient');
       });
       then('a rate limit is a wall: it halts, the read named', () => {
         expect(result.limited.fate?.halt).toEqual(true);

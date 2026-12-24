@@ -20,7 +20,7 @@ describe('asRadioPromiseHoldCauseLine', () => {
 
       then('the claim line holds no parens', () => {
         expect(detail.split('\n')[0]).toEqual(
-          'visibility unreadable on this auth — try as-human',
+          'visibility unreadable on this auth — try as-ambient',
         );
       });
     });

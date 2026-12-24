@@ -23,14 +23,14 @@ const TEST_CASES: {
     reason: 'public-repo:unreadable-auth',
     cause: 'github auth failed',
     expect:
-      'visibility unreadable on this auth — try as-human\ncause: github auth failed',
+      'visibility unreadable on this auth — try as-ambient\ncause: github auth failed',
   },
   {
     reason: 'public-repo:unreadable-auth',
     cause:
       '✋ ConstraintError: github auth failed: the robot token was rejected by github (401)',
     expect:
-      'visibility unreadable on this auth — try as-human\ncause: github auth failed: the robot token was rejected by github (401)',
+      'visibility unreadable on this auth — try as-ambient\ncause: github auth failed: the robot token was rejected by github (401)',
   },
   {
     reason: 'public-repo:unreadable',

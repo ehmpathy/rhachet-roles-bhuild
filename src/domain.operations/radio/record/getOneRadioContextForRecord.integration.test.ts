@@ -407,7 +407,7 @@ describe('getOneRadioContextForRecord — a held as-ehmpath record replays', () 
                 {
                   record: genRecord({ auth: 'as-ehmpath-via-ambient' }),
                   authOverride: null,
-                  authLive: null,
+                  push: null,
                 },
                 context,
               );
@@ -444,7 +444,7 @@ describe('getOneRadioContextForRecord — a held as-ehmpath record replays', () 
                 {
                   record: genRecord({ auth: 'as-ehmpath-via-ambient' }),
                   authOverride: null,
-                  authLive: null,
+                  push: null,
                 },
                 context,
               ),
@@ -477,7 +477,7 @@ describe('getOneRadioContextForRecord — a held as-ehmpath record replays', () 
                 {
                   record: genRecord({ auth: 'as-ehmpath-via-ambient' }),
                   authOverride: null,
-                  authLive: null,
+                  push: null,
                 },
                 context,
               ),
@@ -512,7 +512,7 @@ describe('getOneRadioContextForRecord — a record with no --auth replays box-re
           {
             record: genRecord({ auth: null }),
             authOverride: null,
-            authLive: null,
+            push: null,
           },
           context,
         );

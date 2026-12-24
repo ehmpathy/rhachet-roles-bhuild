@@ -1,5 +1,7 @@
 # F27: the auth-cause nudge prints the `--auth as-human` command, not the `--promise` one
 
+the command's auth value is F30's: it prints `--auth as-ambient`. the fork below, auth or promise, stands.
+
 ## .the fork
 
 a push whose visibility read fails on auth (401, not-found under a robot token) cannot tell public from

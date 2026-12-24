@@ -31,3 +31,4 @@
 | F27 | the auth-cause nudge prints the `--auth as-human` command; the `--promise` path is its child branch | clean | open (5.3 i004: enroll-verif-snapshot-blemishes nitpick.4) | 80% |
 | F28 | a sent push prints no `promise:` line; the promise lives on the record | clean | open (5.3 i004: enroll-verif-snapshot-blemishes nitpick.7) | 75% |
 | F29 | `eco.seed gen` passes no `--promise`; a seed into a public repo stops at the nudge; passthrough is a dream | clean | open (5.3 i005: enroll-verif-snapshot-coverage nitpick.3) | 80% |
+| F30 | the promise gate's auth cure names `--auth as-ambient`, since #712 made `as-human` refuse on an ehmpath box | clean | open (rebase onto #712) | 80% |

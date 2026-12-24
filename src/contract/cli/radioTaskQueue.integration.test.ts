@@ -1694,7 +1694,7 @@ describe('radio.task.queue.integration — a journey across faults, via a stub g
               // the miss names its headline, and beneath it the spot it checked and what it held
               if (!thisCase.delivers)
                 expect(result.stdout).toContain(
-                  'fault: ✋ ConstraintError: --auth as-ehmpath-via-ambient found no ehmpath token',
+                  'fault: --auth as-ehmpath-via-ambient found no ehmpath token',
                 );
               if (!thisCase.delivers)
                 expect(result.stdout).toContain(
@@ -1820,7 +1820,7 @@ describe('radio.task.queue.integration — a journey across faults, via a stub g
                 expect(result.stdout).toContain('as-ehmpath (via ambient)');
               if (!thisCase.delivers)
                 expect(result.stdout).toContain(
-                  'fault: ✋ ConstraintError: --auth as-ehmpath found no ehmpath token',
+                  'fault: --auth as-ehmpath found no ehmpath token',
                 );
               if (!thisCase.delivers)
                 expect(result.stdout).toContain('keyrack: not granted');
