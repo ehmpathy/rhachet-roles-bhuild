@@ -65,6 +65,25 @@ const TEST_CASES = [
     },
   },
   {
+    description:
+      'our own error with a checked tree beneath falls back to our header, never the tree label',
+    given: {
+      text: [
+        '✋ ConstraintError: --auth as-ehmpath found no ehmpath token',
+        '',
+        'checked',
+        '├─ keyrack: not granted (status: absent)',
+        '└─ ambient: git config user.email = bert@example.com, not an ehmpath email',
+        '',
+        'fix',
+        '└─ send as yourself, on purpose: --auth as-human',
+      ].join('\n'),
+    },
+    expect: {
+      output: '✋ ConstraintError: --auth as-ehmpath found no ehmpath token',
+    },
+  },
+  {
     description: 'a refusal wrapped in our own error still yields github line',
     given: {
       text: '💥 MalfunctionError: gh issue edit failed\nGraphQL: Resource not accessible by integration (updateIssue)\n  • check the token scope',

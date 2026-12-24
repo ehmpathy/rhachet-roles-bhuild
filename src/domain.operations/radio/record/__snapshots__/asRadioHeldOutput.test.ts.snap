@@ -159,20 +159,21 @@ exports[`asRadioHeldOutput given: [case12] records that keep what upstream said:
    ├─ refused task refused → ehmpathy/rhachet
    │  ├─ state: set aside (upstream:access)
    │  ├─ fault: GraphQL: Resource not accessible by integration (updateIssue)
-   │  ├─ auth: default (as-robot:via-keyrack(ehmpath))
-   │  ├─ amend it: rhx radio.task.queue set --uuid refused --auth as-human (needs a gh login on this host)
+   │  ├─ auth: default (ehmpath-first)
+   │  ├─ amend it to the robot: rhx radio.task.queue set --uuid refused --auth as-ehmpath-via-keyrack
+   │  ├─ or, to send as yourself, check the gh login on this host: gh auth status (else: gh auth login), then: rhx radio.task.queue drain
    │  └─ or drop it: rhx radio.task.queue del --uuid refused --why "<why>"
    ├─ odd task odd → ehmpathy/rhachet
    │  ├─ state: set aside (upstream:fault)
    │  ├─ fault: HTTP 422: Validation Failed
-   │  ├─ auth: default (as-robot:via-keyrack(ehmpath))
+   │  ├─ auth: default (ehmpath-first)
    │  └─ or drop it: rhx radio.task.queue del --uuid odd --why "<why>"
    ├─ walled task walled → ehmpathy/rhachet
    │  ├─ state: halted (upstream:rate-limit)
-   │  └─ auth: default (as-robot:via-keyrack(ehmpath))
+   │  └─ auth: default (ehmpath-first)
    ├─ gated task gated → ehmpathy/rhachet
    │  ├─ state: held at gate (radio.uses:blocked — global)
-   │  ├─ auth: default (as-robot:via-keyrack(ehmpath))
+   │  ├─ auth: default (ehmpath-first)
    │  └─ lift it (human): rhx radio.uses --global allow
    └─ then the next push, or \`rhx radio.task.queue drain\`, delivers the backlog"
 `;

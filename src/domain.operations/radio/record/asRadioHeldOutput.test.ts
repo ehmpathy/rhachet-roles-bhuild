@@ -551,7 +551,7 @@ describe('asRadioHeldOutput', () => {
             'state: set aside (upstream:access)\n   │  ├─ fault: GraphQL: Resource not accessible by integration (updateIssue)',
           );
           expect(output).toContain(
-            'amend it: rhx radio.task.queue set --uuid refused --auth as-human',
+            'amend it to the robot: rhx radio.task.queue set --uuid refused --auth as-ehmpath-via-keyrack',
           );
         });
 
