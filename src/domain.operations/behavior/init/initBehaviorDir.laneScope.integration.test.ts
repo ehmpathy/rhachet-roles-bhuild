@@ -27,7 +27,7 @@ const BHRAIN_DIST = path.join(
 /**
  * .what = the slice of bhrain's `getOneReviewScope` contract this suite reads
  * .why  = the package exports map hides the function's own declaration, so the slice is
- *         declared here from `dist/domain.operations/review/getOneReviewScope.d.ts` (0.43.1,
+ *         declared here from `dist/domain.operations/review/getOneReviewScope.d.ts` (0.44.1,
  *         the version `package.json` pins)
  */
 type GetOneReviewScope = (
