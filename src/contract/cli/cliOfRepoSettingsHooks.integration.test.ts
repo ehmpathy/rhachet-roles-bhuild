@@ -16,6 +16,14 @@ const PATH_SETTINGS = join(
 );
 
 /**
+ * .what = the hook dispatch manifest beside the settings, which names the hooks rhachet runs
+ */
+const PATH_MANIFEST = join(
+  __dirname,
+  '../../../.agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest',
+);
+
+/**
  * .what = the package specifiers a hook may import, as package.json `exports` declares them
  */
 const SPECIFIERS_EXPORTED = [
@@ -47,7 +55,15 @@ describe('cliOfRepoSettingsHooks', () => {
         const settings: unknown = JSON.parse(
           readFileSync(PATH_SETTINGS, 'utf8'),
         );
-        const calls = getAllHookCommands({ settings }).flatMap((command) =>
+        // .note = rhachet routes hooks through a dispatch manifest; each non-comment line
+        //         carries one hook command, so the manifest is read beside the settings
+        const commandsOfManifest = readFileSync(PATH_MANIFEST, 'utf8')
+          .split('\n')
+          .filter((line) => !line.startsWith('#'));
+        const calls = [
+          ...getAllHookCommands({ settings }),
+          ...commandsOfManifest,
+        ].flatMap((command) =>
           [
             ...command.matchAll(
               /import\('([^']+)'\)\.then\(m => m\.cli\.(\w+)\(\)\)/g,
