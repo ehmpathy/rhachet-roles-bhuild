@@ -265,7 +265,10 @@ describe('asRadioGateReleaseOutput', () => {
             record: genRecord({
               key: 'd4d4d4d4d4d4d4d4',
               title: 'wetsuit sizes',
-              repo: new RadioTaskRepo({ owner: 'sandpine', name: 'svc-rentals' }),
+              repo: new RadioTaskRepo({
+                owner: 'sandpine',
+                name: 'svc-rentals',
+              }),
               reason: '',
             }),
             lift: null,
