@@ -263,7 +263,7 @@ exports[`skill.init.behavior.guards.journey.vision given: [case1] a heavy-guard 
    ├─ where do we go?
    │  ├─ route = .behavior/v{DATE}.full-journey
    │  ├─ stone = 1.vision
-   │  └─ brain = claude-opus-5-5[1m]
+   │  └─ brain = claude-opus-5-6[1m]
    │
    └─ ✋ halted, brain switch could not land
       ├─ this driver runs = unknown — no clone address was confirmed

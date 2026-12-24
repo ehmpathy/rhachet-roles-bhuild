@@ -183,8 +183,8 @@ describe('initBehaviorDir.brain.claude', () => {
       when("[t0] the strings are collected from init'd routes", () => {
         then('both the design and the build brain are present', () => {
           expect(scene.brains).toEqual([
-            'claude-opus-5-5[1m]',
-            'claude-sonnet-5-5[1m]',
+            'claude-opus-5-6[1m]',
+            'claude-sonnet-5-6[1m]',
           ]);
         });
       });
@@ -260,7 +260,7 @@ describe('initBehaviorDir.brain.claude', () => {
           then(
             'the cli rejects it loud, with the id it could not recognize',
             () => {
-              // the experience a consumer meets if a template ever ships a bad id (case=7)
+              // the experience a consumer meets if a template ever ships a bad id (case 4)
               expect(answer.exitCode).not.toEqual(0);
               expect(answer.stderr).toContain('unrecognized_model');
               expect(answer.stderr).toContain('claude-sonnet-9-9[1m]');

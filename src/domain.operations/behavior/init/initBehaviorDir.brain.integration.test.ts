@@ -1,3 +1,4 @@
+import fs from 'fs';
 import { ConstraintError } from 'helpful-errors';
 import path from 'path';
 import { getAllStones } from 'rhachet-roles-bhrain/sdk/route';
@@ -25,9 +26,9 @@ import { initBehaviorDir } from './initBehaviorDir';
  *         so a bump of one is a choice, never a split. each is asserted on its own, and
  *         initBehaviorDir.brain.claude proves both reach the real cli
  */
-const BRAIN_DESIGN = 'claude-opus-5-5[1m]';
-const BRAIN_BUILD = 'claude-sonnet-5-5[1m]';
-const REVIEWER_SONNET = 'claude-sonnet-5-5[1m]';
+const BRAIN_DESIGN = 'claude-opus-5-6[1m]';
+const BRAIN_BUILD = 'claude-sonnet-5-6[1m]';
+const REVIEWER_SONNET = 'claude-sonnet-5-6[1m]';
 
 const GUARD_VARIANTS = ['light', 'heavy'] as const;
 
@@ -74,6 +75,38 @@ const getAllStoneBrainsByWalk = async (input: {
   }, []);
 };
 
+/**
+ * .what = the stones that landed off the brain their phase prescribes, each with its expected brain
+ * .why  = one filter for the real routes and the planted miss, so the red path cannot drift
+ *         from the check it proves
+ */
+const getAllStoneBrainMismatches = (input: {
+  walk: { stone: string; declared: string | null; landed: string | null }[];
+}) =>
+  input.walk.flatMap((step) => {
+    const expected = getOneBrainForStonePhase({ stoneName: step.stone });
+    return step.landed === expected ? [] : [{ ...step, expected }];
+  });
+
+/**
+ * .what = the claude lanes that run off the current sonnet, as `route · stone · slug → brain`
+ * .why  = one filter for the real routes and the planted miss
+ */
+const getAllClaudeLanesOffSonnet = (input: {
+  lanes: {
+    route: string;
+    stone: string;
+    slug: string;
+    brain: string;
+    isClaude: boolean;
+  }[];
+}): string[] =>
+  input.lanes.flatMap((lane) =>
+    lane.isClaude && lane.brain !== REVIEWER_SONNET
+      ? [`${lane.route} · ${lane.stone} · ${lane.slug} → ${lane.brain}`]
+      : [],
+  );
+
 describe('initBehaviorDir.brain', () => {
   BEHAVIOR_SIZE_ORDER.forEach((size, sizeIndex) =>
     GUARD_VARIANTS.forEach((guard, guardIndex) =>
@@ -97,13 +130,9 @@ describe('initBehaviorDir.brain', () => {
 
           when('[t0] the route is walked in bhrain order', () => {
             then('every stone lands on the brain its phase prescribes', () => {
-              const mismatches = scene.walk
-                .map((step) => ({
-                  ...step,
-                  expected: getOneBrainForStonePhase({ stoneName: step.stone }),
-                }))
-                .filter((step) => step.landed !== step.expected);
-              expect(mismatches).toEqual([]);
+              expect(getAllStoneBrainMismatches({ walk: scene.walk })).toEqual(
+                [],
+              );
             });
 
             then('every guard declares a brain', () => {
@@ -170,13 +199,9 @@ describe('initBehaviorDir.brain', () => {
         });
 
         then('every claude lane runs on the current sonnet', () => {
-          const claudeOffSonnet = scene.lanes
-            .filter((lane) => lane.isClaude && lane.brain !== REVIEWER_SONNET)
-            .map(
-              (lane) =>
-                `${lane.route} · ${lane.stone} · ${lane.slug} → ${lane.brain}`,
-            );
-          expect(claudeOffSonnet).toEqual([]);
+          expect(getAllClaudeLanesOffSonnet({ lanes: scene.lanes })).toEqual(
+            [],
+          );
         });
 
         then(
@@ -210,6 +235,108 @@ describe('initBehaviorDir.brain', () => {
             ),
           ).toEqual([]);
           expect(lines).toMatchSnapshot();
+        });
+      });
+    },
+  );
+
+  given(
+    `[case${BEHAVIOR_SIZE_ORDER.length * GUARD_VARIANTS.length + 2}] a template left on 5-5 (planted into a fresh route)`,
+    () => {
+      const BRAIN_STALE_DESIGN = 'claude-opus-5-5[1m]';
+      const BRAIN_STALE_BUILD = 'claude-sonnet-5-5[1m]';
+      const BRAIN_STALE_LANE = 'claude-sonnet-5-5[1m]';
+
+      const scene = useBeforeAll(async () => {
+        const repoDir = genTempDir({ slug: 'brain-planted-miss' });
+        const behaviorDirRel = '.behavior/v2026_10_05.planted-miss';
+        const route = path.join(repoDir, behaviorDirRel);
+        initBehaviorDir({
+          behaviorDir: route,
+          behaviorDirRel,
+          size: 'giga',
+          guard: 'heavy',
+        });
+
+        // plant a design miss, a build miss, and a lane miss, each by one edit of the written guard
+        const guardOfDesign = path.join(route, '1.vision.guard');
+        const guardOfBuild = path.join(route, '5.5.playtest.guard');
+        const lanesBefore = await getAllPeerLanesWithBrain({ route });
+        const laneOfMiss = lanesBefore.find(
+          (lane) => lane.isClaude && lane.brain === REVIEWER_SONNET,
+        );
+        if (!laneOfMiss)
+          throw new ConstraintError(
+            'no claude lane on the current sonnet to plant a miss in',
+            { hint: 'the giga heavy route must carry a claude lane' },
+          );
+        const guardOfLane = path.join(route, `${laneOfMiss.stone}.guard`);
+        fs.writeFileSync(
+          guardOfDesign,
+          fs
+            .readFileSync(guardOfDesign, 'utf8')
+            .replace(`brain: ${BRAIN_DESIGN}`, `brain: ${BRAIN_STALE_DESIGN}`),
+        );
+        fs.writeFileSync(
+          guardOfBuild,
+          fs
+            .readFileSync(guardOfBuild, 'utf8')
+            .replace(`brain: ${BRAIN_BUILD}`, `brain: ${BRAIN_STALE_BUILD}`),
+        );
+        fs.writeFileSync(
+          guardOfLane,
+          fs
+            .readFileSync(guardOfLane, 'utf8')
+            .replace(
+              `--model '${REVIEWER_SONNET}'`,
+              `--model '${BRAIN_STALE_LANE}'`,
+            ),
+        );
+
+        const walk = await getAllStoneBrainsByWalk({ route });
+        const lanes = (await getAllPeerLanesWithBrain({ route })).flatMap(
+          (lane) => [
+            {
+              ...lane,
+              brain: lane.brain ?? BRAIN_OF_LANE_DEFAULT,
+              route: 'giga.heavy',
+            },
+          ],
+        );
+        return { walk, lanes, laneOfMiss };
+      });
+
+      when('[t0] the route is walked in bhrain order', () => {
+        then('the design miss names stone, landed, expected', () => {
+          const miss = getAllStoneBrainMismatches({ walk: scene.walk }).find(
+            (step) => step.stone === '1.vision',
+          );
+          expect(miss).toMatchObject({
+            stone: '1.vision',
+            declared: BRAIN_STALE_DESIGN,
+            landed: BRAIN_STALE_DESIGN,
+            expected: BRAIN_DESIGN,
+          });
+        });
+
+        then('the build miss names stone, landed, expected', () => {
+          const miss = getAllStoneBrainMismatches({ walk: scene.walk }).find(
+            (step) => step.stone === '5.5.playtest',
+          );
+          expect(miss).toMatchObject({
+            stone: '5.5.playtest',
+            declared: BRAIN_STALE_BUILD,
+            landed: BRAIN_STALE_BUILD,
+            expected: BRAIN_BUILD,
+          });
+        });
+      });
+
+      when('[t1] each peer reviewer lane is read', () => {
+        then('the lane miss is named as route · stone · slug → brain', () => {
+          expect(getAllClaudeLanesOffSonnet({ lanes: scene.lanes })).toContain(
+            `giga.heavy · ${scene.laneOfMiss.stone} · ${scene.laneOfMiss.slug} → ${BRAIN_STALE_LANE}`,
+          );
         });
       });
     },

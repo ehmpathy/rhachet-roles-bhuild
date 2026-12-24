@@ -122,8 +122,8 @@ describe('skill.init.behavior.guards.journey.execution', () => {
         const output = asCallOutput({ call: scene.executionDrive });
         expect(asSnapshotStable(output)).toMatchSnapshot();
         expect(output).toContain('stone = 5.1.execution.phase0_to_phaseN');
-        expect(output).toContain('brain = claude-sonnet-5-5[1m]');
-        expect(output).not.toContain('claude-opus-5-5[1m]');
+        expect(output).toContain('brain = claude-sonnet-5-6[1m]');
+        expect(output).not.toContain('claude-opus-5-6[1m]');
         expect(output).toContain('halted, brain switch could not land');
         expect(output).toContain('no clone address was confirmed');
         expect(output).toContain(
