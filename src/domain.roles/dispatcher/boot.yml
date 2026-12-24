@@ -11,10 +11,11 @@
 #   internals and the retired `radio.task.held` alias it no longer boots) and the four
 #   phone verbs (text, contacts, contacts.uses, daemon), whose headers boot in full,
 #   like each radio verb's, and name the receiver inbox, the group, the grove leg, and
-#   the stop hook.
+#   the stop hook. the readme's `gates` section names the release gate, so the budget
+#   carries those lines too.
 #   measure: `npx rhachet roles cost --what src/domain.roles/dispatcher/boot.yml`
 budget:
-  tokens: 4_200
+  tokens: 4_400
 
 always:
   briefs:

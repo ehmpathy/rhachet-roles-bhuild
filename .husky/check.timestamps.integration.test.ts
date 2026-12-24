@@ -4,6 +4,12 @@ import path from 'path';
 import { genTempDir, given, then, useThen, when } from 'test-fns';
 
 /**
+ * .what = a stamp built from parts at runtime
+ * .why = the gate halts a clock in any tracked file, this one included, so no stamp sits in source
+ */
+const STAMP = ['2026-09-29', ['09', '30', '00Z'].join(':')].join('T');
+
+/**
  * .what = stage one file in a fresh git repo, then run this repo's real timestamp gate on it
  * .why = the gate is what a human meets at commit; its exit code and its words are the contract
  */
@@ -31,6 +37,9 @@ const runGateOnStaged = (input: {
  * .what = stage one file in a fresh git repo wired to this repo's pre-commit, then `git commit`
  * .why = production sources the gate from pre-commit, under `sh`; a bash run alone would miss a
  *        gate that only breaks once sourced (e.g. its `set -eu` in the hook shell)
+ * .note = the temp repo's pre-commit drops the lock and the secrets scan: the lock compares the
+ *         hook to the practice's blob id and needs the hook staged, and the secrets scan has its
+ *         own tests. the timestamp gate runs sourced, as in production
  */
 const runCommitOnStaged = (input: {
   slug: string;
@@ -43,10 +52,21 @@ const runCommitOnStaged = (input: {
   const dirHooks = path.join(cwd, '.husky');
   fs.mkdirSync(path.join(dirHooks, '_'), { recursive: true });
   fs.writeFileSync(path.join(dirHooks, '_', 'husky.sh'), '');
-  ['pre-commit', 'check.yalc.sh', 'check.timestamps.sh'].forEach((name) => {
+  ['check.yalc.sh', 'check.timestamps.sh'].forEach((name) => {
     fs.copyFileSync(path.join(__dirname, name), path.join(dirHooks, name));
     fs.chmodSync(path.join(dirHooks, name), 0o755);
   });
+  const preCommit = fs
+    .readFileSync(path.join(__dirname, 'pre-commit'), 'utf-8')
+    .split('\n')
+    .filter(
+      (line) =>
+        !line.includes('check.timestamps.lock.sh') &&
+        !line.includes('check.secrets.sh'),
+    )
+    .join('\n');
+  fs.writeFileSync(path.join(dirHooks, 'pre-commit'), preCommit);
+  fs.chmodSync(path.join(dirHooks, 'pre-commit'), 0o755);
   execSync('git config core.hooksPath .husky', { cwd });
 
   // stage the one file under test, then commit it as a human would
@@ -75,33 +95,27 @@ const runCommitOnStaged = (input: {
 };
 
 /**
- * .what = mask every time of day, so a snapshot of the gate's words never holds a clock
- * .why = the gate quotes the line it matched; the snapshot must itself pass the gate
- */
-const asMaskedClock = (input: { text: string }): string =>
-  input.text.replace(/[0-9]{2}:[0-9]{2}:[0-9]{2}/g, 'HH:MM:SS');
-
-/**
  * .what = mask each line git itself printed, keep the gate's own lines
  * .why = git's words vary by version and name a blob sha; the gate's words are the contract
  */
 const asMaskedGitLines = (input: { text: string }): string =>
   input.text
     .split('\n')
-    .map((line) =>
-      line.startsWith('💥') || line === '' ? line : '<a line from git>',
+    .flatMap((line) =>
+      line.startsWith('💥') || line.startsWith('   ') || line === ''
+        ? [line]
+        : ['<a line from git>'],
     )
     .join('\n');
 
 describe('check.timestamps', () => {
-  given('[case1] a staged markdown file that holds a timestamp', () => {
+  given('[case1] a staged markdown file that carries a timestamp', () => {
     when('[t0] the gate runs', () => {
       const result = useThen('it halts', async () =>
         runGateOnStaged({
           slug: 'check-timestamps-stamp',
           file: 'lessons.md',
-          content:
-            '# sandpine lessons\n\nbook-a-lesson reminder sent 2026-09-29T09:30:00Z\n',
+          content: `# sandpine lessons\n\nbook-a-lesson reminder sent ${STAMP}\n`,
         }),
       );
 
@@ -111,31 +125,22 @@ describe('check.timestamps', () => {
 
       then('it names the class, the file, and the line, on stderr', () => {
         expect(result.stderr).toContain('✋ ConstraintError:');
-        expect(result.stderr).toContain('lessons.md:3:');
+        expect(result.stderr).toContain('file: lessons.md:3');
         expect(result.stdout).toEqual('');
       });
 
-      then('it prints the matched line raw, before any snapshot mask', () => {
-        expect(result.stderr).toContain(
-          'lessons.md:3:book-a-lesson reminder sent 2026-09-29T09:30:00Z',
-        );
+      then('it prints the line number only, never the matched line', () => {
+        expect(result.stderr).not.toContain('book-a-lesson reminder');
+        expect(result.stderr).not.toContain(STAMP);
       });
 
       then('the words a human reads are pinned', () => {
-        expect(asMaskedClock({ text: result.stderr })).toMatchSnapshot();
-      });
-
-      then('the brief its why: line names is on disk in this repo', () => {
-        const why = result.stderr.match(/why: (\S+\.md)/)?.[1];
-        expect(why).toEqual(
-          '.agent/repo=.this/role=any/briefs/rule.forbid.timestamps-in-tracked-files.md',
-        );
-        expect(fs.existsSync(path.join(__dirname, '..', why!))).toBe(true);
+        expect(result.stderr).toMatchSnapshot();
       });
     });
   });
 
-  given('[case2] a staged markdown file that holds only a datestamp', () => {
+  given('[case2] a staged markdown file that carries only a datestamp', () => {
     when('[t0] the gate runs', () => {
       const result = useThen('it passes', async () =>
         runGateOnStaged({
@@ -151,18 +156,19 @@ describe('check.timestamps', () => {
     });
   });
 
-  given('[case3] a staged .ts file that holds a timestamp', () => {
+  given('[case3] a staged .ts file that carries a timestamp', () => {
     when('[t0] the gate runs', () => {
-      const result = useThen('it passes', async () =>
+      const result = useThen('it halts', async () =>
         runGateOnStaged({
           slug: 'check-timestamps-ts',
           file: 'lesson.ts',
-          content: "export const bookedAt = '2026-09-29T09:30:00Z';\n",
+          content: `export const bookedAt = '${STAMP}';\n`,
         }),
       );
 
-      then('it exits 0, since code files carry time logic', () => {
-        expect(result).toEqual({ status: 0, stdout: '', stderr: '' });
+      then('it exits 2, since no file kind is exempt', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toContain('file: lesson.ts:1');
       });
     });
   });
@@ -192,8 +198,9 @@ describe('check.timestamps', () => {
 
       then('it names the class and the file, on stderr', () => {
         expect(result.stderr).toContain(
-          '💥 MalfunctionError: check.timestamps failed to read staged content for lessons.md',
+          '💥 MalfunctionError: check.timestamps could not read the staged blob',
         );
+        expect(result.stderr).toContain('file: lessons.md');
         expect(result.stdout).toEqual('');
       });
 
@@ -209,7 +216,7 @@ describe('check.timestamps', () => {
   });
 
   given('[case5] a staged file whose path is not ascii', () => {
-    when('[t0] it holds only a datestamp', () => {
+    when('[t0] it carries only a datestamp', () => {
       const result = useThen('it passes', async () =>
         runGateOnStaged({
           slug: 'check-timestamps-nonascii-date',
@@ -223,30 +230,29 @@ describe('check.timestamps', () => {
       });
     });
 
-    when('[t1] it holds a timestamp', () => {
+    when('[t1] it carries a timestamp', () => {
       const result = useThen('it halts', async () =>
         runGateOnStaged({
           slug: 'check-timestamps-nonascii-stamp',
           file: 'lecciones-ñ.md',
-          content: '# sandpine lecciones\n\nsent 2026-09-29T09:30:00Z\n',
+          content: `# sandpine lecciones\n\nsent ${STAMP}\n`,
         }),
       );
 
       then('it exits 2, and names the path as the human typed it', () => {
         expect(result.status).toEqual(2);
-        expect(result.stderr).toContain('lecciones-ñ.md:3:');
+        expect(result.stderr).toContain('lecciones-ñ.md:3');
       });
     });
   });
 
   given('[case6] a real git commit, through this repo pre-commit', () => {
-    when('[t0] the staged file holds a timestamp', () => {
+    when('[t0] the staged file carries a timestamp', () => {
       const result = useThen('the commit is refused', async () =>
         runCommitOnStaged({
           slug: 'check-timestamps-commit-stamp',
           file: 'lessons.md',
-          content:
-            '# sandpine lessons\n\nbook-a-lesson reminder sent 2026-09-29T09:30:00Z\n',
+          content: `# sandpine lessons\n\nbook-a-lesson reminder sent ${STAMP}\n`,
         }),
       );
 
@@ -262,7 +268,7 @@ describe('check.timestamps', () => {
       });
     });
 
-    when('[t1] the staged file holds only a datestamp', () => {
+    when('[t1] the staged file carries only a datestamp', () => {
       const result = useThen('the commit lands', async () =>
         runCommitOnStaged({
           slug: 'check-timestamps-commit-date',
