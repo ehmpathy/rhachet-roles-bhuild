@@ -134,7 +134,7 @@ describe('skill.init.behavior.guards.journey.blueprint', () => {
 
     when('[t3] roadmap pass attempted after the blueprint', () => {
       then('allowed at once, with the note `artifacts only`', () => {
-        // the brain-only guard has no reviews and no judges (case=2 [t2])
+        // the brain-only guard has no reviews and no judges (case=7 [t2])
         expect(scene.roadmapPass.code).toEqual(0);
         const output = asCallOutput({ call: scene.roadmapPass });
         expect(asSnapshotStable(output)).toMatchSnapshot();
@@ -155,8 +155,8 @@ describe('skill.init.behavior.guards.journey.blueprint', () => {
         const output = asCallOutput({ call: scene.roadmapDrive });
         expect(asSnapshotStable(output)).toMatchSnapshot();
         expect(output).toContain('stone = 4.1.roadmap');
-        expect(output).toContain('brain = claude-sonnet-5-5[1m]');
-        expect(output).not.toContain('claude-opus-5-5[1m]');
+        expect(output).toContain('brain = claude-sonnet-5-6[1m]');
+        expect(output).not.toContain('claude-opus-5-6[1m]');
         expect(output).toContain('halted, brain switch could not land');
         expect(output).toContain('no clone address was confirmed');
         expect(output).toContain(

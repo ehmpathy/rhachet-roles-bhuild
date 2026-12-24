@@ -71,15 +71,15 @@ describe('skill.init.behavior.guards', () => {
             roles: line.match(/--roles (\S+)/)?.[1] ?? null,
           }));
 
-      then('every enrolled reviewer across all variants uses the sonnet-5-5 model', () => {
+      then('every enrolled reviewer across all variants uses the sonnet-5-6 brain', () => {
         const enrollLines = getEnrollLinesFromTemplates();
 
         // guard against a false pass if the extraction matched no lines
         expect(enrollLines.length).toBeGreaterThan(0);
 
-        // every enroll line must carry the sonnet-5-5 model; name each one that does not
+        // every enroll line must carry the sonnet-5-6 brain; name each one that does not
         const offSonnet = enrollLines
-          .filter((enroll) => enroll.model !== 'claude-sonnet-5-5[1m]')
+          .filter((enroll) => enroll.model !== 'claude-sonnet-5-6[1m]')
           .map((enroll) => `${enroll.template} → ${enroll.model}`);
         expect(offSonnet).toEqual([]);
       });
@@ -104,7 +104,7 @@ describe('skill.init.behavior.guards', () => {
         // BOTH execution paths (from_vision is --size nano), and verification
         // each carry enroll lines the two assertions above verified. an
         // assertion (not a snapshot) so the literal model id
-        // `claude-sonnet-5-5[1m]` is never misread as ANSI residue.
+        // `claude-sonnet-5-6[1m]` is never misread as ANSI residue.
         const templatesWithEnroll = [
           ...new Set(enrollLines.map((e) => e.template)),
         ].sort();
