@@ -104,7 +104,7 @@ exports[`radio.task.push — the radio.recorder given: [case2] a record file on 
 "💥 MalfunctionError: radio task record could not be read
    ├─ where: <dir>/record.bad.json
    ├─ why:   <json parse fault>
-   └─ fix:   repair the record file: valid json, in the shape named above. do not remove it: that drops its task unsent
+   └─ fix:   repair the record file: valid json. do not remove it: that drops its task unsent
     at <stack>"
 `;
 
@@ -117,6 +117,7 @@ exports[`radio.task.push — the radio.recorder given: [case2] a record file on 
    ├─ usage
    │  ├─ rhx radio.task.queue get                                   what waits: uuid · task · reason · fix
    │  ├─ rhx radio.task.queue get --when hook.onStop                one-line stop reminder (naught when none)
+   │  ├─ rhx radio.task.queue get --when gate.release               the release gate: exit 2 while any task is undelivered
    │  ├─ rhx radio.task.queue set   --uuid <uuid> --auth as-human   amend one held record (or --description)
    │  ├─ rhx radio.task.queue del   --uuid <uuid> --why "<why>"     drop one, its body and why kept
    │  └─ rhx radio.task.queue drain [--auth as-human]               deliver now; a fault sets one record aside
@@ -130,6 +131,10 @@ exports[`radio.task.push — the radio.recorder given: [case2] a record file on 
    │  ├─ drain
    │  │  ├─ 0  naught waits, naught refused
    │  │  └─ 2  a record still waits, or this drain refused one (its why is in the output)
+   │  ├─ get --when gate.release
+   │  │  ├─ 0  naught undelivered
+   │  │  ├─ 2  one or more tasks undelivered; each is named, with its fix
+   │  │  └─ 1  a record could not be read, or the call was mis-wired
    │  └─ get, set, del
    │     └─ 0  done, even with records held; 2 only on a bad call
    │
@@ -150,7 +155,8 @@ exports[`radio.task.push — the radio.recorder given: [case2] a record file on 
       │     └─ drain: sends every held record under this auth, this drain only
       ├─ --description  the new body (set; supports @stdin)
       ├─ --why          why the record is dropped (del, required)
-      ├─ --when         hook.onStop (get)
+      ├─ --when         hook.onStop | gate.release (get)
+      ├─ --into --from --mode  read by gate.release only; into takes main|prod, from takes a branch, mode takes plan|apply
       └─ --help, -h     show this help"
 `;
 
@@ -163,7 +169,7 @@ exports[`radio.task.push — the radio.recorder given: [case2] a record file on 
 💥 MalfunctionError: radio task record could not be read
    ├─ where: <dir>/record.bad.json
    ├─ why:   <json parse fault>
-   └─ fix:   repair the record file: valid json, in the shape named above. do not remove it: that drops its task unsent
+   └─ fix:   repair the record file: valid json. do not remove it: that drops its task unsent
     at <stack>"
 `;
 
