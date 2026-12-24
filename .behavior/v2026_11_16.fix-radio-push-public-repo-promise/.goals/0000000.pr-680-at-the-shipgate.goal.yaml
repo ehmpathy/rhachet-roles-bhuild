@@ -1,0 +1,14 @@
+slug: 'pr-680-at-the-shipgate'
+source: 'peer:human'
+status:
+  choice: 'blocked'
+  reason: 'awaits the commander''s review of pr 680 and of F30; the driver never merges'
+why:
+  ask: 'drive #675 to the shipgate: rebase #680, finish the route, push, every check green, description current'
+  purpose: 'a text sent to a public repo cannot be taken back, so the promise gate must ship'
+  benefit: 'no clone leaks private detail into a public issue by accident'
+what:
+  outcome: 'pr 680 mergeable, green, described, and in the commander''s review'
+how:
+  task: 'land the last doc lines and the route records, watch the checks, report the head sha'
+  gate: 'gh pr checks 680 shows no pending and no failed check on the head sha'

@@ -31,7 +31,7 @@
 #   O a nudged push re-run with a scrubbed title: sent, and no stale record lingers
 #   P a body piped via --description @stdin: the nudge says re-pipe; the re-piped run sends the body
 #   Q a body with a quote, dollar, backtick, newline: the printed line, run as typed, sends it intact
-#   R a rejected token on the read: the nudge offers --auth as-human first
+#   R a rejected token on the read: the nudge offers --auth as-ambient first
 #   S a bare --promise (push and drain), and an empty body: each refused, no request
 #
 # guarantee:
