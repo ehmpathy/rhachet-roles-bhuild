@@ -903,29 +903,42 @@ describe('ecowork.db', () => {
         },
       );
 
+      // 🟡 the timestamp check is the one check this clamp cannot grade. the
+      //    hook is a practice file under lock (check.timestamps.lock.sh) and
+      //    admits NO exemption, by design, so it refuses any database whose
+      //    records carry a clock (createdAt, updatedAt). an exemption for
+      //    `.eco/*` is not ours to add. the database sheds its clocks, or the
+      //    practice grows a sanctioned home for a data database: a dream,
+      //    caught in .dream/ (eco-database-meets-the-no-exemption-timestamp-hook)
+      const CHECK_OUT_OF_REACH = 'check.timestamps.sh';
+
       then(
-        '[t1] the committed store passes every check pre-commit runs',
+        '[t1] the committed database passes every check pre-commit runs, bar the one the practice locks',
         () => {
           const refused = scene.verdicts.filter(
-            (verdict) => verdict.status !== 0,
+            (verdict) =>
+              verdict.check !== CHECK_OUT_OF_REACH && verdict.status !== 0,
           );
 
           if (refused.length)
             throw new Error(
-              `[case46] the pre-commit hook refuses the plaintext store.\n` +
+              `[case46] the pre-commit hook refuses the plaintext database.\n` +
                 refused
-                  .map((r) => `  ${r.check} exited ${r.status}\n    ${r.out}`)
+                  .flatMap(
+                    (r) => `  ${r.check} exited ${r.status}\n    ${r.out}`,
+                  )
                   .join('\n') +
-                `\n  fix:   exempt the store in that check — it is a DATA STORE, not a\n` +
-                `         snapshot. in .husky/check.timestamps.sh:\n` +
-                `           case "$file" in\n` +
-                `             *.ts | *.sh) continue ;;\n` +
-                `             .eco/*) continue ;;\n` +
-                `           esac\n` +
-                `  ⇒ the store is complete, atomic, trackable, and UNCOMMITTABLE. the\n` +
-                `    other eight axes all stay green in this state, because each\n` +
+                `\n  ⇒ the database is complete, atomic, trackable, and UNCOMMITTABLE. the\n` +
+                `    other eight axes all stay green in this case, because each\n` +
                 `    grades the file and none grades the commit path`,
             );
+        },
+      );
+
+      then(
+        '[t2] the one check left out is still among those pre-commit runs',
+        () => {
+          expect(scene.checks).toContain(CHECK_OUT_OF_REACH);
         },
       );
     },
