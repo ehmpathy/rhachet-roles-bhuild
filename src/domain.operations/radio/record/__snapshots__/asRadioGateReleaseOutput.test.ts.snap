@@ -20,7 +20,8 @@ exports[`asRadioGateReleaseOutput given: [case3] two tasks are queued, for two c
    │  └─ lift it (human): rhx radio.uses --global allow
    ├─ 98caa36a47a037c0 fix(keyrack): unlock reads the org from the slug → ehmpathy/rhachet
    │  ├─ waits: set aside (upstream:auth)
-   │  ├─ amend it: rhx radio.task.queue set --uuid 98caa36a47a037c0 --auth as-human (needs a gh login on this host)
+   │  ├─ amend it to the robot: rhx radio.task.queue set --uuid 98caa36a47a037c0 --auth as-ehmpath-via-keyrack
+   │  ├─ or, to send as yourself, check the gh login on this host: gh auth status (else: gh auth login), then: rhx radio.task.queue drain
    │  └─ or drop it: rhx radio.task.queue del --uuid 98caa36a47a037c0 --why "<why>"
    └─ fix, pick one per record
       ├─ rhx radio.task.queue drain — sends each record whose gate is open; a shut gate sends none, so lift it first, as its line says
@@ -44,7 +45,8 @@ exports[`asRadioGateReleaseOutput given: [case5] a task queued behind an earlier
 "🦫 release blocked: 2 radio tasks undelivered
    ├─ a1a1a1a1a1a1a1a1 fix(keyrack): unlock reads the org from the slug → ehmpathy/rhachet
    │  ├─ waits: set aside (upstream:access)
-   │  ├─ amend it: rhx radio.task.queue set --uuid a1a1a1a1a1a1a1a1 --auth as-human (needs a gh login on this host)
+   │  ├─ amend it to the robot: rhx radio.task.queue set --uuid a1a1a1a1a1a1a1a1 --auth as-ehmpath-via-keyrack
+   │  ├─ or, to send as yourself, check the gh login on this host: gh auth status (else: gh auth login), then: rhx radio.task.queue drain
    │  └─ or drop it: rhx radio.task.queue del --uuid a1a1a1a1a1a1a1a1 --why "<why>"
    ├─ b2b2b2b2b2b2b2b2 fix(keyrack): unlock reads the org from the slug, v2 → ehmpathy/rhachet
    │  ├─ waits: behind a1a1a1a1a1a1a1a1 (same issue #599)

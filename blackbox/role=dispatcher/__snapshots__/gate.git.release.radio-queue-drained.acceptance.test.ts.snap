@@ -40,7 +40,8 @@ exports[`gate.git.release.radio-queue-drained.acceptance given: [case8] two queu
 "🦫 release blocked: 2 radio tasks undelivered
    ├─ <key> wetsuit sizes → sandpine/svc-rentals
    │  ├─ waits: set aside (upstream:auth)
-   │  ├─ amend it: rhx radio.task.queue set --uuid <key> --auth as-human (needs a gh login on this host)
+   │  ├─ amend it to the robot: rhx radio.task.queue set --uuid <key> --auth as-ehmpath-via-keyrack
+   │  ├─ or, to send as yourself, check the gh login on this host: gh auth status (else: gh auth login), then: rhx radio.task.queue drain
    │  └─ or drop it: rhx radio.task.queue del --uuid <key> --why "<why>"
    ├─ <key> board waxes → surfbeat/svc-boards
    │  ├─ waits: held at gate (radio.uses:blocked — default)
