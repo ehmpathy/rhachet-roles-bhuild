@@ -30,12 +30,18 @@ const config: Config = {
     '!**/.yalc/**',
     '!**/node_modules/**',
     '!**/.temp/**',
-    // 🔴 `.agent/` is the same class — linked role artifacts plus per-actor
+    // `.agent/` is the same class — linked role artifacts plus per-actor
     //    runtime scratch, none of it this repo's source. the integration config
     //    already carried this line; unit and acceptance had drifted without it.
     '!**/.agent/**',
   ],
   setupFilesAfterEnv: ['./jest.acceptance.env.ts'],
+
+  // the pair is required: the setup stamps this run and mints the bhrain consumer
+  //    template's slot; the teardown reclaims every dir this run stamped, pass or
+  //    fail. wire one without the other and the slot leaks
+  globalSetup: './jest.acceptance.globalSetup.ts',
+  globalTeardown: 'test-fns/autoprune.teardown.jest',
 
   // use 50% of threads to leave headroom for other processes
   maxWorkers: '50%', // https://stackoverflow.com/questions/71287710/why-does-jest-run-faster-with-maxworkers-50

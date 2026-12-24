@@ -1,9 +1,10 @@
 import { execSync } from 'child_process';
 import * as fs from 'fs';
-import * as os from 'os';
+import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import * as path from 'path';
 
 import { genTestGitRepo } from '../../.test/infra';
+import { BHRAIN_CONSUMER_SLOT_ENV_KEY } from '../../.test/infra/bhrainConsumerSlot';
 
 /**
  * .what = the result of one skill call, as the journey records it
@@ -311,17 +312,233 @@ echo "0 nitpicks"
 exit 0`;
 
 /**
- * .what = the dist build stamp — an installed consumer is valid for one build
- * .why = pnpm copies this package's dist into the consumer at install time, so
- *        a consumer installed against a prior build would test stale code; the
- *        mtime of dist/index.js moves on every `npm run build`
+ * .what = the line every journey failure ends on, so a human can keep the dirs
  */
-const getDistStamp = (): string =>
-  String(
-    Math.floor(
-      fs.statSync(path.join(process.cwd(), 'dist', 'index.js')).mtimeMs,
-    ),
+const LINE_KEEP_HINT = `   └─ to keep this run's dirs for a look: rerun with TEST_FNS_KEEP=1`;
+
+/**
+ * .what = the minutes a worker waits on the worker that claimed the template build
+ */
+const MINUTES_TEMPLATE_READY_TIMEOUT = 10;
+
+/**
+ * .what = the entries of the template that a scene must not copy
+ * .why = `.git` and `node_modules` are a scene's own; `.ready` and `.claim` are the
+ *        slot's build marks, and a copied claim would carry a stale pid
+ */
+const ENTRIES_NOT_SHARED = ['.git', 'node_modules', '.ready', '.claim'];
+
+/**
+ * .what = the count of stderr characters a failure tree carries
+ */
+const LENGTH_STDERR_SNIPPET = 1000;
+
+/**
+ * .what = the message when one install step of the template fails
+ */
+export const asTemplateStepFailedMessage = (input: {
+  slot: string;
+  step: string;
+  stderr: string;
+}): string =>
+  [
+    'the bhrain consumer template install failed',
+    `   ├─ slot: ${input.slot}`,
+    `   ├─ step: ${input.step}`,
+    `   ├─ stderr: ${input.stderr}`,
+    '   ├─ fix: read the stderr above, fix its cause, then rerun; the step reruns clean in a new slot',
+    LINE_KEEP_HINT,
+  ].join('\n');
+
+/**
+ * .what = the message when the worker that claimed the build released its claim, with no ready mark
+ */
+export const asBuildFailedInAnotherWorkerMessage = (input: {
+  slot: string;
+}): string =>
+  [
+    'the bhrain consumer template build failed in another worker',
+    `   ├─ slot: ${input.slot}`,
+    '   ├─ cause: the worker that claimed the build threw; its suite carries the real error',
+    '   ├─ fix: fix the cause that suite reports, then rerun; this error only echoes it',
+    LINE_KEEP_HINT,
+  ].join('\n');
+
+/**
+ * .what = the message when the wait on the claimed build runs past its bound
+ */
+export const asTemplateNotReadyMessage = (input: {
+  slot: string;
+  claimDir: string;
+  pid: string;
+  timeoutMinutes: number;
+}): string =>
+  [
+    `the bhrain consumer template was not ready within ${input.timeoutMinutes} minutes`,
+    `   ├─ slot: ${input.slot}`,
+    `   ├─ claim: ${input.claimDir}, taken by pid ${input.pid}`,
+    '   ├─ cause: the worker that claimed the build neither finished nor released its claim',
+    "   └─ fix: check that worker's suite for a hang; this run's teardown removes the slot and its claim",
+  ].join('\n');
+
+/**
+ * .what = the message when init.behavior fails in a journey scene
+ */
+export const asInitFailedMessage = (input: {
+  scene: string;
+  code: number;
+  stderr: string;
+}): string =>
+  [
+    'init.behavior failed in the journey scene',
+    `   ├─ scene: ${input.scene}`,
+    `   ├─ code: ${input.code}`,
+    `   ├─ stderr: ${input.stderr}`,
+    '   ├─ fix: read the stderr above; the call was `init.behavior --name full-journey --guard heavy`',
+    LINE_KEEP_HINT,
+  ].join('\n');
+
+/**
+ * .what = whether a thrown value is an error of one node error code
+ */
+const isErrorOfCode = (input: { error: unknown; code: string }): boolean =>
+  typeof input.error === 'object' &&
+  input.error !== null &&
+  'code' in input.error &&
+  input.error.code === input.code;
+
+/**
+ * .what = the head of the stderr an exec error carries, or an empty string
+ */
+const asStderrSnippet = (input: { error: unknown }): string =>
+  isExecErrorShape(input.error) && input.error.stderr
+    ? input.error.stderr.toString().trim().slice(0, LENGTH_STDERR_SNIPPET)
+    : '';
+
+/**
+ * .what = the thrown value as a cause, when it is an Error
+ */
+const asErrorCause = (input: { error: unknown }): Error | undefined =>
+  input.error instanceof Error ? input.error : undefined;
+
+/**
+ * .what = the epoch ms a wait of some minutes ends
+ */
+const asDeadline = (input: { now: number; timeoutMinutes: number }): number =>
+  input.now + input.timeoutMinutes * 60 * 1000;
+
+/**
+ * .what = whether a moment is past a deadline
+ */
+const isPastDeadline = (input: { now: number; deadline: number }): boolean =>
+  input.now > input.deadline;
+
+/**
+ * .what = whether the template build has marked itself ready
+ */
+const isTemplateReady = (input: { readyPath: string }): boolean =>
+  fs.existsSync(input.readyPath);
+
+/**
+ * .what = whether a worker has claimed the template build
+ */
+const isTemplateClaimed = (input: { claimDir: string }): boolean =>
+  fs.existsSync(input.claimDir);
+
+/**
+ * .what = the pid the claim names, or `unknown` when the claim names none
+ */
+const getOneTemplateClaimPid = (input: { claimDir: string }): string => {
+  const pidPath = path.join(input.claimDir, 'pid');
+  if (!fs.existsSync(pidPath)) return 'unknown';
+  return fs.readFileSync(pidPath, 'utf-8').trim();
+};
+
+/**
+ * .what = starts a git repo in the template dir
+ */
+const setTemplateGitInit = (input: { templateDir: string }): void => {
+  execSync('git init -b main', { cwd: input.templateDir, stdio: 'pipe' });
+};
+
+/**
+ * .what = marks the template ready, so every waiter and later caller reuses it
+ */
+const setTemplateReady = (input: { readyPath: string }): void => {
+  fs.writeFileSync(input.readyPath, 'ready');
+};
+
+/**
+ * .what = releases the claim on the template build
+ */
+const delTemplateClaim = (input: { claimDir: string }): void => {
+  fs.rmSync(input.claimDir, { recursive: true, force: true });
+};
+
+/**
+ * .what = the guard files a behavior dir carries
+ */
+const getGuardFiles = (input: { behaviorDir: string }): string[] =>
+  fs.readdirSync(input.behaviorDir).filter((f) => f.endsWith('.guard'));
+
+/**
+ * .what = the entries of the template a scene copies
+ */
+const getTemplateEntriesToShare = (input: { templateDir: string }): string[] =>
+  fs
+    .readdirSync(input.templateDir)
+    .filter((entry) => !ENTRIES_NOT_SHARED.includes(entry));
+
+/**
+ * .what = the slot this run minted for the shared template, read from the env
+ * .why = the acceptance globalSetup mints it under this run's stamp, so the run's
+ *        own teardown removes it. a build anywhere else would leak, so its absence
+ *        is a constraint, never a fallback to `os.tmpdir()`
+ */
+const getOneBhrainConsumerSlot = (): string => {
+  const slot = process.env[BHRAIN_CONSUMER_SLOT_ENV_KEY];
+  if (slot) return slot;
+  throw new ConstraintError(
+    [
+      'the bhrain consumer template has no slot to build in',
+      `   ├─ env: ${BHRAIN_CONSUMER_SLOT_ENV_KEY} is unset`,
+      '   ├─ cause: this suite ran without the acceptance globalSetup, which mints the slot',
+      '   └─ fix: run it through the acceptance config',
+      '      ├─ npm run test:acceptance:locally',
+      '      └─ npx jest -c ./jest.acceptance.config.ts blackbox/role=behaver/skill.init.behavior.guards.journey.vision.acceptance.test.ts',
+    ].join('\n'),
   );
+};
+
+/**
+ * .what = runs one install step in the template, and names the step on failure
+ * .why = a bare execSync error says a command failed, never which step or where
+ */
+export const runTemplateStep = (
+  input: {
+    step: string;
+    command: string;
+    slot: string;
+  },
+  options: { env: NodeJS.ProcessEnv | null },
+): void => {
+  try {
+    execSync(input.command, {
+      cwd: input.slot,
+      ...(options.env ? { env: options.env } : {}),
+      stdio: 'pipe',
+    });
+  } catch (error: unknown) {
+    throw new MalfunctionError(
+      asTemplateStepFailedMessage({
+        slot: input.slot,
+        step: input.step,
+        stderr: asStderrSnippet({ error }),
+      }),
+      { cause: asErrorCause({ error }) },
+    );
+  }
+};
 
 /**
  * .what = blocks the worker for a moment, with no busy loop
@@ -335,41 +552,51 @@ const sleepSync = (input: { ms: number }): void => {
  * .why = jest runs the journey suites on parallel workers; exactly one of them
  *        may install, and the rest await its result
  */
-const getTemplateBuildClaim = (input: { lockDir: string }): boolean => {
+const getTemplateBuildClaim = (input: { claimDir: string }): boolean => {
+  // take the claim; the lost race is the one error that means "not ours"
   try {
-    fs.mkdirSync(input.lockDir);
-    return true;
+    fs.mkdirSync(input.claimDir);
   } catch (error: unknown) {
-    // allowlist the lost race; rethrow all else (else failhide)
-    if (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      error.code === 'EEXIST'
-    )
-      return false;
+    if (isErrorOfCode({ error, code: 'EEXIST' })) return false;
     throw error;
   }
+
+  // name the claim; a failure here releases it, so no waiter waits on a dead claim
+  try {
+    fs.writeFileSync(path.join(input.claimDir, 'pid'), String(process.pid));
+  } catch (error: unknown) {
+    delTemplateClaim({ claimDir: input.claimDir });
+    throw error;
+  }
+  return true;
 };
 
 /**
- * .what = waits for the worker that holds the claim to mark the template ready
+ * .what = waits for the worker that owns the claim to mark the template ready
  */
-const awaitTemplateReady = (input: {
+export const awaitTemplateReady = (input: {
   readyPath: string;
-  lockDir: string;
+  claimDir: string;
+  timeoutMinutes: number;
 }): void => {
-  const deadline = Date.now() + 10 * 60 * 1000;
-  while (!fs.existsSync(input.readyPath)) {
+  const slot = path.dirname(input.readyPath);
+  const deadline = asDeadline({
+    now: Date.now(),
+    timeoutMinutes: input.timeoutMinutes,
+  });
+  while (!isTemplateReady({ readyPath: input.readyPath })) {
     // the builder releases its claim on failure, so an absent claim with no
     // ready marker means that build failed — fail loud rather than wait out
-    if (!fs.existsSync(input.lockDir))
-      throw new Error(
-        `the bhrain consumer template build failed in another worker; see that suite's error (template: ${path.dirname(input.readyPath)})`,
-      );
-    if (Date.now() > deadline)
-      throw new Error(
-        `the bhrain consumer template was not ready within 10 minutes; remove the stale claim and rerun: ${input.lockDir}`,
+    if (!isTemplateClaimed({ claimDir: input.claimDir }))
+      throw new MalfunctionError(asBuildFailedInAnotherWorkerMessage({ slot }));
+    if (isPastDeadline({ now: Date.now(), deadline }))
+      throw new MalfunctionError(
+        asTemplateNotReadyMessage({
+          slot,
+          claimDir: input.claimDir,
+          pid: getOneTemplateClaimPid({ claimDir: input.claimDir }),
+          timeoutMinutes: input.timeoutMinutes,
+        }),
       );
     sleepSync({ ms: 500 });
   }
@@ -379,39 +606,43 @@ const awaitTemplateReady = (input: {
  * .what = findserts one installed + linked + stubbed consumer per build,
  *         shared by every journey suite on every worker
  *
- * .why = 🔴 `pnpm install` plus five `roles link` calls cost ~35s unloaded and
+ * .why = `pnpm install` plus five `roles link` calls cost ~35s unloaded and
  *        several times that on a loaded box. each stone suite paid it again,
  *        so the split into parallel suites multiplied the setup it meant to
  *        spread. a scene now symlinks this template's node_modules and copies
  *        the rest — the role links are relative, so they point through the
  *        scene's own node_modules link exactly as a fresh link would
  */
-const findsertBhrainConsumerTemplate = (): string => {
-  // reuse the template for this build, if one is ready
-  const templateDir = path.join(
-    os.tmpdir(),
-    `rhachet-roles-bhuild.bhrain-consumer.${getDistStamp()}`,
-  );
+export const findsertBhrainConsumerTemplate = (
+  input: {},
+  // a probe swaps only the install; the slot, claim, and reclaim stay real
+  context: { install: ((input: { repoDir: string }) => void) | null },
+): string => {
+  // the template is built inside this run's slot, so the run's own teardown
+  // removes it; a slot is new per run, so no stale-build guard is owed
+  const templateDir = getOneBhrainConsumerSlot();
   const readyPath = path.join(templateDir, '.ready');
-  const lockDir = `${templateDir}.lock`;
-  if (fs.existsSync(readyPath)) return templateDir;
+  const claimDir = path.join(templateDir, '.claim');
+  if (isTemplateReady({ readyPath })) return templateDir;
 
-  // claim the build, or await the worker that holds the claim
-  if (!getTemplateBuildClaim({ lockDir })) {
-    awaitTemplateReady({ readyPath, lockDir });
+  // claim the build, or await the worker that owns the claim
+  if (!getTemplateBuildClaim({ claimDir })) {
+    awaitTemplateReady({
+      readyPath,
+      claimDir,
+      timeoutMinutes: MINUTES_TEMPLATE_READY_TIMEOUT,
+    });
     return templateDir;
   }
 
   // build the template; release the claim on failure so waiters fail loud
   try {
-    fs.rmSync(templateDir, { recursive: true, force: true });
-    fs.mkdirSync(templateDir, { recursive: true });
-    execSync('git init -b main', { cwd: templateDir, stdio: 'pipe' });
-    setConsumerInstall({ repoDir: templateDir });
-    fs.writeFileSync(readyPath, new Date().toISOString());
+    setTemplateGitInit({ templateDir });
+    (context.install ?? setConsumerInstall)({ repoDir: templateDir });
+    setTemplateReady({ readyPath });
     return templateDir;
   } catch (error: unknown) {
-    fs.rmSync(lockDir, { recursive: true, force: true });
+    delTemplateClaim({ claimDir });
     throw error;
   }
 };
@@ -430,15 +661,15 @@ export const genConsumerRepoWithBhrain = (input: {
   });
 
   // share the installed template: link its node_modules, copy all else
-  const templateDir = findsertBhrainConsumerTemplate();
+  const templateDir = findsertBhrainConsumerTemplate(
+    {},
+    { install: null },
+  );
   fs.symlinkSync(
     path.join(templateDir, 'node_modules'),
     path.join(repoDir, 'node_modules'),
   );
-  const entriesShared = fs
-    .readdirSync(templateDir)
-    .filter((entry) => !['.git', 'node_modules', '.ready'].includes(entry));
-  for (const entry of entriesShared)
+  for (const entry of getTemplateEntriesToShare({ templateDir }))
     execSync(`cp -a "${path.join(templateDir, entry)}" "${repoDir}/"`);
 
   return { repoDir, cleanup };
@@ -475,10 +706,14 @@ const setConsumerInstall = (input: { repoDir: string }): void => {
   fs.writeFileSync(path.join(repoDir, '.gitignore'), 'node_modules\n');
 
   // install dependencies
-  execSync('npx pnpm install --ignore-scripts', {
-    cwd: repoDir,
-    stdio: 'pipe',
-  });
+  runTemplateStep(
+    {
+      step: 'npx pnpm install --ignore-scripts',
+      command: 'npx pnpm install --ignore-scripts',
+      slot: repoDir,
+    },
+    { env: null },
+  );
 
   // link roles
   for (const { repo, role } of [
@@ -488,9 +723,13 @@ const setConsumerInstall = (input: { repoDir: string }): void => {
     { repo: 'ehmpathy', role: 'mechanic' },
     { repo: 'ehmpathy', role: 'ergonomist' },
   ])
-    execSync(
-      `${getRhachetBin({ repoDir })} roles link --repo ${repo} --role ${role}`,
-      { cwd: repoDir, env: getConsumerEnv({ repoDir }), stdio: 'pipe' },
+    runTemplateStep(
+      {
+        step: `rhachet roles link --repo ${repo} --role ${role}`,
+        command: `${getRhachetBin({ repoDir })} roles link --repo ${repo} --role ${role}`,
+        slot: repoDir,
+      },
+      { env: getConsumerEnv({ repoDir }) },
     );
 
   /**
@@ -653,8 +892,12 @@ export const genGuardedBehaviorScene = (input: {
     cwd: repoDir,
   });
   if (initialized.code !== 0)
-    throw new Error(
-      `init.behavior failed: code=${initialized.code}, stdout=${initialized.stdout}, stderr=${initialized.stderr}`,
+    throw new MalfunctionError(
+      asInitFailedMessage({
+        scene: repoDir,
+        code: initialized.code,
+        stderr: initialized.stderr.trim(),
+      }),
     );
 
   // find the behavior dir
@@ -666,9 +909,7 @@ export const genGuardedBehaviorScene = (input: {
 
   // stub each guard's self-review roster to one reviewer; peer + judges stay
   // verbatim (rule.forbid.live-review-rosters-in-acceptance-journeys)
-  for (const guardFile of fs
-    .readdirSync(behaviorDir)
-    .filter((f) => f.endsWith('.guard'))) {
+  for (const guardFile of getGuardFiles({ behaviorDir })) {
     const guardPath = path.join(behaviorDir, guardFile);
     fs.writeFileSync(
       guardPath,
