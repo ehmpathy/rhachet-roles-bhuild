@@ -5,14 +5,16 @@ import { given, then, useThen, when } from 'test-fns';
 import { cli } from './index';
 
 /**
- * .what = the committed repo settings this tree boots its clones with
+ * .what = the committed hook manifest this tree boots its clones with
  * .why = its hook commands call this package's cli by name; a rename or a removal that is not
  *        carried into this file makes every hook that names it throw at each event, in silence
  *        to the author and loud to every clone
+ * .note = rhachet init writes every hook command into this manifest, and the repo settings carry
+ *         one dispatch command that reads it; so the manifest is the file that names each hook
  */
-const PATH_SETTINGS = join(
+const PATH_MANIFEST = join(
   __dirname,
-  '../../../.agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json',
+  '../../../.agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest',
 );
 
 /**
@@ -24,30 +26,24 @@ const SPECIFIERS_EXPORTED = [
 ];
 
 /**
- * .what = every command string in the settings file's hooks, of every event
+ * .what = every command line in the manifest: a `# <event> · … · <command>` comment per hook
+ * .why = the comment carries the command whole, so the check reads one line per hook
  */
-const getAllHookCommands = (input: { settings: unknown }): string[] => {
-  const hooks =
-    (input.settings as { hooks?: Record<string, unknown> }).hooks ?? {};
-  return Object.values(hooks).flatMap((matchers) =>
-    (Array.isArray(matchers) ? matchers : []).flatMap(
-      (matcher: { hooks?: { command?: string }[] }) =>
-        (matcher.hooks ?? []).flatMap((hook) =>
-          hook.command ? [hook.command] : [],
-        ),
-    ),
-  );
-};
+const getAllHookCommands = (input: { manifest: string }): string[] =>
+  input.manifest
+    .split('\n')
+    .filter((line) => line.startsWith('# '))
+    .flatMap((line) => {
+      const command = line.split(' · ').at(-1);
+      return command ? [command] : [];
+    });
 
 describe('cliOfRepoSettingsHooks', () => {
-  given('[case1] the committed repo settings', () => {
+  given('[case1] the committed hook manifest', () => {
     when('[t0] each hook that calls this package cli is read', () => {
       const result = useThen('each call is found', () => {
-        // .note = the settings file is json written by rhachet init; its shape is read loosely
-        const settings: unknown = JSON.parse(
-          readFileSync(PATH_SETTINGS, 'utf8'),
-        );
-        const calls = getAllHookCommands({ settings }).flatMap((command) =>
+        const manifest = readFileSync(PATH_MANIFEST, 'utf8');
+        const calls = getAllHookCommands({ manifest }).flatMap((command) =>
           [
             ...command.matchAll(
               /import\('([^']+)'\)\.then\(m => m\.cli\.(\w+)\(\)\)/g,
@@ -62,7 +58,7 @@ describe('cliOfRepoSettingsHooks', () => {
       });
 
       then(
-        'the settings hold at least one such hook, so the check reads a real file',
+        'the manifest names at least one such hook, so the check reads a real file',
         () => {
           expect(result.calls.length).toBeGreaterThan(0);
         },

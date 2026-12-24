@@ -43,6 +43,11 @@ const config: Config = {
   ],
   setupFilesAfterEnv: ['./jest.integration.env.ts'],
 
+  // the pair is required: the setup stamps this run so every genTempDir dir names it,
+  //    and the teardown reclaims the dirs this run stamped, pass or fail
+  globalSetup: 'test-fns/autoprune.setup.jest',
+  globalTeardown: 'test-fns/autoprune.teardown.jest',
+
   // use 50% of threads to leave headroom for other processes
   maxWorkers: '50%', // https://stackoverflow.com/questions/71287710/why-does-jest-run-faster-with-maxworkers-50
 };

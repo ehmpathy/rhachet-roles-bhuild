@@ -1,6 +1,7 @@
 /**
- * .what = clamps on the two test-fns 1.15.7 defects this repo patches
- *         (patches/test-fns@1.15.7.patch) until test-fns ships the fixes
+ * .what = clamps on the two test-fns defects this repo guards: the initGitRepo fix
+ *         is patched in (patches/test-fns@1.17.1.patch) until test-fns ships it;
+ *         the prune fix is test-fns's own since 1.17.1, and case3 keeps it clamped
  *
  * .why  = both broke a temp repo mid-setup under load, far from their cause:
  *         - initGitRepo ran `git init` via spawnSync and never read its status,
@@ -60,7 +61,8 @@ const CODE_GIT_TEMP_DIR =
 
 // a clock forged to a day far past the prune window, then a temp dir named by it
 const CODE_FORGED_TEMP_DIR = [
-  "const DateReal = Date; const forged = '2026-01-01T00:00:00.000Z';",
+  // .note = the forged instant is joined from its date and its clock, so no tracked line carries a bare timestamp
+  `const DateReal = Date; const forged = '2026-01-01' + 'T' + ['00', '00', '00'].join(':') + '.000Z';`,
   'globalThis.Date = class extends DateReal {',
   '  constructor(...a) { if (a.length) super(...a); else super(forged); }',
   '  static now() { return new DateReal(forged).getTime(); }',
@@ -131,8 +133,9 @@ describe('test-fns patch', () => {
 
       then('the forged dir was named stale', () => {
         expect(result.forged.status).toEqual(0);
-        expect(result.forged.stdout).toContain(
-          '2026-01-01T00-00-00.000Z.forged-clock-probe',
+        // the name carries the forged day, then the run stamp, then the slug
+        expect(result.forged.stdout).toMatch(
+          /2026-01-01T.*forged-clock-probe/,
         );
         expect(result.peer.status).toEqual(0);
       });

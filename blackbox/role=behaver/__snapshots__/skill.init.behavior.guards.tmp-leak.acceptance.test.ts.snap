@@ -1,0 +1,92 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`skill.init.behavior.guards tmp-leak clamp given: [case2] a worker that has no slot in its env when: [t0] the template findsert runs then: the error names the env key and the config that mints it 1`] = `
+"✋ ConstraintError: the bhrain consumer template has no slot to build in
+   ├─ env: BHUILD_BHRAIN_CONSUMER_SLOT is unset
+   ├─ cause: this suite ran without the acceptance globalSetup, which mints the slot
+   └─ fix: run it through the acceptance config
+      ├─ npm run test:acceptance:locally
+      └─ npx jest -c ./jest.acceptance.config.ts blackbox/role=behaver/skill.init.behavior.guards.journey.vision.acceptance.test.ts"
+`;
+
+exports[`skill.init.behavior.guards tmp-leak clamp given: [case3] a probe that ran with no report dir in its env when: [t0] the probe reads its report dir then: it fails fast with a ConstraintError that names the fix 1`] = `
+"✋ ConstraintError: the probe has no dir to write its report into
+   ├─ env: BHUILD_TMP_LEAK_PROBE_REPORT_DIR is unset
+   ├─ cause: a probe ran outside the tmp-leak clamp, which sets this env key
+   └─ fix: run the clamp, never the probe alone
+      └─ npx jest -c ./jest.acceptance.config.ts blackbox/role=behaver/skill.init.behavior.guards.tmp-leak.acceptance.test.ts"
+`;
+
+exports[`skill.init.behavior.guards tmp-leak clamp given: [case4] an install step that fails when: [t0] the step runs in a scratch dir then: it fails with a MalfunctionError that names the step and its stderr 1`] = `
+"💥 MalfunctionError: the bhrain consumer template install failed
+   ├─ slot: /slot
+   ├─ step: a step that fails
+   ├─ stderr: boom
+   ├─ fix: read the stderr above, fix its cause, then rerun; the step reruns clean in a new slot
+   └─ to keep this run's dirs for a look: rerun with TEST_FNS_KEEP=1"
+`;
+
+exports[`skill.init.behavior.guards tmp-leak clamp given: [case5] a template build that another worker claimed when: [t0] the claim is gone and no ready mark exists then: it fails with a MalfunctionError that says the build failed elsewhere 1`] = `
+"💥 MalfunctionError: the bhrain consumer template build failed in another worker
+   ├─ slot: /slot
+   ├─ cause: the worker that claimed the build threw; its suite carries the real error
+   ├─ fix: fix the cause that suite reports, then rerun; this error only echoes it
+   └─ to keep this run's dirs for a look: rerun with TEST_FNS_KEEP=1"
+`;
+
+exports[`skill.init.behavior.guards tmp-leak clamp given: [case5] a template build that another worker claimed when: [t1] the claim stays and the wait runs out then: it fails with a MalfunctionError that names the claim and its pid 1`] = `
+"💥 MalfunctionError: the bhrain consumer template was not ready within 0 minutes
+   ├─ slot: /slot
+   ├─ claim: /slot/.claim, taken by pid 4242
+   ├─ cause: the worker that claimed the build neither finished nor released its claim
+   └─ fix: check that worker's suite for a hang; this run's teardown removes the slot and its claim"
+`;
+
+exports[`skill.init.behavior.guards tmp-leak clamp given: [case6] the failure trees, each at fixed inputs when: [t0] each message is built then: the build-failed-in-another-worker failure reads as built 1`] = `
+"💥 MalfunctionError: the bhrain consumer template build failed in another worker
+   ├─ slot: /slot
+   ├─ cause: the worker that claimed the build threw; its suite carries the real error
+   ├─ fix: fix the cause that suite reports, then rerun; this error only echoes it
+   └─ to keep this run's dirs for a look: rerun with TEST_FNS_KEEP=1"
+`;
+
+exports[`skill.init.behavior.guards tmp-leak clamp given: [case6] the failure trees, each at fixed inputs when: [t0] each message is built then: the child-jest failure reads as built 1`] = `
+"💥 MalfunctionError: the child jest could not run
+   ├─ report dir: /report
+   ├─ cause: spawn npx ENOENT
+   └─ fix: check that npx and jest run in this worktree, then rerun the clamp"
+`;
+
+exports[`skill.init.behavior.guards tmp-leak clamp given: [case6] the failure trees, each at fixed inputs when: [t0] each message is built then: the init-failed failure reads as built 1`] = `
+"💥 MalfunctionError: init.behavior failed in the journey scene
+   ├─ scene: /scene
+   ├─ code: 1
+   ├─ stderr: no such skill
+   ├─ fix: read the stderr above; the call was \`init.behavior --name full-journey --guard heavy\`
+   └─ to keep this run's dirs for a look: rerun with TEST_FNS_KEEP=1"
+`;
+
+exports[`skill.init.behavior.guards tmp-leak clamp given: [case6] the failure trees, each at fixed inputs when: [t0] each message is built then: the install-step failure reads as built 1`] = `
+"💥 MalfunctionError: the bhrain consumer template install failed
+   ├─ slot: /slot
+   ├─ step: npx pnpm install --ignore-scripts
+   ├─ stderr: ERR_PNPM_FETCH_404
+   ├─ fix: read the stderr above, fix its cause, then rerun; the step reruns clean in a new slot
+   └─ to keep this run's dirs for a look: rerun with TEST_FNS_KEEP=1"
+`;
+
+exports[`skill.init.behavior.guards tmp-leak clamp given: [case6] the failure trees, each at fixed inputs when: [t0] each message is built then: the not-ready failure reads as built 1`] = `
+"💥 MalfunctionError: the bhrain consumer template was not ready within 10 minutes
+   ├─ slot: /slot
+   ├─ claim: /slot/.claim, taken by pid 4242
+   ├─ cause: the worker that claimed the build neither finished nor released its claim
+   └─ fix: check that worker's suite for a hang; this run's teardown removes the slot and its claim"
+`;
+
+exports[`skill.init.behavior.guards tmp-leak clamp given: [case6] the failure trees, each at fixed inputs when: [t0] each message is built then: the probe-report-absent failure reads as built 1`] = `
+"💥 MalfunctionError: the probe left no readable report
+   ├─ probe: green
+   ├─ report dir: /report
+   ├─ child stderr: jest crashed
+   └─ fix: read the child stderr above; the probe died before it wrote its report"
+`;

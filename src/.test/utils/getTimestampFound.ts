@@ -1,26 +1,37 @@
-/**
- * .what = the time-of-day pattern the commit gate forbids, as .husky/check.timestamps.sh declares it
- * .why = a test that proves a file holds no clock must grade it by the gate's own rule, not a
- *        hand-written cousin; getTimestampFound.integration.test.ts holds this copy equal to the hook
- */
-export const TIMESTAMP_PATTERN_OF_HOOK =
-  'T?[0-9][0-9]:[0-9][0-9]:[0-9][0-9](Z|[+-][0-9][0-9]:?[0-9][0-9])?';
-
-/**
- * .what = the iso-8601 duration pattern the gate strips before it scans
- * .why = a duration is a fixed span, never a drift, so the gate lets it through
- */
-export const DURATION_PATTERN_OF_HOOK =
-  'P([0-9]+[YMWD])*T([0-9]+[HMS])*[0-9][0-9]:[0-9][0-9]:[0-9][0-9]';
+import { execSync, spawnSync } from 'child_process';
+import * as fs from 'fs';
+import * as path from 'path';
+import { genTempDir } from 'test-fns';
 
 /**
  * .what = the first line of content the commit gate would reject for a timestamp, or null
- * .why = one check for every test that asserts a written file or task body holds no clock
+ * .why = one check for every test that asserts a written file or task body carries no clock
  *
- * .note = mirrors the gate line by line: strip durations, then scan for a time of day
+ * .note = runs the gate itself, .husky/check.timestamps.sh, on the content staged in a fresh
+ *         git repo. the gate is a practice file under lock and has no exemptions, so its own
+ *         verdict is the only grade that cannot drift from the commit a human meets; a copy
+ *         of its pattern here would be a second source for the same rule
  */
-export const getTimestampFound = (input: { content: string }): string | null =>
-  input.content
-    .split('\n')
-    .map((line) => line.replace(new RegExp(DURATION_PATTERN_OF_HOOK, 'g'), ''))
-    .find((line) => new RegExp(TIMESTAMP_PATTERN_OF_HOOK).test(line)) ?? null;
+export const getTimestampFound = (input: { content: string }): string | null => {
+  const cwd = genTempDir({ slug: 'timestamp-found', git: true });
+  fs.writeFileSync(path.join(cwd, 'content.md'), input.content);
+  execSync('git add content.md', { cwd });
+  const run = spawnSync(
+    'bash',
+    [path.join(__dirname, '..', '..', '..', '.husky', 'check.timestamps.sh')],
+    { cwd },
+  );
+
+  // a halt other than the constraint is a fault in the gate, never a clean pass
+  if (run.status === 0) return null;
+  if (run.status !== 2)
+    throw new Error(
+      `check.timestamps faulted (exit ${run.status}): ${run.stderr.toString('utf-8')}`,
+    );
+
+  // the gate names the line number of the first match, as `file: content.md:<line>`
+  const lineNumber = Number(
+    run.stderr.toString('utf-8').match(/content\.md:(\d+)/)?.[1],
+  );
+  return input.content.split('\n')[lineNumber - 1] ?? null;
+};

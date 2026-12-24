@@ -1,7 +1,9 @@
 import { execSync } from 'child_process';
 import fs from 'fs';
-import os from 'os';
 import path from 'path';
+import { genTempDir } from 'test-fns';
+
+import { asTempDirSlug } from './asTempDirSlug';
 
 export interface TestGitRepo {
   repoDir: string;
@@ -19,8 +21,10 @@ export const genTestGitRepo = (input?: {
   copyFrom?: string; // copy fixture contents before git init
   commitGlob?: string; // what to commit initially (defaults to '.')
 }): TestGitRepo => {
+  // made by genTempDir, so a run that wires the autoprune hooks reclaims it
+  //    at its teardown; a bare mkdtemp in os.tmpdir() is never removed
   const prefix = input?.prefix ?? 'test-git-repo-';
-  const repoDir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  const repoDir = genTempDir({ slug: asTempDirSlug({ prefix }) });
 
   // copy fixture contents if provided
   if (input?.copyFrom) {
@@ -47,6 +51,6 @@ export const genTestGitRepo = (input?: {
 
   return {
     repoDir,
-    cleanup: () => {}, // no-op: OS handles tmp cleanup
+    cleanup: () => {}, // no-op: the run's autoprune teardown reclaims the dir
   };
 };

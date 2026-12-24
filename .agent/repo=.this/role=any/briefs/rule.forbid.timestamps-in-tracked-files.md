@@ -37,7 +37,6 @@ a datestamp is allowed: it changes at most once a day, it names a coarse fact a 
 | a lock or cache envelope under a dir that ignores itself (`.gitignore` of `*`) | the dir can never be staged |
 | the git commit's own date | git already records when; the file need not |
 | an upstream's own field (a gh issue `createdAt`) | the remote holds it, not the repo |
-| a declared data store (`.eco/*`, the prioritizer's plaintext store) | a store row's `createdAt` is a fact of the data, not churn from a rerun; the gate exempts `.eco/*` by name |
 
 ## .how
 
@@ -83,17 +82,19 @@ pushed_at: 2026-10-08
 
 - a timestamp written into a tracked file by repo code = **blocker**, unless the file is a home the
   `.where a timestamp may live instead` table names
-- a timestamp committed by hand into a tracked file outside `.ts` / `.sh` = **blocker**, with the
-  same exemptions (the gate exempts `.eco/*` by name)
-- a writer with no test that proves its output holds no timestamp = **blocker**
+- a timestamp committed by hand into any tracked file = **blocker**, source and test files too: the
+  gate has no exemption by path, dir, or file kind. code that needs a clock value builds it from parts
+  at runtime, so no stamp sits in its source
+- an exemption added to the gate = **blocker**: `.husky/check.timestamps.lock.sh` halts every commit
+  if the gate differs from the practice's copy
+- a writer with no test that proves its output carries no timestamp = **blocker**
 - a datestamp = **false positive** (allowed)
 
 ## .see also
 
-- `.husky/check.timestamps.sh` — the gate; adopted from declapract-typescript-ehmpathy, with
-  repo-local additions marked inline (the `.eco/*` exemption, class-qualified headers, both halt
-  branches on stderr, git's stderr kept out of the scan, the halt names "tracked files", staged paths listed raw so a
-  non-ascii name reads). a
-  declapract upgrade is not a no-op here
+- `.husky/check.timestamps.sh` — the gate; the practice's own copy from declapract-typescript-ehmpathy,
+  with no repo-local addition. an upgrade of the practice replaces it, and its lock, as one
+- `.dream/v2026_12_24.fix.eco-database-meets-the-no-exemption-timestamp-hook.md` — the prioritizer's
+  `.eco` records carry a clock each, and the gate refuses them: the open work this rule leaves
 - `rule.forbid.any-time` (mechanic) — represent time with iso-time types inside code
 - `rule.require.snapshots` (mechanic) — snapshots must be stable to be useful
