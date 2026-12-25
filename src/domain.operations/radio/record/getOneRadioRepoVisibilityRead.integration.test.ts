@@ -77,10 +77,11 @@ describe('getOneRadioRepoVisibilityRead', () => {
           },
         ),
       );
-      then('it is unreadable, with the cause and the fault code', () => {
-        expect(result.visibility).toEqual('unreadable');
-        expect(result.cause).not.toBeNull();
-        expect(result.causeCode).not.toBeNull();
+      then('it names the fault and its text, and no visibility', () => {
+        expect('visibility' in result).toEqual(false);
+        expect('fault' in result && result.faultText).toContain(
+          'github auth failed',
+        );
       });
     });
   });
@@ -102,7 +103,7 @@ describe('getOneRadioRepoVisibilityRead', () => {
         );
         return { error };
       });
-      then('it rethrows the defect, never settles it as unreadable', () => {
+      then('it rethrows the defect, never settles it as a fault', () => {
         expect(result.error).toBeInstanceOf(TypeError);
         expect(result.error.message).toContain('a defect, not a gh fault');
       });

@@ -34,7 +34,6 @@ export const setRadioTaskRecordsInLine = async (
     env: NodeJS.ProcessEnv;
     shx: ShellExecutor;
     authOverride?: string | null;
-    promiseOverride?: string | null;
     push?: { key: string; auth: string | null } | null;
     drainSendBudget?: { milliseconds: number };
     drainSendLimit?: {

@@ -7,7 +7,6 @@ import { RadioTaskRepo } from '@src/domain.objects/RadioTaskRepo';
 import { RadioTaskStatus } from '@src/domain.objects/RadioTaskStatus';
 
 import type { RadioPushArgs } from '../cli/RadioPushArgs';
-import { asRadioPromiseHoldDetail } from '../promise/asRadioPromiseHoldDetail';
 import { asRadioPromiseNudgeOutput } from './asRadioPromiseNudgeOutput';
 
 const LITERAL = 'task-to-public-repo-is-anonymized';
@@ -48,8 +47,6 @@ describe('asRadioPromiseNudgeOutput', () => {
   given('[case1] a create into a public repo, no promise', () => {
     when('[t0] the nudge renders', () => {
       const output = asRadioPromiseNudgeOutput({
-        reason: 'public-repo:unpromised',
-        detail: null,
         record: genRecord({}),
         recordPath,
         args: argsCreate,
@@ -74,8 +71,6 @@ describe('asRadioPromiseNudgeOutput', () => {
     when('[t0] the nudge renders', () => {
       const body = 'line one\nline two';
       const output = asRadioPromiseNudgeOutput({
-        reason: 'public-repo:unpromised',
-        detail: null,
         record: genRecord({ description: body }),
         recordPath,
         args: { ...argsCreate, description: body },
@@ -92,43 +87,30 @@ describe('asRadioPromiseNudgeOutput', () => {
     });
   });
 
-  given('[case3] a visibility read that failed on the auth', () => {
+  given('[case3] what the nudge asks the caller to check', () => {
     when('[t0] the nudge renders', () => {
       const output = asRadioPromiseNudgeOutput({
-        reason: 'public-repo:unreadable-auth',
-        detail: asRadioPromiseHoldDetail({
-          reason: 'public-repo:unreadable-auth',
-          cause:
-            'github auth failed: the robot token was rejected by github (401)',
-        }),
-        record: genRecord({ reason: 'public-repo:unreadable-auth' }),
+        record: genRecord({}),
         recordPath,
         args: argsCreate,
         behind: 0,
         deliverNeedsClaim: false,
         backlogBranches: [],
       });
+      then('it forbids the knowledge, never the pointer to it', () => {
+        expect(output).toContain('├─ secret sauce: ');
+        expect(output).toContain('├─ domain distillates: ');
+        expect(output).toContain('customer, revenue, or other business detail');
+        expect(output).toContain('do link the source, by path and name');
+      });
       then(
-        'it leads with the as-ambient re-run, and its command has no promise',
+        'it tips a stand-in for a private example, above the command',
         () => {
-          expect(output).toContain('may go to a public repo');
-          expect(output).toContain('first: re-run with --auth as-ambient');
-          expect(output.split('\n').at(-1)).toContain('--auth as-ambient');
-          expect(output.split('\n').at(-1)).not.toContain('--promise');
-          expect(output).toMatchSnapshot();
-        },
-      );
-      then(
-        'the repo line holds the claim alone; the cause is its own line',
-        () => {
-          const lines = output.split('\n');
-          const repoLine = lines.find((line) => line.includes('repo: ')) ?? '';
-          expect(repoLine).toContain(
-            '(visibility unreadable on this auth — try as-ambient)',
-          );
-          expect(repoLine).not.toContain('401');
-          expect(output).toContain(
-            '└─ cause: github auth failed: the robot token was rejected by github (401)',
+          expect(output).toContain('🥥 did you know?');
+          expect(output).toContain('a seaturtle surf school');
+          expect(output).toContain('a beaver camp getaway');
+          expect(output.indexOf('🥥 did you know?')).toBeLessThan(
+            output.indexOf('rhx radio.task.push'),
           );
         },
       );
@@ -138,8 +120,6 @@ describe('asRadioPromiseNudgeOutput', () => {
   given('[case4] a status push whose record carries an earlier body', () => {
     when('[t0] the nudge renders', () => {
       const output = asRadioPromiseNudgeOutput({
-        reason: 'public-repo:unpromised',
-        detail: null,
         record: genRecord({
           kind: 'update',
           title: null,
@@ -178,8 +158,6 @@ describe('asRadioPromiseNudgeOutput', () => {
   given('[case6] a deliver that carries a note', () => {
     when('[t0] the nudge renders', () => {
       const output = asRadioPromiseNudgeOutput({
-        reason: 'public-repo:unpromised',
-        detail: null,
         record: genRecord({
           kind: 'update',
           title: null,
@@ -212,8 +190,6 @@ describe('asRadioPromiseNudgeOutput', () => {
   given('[case7] a create, with no status', () => {
     when('[t0] the nudge renders', () => {
       const output = asRadioPromiseNudgeOutput({
-        reason: 'public-repo:unpromised',
-        detail: null,
         record: genRecord({}),
         recordPath,
         args: argsCreate,
@@ -230,8 +206,6 @@ describe('asRadioPromiseNudgeOutput', () => {
   given('[case5] a nudge after a drain that carried a backlog', () => {
     when('[t0] the nudge renders', () => {
       const output = asRadioPromiseNudgeOutput({
-        reason: 'public-repo:unpromised',
-        detail: null,
         record: genRecord({}),
         recordPath,
         args: { ...argsCreate, description: '@stdin' },

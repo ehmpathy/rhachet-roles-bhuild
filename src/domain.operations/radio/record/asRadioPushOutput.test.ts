@@ -120,7 +120,7 @@ describe('asRadioPushOutput', () => {
           record: genRecord({ reason: 'upstream:401' }),
           lift: null,
           detail:
-            'github auth failed: the robot token was rejected by github (401)\n  • unblock now — re-run as human: --auth as-human',
+            'github auth failed: the robot token was rejected by github (401)\n  • unblock now — re-run under the gh login: --auth as-ambient',
           halt: true,
         },
         others: [],

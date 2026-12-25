@@ -95,14 +95,9 @@ const STATE_CASES = [
     expect: { output: 'awaits promise' },
   },
   {
-    description: 'an unreadable visibility holds it for its promise too',
-    given: { reason: 'public-repo:unreadable-auth', lift: null },
-    expect: { output: 'awaits promise' },
-  },
-  {
     description: 'a shut gate wins over a promise hold',
     given: {
-      reason: 'public-repo:unreadable',
+      reason: 'public-repo:unpromised',
       lift: 'rhx radio.uses --org sandpine allow',
     },
     expect: { output: 'held at gate' },

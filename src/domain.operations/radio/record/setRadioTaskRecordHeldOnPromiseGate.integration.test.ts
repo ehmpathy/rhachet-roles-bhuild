@@ -1,5 +1,5 @@
 import * as fs from 'fs';
-import { UnexpectedCodePathError } from 'helpful-errors';
+import { MalfunctionError, UnexpectedCodePathError } from 'helpful-errors';
 import * as path from 'path';
 import {
   genTempDir,
@@ -19,7 +19,6 @@ import { RadioTaskRepo } from '@src/domain.objects/RadioTaskRepo';
 import { RadioTaskStatus } from '@src/domain.objects/RadioTaskStatus';
 
 import { genRadioDrainDeadline } from './genRadioDrainDeadline';
-import { getOneRadioPromiseHold } from './getOneRadioPromiseHold';
 import { setRadioTaskRecordFromPush } from './setRadioTaskRecordFromPush';
 import { setRadioTaskRecordHeldOnPromiseGate } from './setRadioTaskRecordHeldOnPromiseGate';
 
@@ -133,14 +132,9 @@ describe('setRadioTaskRecordHeldOnPromiseGate', () => {
     scene: { dir: string; record: RadioTaskRecord };
     repo: RadioTaskRepo;
     pushKey: string | null;
-    promiseOverride?: string | null;
   }) => {
     const fate = await setRadioTaskRecordHeldOnPromiseGate(
-      {
-        record: input.scene.record,
-        dir: input.scene.dir,
-        promiseOverride: input.promiseOverride ?? null,
-      },
+      { record: input.scene.record, dir: input.scene.dir },
       {
         radioContext: radioContextOf({ repo: input.repo }),
         push: input.pushKey ? { key: input.pushKey, auth: null } : null,
@@ -196,7 +190,7 @@ describe('setRadioTaskRecordHeldOnPromiseGate', () => {
       const result = useThen('it fails loud', async () => {
         const error = await getError(
           setRadioTaskRecordHeldOnPromiseGate(
-            { record: scene.record, dir: scene.dir, promiseOverride: null },
+            { record: scene.record, dir: scene.dir },
             {
               radioContext: { git: { repo } },
               push: null,
@@ -293,11 +287,6 @@ describe('setRadioTaskRecordHeldOnPromiseGate', () => {
           repo,
           promise: LITERAL,
         }),
-        overridden: genScene({
-          slug: 'promise-gate-case4c',
-          repo,
-          title: 'board rental count',
-        }),
       };
     });
     when('[t0] the gate reads each', () => {
@@ -308,17 +297,10 @@ describe('setRadioTaskRecordHeldOnPromiseGate', () => {
           pushKey: null,
         }),
         promised: await runGate({ scene: scene.promised, repo, pushKey: null }),
-        overridden: await runGate({
-          scene: scene.overridden,
-          repo,
-          pushKey: null,
-          promiseOverride: LITERAL,
-        }),
       }));
       then('none is held, and no visibility read is made', () => {
         expect(result.statusOnly.fate).toBeNull();
         expect(result.promised.fate).toBeNull();
-        expect(result.overridden.fate).toBeNull();
         expect(getReadsOf({ repo })).toEqual(0);
       });
     });
@@ -355,11 +337,15 @@ describe('setRadioTaskRecordHeldOnPromiseGate', () => {
     });
     when('[t0] the gate reads each', () => {
       const result = useThen('it reads', async () => ({
-        garbage: await runGate({
-          scene: scene.garbage,
-          repo: repoGarbage,
-          pushKey: null,
-        }),
+        garbage: {
+          error: await getError(
+            runGate({ scene: scene.garbage, repo: repoGarbage, pushKey: null }),
+          ),
+          onDisk: daoRadioTaskRecord.get.one.byUnique({
+            dir: scene.garbage.dir,
+            key: scene.garbage.record.key,
+          }),
+        },
         rejected: await runGate({
           scene: scene.rejected,
           repo: repoRejected,
@@ -376,38 +362,27 @@ describe('setRadioTaskRecordHeldOnPromiseGate', () => {
           pushKey: null,
         }),
       }));
-      then('an off-shape answer holds as unreadable, its cause named', () => {
-        expect(result.garbage.onDisk?.reason).toEqual('public-repo:unreadable');
-        // the cause rides on its own line, so no label nests it in a second pair of parens
-        expect(result.garbage.fate?.detail).toContain(
-          '\ncause: visibility json unparsable',
-        );
-        expect(result.garbage.fate?.halt).toEqual(false);
-      });
-      then('a rejected token holds as unreadable on this auth', () => {
-        expect(result.rejected.onDisk?.reason).toEqual(
-          'public-repo:unreadable-auth',
-        );
-        expect(result.rejected.fate?.detail).toContain('try as-ambient');
-      });
-      then('a rate limit is a wall: it halts, the read named', () => {
-        expect(result.limited.fate?.halt).toEqual(true);
-        expect(result.limited.onDisk?.reason).toEqual('upstream:rate-limit');
-        expect(result.limited.fate?.detail).toContain(
-          'visibility read: upstream:rate-limit',
+      then('an off-shape answer is a defect: it throws, and stays held', () => {
+        expect(result.garbage.error).toBeInstanceOf(MalfunctionError);
+        expect(result.garbage.onDisk?.recordStatus).toEqual(
+          RadioTaskRecordStatus.QUEUED,
         );
       });
       then(
-        'a wall names the promise the record will owe, since the gate is still ahead',
+        'a rejected token sets it aside, as a rejected request would',
         () => {
-          expect(result.limited.fate?.detail).toContain(
-            'a public repo will owe --promise once the read clears',
+          expect(result.rejected.onDisk?.recordStatus).toEqual(
+            RadioTaskRecordStatus.QUEUED,
           );
-          expect(result.reset.fate?.detail).toContain(
-            'a public repo will owe --promise once the read clears',
-          );
+          expect(result.rejected.onDisk?.reason).toEqual('upstream:401');
+          expect(result.rejected.fate?.halt).toEqual(false);
+          expect(result.rejected.fate?.detail).toContain('--auth as-ambient');
         },
       );
+      then('a rate limit is a wall: it halts', () => {
+        expect(result.limited.fate?.halt).toEqual(true);
+        expect(result.limited.onDisk?.reason).toEqual('upstream:rate-limit');
+      });
       then('a network fault is a wall too', () => {
         expect(result.reset.fate?.halt).toEqual(true);
         expect(result.reset.onDisk?.reason).toEqual('upstream:transient');
@@ -415,43 +390,25 @@ describe('setRadioTaskRecordHeldOnPromiseGate', () => {
     });
   });
 
-  given('[case6] the hold read alone, with its three declared answers', () => {
-    const repo = new RadioTaskRepo({ owner: 'sandpine', name: 'case6-public' });
-    const repoLimited = new RadioTaskRepo({
+  given('[case6] the push at hand, its visibility read rejected', () => {
+    const repo = new RadioTaskRepo({
       owner: 'sandpine',
-      name: 'case6-limited',
+      name: 'case6-rejected',
     });
     const scene = useBeforeAll(async () => {
-      setStubMode({ repo, mode: 'PUBLIC' });
-      setStubMode({ repo: repoLimited, mode: 'rate-limit' });
-      return {
-        owed: genScene({ slug: 'promise-hold-case6a', repo }),
-        limited: genScene({ slug: 'promise-hold-case6b', repo: repoLimited }),
-      };
+      setStubMode({ repo, mode: 'rejected' });
+      return genScene({ slug: 'promise-gate-case6', repo });
     });
-    when('[t0] the hold is read', () => {
-      const result = useThen('it reads', async () => ({
-        promise: await getOneRadioPromiseHold(
-          { record: scene.owed.record, promiseOverride: null },
-          { radioContext: radioContextOf({ repo }) },
-        ),
-        wall: await getOneRadioPromiseHold(
-          { record: scene.limited.record, promiseOverride: null },
-          { radioContext: radioContextOf({ repo: repoLimited }) },
-        ),
-        none: await getOneRadioPromiseHold(
-          { record: scene.owed.record, promiseOverride: LITERAL },
-          { radioContext: radioContextOf({ repo }) },
-        ),
-      }));
-      then('each case returns exactly one declared kind', () => {
-        expect(result.promise).toEqual({
-          kind: 'promise',
-          reason: 'public-repo:unpromised',
-          cause: null,
-        });
-        expect(result.wall?.kind).toEqual('wall');
-        expect(result.none).toBeNull();
+    when('[t0] the gate reads it', () => {
+      const result = useThen('it holds', async () =>
+        runGate({ scene, repo, pushKey: scene.record.key }),
+      );
+      then('it stays QUEUED on the fault, never dropped for a promise', () => {
+        expect(result.fate?.fate).toEqual('held');
+        expect(result.onDisk?.recordStatus).toEqual(
+          RadioTaskRecordStatus.QUEUED,
+        );
+        expect(result.onDisk?.reason).toEqual('upstream:401');
       });
     });
   });

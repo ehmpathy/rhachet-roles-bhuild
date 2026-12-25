@@ -10,7 +10,8 @@ import { genConsumerRepo, sanitizeOutput } from '../.test/infra';
  * .what = journey acceptance tests for the promise gate of radio.task.push and radio.task.queue
  * .why = a task text sent to a public repo cannot be taken back; these journeys drive the built
  *        skills through a stub gh and prove what reaches the wire (calls.log) and what the
- *        caller reads (the snapshots), for each way a repo reads: public, private, unreadable
+ *        caller reads (the snapshots), for each way a repo reads (public, private, internal), and
+ *        for each way the read itself faults
  *
  * .mock = the gh cli, via a stub `gh` first on PATH
  * .why = a repo that reads PUBLIC, a rate limit, a reset socket, and a rejected token are states
@@ -588,7 +589,7 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
     });
   });
 
-  given('[case3] a clone pushes into a repo whose visibility cannot be read (stub: fail, garbage, unknown)', () => {
+  given('[case3] the visibility read faults, or gh answers off its own enum (stub: fail, garbage, unknown)', () => {
     const repoGarbage = 'sandpine/board-rentals';
     const repoUnknown = 'sandpine/wetsuit-stock';
     const scene = useBeforeAll(async () => {
@@ -599,7 +600,7 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
       return scene;
     });
 
-    when('[t1] push title and body, no --promise', () => {
+    when('[t1] push title and body, no --promise; the read faults', () => {
       const result = useThen('the push runs', () => ({
         push: runPush({
           scene,
@@ -610,13 +611,13 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
         record: getOneRecord({ scene, title: 'retry lesson reminders' }),
       }));
 
-      then('exit 2, and the nudge marks the repo as unreadable, treated as public', () => {
+      then('exit 2: held as any gh fault is, with the words gh gave, no create, and no nudge', () => {
         expect(result.push.exitCode).toEqual(2);
-        expect(result.push.stdout).toContain('🦫 hold up — this task may go to a public repo');
-        expect(result.push.stdout).toContain('(visibility unreadable — treated as public');
+        expect(result.push.stdout).not.toContain('hold up');
+        expect(result.push.stdout).toContain('the stub was told to fail');
         expect(result.creates).toEqual([]);
-        expect(result.record.recordStatus).toEqual('DROPPED');
-        expect(result.record.reason).toEqual('public-repo:unreadable');
+        expect(result.record.recordStatus).toEqual('QUEUED');
+        expect(result.record.reason).toEqual('upstream:fault');
         expect(asStableOutput({ output: result.push.stdout })).toMatchSnapshot();
       });
     });
@@ -645,26 +646,27 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
       });
     });
 
-    when('[t3] push --exid 41 --description, no --promise', () => {
+    when('[t3] push --exid 41 --description, no --promise; the read faults', () => {
       const result = useThen('the push runs', () => {
         const callsBefore = getCalls({ scene }).length;
         const push = runPush({ scene, exid: '41', description: 'rentals open at ten' });
         return {
           push,
           edits: getCallNumbers({ scene, verb: 'issue edit', after: callsBefore }),
+          record: getOneRecord({ scene, title: null, exid: '41' }),
         };
       });
 
-      then('exit 2, the nudge prints the --exid 41 command with --promise, and no edit is sent', () => {
+      then('exit 2, the update is held, and no edit is sent', () => {
         expect(result.push.exitCode).toEqual(2);
-        expect(getLastLine({ text: result.push.stdout })).toContain('--exid 41');
-        expect(getLastLine({ text: result.push.stdout })).toContain(`--promise ${PROMISE}`);
+        expect(result.record.recordStatus).toEqual('QUEUED');
+        expect(result.record.reason).toEqual('upstream:fault');
         expect(result.edits).toEqual([]);
         expect(asStableOutput({ output: result.push.stdout })).toMatchSnapshot();
       });
     });
 
-    when('[t4] push to a repo that answers non-json', () => {
+    when('[t4] push to a repo whose answer is not json', () => {
       const result = useThen('the push runs', () => ({
         push: runPush({
           scene,
@@ -672,29 +674,45 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
           title: 'board rack count',
           description: 'count the racks',
         }),
+        creates: getCallNumbers({ scene, verb: 'issue create', repo: repoGarbage }),
+        record: getOneRecord({ scene, title: 'board rack count' }),
       }));
 
-      then('exit 2, and the nudge names the cause: visibility json unparsable', () => {
-        expect(result.push.exitCode).toEqual(2);
-        expect(result.push.stdout).toContain('visibility json unparsable');
-        expect(asStableOutput({ output: result.push.stdout })).toMatchSnapshot();
+      then('exit 1, a defect in plain sight: no create, and the record is still held', () => {
+        expect(result.push.exitCode).toEqual(1);
+        expect(result.push.stderr).toContain('MalfunctionError');
+        expect(result.push.stderr).toContain(
+          'gh answered a repo visibility outside PUBLIC, PRIVATE, or INTERNAL',
+        );
+        expect(result.creates).toEqual([]);
+        expect(result.record.recordStatus).toEqual('QUEUED');
       });
     });
 
-    when('[t5] push to a repo that answers an unknown visibility', () => {
-      const result = useThen('the push runs', () => ({
-        push: runPush({
-          scene,
-          into: repoUnknown,
-          title: 'wetsuit stock count',
-          description: 'count the wetsuits',
-        }),
-      }));
+    when('[t5] push to a repo whose answer is a visibility gh does not declare', () => {
+      const result = useThen('the push runs', () => {
+        // the [t4] record is still held, and the backlog sends first; let it through
+        setVisibility({ scene, repo: repoGarbage, mode: 'PRIVATE' });
+        return {
+          push: runPush({
+            scene,
+            into: repoUnknown,
+            title: 'wetsuit stock count',
+            description: 'count the wetsuits',
+          }),
+          creates: getCallNumbers({ scene, verb: 'issue create', repo: repoUnknown }),
+          record: getOneRecord({ scene, title: 'wetsuit stock count' }),
+        };
+      });
 
-      then('exit 2, and the nudge names the unknown value as the cause', () => {
-        expect(result.push.exitCode).toEqual(2);
-        expect(result.push.stdout).toContain('visibility value "SECRET" unknown');
-        expect(asStableOutput({ output: result.push.stdout })).toMatchSnapshot();
+      then('exit 1, the value is named, no create, and the record is still held', () => {
+        expect(result.push.exitCode).toEqual(1);
+        expect(result.push.stderr).toContain(
+          'gh answered a repo visibility outside PUBLIC, PRIVATE, or INTERNAL',
+        );
+        expect(result.push.stderr).toContain('SECRET');
+        expect(result.creates).toEqual([]);
+        expect(result.record.recordStatus).toEqual('QUEUED');
       });
     });
   });
@@ -811,7 +829,7 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
     });
   });
 
-  given('[case6] four pushes held behind a shut radio.uses gate: A public+promise, B public, C private, D unreadable', () => {
+  given('[case6] four pushes held behind a shut radio.uses gate: A public+promise, B public, C private, D public', () => {
     const repoA = 'sandpine/svc-lessons';
     const repoB = TARGET;
     const repoC = 'sandpine/infrastructure';
@@ -821,7 +839,7 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
       setVisibility({ scene, repo: repoA, mode: 'PUBLIC' });
       setVisibility({ scene, repo: repoB, mode: 'PUBLIC' });
       setVisibility({ scene, repo: repoC, mode: 'PRIVATE' });
-      setVisibility({ scene, repo: repoD, mode: 'fail' });
+      setVisibility({ scene, repo: repoD, mode: 'PUBLIC' });
       setGate({ scene, gate: 'blocked' });
       return scene;
     });
@@ -878,7 +896,7 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
         expect(result.recordB.recordStatus).toEqual('QUEUED');
         expect(result.recordB.reason).toEqual('public-repo:unpromised');
         expect(result.recordD.recordStatus).toEqual('QUEUED');
-        expect(result.recordD.reason).toEqual('public-repo:unreadable');
+        expect(result.recordD.reason).toEqual('public-repo:unpromised');
       });
 
       then('the visibility was read for B, C, and D, never for the promised A', () => {
@@ -887,10 +905,10 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
 
       then('each held row names its record file, the scrub, the vouch, and the drop', () => {
         expect(result.drain.stdout).toContain('public-repo:unpromised');
-        expect(result.drain.stdout).toContain('public-repo:unreadable');
-        expect(result.drain.stdout).toContain('visibility unreadable — treated as public');
-        expect(result.drain.stdout).toContain('rhx radio.task.queue set --uuid');
-        expect(result.drain.stdout).toContain(`rhx radio.task.queue drain --promise ${PROMISE}`);
+        expect(result.drain.stdout).toContain(`rhx radio.task.queue set --uuid ${result.recordB.key} --description @stdin`);
+        expect(result.drain.stdout).toContain(`rhx radio.task.queue set --uuid ${result.recordB.key} --promise ${PROMISE}`);
+        expect(result.drain.stdout).toContain(`rhx radio.task.queue set --uuid ${result.recordD.key} --promise ${PROMISE}`);
+        expect(result.drain.stdout).not.toContain('drain --promise');
         expect(result.drain.stdout).toContain('rhx radio.task.queue del --uuid');
         expect(asStableOutput({ output: result.drain.stdout })).toMatchSnapshot();
       });
@@ -916,54 +934,119 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
         expect(result.recordB.reason).toEqual('public-repo:unpromised');
         expect(result.recordB.promise).toBeNull();
         expect(result.recordD.recordStatus).toEqual('QUEUED');
-        expect(result.recordD.reason).toEqual('public-repo:unreadable');
+        expect(result.recordD.reason).toEqual('public-repo:unpromised');
         expect(result.recordD.promise).toBeNull();
       });
 
       then('the push output shows its own create and both held rows, each with its reason', () => {
         expect(result.push.exitCode).toEqual(0);
-        expect(result.push.stdout).toContain('public-repo:unpromised');
-        expect(result.push.stdout).toContain('public-repo:unreadable');
+        expect(result.push.stdout.match(/public-repo:unpromised/g)).toHaveLength(2);
         expect(asStableOutput({ output: result.push.stdout })).toMatchSnapshot();
       });
     });
 
-    when('[t3] queue drain --promise wrong-value', () => {
-      const result = useThen('the drain runs', () => {
-        const callsBefore = getCalls({ scene }).length;
-        const drain = runQueue({ scene, args: ['drain', '--promise', 'wrong-value'] });
-        return { drain, callsNew: getCalls({ scene }).slice(callsBefore) };
-      });
-
-      then('exit 2, names the one valid value, and sends no request', () => {
-        expect(result.drain.exitCode).toEqual(2);
-        expect(result.drain.stderr).toContain('✋ ConstraintError');
-        expect(result.drain.stderr).toContain(`--promise ${PROMISE}`);
-        expect(result.callsNew).toEqual([]);
-        expect(asStableOutput({ output: result.drain.stderr })).toMatchSnapshot();
-      });
-    });
-
-    when('[t4] queue drain --promise task-to-public-repo-is-anonymized', () => {
+    when('[t3] queue drain --promise task-to-public-repo-is-anonymized', () => {
       const result = useThen('the drain runs', () => {
         const callsBefore = getCalls({ scene }).length;
         const drain = runQueue({ scene, args: ['drain', '--promise', PROMISE] });
         return {
           drain,
+          callsNew: getCalls({ scene }).slice(callsBefore),
+          records: [
+            getOneRecord({ scene, title: 'retry lesson reminders' }),
+            getOneRecord({ scene, title: 'coach roster sync' }),
+          ],
+        };
+      });
+
+      then('exit 2, no request, no record vouched, and the refusal names the per-record promise', () => {
+        expect(result.drain.exitCode).toEqual(2);
+        expect(result.drain.stderr).toContain('✋ ConstraintError');
+        expect(result.drain.stderr).toContain('drain does not read --promise');
+        expect(result.drain.stderr).toContain('one record at a time');
+        expect(result.drain.stderr).toContain(`rhx radio.task.queue set --uuid <uuid> --promise ${PROMISE}`);
+        expect(result.callsNew).toEqual([]);
+        expect(result.records.map((record) => record.promise)).toEqual([null, null]);
+        expect(asStableOutput({ output: result.drain.stderr })).toMatchSnapshot();
+      });
+    });
+
+    when('[t3.1] queue set --uuid <B> --promise wrong-value', () => {
+      const result = useThen('the set runs', () => {
+        const key = getOneRecord({ scene, title: 'retry lesson reminders' }).key;
+        return {
+          set: runQueue({ scene, args: ['set', '--uuid', key, '--promise', 'wrong-value'] }),
+          record: getOneRecord({ scene, title: 'retry lesson reminders' }),
+        };
+      });
+
+      then('exit 2, names the one valid value, and vouches for naught', () => {
+        expect(result.set.exitCode).toEqual(2);
+        expect(result.set.stderr).toContain('✋ ConstraintError');
+        expect(result.set.stderr).toContain(`--promise ${PROMISE}`);
+        expect(result.record.promise).toBeNull();
+        expect(asStableOutput({ output: result.set.stderr })).toMatchSnapshot();
+      });
+    });
+
+    when('[t4] queue set --uuid <B> --promise <promise>; queue drain', () => {
+      const result = useThen('the set runs, then the drain', () => {
+        const callsBefore = getCalls({ scene }).length;
+        const key = getOneRecord({ scene, title: 'retry lesson reminders' }).key;
+        const set = runQueue({ scene, args: ['set', '--uuid', key, '--promise', PROMISE] });
+        const callsBySet = getCalls({ scene }).slice(callsBefore);
+        const drain = runQueue({ scene, args: ['drain'] });
+        return {
+          set,
+          callsBySet,
+          drain,
           createsB: getCallNumbers({ scene, verb: 'issue create', repo: repoB, after: callsBefore }),
           createsD: getCallNumbers({ scene, verb: 'issue create', repo: repoD, after: callsBefore }),
+          recordB: getOneRecord({ scene, title: 'retry lesson reminders' }),
+          recordD: getOneRecord({ scene, title: 'coach roster sync' }),
+        };
+      });
+
+      then('the set exits 0, stores the promise on B, and sends naught', () => {
+        expect(result.set.exitCode).toEqual(0);
+        expect(result.callsBySet).toEqual([]);
+        expect(asStableOutput({ output: result.set.stdout })).toMatchSnapshot();
+      });
+
+      then('the drain sends B alone, and D stays held for a promise of its own', () => {
+        expect(result.drain.exitCode).toEqual(2);
+        expect(result.createsB).toHaveLength(1);
+        expect(result.createsD).toEqual([]);
+        expect(result.recordB.recordStatus).toEqual('DELIVERED');
+        expect(result.recordB.promise).toEqual(PROMISE);
+        expect(result.recordD.recordStatus).toEqual('QUEUED');
+        expect(result.recordD.reason).toEqual('public-repo:unpromised');
+        expect(result.recordD.promise).toBeNull();
+        expect(asStableOutput({ output: result.drain.stdout })).toMatchSnapshot();
+      });
+    });
+
+    when('[t4.1] queue set --uuid <D> --promise <promise>; queue drain', () => {
+      const result = useThen('the set runs, then the drain', () => {
+        const callsBefore = getCalls({ scene }).length;
+        const key = getOneRecord({ scene, title: 'coach roster sync' }).key;
+        const set = runQueue({ scene, args: ['set', '--uuid', key, '--promise', PROMISE] });
+        const drain = runQueue({ scene, args: ['drain'] });
+        return {
+          set,
+          drain,
           creates: getCallNumbers({ scene, verb: 'issue create', after: callsBefore }),
+          createsD: getCallNumbers({ scene, verb: 'issue create', repo: repoD, after: callsBefore }),
           reads: getCallNumbers({ scene, verb: 'repo view', after: callsBefore }),
         };
       });
 
-      then('exit 0, and B and D are created, one request each, with no read', () => {
+      then('exit 0, one create for D, and no read: the promise settles it', () => {
+        expect(result.set.exitCode).toEqual(0);
         expect(result.drain.exitCode).toEqual(0);
-        expect(result.creates).toHaveLength(2);
-        expect(result.createsB).toHaveLength(1);
+        expect(result.creates).toHaveLength(1);
         expect(result.createsD).toHaveLength(1);
         expect(result.reads).toEqual([]);
-        expect(asStableOutput({ output: result.drain.stdout })).toMatchSnapshot();
       });
     });
 
@@ -1059,12 +1142,12 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
         };
       });
 
-      then('exit 2: the drain halts, the record stays queued, and the row names the read', () => {
+      then('exit 2: the drain halts, the record stays queued, and the row names the limit', () => {
         expect(result.drain.exitCode).toEqual(2);
         expect(result.creates).toEqual([]);
         expect(result.record.recordStatus).toEqual('QUEUED');
         expect(result.record.reason).toEqual('upstream:rate-limit');
-        expect(result.drain.stdout).toContain('visibility read');
+        expect(result.drain.stdout).toContain('rate limit');
         expect(asStableOutput({ output: result.drain.stdout })).toMatchSnapshot();
       });
     });
@@ -1084,13 +1167,13 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
         };
       });
 
-      then('exit 2: the first record is delivered, the second halts at the read, and the row names it', () => {
+      then('exit 2: the first record is delivered, the second halts at the read, and the row names the reset', () => {
         expect(result.drain.exitCode).toEqual(2);
         expect(result.createsLimit).toHaveLength(1);
         expect(result.createsReset).toEqual([]);
         expect(result.record.recordStatus).toEqual('QUEUED');
         expect(result.record.reason).toEqual('upstream:transient');
-        expect(result.drain.stdout).toContain('visibility read');
+        expect(result.drain.stdout).toContain('ECONNRESET');
         expect(asStableOutput({ output: result.drain.stdout })).toMatchSnapshot();
       });
     });
@@ -1102,13 +1185,12 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
         return { push, record: getOneRecord({ scene, title: 'wave feed audit' }) };
       });
 
-      then('exit 2, and the nudge leads with the auth fix, and its command re-runs under the gh login with no promise', () => {
+      then('exit 2: held as a rejected token is, with the as-ambient fix, and no promise nudge', () => {
         expect(result.push.exitCode).toEqual(2);
-        expect(result.push.stdout).toContain('first: re-run with --auth as-ambient');
-        expect(getLastLine({ text: result.push.stdout })).toContain('--auth as-ambient');
-        expect(getLastLine({ text: result.push.stdout })).not.toContain('--promise');
-        expect(result.record.recordStatus).toEqual('DROPPED');
-        expect(result.record.reason).toEqual('public-repo:unreadable-auth');
+        expect(result.push.stdout).not.toContain('hold up');
+        expect(result.push.stdout).toContain('--auth as-ambient');
+        expect(result.record.recordStatus).toEqual('QUEUED');
+        expect(result.record.reason).toEqual('upstream:401');
         expect(asStableOutput({ output: result.push.stdout })).toMatchSnapshot();
       });
     });
@@ -1122,11 +1204,13 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
         return { drain, record: getOneRecord({ scene, title: 'wave feed repair' }) };
       });
 
-      then('exit 2, and the row leads with the as-ambient amend', () => {
+      then('exit 2, and the row names the as-ambient amend', () => {
         expect(result.drain.exitCode).toEqual(2);
         expect(result.record.recordStatus).toEqual('QUEUED');
-        expect(result.record.reason).toEqual('public-repo:unreadable-auth');
-        expect(result.drain.stdout).toContain('first, try another auth: rhx radio.task.queue set --uuid');
+        expect(result.record.reason).toEqual('upstream:401');
+        expect(result.drain.stdout).toContain(
+          `amend it: rhx radio.task.queue set --uuid ${result.record.key} --auth as-ambient`,
+        );
         expect(asStableOutput({ output: result.drain.stdout })).toMatchSnapshot();
       });
     });
@@ -1151,11 +1235,7 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
         expect(result.record.recordStatus).toEqual('QUEUED');
         expect(result.record.reason).toEqual('upstream:transient');
         expect(result.push.stdout).not.toContain('🦫 hold up');
-        expect(result.push.stdout).toContain('visibility read');
-        // the backlog holds one record that awaits a promise; the next line counts it apart
-        expect(result.push.stdout).toContain(
-          'then the next push delivers the rest of the backlog first; 1 awaits an anonymized promise: `drain --promise`',
-        );
+        expect(result.push.stdout).toContain('ECONNRESET');
         expect(asStableOutput({ output: result.push.stdout })).toMatchSnapshot();
       });
     });
@@ -1185,10 +1265,10 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
       });
     });
 
-    when('[t1.1] queue drain with a bare --promise, and with an empty one (an unset $P)', () => {
-      const result = useThen('both drains run', () => ({
-        bare: runQueue({ scene, args: ['drain', '--promise'] }),
-        empty: runQueue({ scene, args: ['drain', '--promise', ''] }),
+    when('[t1.1] queue set with a bare --promise, and with an empty one (an unset $P)', () => {
+      const result = useThen('both sets run', () => ({
+        bare: runQueue({ scene, args: ['set', '--uuid', 'abcdef0123456789', '--promise'] }),
+        empty: runQueue({ scene, args: ['set', '--uuid', 'abcdef0123456789', '--promise', ''] }),
         calls: getCalls({ scene }),
       }));
 
@@ -1274,7 +1354,8 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
         expect(result.push.exitCode).toEqual(0);
         expect(result.push.stdout).toContain(`--promise ${PROMISE}`);
         expect(result.queue.exitCode).toEqual(0);
-        expect(result.queue.stdout).toContain(`drain --promise ${PROMISE}`);
+        expect(result.queue.stdout).toContain(`--uuid <uuid> --promise ${PROMISE}`);
+        expect(result.queue.stdout).not.toContain('drain --promise');
         expect(asStableOutput({ output: result.push.stdout })).toMatchSnapshot();
         expect(asStableOutput({ output: result.queue.stdout })).toMatchSnapshot();
       });
@@ -1289,13 +1370,13 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
         return { stop: runQueue({ scene, args: ['get', '--when', 'hook.onStop'] }) };
       });
 
-      then('exit 0, one line that leads with the read, never the vouch first', () => {
+      then('exit 0, one line that counts the wait and points to the queue, with no vouch in it', () => {
         expect(result.stop.exitCode).toEqual(0);
         const line = result.stop.stdout.split('\n').find((one) => one.startsWith('{')) ?? '{}';
         const message: string = JSON.parse(line).systemMessage ?? '';
         expect(message).toContain('1 awaits an anonymized promise');
-        expect(message).toContain('read each at its record file');
-        expect(message.indexOf('read each')).toBeLessThan(message.indexOf('drain --promise'));
+        expect(message).toContain('see each fix: rhx radio.task.queue get');
+        expect(message).not.toContain('--promise');
         expect(message).not.toContain('next push delivers');
         expect(asStableOutput({ output: result.stop.stdout })).toMatchSnapshot();
       });
@@ -1707,13 +1788,20 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
       });
     });
 
-    when('[t2] queue drain --promise task-to-public-repo-is-anonymized', () => {
-      const result = useThen('the drain runs', () => ({
-        drain: runQueue({ scene, args: ['drain', '--promise', PROMISE] }),
-        bodies: getBodiesSent({ scene, verb: 'issue create' }),
-      }));
+    when('[t2] queue set --uuid <key> --promise <promise>; queue drain', () => {
+      const result = useThen('the set runs, then the drain', () => {
+        const key = getOneRecord({ scene, title: 'coach notes' }).key;
+        const set = runQueue({ scene, args: ['set', '--uuid', key, '--promise', PROMISE] });
+        const drain = runQueue({ scene, args: ['drain'] });
+        return {
+          set,
+          drain,
+          bodies: getBodiesSent({ scene, verb: 'issue create' }),
+        };
+      });
 
       then('exit 0, one create, and its body is the scrubbed text, not the original', () => {
+        expect(result.set.exitCode).toEqual(0);
         expect(result.drain.exitCode).toEqual(0);
         expect(result.bodies).toHaveLength(1);
         expect(result.bodies[0]).toContain('a scrubbed coach note');

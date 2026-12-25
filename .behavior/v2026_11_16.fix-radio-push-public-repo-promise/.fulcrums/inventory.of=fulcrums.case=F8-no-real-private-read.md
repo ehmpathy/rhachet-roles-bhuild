@@ -5,7 +5,7 @@
   - add a real read of a private (and an internal) repo;
   - or prove PRIVATE / INTERNAL by the json transformer's unit cases plus the real PUBLIC read.
 - **taken:** the second, plus one real failure read:
-  - a real read with an invalid token proves `unreadable` on an auth failure. this was added (conceded
+  - a real read with an invalid token proves the read throws on an auth failure. this was added (conceded
     in part).
   - a real private read needs a private fixture repo, declared for tests, that a test token can read.
     the repo declares one fixture, the public demo repo (`GITHUB_DEMO_REPO`,

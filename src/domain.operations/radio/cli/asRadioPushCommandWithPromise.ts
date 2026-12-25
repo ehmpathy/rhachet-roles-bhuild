@@ -1,3 +1,4 @@
+import { RADIO_PROMISE_PUBLIC_REPO } from '../promise/RADIO_PROMISE_PUBLIC_REPO';
 import type { RadioPushArgs } from './RadioPushArgs';
 
 /**
@@ -32,19 +33,17 @@ const asShellWord = (input: { value: string }): string => {
  * .why = the nudge must hand back a command that re-runs as typed, so the only act left to the
  *        caller is the check the promise vouches for
  *
- * .note = promise null prints no `--promise` (an auth-cure re-run, owed no vouch until the repo
- *         reads public). a `--promise` the caller passed is never doubled: args carry none
+ * .note = a `--promise` the caller passed is never doubled: args carry none
  */
 export const asRadioPushCommandWithPromise = (input: {
   args: RadioPushArgs;
-  promise: string | null;
 }): string => {
   const values: Record<
     (typeof RADIO_PUSH_FLAGS_CARRIED)[number],
     string | null
   > = {
     ...input.args,
-    promise: input.promise,
+    promise: RADIO_PROMISE_PUBLIC_REPO,
   };
   const flags = RADIO_PUSH_FLAGS_CARRIED.flatMap((flag) => {
     const value = values[flag];

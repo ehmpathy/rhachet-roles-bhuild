@@ -17,8 +17,10 @@ one predicate in `getOneRadioPromiseHold` (`isRadioUpstreamReasonHalt` on the re
 
 ## .where
 
-`src/domain.operations/radio/record/getOneRadioPromiseHold.ts`; journey [case8][t1–t2]; peer round i001: behavior-intent-coverage blocker.2.
+`src/domain.operations/radio/record/setRadioTaskRecordHeldOnFault.ts`; journey [case8][t1–t2]; peer round i001: behavior-intent-coverage blocker.2.
 
 ## .verdict
 
-open.
+settled wider by the pr review (seed S1): fork B is gone, since a repo's visibility is public or not, and a
+failed read is a failed call. every read fault is now held as a fault of the send is: a wall halts the
+drain, any other sets the record aside. none is nudged.

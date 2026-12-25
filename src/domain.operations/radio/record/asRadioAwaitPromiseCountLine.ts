@@ -1,3 +1,5 @@
+import { asRadioVouchCommand } from '../promise/asRadioVouchCommand';
+
 /**
  * .what = the count of held records that await an anonymized promise, with their one move
  * .why = a push or a drain never sends such a record, so each render that says "the rest is
@@ -6,5 +8,7 @@
  */
 export const asRadioAwaitPromiseCountLine = (input: {
   count: number;
-}): string =>
-  `${input.count} ${input.count === 1 ? 'awaits' : 'await'} an anonymized promise: \`drain --promise\``;
+}): string => {
+  const awaits = input.count === 1 ? 'awaits' : 'each await';
+  return `${input.count} ${awaits} an anonymized promise: \`${asRadioVouchCommand({ key: null })}\``;
+};

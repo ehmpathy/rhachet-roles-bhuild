@@ -552,7 +552,7 @@ describe('radio.task.push via gh.issues', () => {
     });
   });
 
-  given('[case8] rejected robot token surfaces the as-human nudge (gh 401)', () => {
+  given('[case8] rejected robot token surfaces the as-ambient nudge (gh 401)', () => {
     // .note = its own consumer repo, as [case7]: the push is held, and a shared
     //   repo would list every other case's held task beside it
     const sceneOwn = useBeforeAll(async () => {
@@ -590,8 +590,8 @@ describe('radio.task.push via gh.issues', () => {
         expect(result.exitCode).toBe(2);
       });
 
-      then('names the as-human unblock as the primary move', () => {
-        expect(result.output).toContain('--auth as-human');
+      then('names the as-ambient unblock as the primary move', () => {
+        expect(result.output).toContain('--auth as-ambient');
       });
 
       then('does NOT leak the raw `Command failed` bubble', () => {

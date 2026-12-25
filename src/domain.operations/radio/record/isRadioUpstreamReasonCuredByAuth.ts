@@ -1,7 +1,7 @@
 /**
  * .what = the reasons another auth may cure: the robot may not write here, cannot see the
  *         repo, or holds no usable token
- * .why = these name `queue set --auth as-human` as their fix; a wall or a gate does not
+ * .why = these name `queue set --auth as-ambient` as their fix; a wall or a gate does not
  */
 const REASONS_CURED_BY_AUTH = new Set([
   'upstream:access',
@@ -12,8 +12,7 @@ const REASONS_CURED_BY_AUTH = new Set([
 
 /**
  * .what = may another auth cure a fault of this reason
- * .why = one answer, shared by the fix lines of a set-aside record and by the promise gate,
- *        which tells a visibility read the robot could not make from one no auth could
+ * .why = the fix lines of a set-aside record offer another auth only where one could land it
  */
 export const isRadioUpstreamReasonCuredByAuth = (input: {
   reason: string | null;

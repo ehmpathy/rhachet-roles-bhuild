@@ -7,7 +7,7 @@ import { RadioTaskRepo } from '@src/domain.objects/RadioTaskRepo';
 
 import { asRadioHeldOutput } from './asRadioHeldOutput';
 
-// the #599 shape: a held record whose robot auth github refused, so its cure is an as-human amend
+// the #599 shape: a held record whose robot auth github refused, so its cure is an as-ambient amend
 const AUTH_ROBOT = 'as-robot:via-keyrack(ehmpath)';
 const DIR = '.behavior/.radio';
 
@@ -71,7 +71,7 @@ describe('asRadioHeldOutput', () => {
         'the footer names the vouch a public repo needs, since the list reads no visibility',
         () => {
           expect(output).toContain(
-            'delivers the backlog; a public repo needs `drain --promise task-to-public-repo-is-anonymized`, once checked',
+            'delivers the backlog; for a public repo, check each and vouch first: `rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized`',
           );
         },
       );
@@ -93,7 +93,7 @@ describe('asRadioHeldOutput', () => {
         expect(output).toContain(
           'then the next push, or `rhx radio.task.queue drain`, delivers the backlog',
         );
-        expect(output).not.toContain('a public repo needs');
+        expect(output).not.toContain('vouch');
       });
     });
   });
@@ -283,43 +283,16 @@ describe('asRadioHeldOutput', () => {
 
       then('it names the state, the record file, and the vouch', () => {
         expect(output).toContain(
-          'state: awaits promise (public-repo:unpromised): a drain sends it only with --promise',
+          'state: awaits promise (public-repo:unpromised): a drain sends it only once vouched for',
         );
         expect(output).toContain('.behavior/.radio/record.a.json');
         expect(output).toContain(
-          'drain --promise task-to-public-repo-is-anonymized',
+          'rhx radio.task.queue set --uuid a --promise task-to-public-repo-is-anonymized',
         );
         expect(output).toMatchSnapshot();
       });
     });
   });
-
-  given(
-    '[case2.2.2] a task held because its visibility could not be read',
-    () => {
-      const held = [
-        {
-          record: genRecord({ title: 'a', reason: 'public-repo:unreadable' }),
-          lift: null,
-          dir: DIR,
-        },
-      ];
-
-      when('[t0] the list renders', () => {
-        const output = asRadioHeldOutput({ held, mode: 'list' });
-
-        then('the state line says the repo is treated as public, once', () => {
-          expect(output).toContain(
-            'state: awaits promise (public-repo:unreadable): visibility unreadable — treated as public; a drain sends it only with --promise',
-          );
-          expect((output ?? '').split('treated as public').length - 1).toEqual(
-            1,
-          );
-          expect(output).toMatchSnapshot();
-        });
-      });
-    },
-  );
 
   given('[case2.3] two updates to one issue, the first set aside', () => {
     const genUpdate = (input: { key: string; reason: string; auth?: string }) =>

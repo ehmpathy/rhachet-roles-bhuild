@@ -1,8 +1,8 @@
 import type { RadioTaskRecord } from '@src/domain.objects/RadioTaskRecord';
 import { RadioTaskRecordStatus } from '@src/domain.objects/RadioTaskRecordStatus';
 
-import { asRadioPromiseHoldDetail } from '../promise/asRadioPromiseHoldDetail';
 import { isRadioPromiseHoldReason } from '../promise/isRadioPromiseHoldReason';
+import { RADIO_PROMISE_HOLD_DETAIL } from '../promise/RADIO_PROMISE_HOLD_DETAIL';
 import type { RadioTaskRecordFate } from './RadioTaskRecordFate';
 
 /**
@@ -37,7 +37,7 @@ export const asRadioFateFromSettledRecord = (input: {
         fate: 'refused',
         record,
         detail: isRadioPromiseHoldReason(record.reason)
-          ? `dropped: ${asRadioPromiseHoldDetail({ reason: record.reason, cause: null })}`
+          ? `dropped: ${RADIO_PROMISE_HOLD_DETAIL}`
           : (record.reason ?? 'dropped via radio.task.queue del'),
       };
     case RadioTaskRecordStatus.QUEUED:

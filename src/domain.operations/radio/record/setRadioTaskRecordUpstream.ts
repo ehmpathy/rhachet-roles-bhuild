@@ -11,7 +11,6 @@ import { asRadioErrorHint } from './asRadioErrorHint';
 import { asRadioFateRepushedMidSend } from './asRadioFateRepushedMidSend';
 import { asRadioFateUnreachedByBudget } from './asRadioFateUnreachedByBudget';
 import { asRadioTaskRepoSlug } from './asRadioTaskRepoSlug';
-import { asRadioUpstreamReason } from './asRadioUpstreamReason';
 import type { RadioDrainDeadline } from './genRadioDrainDeadline';
 import { RADIO_DRAIN_AUTH_DERIVE_CAP } from './genRadioDrainSendBudget';
 import { genRadioGhSendLimitForStep } from './genRadioGhSendLimitForStep';
@@ -21,11 +20,11 @@ import { isRadioDrainDeadlineNear } from './isRadioDrainDeadlineNear';
 import { isRadioDrainStepClippedByDeadline } from './isRadioDrainStepClippedByDeadline';
 import { isRadioReplayRefusal } from './isRadioReplayRefusal';
 import { isRadioTaskRecordRepushedSince } from './isRadioTaskRecordRepushedSince';
-import { isRadioUpstreamReasonHalt } from './isRadioUpstreamReasonHalt';
 import type { RadioTaskRecordFate } from './RadioTaskRecordFate';
 import type { ShellExecutor } from './ShellExecutor';
 import { setRadioTaskRecordHeld } from './setRadioTaskRecordHeld';
 import { setRadioTaskRecordHeldAtGate } from './setRadioTaskRecordHeldAtGate';
+import { setRadioTaskRecordHeldOnFault } from './setRadioTaskRecordHeldOnFault';
 import { setRadioTaskRecordHeldOnPromiseGate } from './setRadioTaskRecordHeldOnPromiseGate';
 import { setRadioTaskRecordSettled } from './setRadioTaskRecordSettled';
 import { setRadioTaskUpstreamFromRecord } from './setRadioTaskUpstreamFromRecord';
@@ -39,7 +38,6 @@ import { setRadioTaskUpstreamFromRecord } from './setRadioTaskUpstreamFromRecord
  *         this drain only; the record on disk keeps its own auth (F3)
  * .note = the promise gate runs after the auth derive and before the request: a record that
  *         carries text and no promise goes out only to a repo read as private or internal.
- *         context.promiseOverride (a `drain --promise`) vouches for this drain only, never stored;
  *         context.push names the live push, whose own record the gate drops rather than holds
  * .note = context.drainSendLimit bounds each step: each gh call, and the visibility read and
  *         the request apart, each on its own clock (default 60s per call, 90s per step)
@@ -56,7 +54,6 @@ export const setRadioTaskRecordUpstream = async (
     env: NodeJS.ProcessEnv;
     shx: ShellExecutor;
     authOverride?: string | null;
-    promiseOverride?: string | null;
     push?: { key: string; auth: string | null } | null;
     drainSendLimit?: {
       perCall: { milliseconds: number };
@@ -135,7 +132,7 @@ export const setRadioTaskRecordUpstream = async (
 
   // hold unvouched text bound for a public repo: the promise gate, before any request
   const heldOnPromise = await setRadioTaskRecordHeldOnPromiseGate(
-    { record, dir, promiseOverride: context.promiseOverride ?? null },
+    { record, dir },
     {
       radioContext: auth.radioContext,
       push: context.push ?? null,
@@ -175,21 +172,9 @@ export const setRadioTaskRecordUpstream = async (
     };
   }
 
-  // a fault holds it: a wall halts the drain; any other sets this one aside (#511).
-  // a re-push since the read is reported re-pushed, and a wall still halts the drain
-  if ('fault' in send) {
-    const reason = asRadioUpstreamReason({ message: send.faultText });
-    return setRadioTaskRecordHeld({
-      record,
-      dir,
-      change: { reason },
-      detail: asRadioErrorDetail({
-        message: send.fault.message,
-        hint: asRadioErrorHint({ error: send.fault }),
-      }),
-      halt: isRadioUpstreamReasonHalt({ reason }),
-    });
-  }
+  // a fault holds it: a wall halts the drain; any other sets this one aside (#511)
+  if ('fault' in send)
+    return setRadioTaskRecordHeldOnFault({ ...send, record, dir });
 
   // mark it delivered, with the exid upstream holds it under
   const delivered = setRadioTaskRecordSettled({

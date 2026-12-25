@@ -1,7 +1,7 @@
 import type { RadioTaskRecord } from '@src/domain.objects/RadioTaskRecord';
 
-import { asRadioPromiseHoldDetail } from '../promise/asRadioPromiseHoldDetail';
 import { isRadioPromiseHoldReason } from '../promise/isRadioPromiseHoldReason';
+import { RADIO_PROMISE_HOLD_DETAIL } from '../promise/RADIO_PROMISE_HOLD_DETAIL';
 import { asRadioTaskRecordLabel } from './asRadioTaskRecordLabel';
 import { asRadioTaskRepoSlug } from './asRadioTaskRepoSlug';
 import { asRadioTreeLines } from './asRadioTreeLines';
@@ -12,7 +12,7 @@ import { asRadioTreeLines } from './asRadioTreeLines';
  */
 const asWhyShown = (input: { reason: string | null }): string => {
   if (isRadioPromiseHoldReason(input.reason))
-    return `the promise gate dropped it: ${asRadioPromiseHoldDetail({ reason: input.reason, cause: null })}`;
+    return `the promise gate dropped it: ${RADIO_PROMISE_HOLD_DETAIL}`;
   return `${input.reason}`;
 };
 

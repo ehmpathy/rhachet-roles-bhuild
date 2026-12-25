@@ -27,6 +27,7 @@ clean. `asRadioPromiseNudgeOutput` picks which flag the printed command carries;
 
 80%. a robot-only clone, the common host for this fault, must hand-edit the command.
 
-## .where
+## .verdict
 
-`src/domain.operations/radio/record/asRadioPromiseNudgeOutput.ts`; journey [case8][t3]
+moot after the pr review (seed S1): an auth fault on the read is held with its own fix, and shows no nudge.
+journey [case8][t3][t4]

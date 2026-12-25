@@ -5,7 +5,7 @@
 - **A, taken:** name it as a residual window (omitted table, pr note, catalog #42, J5 snap) and hold
   the fix in a dream (`.dream/2026_11_17.radio-status-push-leaks-branch-to-public-repo.dream.md`)
 - **B:** fix it in this pr: read visibility for status-only gh.issues records too, and compose the
-  body with no branch line and no assignee on a public or unreadable repo
+  body with no branch line and no assignee on a public repo
 
 ## .why A, at the time
 

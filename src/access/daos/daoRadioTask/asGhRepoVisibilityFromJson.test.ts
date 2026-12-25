@@ -1,66 +1,46 @@
-import { given, then, when } from 'test-fns';
+import { MalfunctionError } from 'helpful-errors';
+import { getError, given, then, when } from 'test-fns';
 
 import { asGhRepoVisibilityFromJson } from './asGhRepoVisibilityFromJson';
 
-const TEST_CASES = [
-  {
-    description: 'PUBLIC',
-    stdout: '{"visibility":"PUBLIC"}',
-    expect: { visibility: 'public' },
-  },
-  {
-    description: 'PRIVATE',
-    stdout: '{"visibility":"PRIVATE"}',
-    expect: { visibility: 'private' },
-  },
-  {
-    description: 'INTERNAL',
-    stdout: '{"visibility":"INTERNAL"}',
-    expect: { visibility: 'internal' },
-  },
-  {
-    description: 'malformed json',
-    stdout: 'not json',
-    expect: { visibility: 'unreadable', cause: 'visibility json unparsable' },
-  },
-  {
-    description: 'an absent field',
-    stdout: '{}',
-    expect: { visibility: 'unreadable', cause: 'visibility field absent' },
-  },
-  {
-    description: 'an empty value',
-    stdout: '{"visibility":""}',
-    expect: { visibility: 'unreadable', cause: 'visibility field absent' },
-  },
-  {
-    description: 'an unknown enum',
-    stdout: '{"visibility":"SECRET"}',
-    expect: {
-      visibility: 'unreadable',
-      cause: 'visibility value "SECRET" unknown',
-    },
-  },
-  {
-    description: 'a lowercase value, which fails closed',
-    stdout: '{"visibility":"private"}',
-    expect: {
-      visibility: 'unreadable',
-      cause: 'visibility value "private" unknown',
-    },
-  },
+const TEST_CASES_READ = [
+  { stdout: '{"visibility":"PUBLIC"}', expect: 'public' },
+  { stdout: '{"visibility":"PRIVATE"}', expect: 'private' },
+  { stdout: '{"visibility":"INTERNAL"}', expect: 'internal' },
+];
+
+const TEST_CASES_OFF_SHAPE = [
+  { description: 'malformed json', stdout: 'not json' },
+  { description: 'an absent field', stdout: '{}' },
+  { description: 'an empty value', stdout: '{"visibility":""}' },
+  { description: 'an unknown enum', stdout: '{"visibility":"SECRET"}' },
+  { description: 'a lowercase value', stdout: '{"visibility":"private"}' },
 ];
 
 describe('asGhRepoVisibilityFromJson', () => {
-  TEST_CASES.map((thisCase, index) =>
-    given(`[case${index + 1}] ${thisCase.description}`, () => {
-      when('[t0] the stdout is read', () => {
-        then('it returns the visibility, or unreadable with its cause', () => {
+  given('[case1] an answer in the enum gh declares', () => {
+    when('[t0] the stdout is read', () => {
+      TEST_CASES_READ.map((thisCase) =>
+        then(`${thisCase.stdout} reads ${thisCase.expect}`, () => {
           expect(
             asGhRepoVisibilityFromJson({ stdout: thisCase.stdout }),
           ).toEqual(thisCase.expect);
-        });
-      });
-    }),
-  );
+        }),
+      );
+    });
+  });
+
+  given('[case2] an answer outside that enum', () => {
+    when('[t0] the stdout is read', () => {
+      TEST_CASES_OFF_SHAPE.map((thisCase) =>
+        then(`${thisCase.description} throws, never reads private`, () => {
+          const error = getError(() =>
+            asGhRepoVisibilityFromJson({ stdout: thisCase.stdout }),
+          );
+          expect(error).toBeInstanceOf(MalfunctionError);
+          expect(error.message).toContain('gh answered a repo visibility');
+        }),
+      );
+    });
+  });
 });

@@ -11,8 +11,7 @@ import { asRadioLineWithoutClassHeader } from './asRadioLineWithoutClassHeader';
  *         call (and a temp path that differs each run), not the upstream's words; that header
  *         is skipped for the first line after it, and kept only when naught follows
  * .note = an unpromised record is no fault: its line reads `awaits:`, so a scan of the drain
- *         never reads a wait for a vouch as a defect. an unreadable visibility keeps `fault:`:
- *         the read failed, and that failure is the fact a human must see first
+ *         never reads a wait for a vouch as a defect
  */
 export const asRadioFaultDetailLine = (input: {
   detail: string | null;
@@ -25,10 +24,6 @@ export const asRadioFaultDetailLine = (input: {
   const lineUpstream =
     lines.find((line) => !line.includes('Command failed:')) ?? lines[0];
   if (!lineUpstream) return null;
-  // narrow through the closed set, so a renamed reason fails the type check, never this compare
-  const isAwaitsVouch =
-    isRadioPromiseHoldReason(input.reason) &&
-    input.reason === 'public-repo:unpromised';
-  const label = isAwaitsVouch ? 'awaits' : 'fault';
+  const label = isRadioPromiseHoldReason(input.reason) ? 'awaits' : 'fault';
   return `${label}: ${asRadioLineWithoutClassHeader({ line: lineUpstream })}`;
 };

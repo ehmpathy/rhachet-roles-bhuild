@@ -142,9 +142,10 @@ const HELP_TEXT = `
    ├─ a public repo needs a promise
    │  ├─ a title or body sent to a public repo cannot be taken back
    │  ├─ with no --promise, a push with text into a public repo stops before the send
-   │  │  ├─ so does one into a repo whose visibility cannot be read
    │  │  └─ exit 2, a nudge, and this push is DROPPED: naught sent, naught queued
-   │  ├─ check the text holds no private detail, then re-run the printed command
+   │  ├─ check the text, then re-run the printed command
+   │  │  ├─ it must hold no secret sauce, no domain distillates, and no business detail
+   │  │  └─ a link to the source, by path and name, is fine
    │  └─ status-only updates and os.fileops need no promise
    │
    └─ options
@@ -273,8 +274,6 @@ export const cliRadioTaskPush = async (): Promise<void> => {
   if (nudge) {
     console.log(
       asRadioPromiseNudgeOutput({
-        reason: nudge.reason,
-        detail: pushed.fate === 'held' ? pushed.detail : null,
         record: nudge.record,
         recordPath: nudge.recordPath,
         args,

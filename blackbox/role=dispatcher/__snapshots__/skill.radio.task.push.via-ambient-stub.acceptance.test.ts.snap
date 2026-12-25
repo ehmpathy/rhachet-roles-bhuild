@@ -48,7 +48,7 @@ exports[`radio.task.push via the ambient default, through the real skill given: 
       ├─ fix
       │  ├─ set the robot token: rhx keyrack set --owner ehmpath --key EHMPATH_BEAVER_GITHUB_TOKEN --env prep
       │  └─ or send as yourself, on purpose: --auth as-human
-      ├─ amend it: rhx radio.task.queue set --uuid <uuid> --auth as-human (needs a gh login on this host)
+      ├─ amend it: rhx radio.task.queue set --uuid <uuid> --auth as-ambient (needs a gh login on this host)
       ├─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
       └─ then the next push delivers the backlog first"
 `;

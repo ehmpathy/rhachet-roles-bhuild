@@ -4,8 +4,6 @@ import { isRadioPromiseHoldReason } from './isRadioPromiseHoldReason';
 
 const TEST_CASES = [
   { reason: 'public-repo:unpromised', expect: true },
-  { reason: 'public-repo:unreadable', expect: true },
-  { reason: 'public-repo:unreadable-auth', expect: true },
   { reason: 'upstream:auth', expect: false },
   { reason: 'upstream:401', expect: false },
   { reason: null, expect: false },

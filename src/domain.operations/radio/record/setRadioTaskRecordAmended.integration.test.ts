@@ -12,6 +12,7 @@ import {
 
 import { daoRadioTaskRecord } from '@src/access/daos/daoRadioTaskRecord';
 import { RadioChannel } from '@src/domain.objects/RadioChannel';
+import { RadioTaskRecord } from '@src/domain.objects/RadioTaskRecord';
 import { RadioTaskRepo } from '@src/domain.objects/RadioTaskRepo';
 
 import { setRadioTaskRecordAmended } from './setRadioTaskRecordAmended';
@@ -50,7 +51,12 @@ describe('setRadioTaskRecordAmended', () => {
       const result = useThen('it is refused', async () => {
         const error = await getError(() =>
           setRadioTaskRecordAmended(
-            { key: scene.record.key, auth: null, description: '' },
+            {
+              key: scene.record.key,
+              auth: null,
+              description: '',
+              promise: null,
+            },
             { cwd: scene.cwd },
           ),
         );
@@ -83,7 +89,12 @@ describe('setRadioTaskRecordAmended', () => {
         const result = useThen('it is refused', async () => {
           const error = await getError(() =>
             setRadioTaskRecordAmended(
-              { key: scene.record.key, auth: null, description: '\n' },
+              {
+                key: scene.record.key,
+                auth: null,
+                description: '\n',
+                promise: null,
+              },
               { cwd: scene.cwd },
             ),
           );
@@ -103,6 +114,7 @@ describe('setRadioTaskRecordAmended', () => {
             key: scene.record.key,
             auth: null,
             description: 'remind each surfer to pack a wetsuit',
+            promise: null,
           },
           { cwd: scene.cwd },
         ),
@@ -142,7 +154,12 @@ describe('setRadioTaskRecordAmended', () => {
     when('[t0] only its auth is amended', () => {
       const result = useThen('it is amended', async () =>
         setRadioTaskRecordAmended(
-          { key: scene.record.key, auth: 'as-human', description: null },
+          {
+            key: scene.record.key,
+            auth: 'as-human',
+            description: null,
+            promise: null,
+          },
           { cwd: scene.cwd },
         ),
       );
@@ -161,6 +178,7 @@ describe('setRadioTaskRecordAmended', () => {
             key: scene.record.key,
             auth: null,
             description: 'remind each surfer to pack a wetsuit',
+            promise: null,
           },
           { cwd: scene.cwd },
         ),
@@ -177,6 +195,91 @@ describe('setRadioTaskRecordAmended', () => {
           expect(kept?.promise).toEqual(null);
         },
       );
+    });
+
+    when('[t2] its body is amended with a promise of its own', () => {
+      const result = useThen('it is amended', async () =>
+        setRadioTaskRecordAmended(
+          {
+            key: scene.record.key,
+            auth: null,
+            description: 'remind each surfer to wax the board',
+            promise: 'task-to-public-repo-is-anonymized',
+          },
+          { cwd: scene.cwd },
+        ),
+      );
+
+      then('the promise stands, since it vouches for the new body', () => {
+        expect(result.after.description).toEqual(
+          'remind each surfer to wax the board',
+        );
+        expect(result.after.promise).toEqual(
+          'task-to-public-repo-is-anonymized',
+        );
+      });
+    });
+  });
+
+  given('[case3] two held creates, one held for its promise', () => {
+    const scene = useBeforeAll(async () => {
+      const base = genScene();
+      const { record: other } = setRadioTaskRecordFromPush(
+        {
+          push: {
+            repo: new RadioTaskRepo({ owner: 'sandpine', name: 'svc-lessons' }),
+            via: RadioChannel.GH_ISSUES,
+            auth: null,
+            idem: null,
+            title: 'board rental count',
+            description: 'count the boards each night',
+            exid: null,
+            status: null,
+            promise: null,
+          },
+        },
+        { dir: base.dir, cwd: base.cwd },
+      );
+      daoRadioTaskRecord.set.upsert({
+        dir: base.dir,
+        record: new RadioTaskRecord({
+          ...base.record,
+          reason: 'public-repo:unpromised',
+        }),
+      });
+      return { ...base, other };
+    });
+
+    when('[t0] the one is vouched for', () => {
+      const result = useThen('it is amended', async () =>
+        setRadioTaskRecordAmended(
+          {
+            key: scene.record.key,
+            auth: null,
+            description: null,
+            promise: 'task-to-public-repo-is-anonymized',
+          },
+          { cwd: scene.cwd },
+        ),
+      );
+
+      then('its promise is stored, its body kept, its hold cleared', () => {
+        expect(result.after.promise).toEqual(
+          'task-to-public-repo-is-anonymized',
+        );
+        expect(result.after.description).toEqual(
+          'remind each surfer the night before',
+        );
+        expect(result.after.reason).toEqual(null);
+      });
+
+      then('the other record is not vouched for', () => {
+        const other = daoRadioTaskRecord.get.one.byUnique({
+          dir: scene.dir,
+          key: scene.other.key,
+        });
+        expect(other?.promise).toEqual(null);
+      });
     });
   });
 });

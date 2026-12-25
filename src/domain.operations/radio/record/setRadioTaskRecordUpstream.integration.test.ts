@@ -10,6 +10,7 @@ import { RadioTaskRepo } from '@src/domain.objects/RadioTaskRepo';
 import { shx } from '@src/infra/shell/shx';
 
 import { genRadioDrainDeadline } from './genRadioDrainDeadline';
+import { setRadioTaskRecordAmended } from './setRadioTaskRecordAmended';
 import { setRadioTaskRecordFromPush } from './setRadioTaskRecordFromPush';
 import { setRadioTaskRecordsDrainedByPush } from './setRadioTaskRecordsDrainedByPush';
 import { setRadioTaskRecordUpstream } from './setRadioTaskRecordUpstream';
@@ -419,18 +420,20 @@ describe('setRadioTaskRecordUpstream', () => {
         });
       });
 
-      when('[t1] the drain reaches it again, with the promise', () => {
+      when('[t1] the drain reaches it again, once vouched for', () => {
         const result = useThen('it sends', async () => {
-          const record = daoRadioTaskRecord.get.one.byUnique({
-            dir: scene.dir,
-            key: scene.record.key,
-          });
-          const fate = await setRadioTaskRecordUpstream(
-            { record: record!, dir: scene.dir },
+          const { after } = await setRadioTaskRecordAmended(
             {
-              ...scene.context,
-              promiseOverride: 'task-to-public-repo-is-anonymized',
+              key: scene.record.key,
+              auth: null,
+              description: null,
+              promise: 'task-to-public-repo-is-anonymized',
             },
+            { cwd: scene.context.cwd },
+          );
+          const fate = await setRadioTaskRecordUpstream(
+            { record: after, dir: scene.dir },
+            scene.context,
           );
           return {
             fate,

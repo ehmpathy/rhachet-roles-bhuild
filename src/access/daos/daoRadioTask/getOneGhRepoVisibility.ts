@@ -11,8 +11,7 @@ import { runGhCommand } from './runGhCommand';
  *        whether the target is public before the first request that carries text
  *
  * .note = the repo is always named: with no argument, gh reads the repo of the cwd instead
- * .note = an answer gh gave that is not an exact enum reads unreadable, with its cause; a gh
- *         call that fails throws, as every gh call here does, so the caller sorts a fault
+ * .note = a gh call that fails throws, as every gh call here does, so the caller sorts a fault
  *         (a wall, a refusal, an absent repo) from a defect with the same allowlist the
  *         request uses
  * .note = the call runs under the record's own auth, bound by the send's limit when a drain set one
@@ -20,10 +19,7 @@ import { runGhCommand } from './runGhCommand';
 export const getOneGhRepoVisibility = async (
   input: { repo: RadioTaskRepo },
   context: ContextGithubAuth,
-): Promise<
-  | { visibility: Exclude<RadioRepoVisibility, 'unreadable'> }
-  | { visibility: 'unreadable'; cause: string }
-> => {
+): Promise<RadioRepoVisibility> => {
   const stdout = await runGhCommand(
     {
       args: [

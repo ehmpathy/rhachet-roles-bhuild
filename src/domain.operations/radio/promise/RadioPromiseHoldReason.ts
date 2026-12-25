@@ -1,17 +1,9 @@
 /**
- * .what = the closed set of reasons the promise gate holds a record on
- * .why = each reason keys its own detail, fix lines, and state; a closed set lets every
- *        reason-keyed map be an exhaustive switch, so a fourth reason fails the type check
- *
- * .note = public-repo:unpromised      = the repo reads public, and the record carries no promise
- *         public-repo:unreadable      = the visibility read failed; treated as public
- *         public-repo:unreadable-auth = the read failed on a fault another auth may cure
+ * .what = the one reason the promise gate holds a record on: its repo is public, and the record
+ *         carries text with no promise
+ * .why = the record stores this machine code; every surface that reads a reason tells a record
+ *        that awaits a vouch apart from one that met a fault by this exact code
  */
-export const RADIO_PROMISE_HOLD_REASONS = [
-  'public-repo:unpromised',
-  'public-repo:unreadable',
-  'public-repo:unreadable-auth',
-] as const;
+export const RADIO_PROMISE_HOLD_REASON = 'public-repo:unpromised';
 
-export type RadioPromiseHoldReason =
-  (typeof RADIO_PROMISE_HOLD_REASONS)[number];
+export type RadioPromiseHoldReason = typeof RADIO_PROMISE_HOLD_REASON;

@@ -29,7 +29,7 @@ const TEST_CASES: {
     description: 'a record held for its promise, not dropped',
     given: {
       recordStatus: RadioTaskRecordStatus.QUEUED,
-      reason: 'public-repo:unreadable',
+      reason: 'public-repo:unpromised',
     },
     expect: { output: false },
   },

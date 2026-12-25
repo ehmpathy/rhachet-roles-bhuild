@@ -1,37 +1,36 @@
 import { getAllRadioQueueFlagsUnread } from './getAllRadioQueueFlagsUnread';
 
+const ACCEPTED_BY_SET = ['uuid', 'auth', 'description', 'promise', 'title'];
+
 const TEST_CASES = [
   {
     description: 'drain with a --uuid it would ignore',
-    given: { verb: 'drain' as const, flags: ['uuid', 'auth', 'promise'] },
-    expect: { unread: ['uuid'], accepted: ['auth', 'promise'] },
+    given: { verb: 'drain' as const, flags: ['uuid', 'auth'] },
+    expect: { unread: ['uuid'], accepted: ['auth'] },
   },
   {
     description: 'drain with a --mode it would ignore',
     given: { verb: 'drain' as const, flags: ['mode'] },
-    expect: { unread: ['mode'], accepted: ['auth', 'promise'] },
+    expect: { unread: ['mode'], accepted: ['auth'] },
+  },
+  {
+    description:
+      'drain with a --promise, which only set reads; one vouch never covers many',
+    given: { verb: 'drain' as const, flags: ['promise'] },
+    expect: { unread: ['promise'], accepted: ['auth'] },
   },
   {
     description: 'set with every flag it reads',
-    given: { verb: 'set' as const, flags: ['uuid', 'auth', 'description'] },
-    expect: { unread: [], accepted: ['uuid', 'auth', 'description', 'title'] },
+    given: {
+      verb: 'set' as const,
+      flags: ['uuid', 'auth', 'description', 'promise'],
+    },
+    expect: { unread: [], accepted: ACCEPTED_BY_SET },
   },
   {
     description: 'set with the old --key name, which it no longer reads',
     given: { verb: 'set' as const, flags: ['key', 'auth'] },
-    expect: {
-      unread: ['key'],
-      accepted: ['uuid', 'auth', 'description', 'title'],
-    },
-  },
-  {
-    description:
-      'set with a --promise, which only drain reads; a vouch is never stored by an amend',
-    given: { verb: 'set' as const, flags: ['uuid', 'promise'] },
-    expect: {
-      unread: ['promise'],
-      accepted: ['uuid', 'auth', 'description', 'title'],
-    },
+    expect: { unread: ['key'], accepted: ACCEPTED_BY_SET },
   },
   {
     description: 'del with a --description it would ignore',

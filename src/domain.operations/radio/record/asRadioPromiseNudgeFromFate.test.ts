@@ -40,10 +40,9 @@ const held = (record: RadioTaskRecord) => ({
 describe('asRadioPromiseNudgeFromFate', () => {
   given('[case1] a held fate, DROPPED, on a promise reason', () => {
     when('[t0] the nudge is read', () => {
-      then('it returns the reason, the record, and its dir', () => {
+      then('it returns the record and its dir', () => {
         const record = genRecord({});
         expect(asRadioPromiseNudgeFromFate({ pushed: held(record) })).toEqual({
-          reason: 'public-repo:unpromised',
           record,
           dir,
         });

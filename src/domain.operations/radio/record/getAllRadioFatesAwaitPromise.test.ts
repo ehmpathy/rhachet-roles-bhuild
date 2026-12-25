@@ -57,7 +57,7 @@ const TEST_CASES: {
     given: {
       fates: [
         genHeld({ reason: 'upstream:transient' }),
-        genHeld({ reason: 'public-repo:unreadable-auth' }),
+        genHeld({ reason: 'public-repo:unpromised' }),
         genHeld({ reason: 'public-repo:unpromised' }),
       ],
     },

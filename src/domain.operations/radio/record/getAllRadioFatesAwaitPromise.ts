@@ -4,7 +4,7 @@ import type { RadioTaskRecordFate } from './RadioTaskRecordFate';
 /**
  * .what = the held fates whose record awaits an anonymized promise
  * .why = a plain push never sends a record the promise gate held, so a line that says
- *        "the next push delivers the backlog" must count those apart and name `drain --promise`
+ *        "the next push delivers the backlog" must count those apart and name the vouch each owes
  */
 export const getAllRadioFatesAwaitPromise = (input: {
   fates: RadioTaskRecordFate[];

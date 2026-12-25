@@ -1,8 +1,7 @@
 import type { RadioTaskRecord } from '@src/domain.objects/RadioTaskRecord';
 
+import { asRadioVouchCommand } from '../promise/asRadioVouchCommand';
 import { isRadioPromiseHoldReason } from '../promise/isRadioPromiseHoldReason';
-import { RADIO_PROMISE_PUBLIC_REPO } from '../promise/RADIO_PROMISE_PUBLIC_REPO';
-import type { RadioPromiseHoldReason } from '../promise/RadioPromiseHoldReason';
 import { isRadioUpstreamReasonCuredByAuth } from './isRadioUpstreamReasonCuredByAuth';
 
 /**
@@ -10,35 +9,18 @@ import { isRadioUpstreamReasonCuredByAuth } from './isRadioUpstreamReasonCuredBy
  * .why = its text may not go public unchecked: the fix reads the full text at its record file
  *        (`get` shows the title only), offers a scrub, then the vouch, then the drop
  *
- * .note = an unreadable read is no flake (a wall halts the drain instead), so no retry line;
- *         an auth-cured read leads with the as-ambient amend, since a private repo then sends
- *         with no promise. as-ambient, not as-human: as-human refuses on an ehmpath box
+ * .note = the vouch is for this one record; the next drain, or the next push, then sends it
  */
 const asRadioPromiseFixLines = (input: {
-  reason: RadioPromiseHoldReason;
   key: string;
   recordPath: string;
   drop: string;
-}): string[] => {
-  const lines = [
-    `check its title and body at ${input.recordPath}: no source org, repo, route path, pr / issue numbers, internal names, or business detail`,
-    `scrub the body if need be: rhx radio.task.queue set --uuid ${input.key} --description @stdin`,
-    `once checked, vouch: rhx radio.task.queue drain --promise ${RADIO_PROMISE_PUBLIC_REPO} (it promises every held public record)`,
-    input.drop,
-  ];
-  switch (input.reason) {
-    case 'public-repo:unpromised':
-      return lines;
-    case 'public-repo:unreadable':
-      // the row above already says the read failed and the repo is treated as public
-      return lines;
-    case 'public-repo:unreadable-auth':
-      return [
-        `first, try another auth: rhx radio.task.queue set --uuid ${input.key} --auth as-ambient (a private repo then sends with no promise)`,
-        ...lines,
-      ];
-  }
-};
+}): string[] => [
+  `check its title and body at ${input.recordPath}: no secret sauce, domain distillates, or customer, revenue, or other business detail (a link to the source is fine)`,
+  `scrub the body if need be: rhx radio.task.queue set --uuid ${input.key} --description @stdin`,
+  `once checked, vouch for it: ${asRadioVouchCommand({ key: input.key })}`,
+  input.drop,
+];
 
 /**
  * .what = is this fault the test-env guard's refusal of as-human
@@ -58,7 +40,7 @@ const isRadioTestEnvGuardFault = (input: { detail: string }): boolean =>
  *         (F3). `drain --auth` stays in --help, for a human who means it
  * .note = detail is the fault text the record was set aside on, when known (null: none)
  * .note = authOverride is the `drain --auth` the record was just sent under (null: none);
- *         the auth tried decides the fix, so an as-human override never suggests as-human
+ *         the auth tried decides the fix, so an override under the gh login never suggests it again
  */
 export const asRadioQueueFixLines = (input: {
   record: RadioTaskRecord;
@@ -72,12 +54,7 @@ export const asRadioQueueFixLines = (input: {
 
   // held for its promise: read the text first, scrub it if need be, then vouch
   if (isRadioPromiseHoldReason(reason))
-    return asRadioPromiseFixLines({
-      reason,
-      key,
-      recordPath: input.recordPath,
-      drop,
-    });
+    return asRadioPromiseFixLines({ key, recordPath: input.recordPath, drop });
 
   // as-human refused by the test-env guard: the gh login is fine, so name the guard and a robot auth
   if (input.detail && isRadioTestEnvGuardFault({ detail: input.detail }))
@@ -86,9 +63,10 @@ export const asRadioQueueFixLines = (input: {
       drop,
     ];
 
-  // already as-human: a second as-human amend would loop; the gh login is the fix
+  // already under the gh login: an as-ambient amend would loop; the gh login itself is the fix
   const isCuredByAuth = isRadioUpstreamReasonCuredByAuth({ reason });
-  if (isCuredByAuth && auth === 'as-human')
+  const isUnderGhLogin = auth === 'as-human' || auth === 'as-ambient';
+  if (isCuredByAuth && isUnderGhLogin)
     return [
       `check the gh login on this host: gh auth status (else: gh auth login), then: rhx radio.task.queue drain`,
       drop,
@@ -101,9 +79,10 @@ export const asRadioQueueFixLines = (input: {
       `or, to send as yourself, check the gh login on this host: gh auth status (else: gh auth login), then: rhx radio.task.queue drain`,
       drop,
     ];
+  // as-ambient, never as-human: as-human refuses on a box whose git email is ehmpath
   if (isCuredByAuth)
     return [
-      `amend it: rhx radio.task.queue set --uuid ${key} --auth as-human (needs a gh login on this host)`,
+      `amend it: rhx radio.task.queue set --uuid ${key} --auth as-ambient (needs a gh login on this host)`,
       drop,
     ];
   // an unknown fault: its text is never kept on disk (F10), so a read with no detail names

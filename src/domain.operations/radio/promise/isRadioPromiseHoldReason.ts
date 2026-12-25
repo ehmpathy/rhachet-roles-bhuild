@@ -1,10 +1,10 @@
 import {
-  RADIO_PROMISE_HOLD_REASONS,
+  RADIO_PROMISE_HOLD_REASON,
   type RadioPromiseHoldReason,
 } from './RadioPromiseHoldReason';
 
 /**
- * .what = is this record reason one the promise gate set
+ * .what = is this record reason the one the promise gate set
  * .why = a record held for its promise awaits a vouch, not a lift or a retry, so every
  *        surface that reads a reason must tell it apart; an exact match, never a part of a word
  *
@@ -13,6 +13,4 @@ import {
  */
 export const isRadioPromiseHoldReason = (
   reason: string | null,
-): reason is RadioPromiseHoldReason =>
-  reason !== null &&
-  (RADIO_PROMISE_HOLD_REASONS as readonly string[]).includes(reason);
+): reason is RadioPromiseHoldReason => reason === RADIO_PROMISE_HOLD_REASON;

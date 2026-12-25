@@ -119,12 +119,14 @@ describe('radio.task.queue.integration — CLI contract', () => {
 
   given('[case4] set with no field to amend', () => {
     when('[t0] the queue skill runs', () => {
-      then('fails with a constraint that names the two fields', async () => {
+      then('fails with a constraint that names the three fields', async () => {
         const result = await runQueue({
           argvTail: ['set', '--uuid', 'a1b2c3d4e5f60718'],
         });
         expect(result.error).toBeInstanceOf(ConstraintError);
-        expect(result.error?.message).toContain('--auth and/or --description');
+        expect(result.error?.message).toContain(
+          '--auth, --description, and/or --promise',
+        );
         expect(result.error?.message).toMatchSnapshot();
       });
     });
@@ -285,23 +287,27 @@ describe('radio.task.queue.integration — CLI contract', () => {
     });
 
     when(
-      '[t3] set runs with a --promise, as though it vouched one record',
+      '[t3] drain runs with a --promise, as though it vouched the whole line',
       () => {
         then(
-          'it refuses before any write, and names what set reads',
+          'it refuses before any send, and names the vouch per record',
           async () => {
             const result = await runQueue({
               argvTail: [
-                'set',
-                '--uuid',
-                'a1b2c3d4e5f60718',
+                'drain',
                 '--promise',
                 'task-to-public-repo-is-anonymized',
               ],
             });
             expect(result.error).toBeInstanceOf(ConstraintError);
             expect(result.error?.message).toContain(
-              'set does not read --promise',
+              'drain does not read --promise',
+            );
+            expect(result.error?.message).toContain(
+              'a promise is made one record at a time',
+            );
+            expect(result.error?.message).toContain(
+              'rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized',
             );
             expect(result.error?.message).toMatchSnapshot();
           },
@@ -1701,7 +1707,7 @@ describe('radio.task.queue.integration — a journey across faults, via a stub g
                   'ambient: git config user.email = bert@example.com, not an ehmpath email',
                 );
               if (!thisCase.delivers)
-                expect(result.stdout).toContain('--auth as-human');
+                expect(result.stdout).toContain('--auth as-ambient');
               if (!thisCase.delivers)
                 expect(
                   result.stdout.replace(/[0-9a-f]{16}/g, '<uuid>'),

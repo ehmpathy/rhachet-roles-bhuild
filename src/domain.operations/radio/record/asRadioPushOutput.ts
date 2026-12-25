@@ -140,10 +140,7 @@ const asHeldFixBranch = (input: {
   const isReplayable = asRadioReplayWarnLines({ record }).length === 0;
   // a text push held at a shut gate may meet the promise gate once lifted; say so now, so the
   // caller does not pay two lifts to learn it
-  const owesPromiseIfPublic = isRadioPromiseOwedByRecord({
-    record,
-    promiseOverride: null,
-  })
+  const owesPromiseIfPublic = isRadioPromiseOwedByRecord({ record })
     ? ['a public repo will owe --promise; pass it now if so']
     : [];
   if (lift)

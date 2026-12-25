@@ -21,9 +21,10 @@ exports[`radio.task.push.integration — CLI contract given: [case1] --help (the
    ├─ a public repo needs a promise
    │  ├─ a title or body sent to a public repo cannot be taken back
    │  ├─ with no --promise, a push with text into a public repo stops before the send
-   │  │  ├─ so does one into a repo whose visibility cannot be read
    │  │  └─ exit 2, a nudge, and this push is DROPPED: naught sent, naught queued
-   │  ├─ check the text holds no private detail, then re-run the printed command
+   │  ├─ check the text, then re-run the printed command
+   │  │  ├─ it must hold no secret sauce, no domain distillates, and no business detail
+   │  │  └─ a link to the source, by path and name, is fine
    │  └─ status-only updates and os.fileops need no promise
    │
    └─ options
@@ -93,9 +94,10 @@ exports[`radio.task.push.integration — CLI contract given: [case5] -h (the sho
    ├─ a public repo needs a promise
    │  ├─ a title or body sent to a public repo cannot be taken back
    │  ├─ with no --promise, a push with text into a public repo stops before the send
-   │  │  ├─ so does one into a repo whose visibility cannot be read
    │  │  └─ exit 2, a nudge, and this push is DROPPED: naught sent, naught queued
-   │  ├─ check the text holds no private detail, then re-run the printed command
+   │  ├─ check the text, then re-run the printed command
+   │  │  ├─ it must hold no secret sauce, no domain distillates, and no business detail
+   │  │  └─ a link to the source, by path and name, is fine
    │  └─ status-only updates and os.fileops need no promise
    │
    └─ options
@@ -127,7 +129,7 @@ exports[`radio.task.push.integration — CLI contract given: [case6] --auth as-r
    ├─ backlog = 1 awaits the radio
    └─ fix it: --auth as-robot:env(MY_TOKEN) specified but MY_TOKEN is not set
       ├─ hint: set MY_TOKEN in the environment
-      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-human (needs a gh login on this host)
+      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-ambient (needs a gh login on this host)
       ├─ or drop it: rhx radio.task.queue del --uuid dd897bb8344f779a --why "<why>"
       └─ then the next push delivers the backlog first"
 `;
@@ -155,7 +157,7 @@ exports[`radio.task.push.integration — CLI contract given: [case8] --auth as-r
    ├─ backlog = 1 awaits the radio
    └─ fix it: --auth as-robot:shx(...) command failed: exit 1
       ├─ hint: check the command runs and prints a token to stdout
-      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-human (needs a gh login on this host)
+      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-ambient (needs a gh login on this host)
       ├─ or drop it: rhx radio.task.queue del --uuid dd897bb8344f779a --why "<why>"
       └─ then the next push delivers the backlog first"
 `;
@@ -168,7 +170,7 @@ exports[`radio.task.push.integration — CLI contract given: [case9] --auth as-r
    ├─ held at = .behavior/.radio/ (no route bound to this branch)
    ├─ backlog = 1 awaits the radio
    └─ fix it: --auth as-robot:shx(...) command produced no output. stderr: (empty)
-      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-human (needs a gh login on this host)
+      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-ambient (needs a gh login on this host)
       ├─ or drop it: rhx radio.task.queue del --uuid dd897bb8344f779a --why "<why>"
       └─ then the next push delivers the backlog first"
 `;
@@ -190,7 +192,7 @@ exports[`radio.task.push.integration — CLI contract given: [case10] --auth wit
       │  ├─ as-robot:env(VAR)             token from an environment variable
       │  ├─ as-human                      the gh login, only where the git email is not ehmpath
       │  └─ as-ambient                    the gh login, any identity
-      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-human (needs a gh login on this host)
+      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-ambient (needs a gh login on this host)
       ├─ or drop it: rhx radio.task.queue del --uuid dd897bb8344f779a --why "<why>"
       └─ then the next push delivers the backlog first"
 `;
@@ -207,7 +209,7 @@ exports[`radio.task.push.integration — CLI contract given: [case10a] --auth as
       │  └─ ambient: git config user.email = bert@example.com, not an ehmpath email
       ├─ fix
       │  └─ send as yourself, on purpose: --auth as-human
-      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-human (needs a gh login on this host)
+      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-ambient (needs a gh login on this host)
       ├─ or drop it: rhx radio.task.queue del --uuid dd897bb8344f779a --why "<why>"
       └─ then the next push delivers the backlog first"
 `;
@@ -225,7 +227,7 @@ exports[`radio.task.push.integration — CLI contract given: [case10b] --auth as
       ├─ fix
       │  ├─ log gh in as the ehmpath account: gh auth login
       │  └─ or send as yourself, on purpose: --auth as-human
-      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-human (needs a gh login on this host)
+      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-ambient (needs a gh login on this host)
       ├─ or drop it: rhx radio.task.queue del --uuid dd897bb8344f779a --why "<why>"
       └─ then the next push delivers the backlog first"
 `;
@@ -286,7 +288,7 @@ exports[`radio.task.push.integration — CLI contract given: [case10f] --auth as
       ├─ fix
       │  ├─ set the robot token: rhx keyrack set --owner ehmpath --key EHMPATH_BEAVER_GITHUB_TOKEN --env prep
       │  └─ or send as yourself, on purpose: --auth as-human
-      ├─ amend it: rhx radio.task.queue set --uuid f1c097b35fed35e4 --auth as-human (needs a gh login on this host)
+      ├─ amend it: rhx radio.task.queue set --uuid f1c097b35fed35e4 --auth as-ambient (needs a gh login on this host)
       ├─ or drop it: rhx radio.task.queue del --uuid f1c097b35fed35e4 --why "<why>"
       └─ then the next push delivers the backlog first"
 `;
@@ -339,7 +341,7 @@ exports[`radio.task.push.integration — CLI contract given: [case10i] --auth as
       ├─ fix
       │  ├─ set the robot token: rhx keyrack set --owner ehmpath --key EHMPATH_BEAVER_GITHUB_TOKEN --env prep
       │  └─ or send as yourself, on purpose: --auth as-human
-      ├─ amend it: rhx radio.task.queue set --uuid f1c097b35fed35e4 --auth as-human (needs a gh login on this host)
+      ├─ amend it: rhx radio.task.queue set --uuid f1c097b35fed35e4 --auth as-ambient (needs a gh login on this host)
       ├─ or drop it: rhx radio.task.queue del --uuid f1c097b35fed35e4 --why "<why>"
       └─ then the next push delivers the backlog first"
 `;

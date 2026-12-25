@@ -6,10 +6,16 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case1] a cl
 🦫 hold up — this task goes to a public repo
    ├─ repo: sandpine/spot-forecast-widget (public)
    ├─ the title and body must hold none of
-   │  ├─ the source org, repo, route path, or pr / issue numbers
-   │  ├─ internal endpoint, service, table or product names
-   │  └─ customer, revenue or other business detail
+   │  ├─ secret sauce: the methods, designs, or strategy that give the source its edge
+   │  ├─ domain distillates: its private terms, models, or rules, spelled out
+   │  └─ customer, revenue, or other business detail
+   ├─ do link the source, by path and name (e.g., tree xyz of svc abc)
+   │  └─ whoever has access can then track down the original
    └─ this push: naught sent, naught queued; once checked, re-run the command below
+
+🥥 did you know?
+   ├─ you can recast a private example as one from a seaturtle surf school, or a beaver camp getaway
+   └─ e.g., "a customer books a job" → "a surfer books a lesson"
 
 rhx radio.task.push --via gh.issues --into sandpine/spot-forecast-widget --title 'retry lesson reminders' --description 'retry a failed reminder once' --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public-repo-is-anonymized"
 `;
@@ -97,22 +103,22 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case2] a cl
    └─ recorded: .behavior/.radio/"
 `;
 
-exports[`radio.task.push — the promise gate, via a stub gh given: [case3] a clone pushes into a repo whose visibility cannot be read (stub: fail, garbage, unknown) when: [t1] push title and body, no --promise then: exit 2, and the nudge marks the repo as unreadable, treated as public 1`] = `
+exports[`radio.task.push — the promise gate, via a stub gh given: [case3] the visibility read faults, or gh answers off its own enum (stub: fail, garbage, unknown) when: [t1] push title and body, no --promise; the read faults then: exit 2: held as any gh fault is, with the words gh gave, no create, and no nudge 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
 
-🦫 hold up — this task may go to a public repo
-   ├─ repo: sandpine/spot-forecast-widget (visibility unreadable — treated as public)
-   │  └─ cause: gh: the stub was told to fail
-   ├─ the title and body must hold none of
-   │  ├─ the source org, repo, route path, or pr / issue numbers
-   │  ├─ internal endpoint, service, table or product names
-   │  └─ customer, revenue or other business detail
-   └─ this push: naught sent, naught queued; once checked, re-run the command below
-
-rhx radio.task.push --via gh.issues --into sandpine/spot-forecast-widget --title 'retry lesson reminders' --description 'retry a failed reminder once' --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public-repo-is-anonymized"
+🦫 held for the radio
+   ├─ task    = retry lesson reminders
+   ├─ into    = sandpine/spot-forecast-widget
+   ├─ status  = QUEUED (upstream:fault)
+   ├─ held at = .behavior/.radio/ (no route bound to this branch)
+   ├─ backlog = 1 awaits the radio
+   └─ fix it: Command failed: gh repo view sandpine/spot-forecast-widget --json visibility
+      ├─ gh: the stub was told to fail
+      ├─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
+      └─ then the next push delivers the backlog first"
 `;
 
-exports[`radio.task.push — the promise gate, via a stub gh given: [case3] a clone pushes into a repo whose visibility cannot be read (stub: fail, garbage, unknown) when: [t2] re-run with --promise then: exit 0, one issue created, and no read for this push 1`] = `
+exports[`radio.task.push — the promise gate, via a stub gh given: [case3] the visibility read faults, or gh answers off its own enum (stub: fail, garbage, unknown) when: [t2] re-run with --promise then: exit 0, one issue created, and no read for this push 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
 
 🦫 onto the pile!
@@ -127,49 +133,19 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case3] a cl
    └─ recorded: .behavior/.radio/"
 `;
 
-exports[`radio.task.push — the promise gate, via a stub gh given: [case3] a clone pushes into a repo whose visibility cannot be read (stub: fail, garbage, unknown) when: [t3] push --exid 41 --description, no --promise then: exit 2, the nudge prints the --exid 41 command with --promise, and no edit is sent 1`] = `
+exports[`radio.task.push — the promise gate, via a stub gh given: [case3] the visibility read faults, or gh answers off its own enum (stub: fail, garbage, unknown) when: [t3] push --exid 41 --description, no --promise; the read faults then: exit 2, the update is held, and no edit is sent 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
 
-🦫 hold up — this task may go to a public repo
-   ├─ repo: sandpine/spot-forecast-widget (visibility unreadable — treated as public)
-   │  └─ cause: gh: the stub was told to fail
-   ├─ the title and body must hold none of
-   │  ├─ the source org, repo, route path, or pr / issue numbers
-   │  ├─ internal endpoint, service, table or product names
-   │  └─ customer, revenue or other business detail
-   └─ this push: naught sent, naught queued; once checked, re-run the command below
-
-rhx radio.task.push --via gh.issues --into sandpine/spot-forecast-widget --exid 41 --description 'rentals open at ten' --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public-repo-is-anonymized"
-`;
-
-exports[`radio.task.push — the promise gate, via a stub gh given: [case3] a clone pushes into a repo whose visibility cannot be read (stub: fail, garbage, unknown) when: [t4] push to a repo that answers non-json then: exit 2, and the nudge names the cause: visibility json unparsable 1`] = `
-"🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
-
-🦫 hold up — this task may go to a public repo
-   ├─ repo: sandpine/board-rentals (visibility unreadable — treated as public)
-   │  └─ cause: visibility json unparsable
-   ├─ the title and body must hold none of
-   │  ├─ the source org, repo, route path, or pr / issue numbers
-   │  ├─ internal endpoint, service, table or product names
-   │  └─ customer, revenue or other business detail
-   └─ this push: naught sent, naught queued; once checked, re-run the command below
-
-rhx radio.task.push --via gh.issues --into sandpine/board-rentals --title 'board rack count' --description 'count the racks' --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public-repo-is-anonymized"
-`;
-
-exports[`radio.task.push — the promise gate, via a stub gh given: [case3] a clone pushes into a repo whose visibility cannot be read (stub: fail, garbage, unknown) when: [t5] push to a repo that answers an unknown visibility then: exit 2, and the nudge names the unknown value as the cause 1`] = `
-"🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
-
-🦫 hold up — this task may go to a public repo
-   ├─ repo: sandpine/wetsuit-stock (visibility unreadable — treated as public)
-   │  └─ cause: visibility value "SECRET" unknown
-   ├─ the title and body must hold none of
-   │  ├─ the source org, repo, route path, or pr / issue numbers
-   │  ├─ internal endpoint, service, table or product names
-   │  └─ customer, revenue or other business detail
-   └─ this push: naught sent, naught queued; once checked, re-run the command below
-
-rhx radio.task.push --via gh.issues --into sandpine/wetsuit-stock --title 'wetsuit stock count' --description 'count the wetsuits' --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public-repo-is-anonymized"
+🦫 held for the radio
+   ├─ task    = update #<exid>
+   ├─ into    = sandpine/spot-forecast-widget
+   ├─ status  = QUEUED (upstream:fault)
+   ├─ held at = .behavior/.radio/ (no route bound to this branch)
+   ├─ backlog = 1 awaits the radio
+   └─ fix it: Command failed: gh repo view sandpine/spot-forecast-widget --json visibility
+      ├─ gh: the stub was told to fail
+      ├─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
+      └─ then the next push delivers the backlog first"
 `;
 
 exports[`radio.task.push — the promise gate, via a stub gh given: [case4] a clone edits the title and body of a public issue (stub: PUBLIC) when: [t1] push --exid 41 with a new title and body, no --promise then: exit 2, the nudge prints the --exid 41 command, and no edit is sent 1`] = `
@@ -178,10 +154,16 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case4] a cl
 🦫 hold up — this task goes to a public repo
    ├─ repo: sandpine/spot-forecast-widget (public)
    ├─ the title and body must hold none of
-   │  ├─ the source org, repo, route path, or pr / issue numbers
-   │  ├─ internal endpoint, service, table or product names
-   │  └─ customer, revenue or other business detail
+   │  ├─ secret sauce: the methods, designs, or strategy that give the source its edge
+   │  ├─ domain distillates: its private terms, models, or rules, spelled out
+   │  └─ customer, revenue, or other business detail
+   ├─ do link the source, by path and name (e.g., tree xyz of svc abc)
+   │  └─ whoever has access can then track down the original
    └─ this push: naught sent, naught queued; once checked, re-run the command below
+
+🥥 did you know?
+   ├─ you can recast a private example as one from a seaturtle surf school, or a beaver camp getaway
+   └─ e.g., "a customer books a job" → "a surfer books a lesson"
 
 rhx radio.task.push --via gh.issues --into sandpine/spot-forecast-widget --exid 41 --title 'lesson reminder retry' --description 'retry once, then report' --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public-repo-is-anonymized"
 `;
@@ -234,7 +216,7 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case5] a cl
    └─ recorded: .behavior/.radio/"
 `;
 
-exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four pushes held behind a shut radio.uses gate: A public+promise, B public, C private, D unreadable when: [t0] the four pushes are held, then the queue is read then: a text push held at the gate says a public repo will owe a promise; the promised one does not 1`] = `
+exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four pushes held behind a shut radio.uses gate: A public+promise, B public, C private, D public when: [t0] the four pushes are held, then the queue is read then: a text push held at the gate says a public repo will owe a promise; the promised one does not 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
 
 🦫 held for the radio
@@ -248,7 +230,7 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four
       └─ a public repo will owe --promise; pass it now if so"
 `;
 
-exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four pushes held behind a shut radio.uses gate: A public+promise, B public, C private, D unreadable when: [t0] the four pushes are held, then the queue is read then: queue get lists four held records 1`] = `
+exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four pushes held behind a shut radio.uses gate: A public+promise, B public, C private, D public when: [t0] the four pushes are held, then the queue is read then: queue get lists four held records 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
 
 🦫 held for the radio
@@ -268,10 +250,10 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four
    │  ├─ state: held at gate (radio.uses:blocked — org)
    │  ├─ auth: as-robot:env(RADIO_PROMISE_TOKEN)
    │  └─ lift it (human): rhx radio.uses --org sandpine allow
-   └─ then the next push, or \`rhx radio.task.queue drain\`, delivers the backlog; a public repo needs \`drain --promise task-to-public-repo-is-anonymized\`, once checked"
+   └─ then the next push, or \`rhx radio.task.queue drain\`, delivers the backlog; for a public repo, check each and vouch first: \`rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized\`"
 `;
 
-exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four pushes held behind a shut radio.uses gate: A public+promise, B public, C private, D unreadable when: [t1] open the radio.uses gate; queue drain then: each held row names its record file, the scrub, the vouch, and the drop 1`] = `
+exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four pushes held behind a shut radio.uses gate: A public+promise, B public, C private, D public when: [t1] open the radio.uses gate; queue drain then: each held row names its record file, the scrub, the vouch, and the drop 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
 
 🦫 back in the river! part of the backlog is delivered
@@ -281,21 +263,20 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four
    ├─ still held
    │  ├─ <uuid> retry lesson reminders → sandpine/spot-forecast-widget (public-repo:unpromised)
    │  │  ├─ awaits: public repo, no anonymized promise on this record
-   │  │  ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no source org, repo, route path, pr / issue numbers, internal names, or business detail
+   │  │  ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no secret sauce, domain distillates, or customer, revenue, or other business detail (a link to the source is fine)
    │  │  ├─ scrub the body if need be: rhx radio.task.queue set --uuid <uuid> --description @stdin
-   │  │  ├─ once checked, vouch: rhx radio.task.queue drain --promise task-to-public-repo-is-anonymized (it promises every held public record)
+   │  │  ├─ once checked, vouch for it: rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized
    │  │  └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
-   │  └─ <uuid> coach roster sync → sandpine/coachbook (public-repo:unreadable)
-   │     ├─ fault: visibility unreadable — treated as public
-   │     ├─ cause: gh: the stub was told to fail
-   │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no source org, repo, route path, pr / issue numbers, internal names, or business detail
+   │  └─ <uuid> coach roster sync → sandpine/coachbook (public-repo:unpromised)
+   │     ├─ awaits: public repo, no anonymized promise on this record
+   │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no secret sauce, domain distillates, or customer, revenue, or other business detail (a link to the source is fine)
    │     ├─ scrub the body if need be: rhx radio.task.queue set --uuid <uuid> --description @stdin
-   │     ├─ once checked, vouch: rhx radio.task.queue drain --promise task-to-public-repo-is-anonymized (it promises every held public record)
+   │     ├─ once checked, vouch for it: rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized
    │     └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
    └─ backlog = 2 await the radio"
 `;
 
-exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four pushes held behind a shut radio.uses gate: A public+promise, B public, C private, D unreadable when: [t2] a promised push into a public repo flushes the backlog then: the push output shows its own create and both held rows, each with its reason 1`] = `
+exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four pushes held behind a shut radio.uses gate: A public+promise, B public, C private, D public when: [t2] a promised push into a public repo flushes the backlog then: the push output shows its own create and both held rows, each with its reason 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
 
 🦫 onto the pile!
@@ -304,21 +285,20 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four
    ├─ still held
    │  ├─ <uuid> retry lesson reminders → sandpine/spot-forecast-widget (public-repo:unpromised)
    │  │  ├─ awaits: public repo, no anonymized promise on this record
-   │  │  ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no source org, repo, route path, pr / issue numbers, internal names, or business detail
+   │  │  ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no secret sauce, domain distillates, or customer, revenue, or other business detail (a link to the source is fine)
    │  │  ├─ scrub the body if need be: rhx radio.task.queue set --uuid <uuid> --description @stdin
-   │  │  ├─ once checked, vouch: rhx radio.task.queue drain --promise task-to-public-repo-is-anonymized (it promises every held public record)
+   │  │  ├─ once checked, vouch for it: rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized
    │  │  └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
-   │  └─ <uuid> coach roster sync → sandpine/coachbook (public-repo:unreadable)
-   │     ├─ fault: visibility unreadable — treated as public
-   │     ├─ cause: gh: the stub was told to fail
-   │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no source org, repo, route path, pr / issue numbers, internal names, or business detail
+   │  └─ <uuid> coach roster sync → sandpine/coachbook (public-repo:unpromised)
+   │     ├─ awaits: public repo, no anonymized promise on this record
+   │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no secret sauce, domain distillates, or customer, revenue, or other business detail (a link to the source is fine)
    │     ├─ scrub the body if need be: rhx radio.task.queue set --uuid <uuid> --description @stdin
-   │     ├─ once checked, vouch: rhx radio.task.queue drain --promise task-to-public-repo-is-anonymized (it promises every held public record)
+   │     ├─ once checked, vouch for it: rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized
    │     └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
    └─ backlog = 2 await the radio"
 `;
 
-exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four pushes held behind a shut radio.uses gate: A public+promise, B public, C private, D unreadable when: [t3] queue drain --promise wrong-value then: exit 2, names the one valid value, and sends no request 1`] = `
+exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four pushes held behind a shut radio.uses gate: A public+promise, B public, C private, D public when: [t3.1] queue set --uuid <B> --promise wrong-value then: exit 2, names the one valid value, and vouches for naught 1`] = `
 "
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
    └─ ✋ blocked by constraints
@@ -326,17 +306,43 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four
 ✋ ConstraintError: --promise 'wrong-value' is not a promise this radio knows; the one valid value: --promise task-to-public-repo-is-anonymized"
 `;
 
-exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four pushes held behind a shut radio.uses gate: A public+promise, B public, C private, D unreadable when: [t4] queue drain --promise task-to-public-repo-is-anonymized then: exit 0, and B and D are created, one request each, with no read 1`] = `
-"🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
+exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four pushes held behind a shut radio.uses gate: A public+promise, B public, C private, D public when: [t3] queue drain --promise task-to-public-repo-is-anonymized then: exit 2, no request, no record vouched, and the refusal names the per-record promise 1`] = `
+"
+🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
+   └─ ✋ blocked by constraints
 
-🦫 back in the river! the backlog is delivered
-   ├─ drained
-   │  ├─ #<exid> retry lesson reminders
-   │  └─ #<exid> coach roster sync
-   └─ backlog = 0"
+✋ ConstraintError: drain does not read --promise. drop it, then run again. drain reads --auth (see --help). a promise is made one record at a time, once its text is read: \`rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized\`."
 `;
 
-exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four pushes held behind a shut radio.uses gate: A public+promise, B public, C private, D unreadable when: [t5] queue get then: naught waits 1`] = `
+exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four pushes held behind a shut radio.uses gate: A public+promise, B public, C private, D public when: [t4] queue set --uuid <B> --promise <promise>; queue drain then: the drain sends B alone, and D stays held for a promise of its own 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
+
+🦫 back in the river! part of the backlog is delivered
+   ├─ drained
+   │  └─ #<exid> retry lesson reminders
+   ├─ still held
+   │  └─ <uuid> coach roster sync → sandpine/coachbook (public-repo:unpromised)
+   │     ├─ awaits: public repo, no anonymized promise on this record
+   │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no secret sauce, domain distillates, or customer, revenue, or other business detail (a link to the source is fine)
+   │     ├─ scrub the body if need be: rhx radio.task.queue set --uuid <uuid> --description @stdin
+   │     ├─ once checked, vouch for it: rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized
+   │     └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
+   └─ backlog = 1 awaits the radio"
+`;
+
+exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four pushes held behind a shut radio.uses gate: A public+promise, B public, C private, D public when: [t4] queue set --uuid <B> --promise <promise>; queue drain then: the set exits 0, stores the promise on B, and sends naught 1`] = `
+"🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
+
+🦫 amended the held record
+   ├─ uuid    = <uuid>
+   ├─ task    = retry lesson reminders → sandpine/spot-forecast-widget
+   ├─ changed
+   │  └─ promise: task-to-public-repo-is-anonymized, for this record as it now reads
+   ├─ kept at = .behavior/.radio/record.<uuid>.json
+   └─ naught sent; its place in line is kept, and the next push, or \`rhx radio.task.queue drain\`, sends it"
+`;
+
+exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four pushes held behind a shut radio.uses gate: A public+promise, B public, C private, D public when: [t5] queue get then: naught waits 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
 
 🦫 naught held for the radio"
@@ -347,13 +353,13 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case7] a pr
 
 🦫 held for the radio
    ├─ <uuid> retry lesson reminders → sandpine/spot-forecast-widget
-   │  ├─ state: awaits promise (public-repo:unpromised): a drain sends it only with --promise
+   │  ├─ state: awaits promise (public-repo:unpromised): a drain sends it only once vouched for
    │  ├─ auth: as-robot:env(RADIO_PROMISE_TOKEN)
-   │  ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no source org, repo, route path, pr / issue numbers, internal names, or business detail
+   │  ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no secret sauce, domain distillates, or customer, revenue, or other business detail (a link to the source is fine)
    │  ├─ scrub the body if need be: rhx radio.task.queue set --uuid <uuid> --description @stdin
-   │  ├─ once checked, vouch: rhx radio.task.queue drain --promise task-to-public-repo-is-anonymized (it promises every held public record)
+   │  ├─ once checked, vouch for it: rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized
    │  └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
-   └─ the next push, or \`rhx radio.task.queue drain\`, delivers the rest; 1 awaits an anonymized promise: \`drain --promise\`"
+   └─ the next push, or \`rhx radio.task.queue drain\`, delivers the rest; 1 awaits an anonymized promise: \`rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized\`"
 `;
 
 exports[`radio.task.push — the promise gate, via a stub gh given: [case7] a private push flushes a backlog that holds a public record (stub: PUBLIC, PRIVATE) when: [t1] the gate opens, and a private push goes through then: the output names the public record still held, with its fix 1`] = `
@@ -365,26 +371,26 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case7] a pr
    ├─ still held
    │  └─ <uuid> retry lesson reminders → sandpine/spot-forecast-widget (public-repo:unpromised)
    │     ├─ awaits: public repo, no anonymized promise on this record
-   │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no source org, repo, route path, pr / issue numbers, internal names, or business detail
+   │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no secret sauce, domain distillates, or customer, revenue, or other business detail (a link to the source is fine)
    │     ├─ scrub the body if need be: rhx radio.task.queue set --uuid <uuid> --description @stdin
-   │     ├─ once checked, vouch: rhx radio.task.queue drain --promise task-to-public-repo-is-anonymized (it promises every held public record)
+   │     ├─ once checked, vouch for it: rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized
    │     └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
    └─ backlog = 1 awaits the radio"
 `;
 
-exports[`radio.task.push — the promise gate, via a stub gh given: [case8] the visibility read meets a rate limit, a reset socket, and a rejected token when: [t1] a held push meets a rate limit on the read; queue drain then: exit 2: the drain halts, the record stays queued, and the row names the read 1`] = `
+exports[`radio.task.push — the promise gate, via a stub gh given: [case8] the visibility read meets a rate limit, a reset socket, and a rejected token when: [t1] a held push meets a rate limit on the read; queue drain then: exit 2: the drain halts, the record stays queued, and the row names the limit 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
 
 🦫 naught delivered; the backlog still waits
    ├─ still held
    │  └─ <uuid> swell feed audit → sandpine/swell-feed (upstream:rate-limit)
-   │     ├─ fault: visibility read: upstream:rate-limit (HTTP 403: API rate limit exceeded for user ID 1)
+   │     ├─ fault: HTTP 403: API rate limit exceeded for user ID 1
    │     ├─ halted: the line stops here
    │     └─ wait, then: rhx radio.task.queue drain
    └─ backlog = 1 awaits the radio"
 `;
 
-exports[`radio.task.push — the promise gate, via a stub gh given: [case8] the visibility read meets a rate limit, a reset socket, and a rejected token when: [t2] the limit lifts; a held push meets a reset socket on the read; queue drain then: exit 2: the first record is delivered, the second halts at the read, and the row names it 1`] = `
+exports[`radio.task.push — the promise gate, via a stub gh given: [case8] the visibility read meets a rate limit, a reset socket, and a rejected token when: [t2] the limit lifts; a held push meets a reset socket on the read; queue drain then: exit 2: the first record is delivered, the second halts at the read, and the row names the reset 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
 
 🦫 back in the river! part of the backlog is delivered
@@ -392,48 +398,45 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case8] the 
    │  └─ #<exid> swell feed audit
    ├─ still held
    │  └─ <uuid> tide feed audit → sandpine/tide-feed (upstream:transient)
-   │     ├─ fault: visibility read: upstream:transient (read tcp 10.0.0.1:443: read ECONNRESET)
+   │     ├─ fault: read tcp 10.0.0.1:443: read ECONNRESET
    │     ├─ halted: the line stops here
    │     └─ wait, then: rhx radio.task.queue drain
    └─ backlog = 1 awaits the radio"
 `;
 
-exports[`radio.task.push — the promise gate, via a stub gh given: [case8] the visibility read meets a rate limit, a reset socket, and a rejected token when: [t3] the socket recovers; a push meets a rejected token on the read then: exit 2, and the nudge leads with the auth fix, and its command re-runs under the gh login with no promise 1`] = `
+exports[`radio.task.push — the promise gate, via a stub gh given: [case8] the visibility read meets a rate limit, a reset socket, and a rejected token when: [t3] the socket recovers; a push meets a rejected token on the read then: exit 2: held as a rejected token is, with the as-ambient fix, and no promise nudge 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
 
-🌊 the backlog
+🦫 held for the radio
+   ├─ task    = wave feed audit
+   ├─ into    = sandpine/wave-feed
+   ├─ status  = QUEUED (upstream:401)
+   ├─ held at = .behavior/.radio/ (no route bound to this branch)
    ├─ drained
    │  └─ #<exid> tide feed audit
-   └─ backlog = 0
-
-🦫 hold up — this task may go to a public repo
-   ├─ repo: sandpine/wave-feed (visibility unreadable on this auth — try as-ambient)
-   │  └─ cause: github auth failed: the robot token was rejected by github (401)
-   ├─ first: re-run with --auth as-ambient; a private repo then sends with no promise
-   ├─ or, with no human login or a public repo: check the text, then add --promise task-to-public-repo-is-anonymized instead
-   ├─ the title and body must hold none of
-   │  ├─ the source org, repo, route path, or pr / issue numbers
-   │  ├─ internal endpoint, service, table or product names
-   │  └─ customer, revenue or other business detail
-   └─ this push: naught sent, naught queued; once checked, re-run the command below
-
-rhx radio.task.push --via gh.issues --into sandpine/wave-feed --title 'wave feed audit' --description 'audit the wave feed' --auth as-ambient"
+   ├─ backlog = 1 awaits the radio
+   └─ fix it: github auth failed: the robot token was rejected by github (401)
+      ├─ unblock now — re-run under the gh login: --auth as-ambient
+      ├─ or fix the robot token: check its scopes and expiry at its source
+      ├─ amend it: rhx radio.task.queue set --uuid <uuid> --auth as-ambient (needs a gh login on this host)
+      ├─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
+      └─ then the next push delivers the backlog first"
 `;
 
-exports[`radio.task.push — the promise gate, via a stub gh given: [case8] the visibility read meets a rate limit, a reset socket, and a rejected token when: [t4] a held push meets a rejected token on the read; queue drain then: exit 2, and the row leads with the as-ambient amend 1`] = `
+exports[`radio.task.push — the promise gate, via a stub gh given: [case8] the visibility read meets a rate limit, a reset socket, and a rejected token when: [t4] a held push meets a rejected token on the read; queue drain then: exit 2, and the row names the as-ambient amend 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
 
 🦫 naught delivered; the backlog still waits
    ├─ still held
-   │  └─ <uuid> wave feed repair → sandpine/wave-feed (public-repo:unreadable-auth)
-   │     ├─ fault: visibility unreadable on this auth — try as-ambient
-   │     ├─ cause: github auth failed: the robot token was rejected by github (401)
-   │     ├─ first, try another auth: rhx radio.task.queue set --uuid <uuid> --auth as-ambient (a private repo then sends with no promise)
-   │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no source org, repo, route path, pr / issue numbers, internal names, or business detail
-   │     ├─ scrub the body if need be: rhx radio.task.queue set --uuid <uuid> --description @stdin
-   │     ├─ once checked, vouch: rhx radio.task.queue drain --promise task-to-public-repo-is-anonymized (it promises every held public record)
+   │  ├─ <uuid> wave feed audit → sandpine/wave-feed (upstream:401)
+   │  │  ├─ fault: github auth failed: the robot token was rejected by github (401)
+   │  │  ├─ amend it: rhx radio.task.queue set --uuid <uuid> --auth as-ambient (needs a gh login on this host)
+   │  │  └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
+   │  └─ <uuid> wave feed repair → sandpine/wave-feed (upstream:401)
+   │     ├─ fault: github auth failed: the robot token was rejected by github (401)
+   │     ├─ amend it: rhx radio.task.queue set --uuid <uuid> --auth as-ambient (needs a gh login on this host)
    │     └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
-   └─ backlog = 1 awaits the radio"
+   └─ backlog = 2 await the radio"
 `;
 
 exports[`radio.task.push — the promise gate, via a stub gh given: [case8] the visibility read meets a rate limit, a reset socket, and a rejected token when: [t5] a push, with the gate open, meets a reset socket on the read then: exit 2: no create, the record stays queued for the next drain, and no promise nudge — an outage is a wall, not a public repo 1`] = `
@@ -445,21 +448,21 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case8] the 
    ├─ status  = QUEUED (upstream:transient)
    ├─ held at = .behavior/.radio/ (no route bound to this branch)
    ├─ still held
-   │  └─ <uuid> wave feed repair → sandpine/wave-feed (public-repo:unreadable-auth)
-   │     ├─ fault: visibility unreadable on this auth — try as-ambient
-   │     ├─ cause: github auth failed: the robot token was rejected by github (401)
-   │     ├─ first, try another auth: rhx radio.task.queue set --uuid <uuid> --auth as-ambient (a private repo then sends with no promise)
-   │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no source org, repo, route path, pr / issue numbers, internal names, or business detail
-   │     ├─ scrub the body if need be: rhx radio.task.queue set --uuid <uuid> --description @stdin
-   │     ├─ once checked, vouch: rhx radio.task.queue drain --promise task-to-public-repo-is-anonymized (it promises every held public record)
+   │  ├─ <uuid> wave feed audit → sandpine/wave-feed (upstream:401)
+   │  │  ├─ fault: github auth failed: the robot token was rejected by github (401)
+   │  │  ├─ amend it: rhx radio.task.queue set --uuid <uuid> --auth as-ambient (needs a gh login on this host)
+   │  │  └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
+   │  └─ <uuid> wave feed repair → sandpine/wave-feed (upstream:401)
+   │     ├─ fault: github auth failed: the robot token was rejected by github (401)
+   │     ├─ amend it: rhx radio.task.queue set --uuid <uuid> --auth as-ambient (needs a gh login on this host)
    │     └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
-   ├─ backlog = 2 await the radio
-   └─ fix it: visibility read: upstream:transient (read tcp 10.0.0.1:443: read ECONNRESET)
-      ├─ a public repo will owe --promise once the read clears; pass it now if so
-      └─ then the next push delivers the rest of the backlog first; 1 awaits an anonymized promise: \`drain --promise\`"
+   ├─ backlog = 3 await the radio
+   └─ fix it: Command failed: gh repo view sandpine/tide-feed --json visibility
+      ├─ read tcp 10.0.0.1:443: read ECONNRESET
+      └─ then the next push delivers the backlog first"
 `;
 
-exports[`radio.task.push — the promise gate, via a stub gh given: [case9] refusals, help, and the stop line (stub: PUBLIC) when: [t1.1] queue drain with a bare --promise, and with an empty one (an unset $P) then: both exit 2, name the one valid value, and make no request 1`] = `
+exports[`radio.task.push — the promise gate, via a stub gh given: [case9] refusals, help, and the stop line (stub: PUBLIC) when: [t1.1] queue set with a bare --promise, and with an empty one (an unset $P) then: both exit 2, name the one valid value, and make no request 1`] = `
 "
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
    └─ ✋ blocked by constraints
@@ -467,7 +470,7 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case9] refu
 ✋ ConstraintError: --promise (no value) is not a promise this radio knows; the one valid value: --promise task-to-public-repo-is-anonymized"
 `;
 
-exports[`radio.task.push — the promise gate, via a stub gh given: [case9] refusals, help, and the stop line (stub: PUBLIC) when: [t1.1] queue drain with a bare --promise, and with an empty one (an unset $P) then: both exit 2, name the one valid value, and make no request 2`] = `
+exports[`radio.task.push — the promise gate, via a stub gh given: [case9] refusals, help, and the stop line (stub: PUBLIC) when: [t1.1] queue set with a bare --promise, and with an empty one (an unset $P) then: both exit 2, name the one valid value, and make no request 2`] = `
 "
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
    └─ ✋ blocked by constraints
@@ -546,9 +549,10 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case9] refu
    ├─ a public repo needs a promise
    │  ├─ a title or body sent to a public repo cannot be taken back
    │  ├─ with no --promise, a push with text into a public repo stops before the send
-   │  │  ├─ so does one into a repo whose visibility cannot be read
    │  │  └─ exit 2, a nudge, and this push is DROPPED: naught sent, naught queued
-   │  ├─ check the text holds no private detail, then re-run the printed command
+   │  ├─ check the text, then re-run the printed command
+   │  │  ├─ it must hold no secret sauce, no domain distillates, and no business detail
+   │  │  └─ a link to the source, by path and name, is fine
    │  └─ status-only updates and os.fileops need no promise
    │
    └─ options
@@ -581,10 +585,10 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case9] refu
    │  ├─ rhx radio.task.queue get                                   what waits: uuid · task · reason · fix
    │  ├─ rhx radio.task.queue get --when hook.onStop                one-line stop reminder (naught when none)
    │  ├─ rhx radio.task.queue set   --uuid <uuid> --auth as-human   amend one held record (or --description)
+   │  ├─ rhx radio.task.queue set   --uuid <uuid> --promise task-to-public-repo-is-anonymized
+   │  │  └─ vouch for one held record, once its text is read
    │  ├─ rhx radio.task.queue del   --uuid <uuid> --why "<why>"     drop one, its body and why kept
-   │  ├─ rhx radio.task.queue drain [--auth as-human]               deliver now; a fault sets one record aside
-   │  └─ rhx radio.task.queue drain --promise task-to-public-repo-is-anonymized
-   │     └─ deliver now, and vouch for every held public record
+   │  └─ rhx radio.task.queue drain [--auth as-human]               deliver now; a fault sets one record aside
    │
    ├─ the line
    │  ├─ a rate limit or a github outage halts the drain; the rest wait in order
@@ -592,7 +596,7 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case9] refu
    │  ├─ a later update to the same issue waits behind it, unsent, until it lands or is dropped
    │  └─ a record with text bound for a public repo, and no promise, awaits one
    │     ├─ read it at its record file first
-   │     └─ then \`drain --promise\`, which promises every held public record
+   │     └─ then \`set --uuid <uuid> --promise\`, one record at a time; no drain vouches for many
    │
    ├─ exit codes
    │  ├─ drain
@@ -616,18 +620,17 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case9] refu
       │  └─ scope
       │     ├─ set:   amends the one record --uuid names
       │     └─ drain: sends every held record under this auth, this drain only
-      ├─ --description  the new body (set; supports @stdin)
+      ├─ --description  the new body (set; supports @stdin); clears a promise the old body had
+      ├─ --promise      task-to-public-repo-is-anonymized (set): vouches for the one record --uuid names
       ├─ --why          why the record is dropped (del, required)
-      ├─ --promise      task-to-public-repo-is-anonymized (drain): promises every held public record
-      │  └─ this drain sends, this drain only; never stored on a record
       ├─ --when         hook.onStop (get)
       └─ --help, -h     show this help"
 `;
 
-exports[`radio.task.push — the promise gate, via a stub gh given: [case9] refusals, help, and the stop line (stub: PUBLIC) when: [t5] a public record is held for its promise; queue get --when hook.onStop then: exit 0, one line that leads with the read, never the vouch first 1`] = `
+exports[`radio.task.push — the promise gate, via a stub gh given: [case9] refusals, help, and the stop line (stub: PUBLIC) when: [t5] a public record is held for its promise; queue get --when hook.onStop then: exit 0, one line that counts the wait and points to the queue, with no vouch in it 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
 
-{"systemMessage":"🦫 1 task held for the radio · 1 awaits an anonymized promise (public-repo:unpromised) · read each at its record file (\`rhx radio.task.queue get\`), then \`drain --promise\` (it promises every held public record)"}"
+{"systemMessage":"🦫 1 task held for the radio · 1 awaits an anonymized promise (public-repo:unpromised) · see each fix: rhx radio.task.queue get"}"
 `;
 
 exports[`radio.task.push — the promise gate, via a stub gh given: [case10] a promised record held at a shut gate, then amended (catalog #27) when: [t1] queue set --uuid <key> --description @stdin then: exit 0, the output names the promise cleared, and the record holds no promise 1`] = `
@@ -638,9 +641,9 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case10] a p
    ├─ task    = retry lesson reminders → sandpine/spot-forecast-widget
    ├─ changed
    │  ├─ description: amended
-   │  └─ promise: cleared (it vouched for the old body); a public repo holds the new one until \`drain --promise\`
+   │  └─ promise: cleared (it vouched for the old body); a public repo needs a new one
    ├─ kept at = .behavior/.radio/record.<uuid>.json
-   └─ naught sent; its place in line is kept, and it sends only with \`rhx radio.task.queue drain --promise task-to-public-repo-is-anonymized\`, once checked"
+   └─ naught sent; its place in line is kept, and it sends only once checked and vouched: \`rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized\`"
 `;
 
 exports[`radio.task.push — the promise gate, via a stub gh given: [case10] a promised record held at a shut gate, then amended (catalog #27) when: [t2] open the radio.uses gate; queue drain then: exit 2, no create is sent, and the record is held for its promise again 1`] = `
@@ -650,9 +653,9 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case10] a p
    ├─ still held
    │  └─ <uuid> retry lesson reminders → sandpine/spot-forecast-widget (public-repo:unpromised)
    │     ├─ awaits: public repo, no anonymized promise on this record
-   │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no source org, repo, route path, pr / issue numbers, internal names, or business detail
+   │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no secret sauce, domain distillates, or customer, revenue, or other business detail (a link to the source is fine)
    │     ├─ scrub the body if need be: rhx radio.task.queue set --uuid <uuid> --description @stdin
-   │     ├─ once checked, vouch: rhx radio.task.queue drain --promise task-to-public-repo-is-anonymized (it promises every held public record)
+   │     ├─ once checked, vouch for it: rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized
    │     └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
    └─ backlog = 1 awaits the radio"
 `;
@@ -666,17 +669,23 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case11] a p
    ├─ still held
    │  └─ <uuid> audit the board racks → sandpine/infrastructure (upstream:auth)
    │     ├─ fault: --auth as-robot:env(RADIO_PROMISE_ABSENT_TOKEN) specified but RADIO_PROMISE_ABSENT_TOKEN is not set
-   │     ├─ amend it: rhx radio.task.queue set --uuid <uuid> --auth as-human (needs a gh login on this host)
+   │     ├─ amend it: rhx radio.task.queue set --uuid <uuid> --auth as-ambient (needs a gh login on this host)
    │     └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
    └─ backlog = 1 awaits the radio
 
 🦫 hold up — this task goes to a public repo
    ├─ repo: sandpine/spot-forecast-widget (public)
    ├─ the title and body must hold none of
-   │  ├─ the source org, repo, route path, or pr / issue numbers
-   │  ├─ internal endpoint, service, table or product names
-   │  └─ customer, revenue or other business detail
+   │  ├─ secret sauce: the methods, designs, or strategy that give the source its edge
+   │  ├─ domain distillates: its private terms, models, or rules, spelled out
+   │  └─ customer, revenue, or other business detail
+   ├─ do link the source, by path and name (e.g., tree xyz of svc abc)
+   │  └─ whoever has access can then track down the original
    └─ this push: naught sent, naught queued; once checked, re-run the command below
+
+🥥 did you know?
+   ├─ you can recast a private example as one from a seaturtle surf school, or a beaver camp getaway
+   └─ e.g., "a customer books a job" → "a surfer books a lesson"
 
 rhx radio.task.push --via gh.issues --into sandpine/spot-forecast-widget --title 'retry lesson reminders' --description 'retry a failed reminder once' --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public-repo-is-anonymized"
 `;
@@ -691,10 +700,16 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case12] an 
    ├─ to send status alone: re-run the same command, as you ran it
    ├─ to send the body too: check it (none of the three below), then re-pipe it into the command below
    ├─ the title and body must hold none of
-   │  ├─ the source org, repo, route path, or pr / issue numbers
-   │  ├─ internal endpoint, service, table or product names
-   │  └─ customer, revenue or other business detail
+   │  ├─ secret sauce: the methods, designs, or strategy that give the source its edge
+   │  ├─ domain distillates: its private terms, models, or rules, spelled out
+   │  └─ customer, revenue, or other business detail
+   ├─ do link the source, by path and name (e.g., tree xyz of svc abc)
+   │  └─ whoever has access can then track down the original
    └─ this push: naught sent, naught queued; once checked, run the command below with the body piped in
+
+🥥 did you know?
+   ├─ you can recast a private example as one from a seaturtle surf school, or a beaver camp getaway
+   └─ e.g., "a customer books a job" → "a surfer books a lesson"
 
 rhx radio.task.push --via gh.issues --into sandpine/spot-forecast-widget --exid 5 --status CLAIMED --description @stdin --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public-repo-is-anonymized"
 `;
@@ -723,10 +738,16 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case13] the
 🦫 hold up — this task goes to a public repo
    ├─ repo: sandpine/spot-forecast-widget (public)
    ├─ the title and body must hold none of
-   │  ├─ the source org, repo, route path, or pr / issue numbers
-   │  ├─ internal endpoint, service, table or product names
-   │  └─ customer, revenue or other business detail
+   │  ├─ secret sauce: the methods, designs, or strategy that give the source its edge
+   │  ├─ domain distillates: its private terms, models, or rules, spelled out
+   │  └─ customer, revenue, or other business detail
+   ├─ do link the source, by path and name (e.g., tree xyz of svc abc)
+   │  └─ whoever has access can then track down the original
    └─ this push: naught sent, naught queued; once checked, re-run the command below
+
+🥥 did you know?
+   ├─ you can recast a private example as one from a seaturtle surf school, or a beaver camp getaway
+   └─ e.g., "a customer books a job" → "a surfer books a lesson"
 
 rhx radio.task.push --via gh.issues --into sandpine/spot-forecast-widget --title 'quote probe' --description 'it'\\''s $HOME and \`tick\` and "quotes"
 second line' --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public-repo-is-anonymized"
@@ -739,10 +760,16 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case14] a t
    ├─ repo: sandpine/spot-forecast-widget (public)
    ├─ to send status alone: re-run it without --description
    ├─ the title and body must hold none of
-   │  ├─ the source org, repo, route path, or pr / issue numbers
-   │  ├─ internal endpoint, service, table or product names
-   │  └─ customer, revenue or other business detail
+   │  ├─ secret sauce: the methods, designs, or strategy that give the source its edge
+   │  ├─ domain distillates: its private terms, models, or rules, spelled out
+   │  └─ customer, revenue, or other business detail
+   ├─ do link the source, by path and name (e.g., tree xyz of svc abc)
+   │  └─ whoever has access can then track down the original
    └─ this push: naught sent, naught queued; once checked, re-run the command below
+
+🥥 did you know?
+   ├─ you can recast a private example as one from a seaturtle surf school, or a beaver camp getaway
+   └─ e.g., "a customer books a job" → "a surfer books a lesson"
 
 rhx radio.task.push --via gh.issues --into sandpine/spot-forecast-widget --exid 5 --status DELIVERED --description DROPPED-TEXT-DETAIL --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public-repo-is-anonymized"
 `;
@@ -774,10 +801,16 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case15] an 
    ├─ to send status alone: re-run the same command, as you ran it
    ├─ to send the body too: check it (none of the three below), then re-pipe it into the command below
    ├─ the title and body must hold none of
-   │  ├─ the source org, repo, route path, or pr / issue numbers
-   │  ├─ internal endpoint, service, table or product names
-   │  └─ customer, revenue or other business detail
+   │  ├─ secret sauce: the methods, designs, or strategy that give the source its edge
+   │  ├─ domain distillates: its private terms, models, or rules, spelled out
+   │  └─ customer, revenue, or other business detail
+   ├─ do link the source, by path and name (e.g., tree xyz of svc abc)
+   │  └─ whoever has access can then track down the original
    └─ this push: naught sent, naught queued; once checked, run the command below with the body piped in
+
+🥥 did you know?
+   ├─ you can recast a private example as one from a seaturtle surf school, or a beaver camp getaway
+   └─ e.g., "a customer books a job" → "a surfer books a lesson"
 
 rhx radio.task.push --via gh.issues --into sandpine/spot-forecast-widget --exid 5 --status CLAIMED --description @stdin --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public-repo-is-anonymized"
 `;
@@ -815,10 +848,16 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case16] a c
    │  └─ a re-run sends that deliver first, and it is refused; push the deliver again once the claim lands
    ├─ to send status alone: re-run it without --description
    ├─ the title and body must hold none of
-   │  ├─ the source org, repo, route path, or pr / issue numbers
-   │  ├─ internal endpoint, service, table or product names
-   │  └─ customer, revenue or other business detail
+   │  ├─ secret sauce: the methods, designs, or strategy that give the source its edge
+   │  ├─ domain distillates: its private terms, models, or rules, spelled out
+   │  └─ customer, revenue, or other business detail
+   ├─ do link the source, by path and name (e.g., tree xyz of svc abc)
+   │  └─ whoever has access can then track down the original
    └─ this push: naught sent, naught queued; once checked, re-run the command below
+
+🥥 did you know?
+   ├─ you can recast a private example as one from a seaturtle surf school, or a beaver camp getaway
+   └─ e.g., "a customer books a job" → "a surfer books a lesson"
 
 rhx radio.task.push --via gh.issues --into sandpine/spot-forecast-widget --exid 5 --status CLAIMED --description 'claim note detail' --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public-repo-is-anonymized"
 `;
@@ -849,10 +888,10 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case17] a h
    ├─ changed
    │  └─ description: amended
    ├─ kept at = .behavior/.radio/record.<uuid>.json
-   └─ naught sent; its place in line is kept, and the next push, or \`rhx radio.task.queue drain\`, sends it; a public repo needs \`drain --promise task-to-public-repo-is-anonymized\`, once checked"
+   └─ naught sent; its place in line is kept, and the next push, or \`rhx radio.task.queue drain\`, sends it; for a public repo, check it and vouch first: \`rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized\`"
 `;
 
-exports[`radio.task.push — the promise gate, via a stub gh given: [case17] a held public record is scrubbed, then vouched (the drained-record recovery) when: [t2] queue drain --promise task-to-public-repo-is-anonymized then: exit 0, one create, and its body is the scrubbed text, not the original 1`] = `
+exports[`radio.task.push — the promise gate, via a stub gh given: [case17] a held public record is scrubbed, then vouched (the drained-record recovery) when: [t2] queue set --uuid <key> --promise <promise>; queue drain then: exit 0, one create, and its body is the scrubbed text, not the original 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
 
 🦫 back in the river! the backlog is delivered
@@ -893,12 +932,18 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case20] a n
 🦫 hold up — this task goes to a public repo
    ├─ repo: sandpine/spot-forecast-widget (public)
    ├─ the title and body must hold none of
-   │  ├─ the source org, repo, route path, or pr / issue numbers
-   │  ├─ internal endpoint, service, table or product names
-   │  └─ customer, revenue or other business detail
+   │  ├─ secret sauce: the methods, designs, or strategy that give the source its edge
+   │  ├─ domain distillates: its private terms, models, or rules, spelled out
+   │  └─ customer, revenue, or other business detail
+   ├─ do link the source, by path and name (e.g., tree xyz of svc abc)
+   │  └─ whoever has access can then track down the original
    ├─ re-pipe the checked body into the command below
    │  └─ the body this push piped: .behavior/.radio/record.<uuid>.json
    └─ this push: naught sent, naught queued; once checked, run the command below with the body piped in
+
+🥥 did you know?
+   ├─ you can recast a private example as one from a seaturtle surf school, or a beaver camp getaway
+   └─ e.g., "a customer books a job" → "a surfer books a lesson"
 
 rhx radio.task.push --via gh.issues --into sandpine/spot-forecast-widget --title 'swell legend' --description @stdin --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public-repo-is-anonymized"
 `;

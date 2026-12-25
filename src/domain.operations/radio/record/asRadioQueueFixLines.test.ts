@@ -31,7 +31,7 @@ const genRecord = (input: { reason: string | null }): RadioTaskRecord =>
 const AUTH_ROBOT = 'as-robot:via-keyrack(ehmpath)';
 
 const AMEND =
-  'amend it: rhx radio.task.queue set --uuid a1b2c3d4e5f60718 --auth as-human (needs a gh login on this host)';
+  'amend it: rhx radio.task.queue set --uuid a1b2c3d4e5f60718 --auth as-ambient (needs a gh login on this host)';
 const AMEND_DEFAULT = [
   'amend it to the robot: rhx radio.task.queue set --uuid a1b2c3d4e5f60718 --auth as-ehmpath-via-keyrack',
   'or, to send as yourself, check the gh login on this host: gh auth status (else: gh auth login), then: rhx radio.task.queue drain',
@@ -96,6 +96,17 @@ const FIX_CASES = [
     description:
       'a record already as-human names the gh login, never a second as-human amend',
     given: { reason: 'upstream:401', auth: 'as-human' },
+    expect: {
+      output: [
+        'check the gh login on this host: gh auth status (else: gh auth login), then: rhx radio.task.queue drain',
+        DROP,
+      ],
+    },
+  },
+  {
+    description:
+      'a record already as-ambient names the gh login, never a second as-ambient amend',
+    given: { reason: 'upstream:401', auth: 'as-ambient' },
     expect: {
       output: [
         'check the gh login on this host: gh auth status (else: gh auth login), then: rhx radio.task.queue drain',
@@ -230,16 +241,14 @@ describe('asRadioQueueFixLines', () => {
 
   given('[case-promise] a record held for its anonymized promise', () => {
     const recordPath = '.behavior/.radio/record.a1b2c3d4e5f60718.json';
-    const linesOf = (input: { reason: string }) =>
-      asRadioQueueFixLines({
-        record: genRecord({ reason: input.reason }),
+
+    when('[t0] the fix lines are derived', () => {
+      const lines = asRadioQueueFixLines({
+        record: genRecord({ reason: 'public-repo:unpromised' }),
         recordPath,
         authOverride: null,
         detail: null,
       });
-
-    when('[t0] the repo reads public', () => {
-      const lines = linesOf({ reason: 'public-repo:unpromised' });
       then(
         'it names the record path, the scrub, the vouch, and the drop',
         () => {
@@ -249,32 +258,10 @@ describe('asRadioQueueFixLines', () => {
             'rhx radio.task.queue set --uuid a1b2c3d4e5f60718 --description @stdin',
           );
           expect(text).toContain(
-            'rhx radio.task.queue drain --promise task-to-public-repo-is-anonymized',
+            'rhx radio.task.queue set --uuid a1b2c3d4e5f60718 --promise task-to-public-repo-is-anonymized',
           );
+          expect(text).not.toContain('drain');
           expect(lines.at(-1)).toEqual(DROP);
-          expect(lines).toMatchSnapshot();
-        },
-      );
-    });
-
-    when('[t1] the visibility read failed on the auth', () => {
-      const lines = linesOf({ reason: 'public-repo:unreadable-auth' });
-      then('it leads with the as-ambient amend, which runs on any box', () => {
-        expect(lines[0]).toContain('--auth as-ambient');
-        expect(lines.join('\n')).toContain('drain --promise');
-        expect(lines).toMatchSnapshot();
-      });
-    });
-
-    when('[t2] the visibility read failed on aught else', () => {
-      const lines = linesOf({ reason: 'public-repo:unreadable' });
-      then(
-        'it leads with the check, never an auth amend, nor a restated verdict',
-        () => {
-          // the row's fault or state line already says the read failed; the fix lines carry moves
-          expect(lines[0]).toContain('check its title and body');
-          expect(lines.join('\n')).not.toContain('visibility');
-          expect(lines.join('\n')).not.toContain('--auth');
           expect(lines).toMatchSnapshot();
         },
       );

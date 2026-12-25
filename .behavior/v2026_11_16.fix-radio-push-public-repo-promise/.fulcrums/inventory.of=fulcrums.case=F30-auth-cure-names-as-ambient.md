@@ -21,7 +21,7 @@ main's hints outside the promise gate still say `as-human`; that dream owns them
 
 ## .rework
 
-clean. three strings: the nudge's auth cure, the held row's first fix line, the hold's claim.
+clean. the held row's auth fix line.
 
 ## .confidence, and why it is low
 
@@ -30,4 +30,8 @@ human. `as-human` did the same before #712, but #712 made that refusal on purpos
 
 ## .where
 
-`asRadioPromiseNudgeOutput.ts`, `asRadioQueueFixLines.ts`, `asRadioPromiseHoldDetail.ts`
+`asRadioQueueFixLines.ts`
+
+## .verdict
+
+ruled: as best-guessed, by the commander at the pr review (seed S5).

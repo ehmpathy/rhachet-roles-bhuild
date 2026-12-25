@@ -18,14 +18,13 @@ const argsBase: RadioPushArgs = {
 
 const TEST_CASES: {
   description: string;
-  given: { args: Partial<RadioPushArgs>; promise: string | null };
+  given: { args: Partial<RadioPushArgs> };
   expect: string;
 }[] = [
   {
     description: 'title and body: the push plus the promise',
     given: {
       args: { title: 'book a lesson', description: 'remind at 9am' },
-      promise: LITERAL,
     },
     expect: `rhx radio.task.push --via gh.issues --into sandpine/svc-lessons --title 'book a lesson' --description 'remind at 9am' --promise ${LITERAL}`,
   },
@@ -33,20 +32,18 @@ const TEST_CASES: {
     description: '--into @this is kept',
     given: {
       args: { into: '@this', title: 'x', description: 'y' },
-      promise: LITERAL,
     },
     expect: `rhx radio.task.push --via gh.issues --into @this --title x --description y --promise ${LITERAL}`,
   },
   {
     description: '--description @stdin is kept as @stdin',
-    given: { args: { title: 'x', description: '@stdin' }, promise: LITERAL },
+    given: { args: { title: 'x', description: '@stdin' } },
     expect: `rhx radio.task.push --via gh.issues --into sandpine/svc-lessons --title x --description @stdin --promise ${LITERAL}`,
   },
   {
     description: '--exid and --status ride first, after the target',
     given: {
       args: { exid: '5', status: 'CLAIMED', description: 'claimed' },
-      promise: LITERAL,
     },
     expect: `rhx radio.task.push --via gh.issues --into sandpine/svc-lessons --exid 5 --status CLAIMED --description claimed --promise ${LITERAL}`,
   },
@@ -54,7 +51,6 @@ const TEST_CASES: {
     description: '--idem and --auth are carried',
     given: {
       args: { title: 'x', description: 'y', idem: 'upsert', auth: 'as-human' },
-      promise: LITERAL,
     },
     expect: `rhx radio.task.push --via gh.issues --into sandpine/svc-lessons --title x --description y --idem upsert --auth as-human --promise ${LITERAL}`,
   },
@@ -62,23 +58,13 @@ const TEST_CASES: {
     description: 'an shx auth with parens and quotes is quoted whole',
     given: {
       args: { title: 'x', description: 'y', auth: `as-robot:shx(echo "t")` },
-      promise: LITERAL,
     },
     expect: `rhx radio.task.push --via gh.issues --into sandpine/svc-lessons --title x --description y --auth 'as-robot:shx(echo "t")' --promise ${LITERAL}`,
   },
   {
     description: 'an inner single quote closes, escapes, and reopens',
-    given: { args: { title: `it's wet`, description: 'y' }, promise: LITERAL },
+    given: { args: { title: `it's wet`, description: 'y' } },
     expect: `rhx radio.task.push --via gh.issues --into sandpine/svc-lessons --title 'it'\\''s wet' --description y --promise ${LITERAL}`,
-  },
-  {
-    description: 'a null promise prints no --promise (the auth-cure re-run)',
-    given: {
-      args: { title: 'x', description: 'y', auth: 'as-human' },
-      promise: null,
-    },
-    expect:
-      'rhx radio.task.push --via gh.issues --into sandpine/svc-lessons --title x --description y --auth as-human',
   },
 ];
 
@@ -90,7 +76,6 @@ describe('asRadioPushCommandWithPromise', () => {
           expect(
             asRadioPushCommandWithPromise({
               args: { ...argsBase, ...thisCase.given.args },
-              promise: thisCase.given.promise,
             }),
           ).toEqual(thisCase.expect);
         });
@@ -99,14 +84,13 @@ describe('asRadioPushCommandWithPromise', () => {
   );
 
   given(
-    '[case9] a body with a quote, a dollar, a backtick, and a newline',
+    '[case8] a body with a quote, a dollar, a backtick, and a newline',
     () => {
       when('[t0] the command is composed', () => {
         then('the body is one single-quoted word, every byte literal', () => {
           const body = "it's $HOME `uname`\nline two";
           const command = asRadioPushCommandWithPromise({
             args: { ...argsBase, title: 'x', description: body },
-            promise: LITERAL,
           });
           expect(command).toContain(
             `--description 'it'\\''s $HOME \`uname\`\nline two'`,

@@ -2,12 +2,12 @@
 
 ## .the fork
 
-- **A, taken:** the held push names the promise it may owe where the gate is known to be ahead: the radio.uses shut gate (the `lift` branch), and the visibility read wall (F14), whose detail the promise gate writes itself. every other held branch states its own fix
+- **A, taken:** the held push names the promise it may owe where the gate is known to be ahead: the radio.uses shut gate (the `lift` branch), and no other. every other held branch states its own fix
 - **B:** add the note to every held branch of a text record with no promise and no `public-repo:*` reason
 
 ## .why A, at the time
 
-a shut gate holds a record before any send, and the read runs only for a record that owes a promise. in both, the gate is ahead and the note is true. the other held branches mix two states the fate does not tell apart:
+a shut gate holds a record before any send, so the promise gate is ahead and the note is true. the other held branches mix two states the fate does not tell apart:
 
 - a fault before the gate: the auth derive, or a wait behind a halt or an earlier update. the gate is ahead
 - a fault on the send itself (`upstream:*` from the request). the gate already passed: the repo read private, or the record carried the promise

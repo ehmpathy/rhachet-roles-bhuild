@@ -1,5 +1,5 @@
 import { ConstraintError } from 'helpful-errors';
-import { getError, given, then, useThen, when } from 'test-fns';
+import { getError, given, then, when } from 'test-fns';
 
 import type { ContextGithubAuth } from '../../../domain.objects/RadioContext';
 import { RadioTaskRepo } from '../../../domain.objects/RadioTaskRepo';
@@ -33,14 +33,12 @@ const getContext = (input: {
 describe('getOneGhRepoVisibility', () => {
   given('[case1] the public demo repo, read under the test token', () => {
     when('[t0] its visibility is read', () => {
-      const result = useThen('it reads', async () =>
-        getOneGhRepoVisibility(
+      then('it reads public', async () => {
+        const visibility = await getOneGhRepoVisibility(
           { repo: GITHUB_DEMO_REPO },
           getContext({ token: process.env.EHMPATH_BEAVER_GITHUB_TOKEN }),
-        ),
-      );
-      then('it reads public', () => {
-        expect(result).toEqual({ visibility: 'public' });
+        );
+        expect(visibility).toEqual('public');
       });
     });
   });

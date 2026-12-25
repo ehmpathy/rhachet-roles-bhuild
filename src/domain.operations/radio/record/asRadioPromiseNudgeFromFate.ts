@@ -1,6 +1,5 @@
 import type { RadioTaskRecord } from '@src/domain.objects/RadioTaskRecord';
 
-import type { RadioPromiseHoldReason } from '../promise/RadioPromiseHoldReason';
 import { isRadioTaskRecordDroppedForPromise } from './isRadioTaskRecordDroppedForPromise';
 import type { RadioTaskRecordFate } from './RadioTaskRecordFate';
 
@@ -11,17 +10,9 @@ import type { RadioTaskRecordFate } from './RadioTaskRecordFate';
  */
 export const asRadioPromiseNudgeFromFate = (input: {
   pushed: RadioTaskRecordFate | { fate: 'landed'; record: RadioTaskRecord };
-}): {
-  reason: RadioPromiseHoldReason;
-  record: RadioTaskRecord;
-  dir: string;
-} | null => {
+}): { record: RadioTaskRecord; dir: string } | null => {
   const { pushed } = input;
   if (pushed.fate !== 'held') return null;
   if (!isRadioTaskRecordDroppedForPromise(pushed.record)) return null;
-  return {
-    reason: pushed.record.reason,
-    record: pushed.record,
-    dir: pushed.dir,
-  };
+  return { record: pushed.record, dir: pushed.dir };
 };

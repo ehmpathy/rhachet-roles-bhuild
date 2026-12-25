@@ -1,6 +1,5 @@
 import type { RadioTaskRecord } from '@src/domain.objects/RadioTaskRecord';
 
-import type { RadioPromiseHoldReason } from '../promise/RadioPromiseHoldReason';
 import { asRadioPromiseNudgeFromFate } from './asRadioPromiseNudgeFromFate';
 import { asRadioTaskRecordPath } from './asRadioTaskRecordPath';
 import { getAllRadioTaskRecordsHeld } from './getAllRadioTaskRecordsHeld';
@@ -16,7 +15,7 @@ import { setRadioTaskRecordsDrainedByPush } from './setRadioTaskRecordsDrainedBy
  *        left behind, as one result
  *
  * .note = nudge is set when the promise gate dropped this push's own record: it names the
- *         reason, the record and its path, the held updates on its issue that wait behind it,
+ *         record and its path, the held updates on its issue that wait behind it,
  *         and whether a deliver behind it now lacks its claim, so no strand goes unseen
  * .note = the backlog is read after the drain, so a dropped record is never counted in it
  * .note = backlog and behind are a report, read after the drain lock frees: a push or drain in
@@ -36,7 +35,6 @@ export const getOneRadioPushDrainWithBacklog = async (
   others: RadioTaskRecordFate[];
   backlog: { record: RadioTaskRecord; dir: string }[];
   nudge: {
-    reason: RadioPromiseHoldReason;
     record: RadioTaskRecord;
     recordPath: string;
     behind: RadioTaskRecord[];
@@ -64,7 +62,6 @@ export const getOneRadioPushDrainWithBacklog = async (
     ...drained,
     backlog,
     nudge: {
-      reason: nudgeOfFate.reason,
       record: nudgeOfFate.record,
       recordPath: asRadioTaskRecordPath(
         { dir: nudgeOfFate.dir, key: nudgeOfFate.record.key },

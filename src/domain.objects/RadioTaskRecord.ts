@@ -88,11 +88,12 @@ interface RadioTaskRecord {
   deliveredExid: string | null;
 
   /**
-   * the vouch this push came with, that its text is anonymized for a public repo (null: none)
+   * the vouch for this record, that its text is anonymized for a public repo (null: none)
    *
-   * .note = taken only from the push at hand, and only when that push passed text itself; a re-push
+   * .note = taken from the push at hand, and only when that push passed text itself; a re-push
    *         with no --promise, or with no text, clears it, so a vouch never covers text it did not
-   *         come with. an amend of the description clears it too
+   *         come with. an amend with --promise sets it on this one record; an amend of the
+   *         description with none clears it
    */
   promise: string | null;
 }

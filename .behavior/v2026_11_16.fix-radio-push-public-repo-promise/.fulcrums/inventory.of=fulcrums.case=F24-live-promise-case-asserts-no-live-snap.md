@@ -47,7 +47,7 @@ green"* was false:
 - ci holds the robot token (`.github/workflows/.test.yml`: the keyrack firewall hydrates it into the acceptance
   shards), so [case10] runs there and compares the snap
 
-so the masked snaps were authored by hand: [t0]'s bytes from the stub walk (`rhx radio.walk.promise`, path A, with
+so the masked snaps were authored by hand: [t0]'s bytes from a stub walk (the journey's [case1], with
 the `--auth` word dropped, since [case10] uses the default auth), [t1]'s from the same walk's created tree. masks:
 title ts, exid, `pushedBy`, `pushedAt`. ⚠️ the first ci run is the proof: a byte the walk could not reproduce
 (the default-auth path itself) shows as a snap diff in the ci log, to fix from there.

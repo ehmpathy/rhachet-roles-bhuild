@@ -150,9 +150,11 @@ describe('getOneRadioPushDrainWithBacklog', () => {
         );
 
         then(
-          'the nudge names the reason, the record, and its path from the repo root',
+          'the nudge names the record, and its path from the repo root',
           () => {
-            expect(result.nudge?.reason).toEqual('public-repo:unpromised');
+            expect(result.nudge?.record.reason).toEqual(
+              'public-repo:unpromised',
+            );
             expect(result.nudge?.record.key).toEqual(scene.pushRecord.key);
             expect(result.nudge?.recordPath).toEqual(
               `.behavior/.radio/record.${scene.pushRecord.key}.json`,

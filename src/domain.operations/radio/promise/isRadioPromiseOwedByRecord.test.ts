@@ -4,8 +4,6 @@ import { RadioChannel } from '@src/domain.objects/RadioChannel';
 
 import { isRadioPromiseOwedByRecord } from './isRadioPromiseOwedByRecord';
 
-const LITERAL = 'task-to-public-repo-is-anonymized';
-
 const TEST_CASES = [
   {
     description: 'a gh.issues create with text and no promise',
@@ -15,7 +13,6 @@ const TEST_CASES = [
       description: 'b',
       promise: null,
     },
-    promiseOverride: null,
     expect: true,
   },
   {
@@ -26,7 +23,6 @@ const TEST_CASES = [
       description: null,
       promise: null,
     },
-    promiseOverride: null,
     expect: true,
   },
   {
@@ -37,7 +33,6 @@ const TEST_CASES = [
       description: 'b',
       promise: null,
     },
-    promiseOverride: null,
     expect: true,
   },
   {
@@ -48,7 +43,6 @@ const TEST_CASES = [
       description: null,
       promise: null,
     },
-    promiseOverride: null,
     expect: false,
   },
   {
@@ -59,7 +53,6 @@ const TEST_CASES = [
       description: 'b',
       promise: null,
     },
-    promiseOverride: null,
     expect: false,
   },
   {
@@ -68,20 +61,8 @@ const TEST_CASES = [
       via: RadioChannel.GH_ISSUES,
       title: 't',
       description: 'b',
-      promise: LITERAL,
+      promise: 'task-to-public-repo-is-anonymized',
     },
-    promiseOverride: null,
-    expect: false,
-  },
-  {
-    description: 'the literal promise as the drain override',
-    record: {
-      via: RadioChannel.GH_ISSUES,
-      title: 't',
-      description: 'b',
-      promise: null,
-    },
-    promiseOverride: LITERAL,
     expect: false,
   },
   {
@@ -92,7 +73,6 @@ const TEST_CASES = [
       description: 'b',
       promise: 'trust me',
     },
-    promiseOverride: null,
     expect: true,
   },
 ];
@@ -103,10 +83,7 @@ describe('isRadioPromiseOwedByRecord', () => {
       when('[t0] the record is checked', () => {
         then(`it reads ${thisCase.expect ? 'owed' : 'not owed'}`, () => {
           expect(
-            isRadioPromiseOwedByRecord({
-              record: thisCase.record,
-              promiseOverride: thisCase.promiseOverride,
-            }),
+            isRadioPromiseOwedByRecord({ record: thisCase.record }),
           ).toEqual(thisCase.expect);
         });
       });

@@ -2,7 +2,7 @@
 
 exports[`getGithubAuthFailureMessage given: [case1] role = as-robot (robot token rejected) when: [t0] the message is built then: matches snapshot 1`] = `
 "github auth failed: the robot token was rejected by github (401)
-  • unblock now — re-run as human: --auth as-human
+  • unblock now — re-run under the gh login: --auth as-ambient
   • or fix the robot token: check its scopes and expiry at its source"
 `;
 

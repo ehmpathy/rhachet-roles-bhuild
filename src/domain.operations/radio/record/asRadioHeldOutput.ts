@@ -1,7 +1,8 @@
 import type { RadioTaskRecord } from '@src/domain.objects/RadioTaskRecord';
 
-import { asRadioPromiseHoldDetail } from '../promise/asRadioPromiseHoldDetail';
+import { asRadioVouchCommand } from '../promise/asRadioVouchCommand';
 import { isRadioPromiseHoldReason } from '../promise/isRadioPromiseHoldReason';
+import { RADIO_PROMISE_HOLD_DETAIL } from '../promise/RADIO_PROMISE_HOLD_DETAIL';
 import { asRadioAuthShown } from './asRadioAuthShown';
 import { asRadioAwaitPromiseCountLine } from './asRadioAwaitPromiseCountLine';
 import { asRadioQueueFixLines } from './asRadioQueueFixLines';
@@ -68,17 +69,6 @@ const asStateAhead = (input: {
 };
 
 /**
- * .what = the claim of an unreadable visibility, as a prefix to the awaits-promise line
- * .why = `public-repo:unpromised` already reads as its claim; an unreadable code does not say the
- *        repo is treated as public, so its claim leads the line. other reasons yield no prefix
- */
-const asAwaitClaimPrefix = (input: { reason: string | null }): string => {
-  if (!isRadioPromiseHoldReason(input.reason)) return '';
-  if (input.reason === 'public-repo:unpromised') return '';
-  return `${asRadioPromiseHoldDetail({ reason: input.reason, cause: null })}; `;
-};
-
-/**
  * .what = the state lines of one held record: the plain word, the code it rests on, and for a
  *         record behind another, a pointer to the fix that frees it
  * .why = a reader acts on the word (lift, amend, wait); the code is what `asRadioQueueFixLines`
@@ -120,12 +110,10 @@ const asHeldStateLines = (input: {
       `state: not reached (was behind ${behind.aheadKey}, no longer held; re-checked on next drain)`,
     ];
 
-  // held for its promise: a plain drain holds it again; only a vouch, once read, sends it.
-  // an unreadable visibility carries its claim here, since the code alone does not say the
-  // repo is treated as public and the fix lines below carry only moves
+  // held for its promise: a drain holds it again until its text is read and vouched for
   if (state === 'awaits promise')
     return [
-      `state: awaits promise (${record.reason}): ${asAwaitClaimPrefix({ reason: record.reason })}a drain sends it only with --promise`,
+      `state: awaits promise (${record.reason}): a drain sends it only once vouched for`,
     ];
 
   // no reason on record: naught holds it but its turn
@@ -136,11 +124,9 @@ const asHeldStateLines = (input: {
   if (state === 'not reached')
     return [`state: not reached (last held: ${record.reason}; since opened)`];
 
-  // a promise hold set aside: its claim rides on the state line; the fix lines carry only moves
+  // a promise hold whose gate has since shut: its claim rides here; the fix lines carry only moves
   if (isRadioPromiseHoldReason(record.reason))
-    return [
-      `state: ${state} (${record.reason}): ${asRadioPromiseHoldDetail({ reason: record.reason, cause: null })}`,
-    ];
+    return [`state: ${state} (${record.reason}): ${RADIO_PROMISE_HOLD_DETAIL}`];
   return [`state: ${state} (${record.reason})`];
 };
 
@@ -203,7 +189,7 @@ const asFooterLine = (input: {
   const hedge = input.held.some(({ record }) =>
     isRadioTaskRecordTextUnvouched({ record }),
   )
-    ? '; a public repo needs `drain --promise task-to-public-repo-is-anonymized`, once checked'
+    ? `; for a public repo, check each and vouch first: \`${asRadioVouchCommand({ key: null })}\``
     : '';
   return input.isAnyOwed
     ? `then the next push, or \`rhx radio.task.queue drain\`, delivers the backlog${hedge}`
@@ -233,13 +219,12 @@ export const asRadioHeldOutput = (input: {
   const lifts = [...new Set(held.flatMap(({ lift }) => (lift ? [lift] : [])))];
   const isAnyOwed = states.some((state) => state !== 'not reached');
 
-  // stop reminder: one line, or naught. a set-aside task re-faults on the next push, so the
-  // line points to its fix; a halted one waits out its wall; else the next push delivers
+  // stop reminder: one line, or naught. a set-aside task re-faults on the next push, and one that
+  // awaits a promise is held again, so the line points to their fixes; a halted one waits out
+  // its wall; else the next push delivers
   const tail = (() => {
-    if (states.includes('set aside'))
+    if (states.includes('set aside') || states.includes('awaits promise'))
       return 'see each fix: rhx radio.task.queue get';
-    if (states.includes('awaits promise'))
-      return 'read each at its record file (`rhx radio.task.queue get`), then `drain --promise` (it promises every held public record)';
     if (states.includes('halted')) return `the next drain retries ${them}`;
     return `next push delivers ${them}`;
   })();

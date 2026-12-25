@@ -10,12 +10,18 @@ const TEST_CASES: {
   {
     description: 'one record awaits',
     given: { count: 1 },
-    expect: { output: '1 awaits an anonymized promise: `drain --promise`' },
+    expect: {
+      output:
+        '1 awaits an anonymized promise: `rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized`',
+    },
   },
   {
     description: 'several records await',
     given: { count: 3 },
-    expect: { output: '3 await an anonymized promise: `drain --promise`' },
+    expect: {
+      output:
+        '3 each await an anonymized promise: `rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized`',
+    },
   },
 ];
 

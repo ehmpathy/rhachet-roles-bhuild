@@ -7,4 +7,6 @@
 - **confidence: 85%** — a drain-wide vouch can cover a record the caller did not re-read; the
   nudge on the first drain names each set-aside record, which bounds that
 - **where:** the drain loop's gate call
-- **verdict:** ruled as best-guessed, by the director at 1.vision approval
+- **verdict:** overturned by the commander at the pr review (seed S2): a promise is set per record, via
+  `queue set --uuid <uuid> --promise`. a drain takes none, and refuses the flag with that command. this
+  departs from issue #675's row 6. (the director had ruled it as best-guessed at 1.vision approval)

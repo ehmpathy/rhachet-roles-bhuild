@@ -46,12 +46,16 @@ const TEST_CASES = [
     },
   },
   {
-    description: 'an unreadable repo is still a fault',
+    description: 'a visibility read github refused is a fault, not a wait',
     given: {
-      detail: 'visibility unreadable — treated as public',
-      reason: 'public-repo:unreadable',
+      detail:
+        'github auth failed: the robot token was rejected by github (401)',
+      reason: 'upstream:401',
     },
-    expect: { output: 'fault: visibility unreadable — treated as public' },
+    expect: {
+      output:
+        'fault: github auth failed: the robot token was rejected by github (401)',
+    },
   },
   {
     description:

@@ -21,7 +21,7 @@ exports[`radio.task.push via gh.issues given: [case7] auth misconfig surfaces a 
    ├─ backlog = 1 awaits the radio
    └─ fix it: --auth as-robot:env(RADIO_ACCEPT_UNSET_TOKEN) specified but RADIO_ACCEPT_UNSET_TOKEN is not set
       ├─ hint: set RADIO_ACCEPT_UNSET_TOKEN in the environment
-      ├─ amend it: rhx radio.task.queue set --uuid <uuid> --auth as-human (needs a gh login on this host)
+      ├─ amend it: rhx radio.task.queue set --uuid <uuid> --auth as-ambient (needs a gh login on this host)
       ├─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
       └─ then the next push delivers the backlog first"
 `;
@@ -33,7 +33,7 @@ exports[`radio.task.push via gh.issues given: [case7] auth misconfig surfaces a 
 "
 `;
 
-exports[`radio.task.push via gh.issues given: [case8] rejected robot token surfaces the as-human nudge (gh 401) when: [t0] push with an env token that github rejects (401) then: the human-readable held output matches snapshot, volatile bytes masked 1`] = `
+exports[`radio.task.push via gh.issues given: [case8] rejected robot token surfaces the as-ambient nudge (gh 401) when: [t0] push with an env token that github rejects (401) then: the human-readable held output matches snapshot, volatile bytes masked 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
 
 🦫 held for the radio
@@ -43,14 +43,14 @@ exports[`radio.task.push via gh.issues given: [case8] rejected robot token surfa
    ├─ held at = .behavior/.radio/ (no route bound to this branch)
    ├─ backlog = 1 awaits the radio
    └─ fix it: github auth failed: the robot token was rejected by github (401)
-      ├─ unblock now — re-run as human: --auth as-human
+      ├─ unblock now — re-run under the gh login: --auth as-ambient
       ├─ or fix the robot token: check its scopes and expiry at its source
-      ├─ amend it: rhx radio.task.queue set --uuid <uuid> --auth as-human (needs a gh login on this host)
+      ├─ amend it: rhx radio.task.queue set --uuid <uuid> --auth as-ambient (needs a gh login on this host)
       ├─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
       └─ then the next push delivers the backlog first"
 `;
 
-exports[`radio.task.push via gh.issues given: [case8] rejected robot token surfaces the as-human nudge (gh 401) when: [t0] push with an env token that github rejects (401) then: the stderr stream matches snapshot 1`] = `
+exports[`radio.task.push via gh.issues given: [case8] rejected robot token surfaces the as-ambient nudge (gh 401) when: [t0] push with an env token that github rejects (401) then: the stderr stream matches snapshot 1`] = `
 "
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
    └─ ✋ blocked by constraints
@@ -63,10 +63,16 @@ exports[`radio.task.push via gh.issues given: [case10] a text push into the publ
 🦫 hold up — this task goes to a public repo
    ├─ repo: ehmpathy/rhachet-roles-bhuild-demo (public)
    ├─ the title and body must hold none of
-   │  ├─ the source org, repo, route path, or pr / issue numbers
-   │  ├─ internal endpoint, service, table or product names
-   │  └─ customer, revenue or other business detail
+   │  ├─ secret sauce: the methods, designs, or strategy that give the source its edge
+   │  ├─ domain distillates: its private terms, models, or rules, spelled out
+   │  └─ customer, revenue, or other business detail
+   ├─ do link the source, by path and name (e.g., tree xyz of svc abc)
+   │  └─ whoever has access can then track down the original
    └─ this push: naught sent, naught queued; once checked, re-run the command below
+
+🥥 did you know?
+   ├─ you can recast a private example as one from a seaturtle surf school, or a beaver camp getaway
+   └─ e.g., "a customer books a job" → "a surfer books a lesson"
 
 rhx radio.task.push --via gh.issues --into ehmpathy/rhachet-roles-bhuild-demo --title 'public nudge test <ts>' --description 'acceptance test of the promise gate on a real public repo' --promise task-to-public-repo-is-anonymized"
 `;
@@ -109,9 +115,10 @@ exports[`radio.task.push via gh.issues — usage contract given: [case9] --help 
    ├─ a public repo needs a promise
    │  ├─ a title or body sent to a public repo cannot be taken back
    │  ├─ with no --promise, a push with text into a public repo stops before the send
-   │  │  ├─ so does one into a repo whose visibility cannot be read
    │  │  └─ exit 2, a nudge, and this push is DROPPED: naught sent, naught queued
-   │  ├─ check the text holds no private detail, then re-run the printed command
+   │  ├─ check the text, then re-run the printed command
+   │  │  ├─ it must hold no secret sauce, no domain distillates, and no business detail
+   │  │  └─ a link to the source, by path and name, is fine
    │  └─ status-only updates and os.fileops need no promise
    │
    └─ options

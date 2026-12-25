@@ -1,6 +1,4 @@
 import { asRadioNestedLines } from '../asRadioNestedLines';
-import { asRadioPromiseHoldCauseLine } from '../promise/asRadioPromiseHoldCauseLine';
-import { isRadioPromiseHoldReason } from '../promise/isRadioPromiseHoldReason';
 import { asRadioDrainFaultLines } from './asRadioDrainFaultLines';
 import { asRadioHaltLines } from './asRadioHaltLines';
 import { asRadioQueueFixLines } from './asRadioQueueFixLines';
@@ -49,23 +47,17 @@ export const asRadioDrainHeldRow = (input: {
       lines: fate.detail ? [fate.detail] : [],
     });
 
-  // a fault of its own, or a wall: the fault (and a promise read's cause), the halt, then the
-  // fix — a gate's lift sits under its own row, so it never reads as a lift for a faulted row
-  const causePromise = isRadioPromiseHoldReason(fate.record.reason)
-    ? asRadioPromiseHoldCauseLine({ detail: fate.detail })
-    : null;
+  // a fault of its own, or a wall: the fault, the halt, then the fix — a gate's lift sits under
+  // its own row, so it never reads as a lift for a faulted row
   return asRadioNestedLines({
     head: `${label} (${fate.record.reason ?? 'not reached'})`,
     lines: [
       ...(isRadioFateBehindHalt({ fate })
         ? []
-        : [
-            ...asRadioDrainFaultLines({
-              detail: fate.detail,
-              reason: fate.record.reason,
-            }),
-            ...(causePromise ? [causePromise] : []),
-          ]),
+        : asRadioDrainFaultLines({
+            detail: fate.detail,
+            reason: fate.record.reason,
+          })),
       ...asRadioHaltLines({ fate }),
       ...asRadioQueueFixLines({
         record: fate.record,

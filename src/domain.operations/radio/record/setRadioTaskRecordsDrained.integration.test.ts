@@ -256,7 +256,12 @@ describe('radio.task.queue — drain, set, del', () => {
         const result = useThen('set then drain run', async () => {
           const key = getAllRadioTaskRecordsHeld({}, scene)[0]!.record.key;
           const amendedBody = await setRadioTaskRecordAmended(
-            { key, auth: null, description: 'details, reworded' },
+            {
+              key,
+              auth: null,
+              description: 'details, reworded',
+              promise: null,
+            },
             scene,
           );
           const amended = await setRadioTaskRecordAmended(
@@ -264,6 +269,7 @@ describe('radio.task.queue — drain, set, del', () => {
               key,
               auth: 'as-robot:env(RADIO_QUEUE_TEST_TOKEN_HUMAN)',
               description: null,
+              promise: null,
             },
             scene,
           );
@@ -326,7 +332,12 @@ describe('radio.task.queue — drain, set, del', () => {
           );
           return getErrorMessage(
             setRadioTaskRecordAmended(
-              { key: found!.record.key, auth: 'as-human', description: null },
+              {
+                key: found!.record.key,
+                auth: 'as-human',
+                description: null,
+                promise: null,
+              },
               scene,
             ),
           );

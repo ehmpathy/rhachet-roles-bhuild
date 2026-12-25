@@ -360,7 +360,7 @@ describe('radio.task.pull via gh.issues — github auth failure nudge', () => {
     });
   });
 
-  given('[case6] rejected robot token surfaces the as-human nudge (gh 401)', () => {
+  given('[case6] rejected robot token surfaces the as-ambient nudge (gh 401)', () => {
     when('[t0] pull with an env token that github rejects (401)', () => {
       // a deliberately bogus token — github answers HTTP 401. no real
       // credential needed: the case under test IS a rejected token.
@@ -383,8 +383,8 @@ describe('radio.task.pull via gh.issues — github auth failure nudge', () => {
         expect(result.exitCode).toBe(2);
       });
 
-      then('names the as-human unblock as the primary move', () => {
-        expect(result.output).toContain('--auth as-human');
+      then('names the as-ambient unblock as the primary move', () => {
+        expect(result.output).toContain('--auth as-ambient');
       });
 
       then('does NOT leak the raw `Command failed` bubble', () => {
