@@ -1,8 +1,9 @@
 slug: 'pr-680-at-the-shipgate'
 source: 'peer:human'
 status:
-  choice: 'blocked'
-  reason: 'awaits the commander''s review of pr 680 and of F30; the driver never merges'
+  choice: 'inflight'
+  reason: 'address the commander''s review of #680'
+updatedAt: '2026-12-25'
 why:
   ask: 'drive #675 to the shipgate: rebase #680, finish the route, push, every check green, description current'
   purpose: 'a text sent to a public repo cannot be taken back, so the promise gate must ship'
