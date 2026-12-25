@@ -43,7 +43,13 @@ const runCommitOnStaged = (input: {
   const dirHooks = path.join(cwd, '.husky');
   fs.mkdirSync(path.join(dirHooks, '_'), { recursive: true });
   fs.writeFileSync(path.join(dirHooks, '_', 'husky.sh'), '');
-  ['pre-commit', 'check.yalc.sh', 'check.timestamps.sh'].forEach((name) => {
+  [
+    'pre-commit',
+    'check.yalc.sh',
+    'check.timestamps.lock.sh',
+    'check.timestamps.sh',
+    'check.secrets.sh',
+  ].forEach((name) => {
     fs.copyFileSync(path.join(__dirname, name), path.join(dirHooks, name));
     fs.chmodSync(path.join(dirHooks, name), 0o755);
   });
@@ -82,14 +88,16 @@ const asMaskedClock = (input: { text: string }): string =>
   input.text.replace(/[0-9]{2}:[0-9]{2}:[0-9]{2}/g, 'HH:MM:SS');
 
 /**
- * .what = mask each line git itself printed, keep the gate's own lines
+ * .what = mask each line git itself printed, keep the gate's own header and branch lines
  * .why = git's words vary by version and name a blob sha; the gate's words are the contract
  */
 const asMaskedGitLines = (input: { text: string }): string =>
   input.text
     .split('\n')
     .map((line) =>
-      line.startsWith('💥') || line === '' ? line : '<a line from git>',
+      line.startsWith('💥') || line.startsWith('   └─') || line === ''
+        ? line
+        : '<a line from git>',
     )
     .join('\n');
 
@@ -125,12 +133,10 @@ describe('check.timestamps', () => {
         expect(asMaskedClock({ text: result.stderr })).toMatchSnapshot();
       });
 
-      then('the brief its why: line names is on disk in this repo', () => {
-        const why = result.stderr.match(/why: (\S+\.md)/)?.[1];
-        expect(why).toEqual(
-          '.agent/repo=.this/role=any/briefs/rule.forbid.timestamps-in-tracked-files.md',
+      then('it says why a timestamp is forbidden', () => {
+        expect(result.stderr).toContain(
+          'why: a timestamp is a privacy leak, and churns every diff',
         );
-        expect(fs.existsSync(path.join(__dirname, '..', why!))).toBe(true);
       });
     });
   });
@@ -192,7 +198,7 @@ describe('check.timestamps', () => {
 
       then('it names the class and the file, on stderr', () => {
         expect(result.stderr).toContain(
-          '💥 MalfunctionError: check.timestamps failed to read staged content for lessons.md',
+          '💥 MalfunctionError: check.timestamps could not read the staged blob\n   └─ lessons.md',
         );
         expect(result.stdout).toEqual('');
       });

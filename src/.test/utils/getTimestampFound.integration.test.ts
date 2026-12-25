@@ -9,14 +9,25 @@ import {
 } from './getTimestampFound';
 
 /**
- * .what = the value the hook assigns to one shell var
- * .why = read the gate's own source, so a change to the gate turns this suite red
+ * .what = the value the hook assigns to one shell var, with each `${VAR}` it names expanded
+ * .why = read the gate's own source, so a change to the gate turns this suite red; the hook
+ *        composes its timestamp pattern from clock parts inside a double-quoted string
  */
-const getHookVar = (input: { source: string; name: string }): string | null =>
-  input.source
+const getHookVar = (input: { source: string; name: string }): string | null => {
+  const line = input.source
     .split('\n')
-    .find((line) => line.startsWith(`${input.name}='`))
-    ?.slice(input.name.length + 2, -1) ?? null;
+    .find(
+      (each) =>
+        each.startsWith(`${input.name}='`) || each.startsWith(`${input.name}="`),
+    );
+  if (!line) return null;
+  const value = line.slice(input.name.length + 2, -1);
+  if (line.startsWith(`${input.name}='`)) return value;
+  return value.replace(
+    /\$\{(\w+)\}/g,
+    (_, name: string) => getHookVar({ source: input.source, name }) ?? '',
+  );
+};
 
 describe('getTimestampFound', () => {
   given('[case1] the commit gate this repo runs', () => {
@@ -52,6 +63,18 @@ describe('getTimestampFound', () => {
       expect(getTimestampFound({ content: 'pushed_at: 2026-01-01' })).toEqual(
         null,
       );
+    });
+
+    then('a clock with no seconds is found, as the gate finds it', () => {
+      expect(
+        getTimestampFound({ content: 'lesson starts 09:30 at the pier' }),
+      ).toEqual('lesson starts 09:30 at the pier');
+    });
+
+    then('a line:col ref passes, as the gate lets it', () => {
+      expect(
+        getTimestampFound({ content: 'see src/lesson.ts:12:34' }),
+      ).toEqual(null);
     });
 
     then('a duration passes, as the gate lets it', () => {
