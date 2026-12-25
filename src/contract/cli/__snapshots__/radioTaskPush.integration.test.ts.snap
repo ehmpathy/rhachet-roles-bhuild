@@ -8,7 +8,8 @@ exports[`radio.task.push.integration — CLI contract given: [case1] --help (the
    │  ├─ rhx radio.task.push --via gh.issues --into owner/repo --title "..." --description "..."
    │  ├─ rhx radio.task.push --via os.fileops --into @this --exid 123 --status CLAIMED
    │  ├─ rhx radio.task.push --via gh.issues --into owner/repo --exid 599 --status CLAIMED --auth as-human
-   │  └─ echo "details" | rhx radio.task.push --via gh.issues --into @this --title "..." --description @stdin
+   │  ├─ echo "details" | rhx radio.task.push --via gh.issues --into @this --title "..." --description @stdin
+   │  └─ rhx radio.task.push --via gh.issues --into owner/public-repo --title "..." --description "..." --promise task-to-public-repo-is-anonymized
    │
    ├─ held, never lost
    │  ├─ every push is recorded first, into $route/.radio/ (or .behavior/.radio/)
@@ -16,6 +17,15 @@ exports[`radio.task.push.integration — CLI contract given: [case1] --help (the
    │  ├─ the next push that gets through delivers the backlog first, oldest first
    │  ├─ see what waits: rhx radio.task.queue get
    │  └─ lift a shut gate (human): rhx radio.uses allow
+   │
+   ├─ a public repo needs a promise
+   │  ├─ a title or body sent to a public repo cannot be taken back
+   │  ├─ with no --promise, a push with text into a public repo stops before the send
+   │  │  └─ exit 2, a nudge, and this push is DROPPED: naught sent, naught queued
+   │  ├─ check the text, then re-run the printed command
+   │  │  ├─ it must hold no secret sauce, no domain distillates, and no business detail
+   │  │  └─ a link to the source, by path and name, is fine
+   │  └─ status-only updates and os.fileops need no promise
    │
    └─ options
       ├─ --via         channel: gh.issues or os.fileops (required)
@@ -33,6 +43,7 @@ exports[`radio.task.push.integration — CLI contract given: [case1] --help (the
       │  ├─ as-human                the gh login, only where the git email is not ehmpath
       │  ├─ as-ambient              the gh login, any identity
       │  └─ as-robot:via-keyrack(owner) · as-robot:env(VAR) · as-robot:shx(cmd)
+      ├─ --promise     task-to-public-repo-is-anonymized (needed for text into a public repo)
       └─ --help, -h    show this help"
 `;
 
@@ -70,7 +81,8 @@ exports[`radio.task.push.integration — CLI contract given: [case5] -h (the sho
    │  ├─ rhx radio.task.push --via gh.issues --into owner/repo --title "..." --description "..."
    │  ├─ rhx radio.task.push --via os.fileops --into @this --exid 123 --status CLAIMED
    │  ├─ rhx radio.task.push --via gh.issues --into owner/repo --exid 599 --status CLAIMED --auth as-human
-   │  └─ echo "details" | rhx radio.task.push --via gh.issues --into @this --title "..." --description @stdin
+   │  ├─ echo "details" | rhx radio.task.push --via gh.issues --into @this --title "..." --description @stdin
+   │  └─ rhx radio.task.push --via gh.issues --into owner/public-repo --title "..." --description "..." --promise task-to-public-repo-is-anonymized
    │
    ├─ held, never lost
    │  ├─ every push is recorded first, into $route/.radio/ (or .behavior/.radio/)
@@ -78,6 +90,15 @@ exports[`radio.task.push.integration — CLI contract given: [case5] -h (the sho
    │  ├─ the next push that gets through delivers the backlog first, oldest first
    │  ├─ see what waits: rhx radio.task.queue get
    │  └─ lift a shut gate (human): rhx radio.uses allow
+   │
+   ├─ a public repo needs a promise
+   │  ├─ a title or body sent to a public repo cannot be taken back
+   │  ├─ with no --promise, a push with text into a public repo stops before the send
+   │  │  └─ exit 2, a nudge, and this push is DROPPED: naught sent, naught queued
+   │  ├─ check the text, then re-run the printed command
+   │  │  ├─ it must hold no secret sauce, no domain distillates, and no business detail
+   │  │  └─ a link to the source, by path and name, is fine
+   │  └─ status-only updates and os.fileops need no promise
    │
    └─ options
       ├─ --via         channel: gh.issues or os.fileops (required)
@@ -95,6 +116,7 @@ exports[`radio.task.push.integration — CLI contract given: [case5] -h (the sho
       │  ├─ as-human                the gh login, only where the git email is not ehmpath
       │  ├─ as-ambient              the gh login, any identity
       │  └─ as-robot:via-keyrack(owner) · as-robot:env(VAR) · as-robot:shx(cmd)
+      ├─ --promise     task-to-public-repo-is-anonymized (needed for text into a public repo)
       └─ --help, -h    show this help"
 `;
 
@@ -105,9 +127,9 @@ exports[`radio.task.push.integration — CLI contract given: [case6] --auth as-r
    ├─ status  = QUEUED (upstream:auth)
    ├─ held at = .behavior/.radio/ (no route bound to this branch)
    ├─ backlog = 1 awaits the radio
-   └─ fix it: ✋ ConstraintError: --auth as-robot:env(MY_TOKEN) specified but MY_TOKEN is not set
+   └─ fix it: --auth as-robot:env(MY_TOKEN) specified but MY_TOKEN is not set
       ├─ hint: set MY_TOKEN in the environment
-      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-human (needs a gh login on this host)
+      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-ambient (needs a gh login on this host)
       ├─ or drop it: rhx radio.task.queue del --uuid dd897bb8344f779a --why "<why>"
       └─ then the next push delivers the backlog first"
 `;
@@ -119,7 +141,7 @@ exports[`radio.task.push.integration — CLI contract given: [case7] --auth as-h
    ├─ status  = QUEUED (upstream:auth)
    ├─ held at = .behavior/.radio/ (no route bound to this branch)
    ├─ backlog = 1 awaits the radio
-   └─ fix it: ✋ ConstraintError: --auth as-human is forbidden in test environment. use --auth as-robot:env(TOKEN_VAR) or --auth as-robot:shx(command) instead.
+   └─ fix it: --auth as-human is forbidden in test environment. use --auth as-robot:env(TOKEN_VAR) or --auth as-robot:shx(command) instead.
       ├─ hint: or declare a stub gh: wrap the test in withAmbientStub (src/.test/utils/withAmbientStub.ts), which sets RADIO_GH_STUB=1
       ├─ the test-env guard refuses as-human; amend it to a robot auth: rhx radio.task.queue set --uuid dd897bb8344f779a --auth 'as-robot:env(GH_TOKEN)'
       ├─ or drop it: rhx radio.task.queue del --uuid dd897bb8344f779a --why "<why>"
@@ -133,9 +155,9 @@ exports[`radio.task.push.integration — CLI contract given: [case8] --auth as-r
    ├─ status  = QUEUED (upstream:auth)
    ├─ held at = .behavior/.radio/ (no route bound to this branch)
    ├─ backlog = 1 awaits the radio
-   └─ fix it: ✋ ConstraintError: --auth as-robot:shx(...) command failed: exit 1
+   └─ fix it: --auth as-robot:shx(...) command failed: exit 1
       ├─ hint: check the command runs and prints a token to stdout
-      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-human (needs a gh login on this host)
+      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-ambient (needs a gh login on this host)
       ├─ or drop it: rhx radio.task.queue del --uuid dd897bb8344f779a --why "<why>"
       └─ then the next push delivers the backlog first"
 `;
@@ -147,8 +169,8 @@ exports[`radio.task.push.integration — CLI contract given: [case9] --auth as-r
    ├─ status  = QUEUED (upstream:auth)
    ├─ held at = .behavior/.radio/ (no route bound to this branch)
    ├─ backlog = 1 awaits the radio
-   └─ fix it: ✋ ConstraintError: --auth as-robot:shx(...) command produced no output. stderr: (empty)
-      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-human (needs a gh login on this host)
+   └─ fix it: --auth as-robot:shx(...) command produced no output. stderr: (empty)
+      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-ambient (needs a gh login on this host)
       ├─ or drop it: rhx radio.task.queue del --uuid dd897bb8344f779a --why "<why>"
       └─ then the next push delivers the backlog first"
 `;
@@ -160,7 +182,7 @@ exports[`radio.task.push.integration — CLI contract given: [case10] --auth wit
    ├─ status  = QUEUED (upstream:auth)
    ├─ held at = .behavior/.radio/ (no route bound to this branch)
    ├─ backlog = 1 awaits the radio
-   └─ fix it: ✋ ConstraintError: unrecognized --auth mode: some-unknown-mode
+   └─ fix it: unrecognized --auth mode: some-unknown-mode
       ├─ supported modes
       │  ├─ as-ehmpath                    as-ehmpath-via-keyrack, then as-ehmpath-via-ambient
       │  ├─ as-ehmpath-via-keyrack        keyrack only
@@ -170,7 +192,7 @@ exports[`radio.task.push.integration — CLI contract given: [case10] --auth wit
       │  ├─ as-robot:env(VAR)             token from an environment variable
       │  ├─ as-human                      the gh login, only where the git email is not ehmpath
       │  └─ as-ambient                    the gh login, any identity
-      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-human (needs a gh login on this host)
+      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-ambient (needs a gh login on this host)
       ├─ or drop it: rhx radio.task.queue del --uuid dd897bb8344f779a --why "<why>"
       └─ then the next push delivers the backlog first"
 `;
@@ -182,12 +204,12 @@ exports[`radio.task.push.integration — CLI contract given: [case10a] --auth as
    ├─ status  = QUEUED (upstream:auth)
    ├─ held at = .behavior/.radio/ (no route bound to this branch)
    ├─ backlog = 1 awaits the radio
-   └─ fix it: ✋ ConstraintError: --auth as-ehmpath-via-ambient found no ehmpath token
+   └─ fix it: --auth as-ehmpath-via-ambient found no ehmpath token
       ├─ checked
       │  └─ ambient: git config user.email = bert@example.com, not an ehmpath email
       ├─ fix
       │  └─ send as yourself, on purpose: --auth as-human
-      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-human (needs a gh login on this host)
+      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-ambient (needs a gh login on this host)
       ├─ or drop it: rhx radio.task.queue del --uuid dd897bb8344f779a --why "<why>"
       └─ then the next push delivers the backlog first"
 `;
@@ -199,13 +221,13 @@ exports[`radio.task.push.integration — CLI contract given: [case10b] --auth as
    ├─ status  = QUEUED (upstream:auth)
    ├─ held at = .behavior/.radio/ (no route bound to this branch)
    ├─ backlog = 1 awaits the radio
-   └─ fix it: ✋ ConstraintError: --auth as-ehmpath-via-ambient found no ehmpath token
+   └─ fix it: --auth as-ehmpath-via-ambient found no ehmpath token
       ├─ checked
       │  └─ ambient: ehmpath email, but gh holds no login
       ├─ fix
       │  ├─ log gh in as the ehmpath account: gh auth login
       │  └─ or send as yourself, on purpose: --auth as-human
-      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-human (needs a gh login on this host)
+      ├─ amend it: rhx radio.task.queue set --uuid dd897bb8344f779a --auth as-ambient (needs a gh login on this host)
       ├─ or drop it: rhx radio.task.queue del --uuid dd897bb8344f779a --why "<why>"
       └─ then the next push delivers the backlog first"
 `;
@@ -259,14 +281,14 @@ exports[`radio.task.push.integration — CLI contract given: [case10f] --auth as
    ├─ status  = QUEUED (upstream:auth)
    ├─ held at = .behavior/.radio/ (no route bound to this branch)
    ├─ backlog = 1 awaits the radio
-   └─ fix it: ✋ ConstraintError: --auth as-ehmpath found no ehmpath token
+   └─ fix it: --auth as-ehmpath found no ehmpath token
       ├─ checked
       │  ├─ keyrack: not granted (status: absent)
       │  └─ ambient: git config user.email = bert@example.com, not an ehmpath email
       ├─ fix
       │  ├─ set the robot token: rhx keyrack set --owner ehmpath --key EHMPATH_BEAVER_GITHUB_TOKEN --env prep
       │  └─ or send as yourself, on purpose: --auth as-human
-      ├─ amend it: rhx radio.task.queue set --uuid f1c097b35fed35e4 --auth as-human (needs a gh login on this host)
+      ├─ amend it: rhx radio.task.queue set --uuid f1c097b35fed35e4 --auth as-ambient (needs a gh login on this host)
       ├─ or drop it: rhx radio.task.queue del --uuid f1c097b35fed35e4 --why "<why>"
       └─ then the next push delivers the backlog first"
 `;
@@ -278,7 +300,7 @@ exports[`radio.task.push.integration — CLI contract given: [case10g] no --auth
    ├─ status  = QUEUED (upstream:auth)
    ├─ held at = .behavior/.radio/ (no route bound to this branch)
    ├─ backlog = 1 awaits the radio
-   └─ fix it: ✋ ConstraintError: the default auth (no --auth) found no token
+   └─ fix it: the default auth (no --auth) found no token
       ├─ checked
       │  ├─ keyrack: not granted (status: absent)
       │  ├─ ambient: git config user.email = bert@example.com, not an ehmpath email
@@ -313,13 +335,13 @@ exports[`radio.task.push.integration — CLI contract given: [case10i] --auth as
    ├─ status  = QUEUED (upstream:auth)
    ├─ held at = .behavior/.radio/ (no route bound to this branch)
    ├─ backlog = 1 awaits the radio
-   └─ fix it: ✋ ConstraintError: --auth as-ehmpath-via-keyrack found no ehmpath token
+   └─ fix it: --auth as-ehmpath-via-keyrack found no ehmpath token
       ├─ checked
       │  └─ keyrack: not granted (status: absent)
       ├─ fix
       │  ├─ set the robot token: rhx keyrack set --owner ehmpath --key EHMPATH_BEAVER_GITHUB_TOKEN --env prep
       │  └─ or send as yourself, on purpose: --auth as-human
-      ├─ amend it: rhx radio.task.queue set --uuid f1c097b35fed35e4 --auth as-human (needs a gh login on this host)
+      ├─ amend it: rhx radio.task.queue set --uuid f1c097b35fed35e4 --auth as-ambient (needs a gh login on this host)
       ├─ or drop it: rhx radio.task.queue del --uuid f1c097b35fed35e4 --why "<why>"
       └─ then the next push delivers the backlog first"
 `;
@@ -359,7 +381,7 @@ exports[`radio.task.push.integration — CLI contract given: [case10l] no --auth
    ├─ status  = QUEUED (upstream:auth)
    ├─ held at = .behavior/.radio/ (no route bound to this branch)
    ├─ backlog = 1 awaits the radio
-   └─ fix it: ✋ ConstraintError: the default auth (no --auth) found no token
+   └─ fix it: the default auth (no --auth) found no token
       ├─ checked
       │  ├─ keyrack: not granted (status: absent)
       │  ├─ ambient: git config user.email = bert@example.com, not an ehmpath email

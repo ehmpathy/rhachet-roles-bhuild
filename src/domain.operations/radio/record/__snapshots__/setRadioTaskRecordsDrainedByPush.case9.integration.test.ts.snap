@@ -10,11 +10,11 @@ exports[`radio.task.push — case=9, one push carries a mixed backlog given: [ca
    ├─ still held
    │  ├─ ab61082f69479776 deliver #599 → sandpine/svc-lessons (upstream:access)
    │  │  ├─ fault: GraphQL: Resource not accessible by integration (updateIssue)
-   │  │  ├─ amend it: rhx radio.task.queue set --uuid ab61082f69479776 --auth as-human (needs a gh login on this host)
+   │  │  ├─ amend it: rhx radio.task.queue set --uuid ab61082f69479776 --auth as-ambient (needs a gh login on this host)
    │  │  └─ or drop it: rhx radio.task.queue del --uuid ab61082f69479776 --why "<why>"
    │  ├─ e2517ffbceea2508 tide widget → sandpine/spot-forecast (upstream:not-found)
    │  │  ├─ fault: GraphQL: Could not resolve to a Repository with the name 'sandpine_spot-forecast'. (repository)
-   │  │  ├─ amend it: rhx radio.task.queue set --uuid e2517ffbceea2508 --auth as-human (needs a gh login on this host)
+   │  │  ├─ amend it: rhx radio.task.queue set --uuid e2517ffbceea2508 --auth as-ambient (needs a gh login on this host)
    │  │  └─ or drop it: rhx radio.task.queue del --uuid e2517ffbceea2508 --why "<why>"
    │  └─ 40894ac49b747d22 cert ingest → sandpine-labs/infrastructure (radio.uses:blocked — org)
    │     └─ lift it (human): rhx radio.uses --org sandpine-labs allow
@@ -30,11 +30,11 @@ exports[`radio.task.push — case=9, one push carries a mixed backlog given: [ca
    ├─ still held
    │  ├─ ab61082f69479776 deliver #599 → sandpine/svc-lessons (upstream:access)
    │  │  ├─ fault: GraphQL: Resource not accessible by integration (updateIssue)
-   │  │  ├─ amend it: rhx radio.task.queue set --uuid ab61082f69479776 --auth as-human (needs a gh login on this host)
+   │  │  ├─ amend it: rhx radio.task.queue set --uuid ab61082f69479776 --auth as-ambient (needs a gh login on this host)
    │  │  └─ or drop it: rhx radio.task.queue del --uuid ab61082f69479776 --why "<why>"
    │  ├─ e2517ffbceea2508 tide widget → sandpine/spot-forecast (upstream:not-found)
    │  │  ├─ fault: GraphQL: Could not resolve to a Repository with the name 'sandpine_spot-forecast'. (repository)
-   │  │  ├─ amend it: rhx radio.task.queue set --uuid e2517ffbceea2508 --auth as-human (needs a gh login on this host)
+   │  │  ├─ amend it: rhx radio.task.queue set --uuid e2517ffbceea2508 --auth as-ambient (needs a gh login on this host)
    │  │  └─ or drop it: rhx radio.task.queue del --uuid e2517ffbceea2508 --why "<why>"
    │  ├─ a3fde4f1e764457e wetsuit sizes → sandpine/svc-rentals (upstream:rate-limit)
    │  │  ├─ fault: API rate limit exceeded for installation ID 1
@@ -59,7 +59,7 @@ exports[`radio.task.push — case=9, one push carries a mixed backlog given: [ca
    ├─ still held
    │  ├─ 220a47a6e09fe6bc claim #599 → sandpine/svc-bookings (upstream:access)
    │  │  ├─ fault: GraphQL: Resource not accessible by integration (updateIssue)
-   │  │  ├─ amend it: rhx radio.task.queue set --uuid 220a47a6e09fe6bc --auth as-human (needs a gh login on this host)
+   │  │  ├─ amend it: rhx radio.task.queue set --uuid 220a47a6e09fe6bc --auth as-ambient (needs a gh login on this host)
    │  │  └─ or drop it: rhx radio.task.queue del --uuid 220a47a6e09fe6bc --why "<why>"
    │  └─ ff63804f0266f329 deliver #599 → sandpine/svc-bookings (same issue #599)
    │     └─ behind claim #599 on the same issue: unsent, sends once it lands or is dropped

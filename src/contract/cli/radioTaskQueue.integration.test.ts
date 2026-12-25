@@ -119,12 +119,14 @@ describe('radio.task.queue.integration — CLI contract', () => {
 
   given('[case4] set with no field to amend', () => {
     when('[t0] the queue skill runs', () => {
-      then('fails with a constraint that names the two fields', async () => {
+      then('fails with a constraint that names the three fields', async () => {
         const result = await runQueue({
           argvTail: ['set', '--uuid', 'a1b2c3d4e5f60718'],
         });
         expect(result.error).toBeInstanceOf(ConstraintError);
-        expect(result.error?.message).toContain('--auth and/or --description');
+        expect(result.error?.message).toContain(
+          '--auth, --description, and/or --promise',
+        );
         expect(result.error?.message).toMatchSnapshot();
       });
     });
@@ -283,6 +285,35 @@ describe('radio.task.queue.integration — CLI contract', () => {
         expect(result.error?.message).toContain('--uuid, --why');
       });
     });
+
+    when(
+      '[t3] drain runs with a --promise, as though it vouched the whole line',
+      () => {
+        then(
+          'it refuses before any send, and names the vouch per record',
+          async () => {
+            const result = await runQueue({
+              argvTail: [
+                'drain',
+                '--promise',
+                'task-to-public-repo-is-anonymized',
+              ],
+            });
+            expect(result.error).toBeInstanceOf(ConstraintError);
+            expect(result.error?.message).toContain(
+              'drain does not read --promise',
+            );
+            expect(result.error?.message).toContain(
+              'a promise is made one record at a time',
+            );
+            expect(result.error?.message).toContain(
+              'rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized',
+            );
+            expect(result.error?.message).toMatchSnapshot();
+          },
+        );
+      },
+    );
   });
 
   given('[case15] set with a blank --description', () => {
@@ -339,6 +370,7 @@ case "$1 $2" in
   "api user") echo "stubbot"; exit 0 ;;
   "api graphql") echo "ehm-seaturtle"; exit 0 ;;
   "auth token") echo "gho_queue_stub_login_000000"; exit 0 ;;
+  "repo view") echo '{"visibility":"PRIVATE"}'; exit 0 ;;
 esac
 if [ "$mode" = "rate-limit" ]; then echo "API rate limit exceeded for installation ID 1" >&2; exit 1; fi
 if [ "$mode" = "access-update" ] && [ "$1 $2" = "issue edit" ]; then echo "GraphQL: Resource not accessible by integration (updateIssue)" >&2; exit 1; fi
@@ -499,6 +531,7 @@ describe('radio.task.queue.integration — a journey across faults, via a stub g
             (input.title ? `details for ${input.title}` : null),
           exid: input.exid ?? null,
           status: input.status ?? null,
+          promise: null,
         },
       },
       { dir: input.scene.dir, cwd: input.scene.cwd },
@@ -1667,14 +1700,14 @@ describe('radio.task.queue.integration — a journey across faults, via a stub g
               // the miss names its headline, and beneath it the spot it checked and what it held
               if (!thisCase.delivers)
                 expect(result.stdout).toContain(
-                  'fault: ✋ ConstraintError: --auth as-ehmpath-via-ambient found no ehmpath token',
+                  'fault: --auth as-ehmpath-via-ambient found no ehmpath token',
                 );
               if (!thisCase.delivers)
                 expect(result.stdout).toContain(
                   'ambient: git config user.email = bert@example.com, not an ehmpath email',
                 );
               if (!thisCase.delivers)
-                expect(result.stdout).toContain('--auth as-human');
+                expect(result.stdout).toContain('--auth as-ambient');
               if (!thisCase.delivers)
                 expect(
                   result.stdout.replace(/[0-9a-f]{16}/g, '<uuid>'),
@@ -1793,7 +1826,7 @@ describe('radio.task.queue.integration — a journey across faults, via a stub g
                 expect(result.stdout).toContain('as-ehmpath (via ambient)');
               if (!thisCase.delivers)
                 expect(result.stdout).toContain(
-                  'fault: ✋ ConstraintError: --auth as-ehmpath found no ehmpath token',
+                  'fault: --auth as-ehmpath found no ehmpath token',
                 );
               if (!thisCase.delivers)
                 expect(result.stdout).toContain('keyrack: not granted');

@@ -14,12 +14,12 @@ exports[`radio.task.pull via gh.issues — github auth failure nudge given: [cas
 }"
 `;
 
-exports[`radio.task.pull via gh.issues — github auth failure nudge given: [case6] rejected robot token surfaces the as-human nudge (gh 401) when: [t0] pull with an env token that github rejects (401) then: the stderr stream matches snapshot, volatile bytes masked 1`] = `
+exports[`radio.task.pull via gh.issues — github auth failure nudge given: [case6] rejected robot token surfaces the as-ambient nudge (gh 401) when: [t0] pull with an env token that github rejects (401) then: the stderr stream matches snapshot, volatile bytes masked 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.pull
    └─ ✋ blocked by constraints
 
 ✋ ConstraintError: github auth failed: the robot token was rejected by github (401)
-  • unblock now — re-run as human: --auth as-human
+  • unblock now — re-run under the gh login: --auth as-ambient
   • or fix the robot token: check its scopes and expiry at its source
 
 {
@@ -29,7 +29,7 @@ exports[`radio.task.pull via gh.issues — github auth failure nudge given: [cas
 }"
 `;
 
-exports[`radio.task.pull via gh.issues — github auth failure nudge given: [case6] rejected robot token surfaces the as-human nudge (gh 401) when: [t0] pull with an env token that github rejects (401) then: the stdout stream matches snapshot 1`] = `"🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.pull"`;
+exports[`radio.task.pull via gh.issues — github auth failure nudge given: [case6] rejected robot token surfaces the as-ambient nudge (gh 401) when: [t0] pull with an env token that github rejects (401) then: the stdout stream matches snapshot 1`] = `"🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.pull"`;
 
 exports[`radio.task.pull via gh.issues — usage contract given: [case7] --help renders the usage contract (deterministic) when: [t0] pull is invoked with --help then: the human-readable usage output matches snapshot 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.pull

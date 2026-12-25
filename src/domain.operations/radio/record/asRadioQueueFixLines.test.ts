@@ -24,13 +24,14 @@ const genRecord = (input: { reason: string | null }): RadioTaskRecord =>
     reason: input.reason,
     heldSeq: 1,
     deliveredExid: null,
+    promise: null,
   });
 
 // the auth a case's record holds unless it names its own: a robot value, the shape #599 met
 const AUTH_ROBOT = 'as-robot:via-keyrack(ehmpath)';
 
 const AMEND =
-  'amend it: rhx radio.task.queue set --uuid a1b2c3d4e5f60718 --auth as-human (needs a gh login on this host)';
+  'amend it: rhx radio.task.queue set --uuid a1b2c3d4e5f60718 --auth as-ambient (needs a gh login on this host)';
 const AMEND_DEFAULT = [
   'amend it to the robot: rhx radio.task.queue set --uuid a1b2c3d4e5f60718 --auth as-ehmpath-via-keyrack',
   'or, to send as yourself, check the gh login on this host: gh auth status (else: gh auth login), then: rhx radio.task.queue drain',
@@ -104,6 +105,17 @@ const FIX_CASES = [
   },
   {
     description:
+      'a record already as-ambient names the gh login, never a second as-ambient amend',
+    given: { reason: 'upstream:401', auth: 'as-ambient' },
+    expect: {
+      output: [
+        'check the gh login on this host: gh auth status (else: gh auth login), then: rhx radio.task.queue drain',
+        DROP,
+      ],
+    },
+  },
+  {
+    description:
       'a record of its own default auth, just sent under drain --auth as-human, names the gh login, never an as-human amend',
     given: { reason: 'upstream:access', authOverride: 'as-human' },
     expect: {
@@ -152,6 +164,7 @@ describe('asRadioQueueFixLines', () => {
           const linesAll = FIX_CASES.flatMap((thisCase) =>
             asRadioQueueFixLines({
               record: genRecord({ reason: thisCase.given.reason }),
+              recordPath: '.behavior/.radio/record.a1b2c3d4e5f60718.json',
               authOverride: null,
               detail: null,
             }),
@@ -186,6 +199,7 @@ describe('asRadioQueueFixLines', () => {
                 ...genRecord({ reason: 'upstream:auth' }),
                 auth: 'as-human',
               }),
+              recordPath: '.behavior/.radio/record.a1b2c3d4e5f60718.json',
               authOverride: null,
               detail: error.message,
             });
@@ -209,6 +223,7 @@ describe('asRadioQueueFixLines', () => {
                     ? (thisCase.given.auth ?? null)
                     : AUTH_ROBOT,
               }),
+              recordPath: '.behavior/.radio/record.a1b2c3d4e5f60718.json',
               authOverride:
                 'authOverride' in thisCase.given
                   ? (thisCase.given.authOverride ?? null)
@@ -223,4 +238,33 @@ describe('asRadioQueueFixLines', () => {
       });
     }),
   );
+
+  given('[case-promise] a record held for its anonymized promise', () => {
+    const recordPath = '.behavior/.radio/record.a1b2c3d4e5f60718.json';
+
+    when('[t0] the fix lines are derived', () => {
+      const lines = asRadioQueueFixLines({
+        record: genRecord({ reason: 'public-repo:unpromised' }),
+        recordPath,
+        authOverride: null,
+        detail: null,
+      });
+      then(
+        'it names the record path, the scrub, the vouch, and the drop',
+        () => {
+          const text = lines.join('\n');
+          expect(text).toContain(recordPath);
+          expect(text).toContain(
+            'rhx radio.task.queue set --uuid a1b2c3d4e5f60718 --description @stdin',
+          );
+          expect(text).toContain(
+            'rhx radio.task.queue set --uuid a1b2c3d4e5f60718 --promise task-to-public-repo-is-anonymized',
+          );
+          expect(text).not.toContain('drain');
+          expect(lines.at(-1)).toEqual(DROP);
+          expect(lines).toMatchSnapshot();
+        },
+      );
+    });
+  });
 });

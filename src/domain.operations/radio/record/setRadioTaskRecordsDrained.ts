@@ -20,6 +20,8 @@ import { withRadioDrainLock } from './withRadioDrainLock';
  *         after the line, any record that holds a legacy clock field (`heldAt`, `settledAt`)
  *         is written back without it, settled ones included, so a drain that completes
  *         leaves the record dirs clock-free
+ * .note = a drain never vouches for a record's text: a record that awaits a promise takes one of
+ *         its own (`queue set --uuid <uuid> --promise`), so each text is read before it goes public
  */
 const _setRadioTaskRecordsDrained = async (
   input: Record<string, never>,
@@ -29,7 +31,7 @@ const _setRadioTaskRecordsDrained = async (
     env: NodeJS.ProcessEnv;
     shx: ShellExecutor;
     authOverride?: string | null;
-    authLive?: { key: string; auth: string | null } | null;
+    push?: { key: string; auth: string | null } | null;
     drainSendBudget?: { milliseconds: number };
     drainSendLimit?: {
       perCall: { milliseconds: number };

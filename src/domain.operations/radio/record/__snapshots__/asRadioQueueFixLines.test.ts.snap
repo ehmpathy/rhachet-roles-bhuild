@@ -1,0 +1,10 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asRadioQueueFixLines given: [case-promise] a record held for its anonymized promise when: [t0] the fix lines are derived then: it names the record path, the scrub, the vouch, and the drop 1`] = `
+[
+  "check its title and body at .behavior/.radio/record.a1b2c3d4e5f60718.json: no secret sauce, domain distillates, or customer, revenue, or other business detail (a link to the source is fine)",
+  "scrub the body if need be: rhx radio.task.queue set --uuid a1b2c3d4e5f60718 --description @stdin",
+  "once checked, vouch for it: rhx radio.task.queue set --uuid a1b2c3d4e5f60718 --promise task-to-public-repo-is-anonymized",
+  "or drop it: rhx radio.task.queue del --uuid a1b2c3d4e5f60718 --why "<why>"",
+]
+`;

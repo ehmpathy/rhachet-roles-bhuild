@@ -64,6 +64,8 @@ describe('radio.task.push via the ambient default, through the real skill', () =
         'if [ "$1" = "auth" ] && [ "$2" = "token" ] && [ -n "$GH_TOKEN" ]; then echo "$GH_TOKEN"; exit 0; fi',
         `if [ "$1" = "auth" ] && [ "$2" = "token" ]; then echo "${STUB_GH_TOKEN}"; exit 0; fi`,
         'if [ "$1" = "api" ] && [ "$2" = "graphql" ]; then echo "ehm-seaturtle"; exit 0; fi',
+        // the promise gate reads visibility before a text send; a private repo owes no promise
+        `if [ "$1" = "repo" ] && [ "$2" = "view" ]; then echo '{"visibility":"PRIVATE"}'; exit 0; fi`,
         `if [ "$1" = "issue" ]; then echo "\${GH_TOKEN:-(none)}" >> "${tokensLogPath}"; fi`,
         'if [ "$1" = "issue" ] && [ "$2" = "list" ]; then echo "[]"; exit 0; fi',
         'if [ "$1" = "issue" ] && [ "$2" = "create" ]; then echo "https://github.com/stub/stub/issues/7"; exit 0; fi',

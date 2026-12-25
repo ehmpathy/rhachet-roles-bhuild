@@ -7,6 +7,7 @@
  *   radio.task.queue get                                  what waits: uuid · task · reason · fix
  *   radio.task.queue get --when hook.onStop               one-line stop reminder (naught when none)
  *   radio.task.queue set   --uuid <uuid> --auth as-human  amend one held record (or --description)
+ *   radio.task.queue set   --uuid <uuid> --promise <promise>  vouch for one held record, once read
  *   radio.task.queue del   --uuid <uuid> --why "<why>"    drop one, its body and why kept
  *   radio.task.queue drain [--auth as-human]              deliver now; a fault sets one record aside
  *
@@ -14,6 +15,7 @@
  *   - get reads local records + radio.uses only; no network, no send
  *   - set and del send naught; they run under the drain lock, so never mid-send
  *   - drain meets each record's own radio.uses gate; a shut gate delivers naught and says so
+ *   - drain never vouches: a public-repo text takes a promise of its own, one record at a time
  *   - drain sends updates to one issue in order: a later one waits behind an earlier one held
  *   - drain exits 2 while any record still waits, or when it refused any record
  *   - a flag or a positional a verb does not read is refused before it acts
@@ -24,6 +26,8 @@ import { ConstraintError } from 'helpful-errors';
 import { z } from 'zod';
 
 import { asGithubAuthMode } from '@src/domain.operations/radio/auth/asGithubAuthMode';
+import { asRadioPromiseFromArg } from '@src/domain.operations/radio/cli/asRadioPromiseFromArg';
+import { asRadioVouchCommand } from '@src/domain.operations/radio/promise/asRadioVouchCommand';
 import { asRadioAmendOutput } from '@src/domain.operations/radio/record/asRadioAmendOutput';
 import { asRadioDrainAuthNotice } from '@src/domain.operations/radio/record/asRadioDrainAuthNotice';
 import { asRadioDrainOutput } from '@src/domain.operations/radio/record/asRadioDrainOutput';
@@ -66,6 +70,10 @@ const schemaOfArgs = z.object({
       // del: why the record is dropped
       why: z.string().optional(),
 
+      // set: the anonymized promise, for the one record --uuid names. a bare `--promise` parses
+      // as `true`, so the union lets the value check refuse it by name
+      promise: z.union([z.string(), z.boolean()]).optional(),
+
       // rhachet passthrough args (optional, ignored)
       repo: z.string().optional(),
       role: z.string().optional(),
@@ -85,13 +93,18 @@ const HELP_TEXT = `
    │  ├─ rhx radio.task.queue get                                   what waits: uuid · task · reason · fix
    │  ├─ rhx radio.task.queue get --when hook.onStop                one-line stop reminder (naught when none)
    │  ├─ rhx radio.task.queue set   --uuid <uuid> --auth as-human   amend one held record (or --description)
+   │  ├─ rhx radio.task.queue set   --uuid <uuid> --promise task-to-public-repo-is-anonymized
+   │  │  └─ vouch for one held record, once its text is read
    │  ├─ rhx radio.task.queue del   --uuid <uuid> --why "<why>"     drop one, its body and why kept
    │  └─ rhx radio.task.queue drain [--auth as-human]               deliver now; a fault sets one record aside
    │
    ├─ the line
    │  ├─ a rate limit or a github outage halts the drain; the rest wait in order
    │  ├─ any other fault sets its one record aside; the rest still deliver
-   │  └─ a later update to the same issue waits behind it, unsent, until it lands or is dropped
+   │  ├─ a later update to the same issue waits behind it, unsent, until it lands or is dropped
+   │  └─ a record with text bound for a public repo, and no promise, awaits one
+   │     ├─ read it at its record file first
+   │     └─ then \`set --uuid <uuid> --promise\`, one record at a time; no drain vouches for many
    │
    ├─ exit codes
    │  ├─ drain
@@ -115,7 +128,8 @@ const HELP_TEXT = `
       │  └─ scope
       │     ├─ set:   amends the one record --uuid names
       │     └─ drain: sends every held record under this auth, this drain only
-      ├─ --description  the new body (set; supports @stdin)
+      ├─ --description  the new body (set; supports @stdin); clears a promise the old body had
+      ├─ --promise      task-to-public-repo-is-anonymized (set): vouches for the one record --uuid names
       ├─ --why          why the record is dropped (del, required)
       ├─ --when         hook.onStop (get)
       └─ --help, -h     show this help
@@ -167,8 +181,12 @@ const assertRadioQueueFlagsRead = (input: {
   const hintOneRecord = unread.includes('uuid')
     ? ' to act on one record, run `rhx radio.task.queue set --uuid <uuid>` or `rhx radio.task.queue del --uuid <uuid>`.'
     : '';
+  // a --promise is made per record, so each text is read before it is vouched for
+  const hintOnePromise = unread.includes('promise')
+    ? ` a promise is made one record at a time, once its text is read: \`${asRadioVouchCommand({ key: null })}\`.`
+    : '';
   throw new ConstraintError(
-    `${input.verb} does not read ${unread.map((flag) => `--${flag}`).join(', ')}. drop it, then run again. ${input.verb} reads ${accepted.map((flag) => `--${flag}`).join(', ')} (see --help).${hintOneRecord}`,
+    `${input.verb} does not read ${unread.map((flag) => `--${flag}`).join(', ')}. drop it, then run again. ${input.verb} reads ${accepted.map((flag) => `--${flag}`).join(', ')} (see --help).${hintOneRecord}${hintOnePromise}`,
   );
 };
 
@@ -241,7 +259,7 @@ const _cliRadioTaskQueue = async (): Promise<void> => {
     return void console.log(JSON.stringify({ systemMessage: output }));
   }
 
-  // set: amend the auth or body of one held record
+  // set: amend the auth, body, or promise of one held record
   if (verb === 'set') {
     if (named.title !== undefined)
       throw new ConstraintError(
@@ -252,6 +270,7 @@ const _cliRadioTaskQueue = async (): Promise<void> => {
         key: asUuidFromArg({ raw: named.uuid }),
         auth: asAuthFromArg({ raw: named.auth }),
         description: asDescriptionFromArg({ raw: named.description }),
+        promise: asRadioPromiseFromArg({ raw: named.promise ?? null }),
       },
       context,
     );
