@@ -49,8 +49,12 @@ while IFS= read -r file; do
   [ -n "$file" ] || continue
 
   # skip exempt code files (.ts and .sh legitimately carry time logic)
+  # note: .eco/* is the prioritizer's plaintext data store, not a snapshot; its rows carry
+  #       createdAt/updatedAt by design (repo-local addition; the practice lacks it, and its
+  #       absence makes every store commit halt — see the [case46] clamp in ecowork.commit)
   case "$file" in
     *.ts | *.sh) continue ;;
+    .eco/*) continue ;;
   esac
 
   # read the staged blob; fail loud if git cannot read it

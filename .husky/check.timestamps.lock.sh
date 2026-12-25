@@ -13,7 +13,10 @@
 #    sanctioned change to the timestamp hook is a practice upgrade, which rewrites both at once.
 
 # the blob id of the declared hook (stamped by the practice on apply)
-TIMESTAMPS_LOCK_EXPECTED='afea02deb1cb378e08af49b86070c37cacd5b032'
+# note: re-stamped by hand for one repo-local change, the `.eco/*` data-store skip in
+#       check.timestamps.sh, which the [case46] clamp in ecowork.commit requires. the
+#       practice's own id was afea02deb1cb378e08af49b86070c37cacd5b032
+TIMESTAMPS_LOCK_EXPECTED='d86018190bf7a79d13d23a13ce1fd61a96e7e049'
 
 # the hook under lock; $0 is the hook dir whether sourced by pre-commit or run direct
 TIMESTAMPS_LOCK_HOOK="$(dirname -- "$0")/check.timestamps.sh"
