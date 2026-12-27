@@ -8,38 +8,35 @@ import { asRadioTreeLines } from './asRadioTreeLines';
 type RadioTreeBranch = { line: string; children: string[] };
 
 /**
- * .what = the three kinds of private detail the checklist names
- * .why = the caller checks its own text against a short, fixed list; a list it can read in one
- *        glance is one it actually reads before the re-run
+ * .what = the rule the text must meet before anyone vouches for it
+ * .why = the leak is private knowledge of any kind, and a list of kinds passes whatever it fails
+ *        to name. so the rule is the principle, and the kinds only illustrate it
  *
  * .note = the knowledge is the leak, never the pointer: a path or a name tells an outsider
  *         little, and leads a reader with access back to the source
  */
-const CHECKLIST = [
-  'secret sauce: the methods, designs, or strategy that give the source its edge',
-  'domain distillates: its private terms, models, or rules, spelled out',
-  'customer, revenue, or other business detail',
-];
+const RULE_BRANCH: RadioTreeBranch = {
+  line: "anyone can tune in, so keep what's private off the air",
+  children: [
+    'e.g., secret sauce, domain distillates, or whatever else only our own should know',
+    'do say where it came from (e.g., tree xyz of svc abc), so our own can look it up',
+  ],
+};
 
 /**
  * .what = the tip on how to keep an example once its private detail is out
  * .why = a caller told only what to cut tends to cut the example whole, and the task loses the
  *        case that made it clear; a stand-in business keeps the case and leaks naught
  */
-const TIP_LINES = [
-  '🥥 did you know?',
-  ...asRadioTreeLines({
-    branches: [
-      {
-        line: 'you can recast a private example as one from a seaturtle surf school, or a beaver camp getaway',
-        children: [],
-      },
-      {
-        line: 'e.g., "a customer books a job" → "a surfer books a lesson"',
-        children: [],
-      },
-    ],
-  }),
+const TIP_BRANCHES: RadioTreeBranch[] = [
+  {
+    line: 'you can recast a private example as one from a seaturtle surf school, or a beaver camp getaway',
+    children: [],
+  },
+  {
+    line: 'e.g., "a customer books a job" → "a surfer books a lesson"',
+    children: [],
+  },
 ];
 
 /**
@@ -64,7 +61,7 @@ const asInheritedBranches = (input: {
       ]
     : []),
   {
-    line: 'to send the body too: check it (none of the three below), then re-pipe it into the command below',
+    line: 'to send the body too: check it, then re-pipe it into the command below',
     children: [],
   },
 ];
@@ -100,9 +97,9 @@ const asBehindBranches = (input: {
  * .why = the text cannot be taken back once public, so the push stops before the send and
  *        names the check the promise vouches for, with the exact command to re-run once checked
  *
- * .note = layout: the backlog the push carried (if any), the tree, the tip, then the command
- *         flush-left as the last line. a rail would prefix each line of a multi-line body, and a
- *         railed body would re-run changed; flush-left, it copies and re-runs byte for byte
+ * .note = layout: the backlog the push carried (if any), the stop, the tip, the way on, then the
+ *         command flush-left as the last line. a rail would prefix each line of a multi-line body,
+ *         and a railed body would re-run changed; flush-left, it copies and re-runs byte for byte
  */
 export const asRadioPromiseNudgeOutput = (input: {
   record: RadioTaskRecord;
@@ -123,8 +120,8 @@ export const asRadioPromiseNudgeOutput = (input: {
     args: isInherited ? { ...args, description: '@stdin' } : args,
   });
 
-  // the tree: repo, the inherited body, the strand, the checklist, the link, the re-run
-  const branches: RadioTreeBranch[] = [
+  // the stop: repo, the inherited body, the strand, the rule, what this push did
+  const branchesStop: RadioTreeBranch[] = [
     {
       line: `repo: ${asRadioTaskRepoSlug({ repo: record.repo })} (public)`,
       children: [],
@@ -143,31 +140,25 @@ export const asRadioPromiseNudgeOutput = (input: {
           },
         ]
       : []),
-    { line: 'the title and body must hold none of', children: CHECKLIST },
-    {
-      line: 'do link the source, by path and name (e.g., tree xyz of svc abc)',
-      children: ['whoever has access can then track down the original'],
-    },
-    ...(isStdin && !isInherited
-      ? [
-          {
-            line: 're-pipe the checked body into the command below',
-            // the piped body is gone from the shell; its record file still holds it
-            children: [`the body this push piped: ${input.recordPath}`],
-          },
-        ]
-      : []),
-    {
-      // scoped to this push: a backlog above it may have just gone out. a body piped from
-      // stdin is gone from the shell, so the command runs only with it piped back in
-      line: isStdin
-        ? 'this push: naught sent, naught queued; once checked, run the command below with the body piped in'
-        : 'this push: naught sent, naught queued; once checked, re-run the command below',
-      children: [],
-    },
+    RULE_BRANCH,
+    // scoped to this push: a backlog above it may have just gone out
+    { line: 'this push: naught sent, naught queued', children: [] },
   ];
 
-  // the backlog first, then the nudge, then the tip, then the command as the last line
+  // the way on: the re-run. a body piped from stdin is gone from the shell, so the command
+  // runs only with it piped back in; its record file still holds it
+  const branchesOnward: RadioTreeBranch[] = [
+    isStdin
+      ? {
+          line: 're-pipe the checked body into the command below',
+          children: isInherited
+            ? []
+            : [`the body this push piped: ${input.recordPath}`],
+        }
+      : { line: 're-run the command below', children: [] },
+  ];
+
+  // the backlog first, then the stop, the tip, the way on, and the command as the last line
   const backlog = input.backlogBranches.length
     ? [
         '🌊 the backlog',
@@ -177,10 +168,14 @@ export const asRadioPromiseNudgeOutput = (input: {
     : [];
   return [
     ...backlog,
-    '🦫 hold up — this task goes to a public repo',
-    ...asRadioTreeLines({ branches }),
+    '🦫 hold up — this task goes out on an open channel',
+    ...asRadioTreeLines({ branches: branchesStop }),
     '',
-    ...TIP_LINES,
+    '🪵 did you know?',
+    ...asRadioTreeLines({ branches: TIP_BRANCHES }),
+    '',
+    "🌲 go on then, once it's safe to air",
+    ...asRadioTreeLines({ branches: branchesOnward }),
     '',
     command,
   ].join('\n');

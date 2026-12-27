@@ -28,4 +28,5 @@
 - **confidence: 80%.** exit 2 is the constraint code, so a reader could fairly call the nudge an
   error. the issue's verbatim shape and the extant held-output precedent outweigh that.
 - **where:** `asRadioPromiseNudgeOutput`
-- **verdict:** open, for the council at the close
+- **verdict:** ruled in the pr review: the 🦫 header stays, reworded to `🦫 hold up — this task goes out on
+  an open channel`, with no class header above it

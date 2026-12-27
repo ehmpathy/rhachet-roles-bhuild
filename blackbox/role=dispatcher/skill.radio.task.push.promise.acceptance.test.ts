@@ -410,7 +410,7 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
       then('exit 2, and the nudge ends with the exact command to re-run', () => {
         expect(result.push.exitCode).toEqual(2);
         expect(result.push.stdout).toContain(
-          '🦫 hold up — this task goes to a public repo',
+          '🦫 hold up — this task goes out on an open channel',
         );
         expect(getLastLine({ text: result.push.stdout })).toEqual(
           commandNudged,
@@ -1480,7 +1480,7 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
 
       then('exit 2: the nudge, then the backlog: one delivered, one held with its fix', () => {
         expect(result.push.exitCode).toEqual(2);
-        expect(result.push.stdout).toContain('🦫 hold up — this task goes to a public repo');
+        expect(result.push.stdout).toContain('🦫 hold up — this task goes out on an open channel');
         expect(result.push.stdout).toContain('🌊 the backlog');
         expect(result.createsPrivate).toHaveLength(1);
         expect(result.createsPublic).toEqual([]);
@@ -1952,7 +1952,6 @@ describe('radio.task.push — the promise gate, via a stub gh', () => {
         expect(nudged.creates).toEqual([]);
         expect(nudged.push.stdout).toContain('re-pipe the checked body into the command below');
         expect(nudged.push.stdout).toContain('the body this push piped: .behavior/.radio/record.');
-        expect(nudged.push.stdout).toContain('run the command below with the body piped in');
         expect(getLastLine({ text: nudged.push.stdout })).toContain('--description @stdin');
         expect(getLastLine({ text: nudged.push.stdout })).toContain(`--promise ${PROMISE}`);
         expect(asStableOutput({ output: nudged.push.stdout })).toMatchSnapshot();

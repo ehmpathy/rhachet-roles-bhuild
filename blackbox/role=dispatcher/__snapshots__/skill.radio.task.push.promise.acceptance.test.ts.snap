@@ -3,19 +3,19 @@
 exports[`radio.task.push — the promise gate, via a stub gh given: [case1] a clone pushes a follow-up into a public repo (stub: PUBLIC) when: [t1] push title and body, no --promise then: exit 2, and the nudge ends with the exact command to re-run 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
 
-🦫 hold up — this task goes to a public repo
+🦫 hold up — this task goes out on an open channel
    ├─ repo: sandpine/spot-forecast-widget (public)
-   ├─ the title and body must hold none of
-   │  ├─ secret sauce: the methods, designs, or strategy that give the source its edge
-   │  ├─ domain distillates: its private terms, models, or rules, spelled out
-   │  └─ customer, revenue, or other business detail
-   ├─ do link the source, by path and name (e.g., tree xyz of svc abc)
-   │  └─ whoever has access can then track down the original
-   └─ this push: naught sent, naught queued; once checked, re-run the command below
+   ├─ anyone can tune in, so keep what's private off the air
+   │  ├─ e.g., secret sauce, domain distillates, or whatever else only our own should know
+   │  └─ do say where it came from (e.g., tree xyz of svc abc), so our own can look it up
+   └─ this push: naught sent, naught queued
 
-🥥 did you know?
+🪵 did you know?
    ├─ you can recast a private example as one from a seaturtle surf school, or a beaver camp getaway
    └─ e.g., "a customer books a job" → "a surfer books a lesson"
+
+🌲 go on then, once it's safe to air
+   └─ re-run the command below
 
 rhx radio.task.push --via gh.issues --into sandpine/spot-forecast-widget --title 'retry lesson reminders' --description 'retry a failed reminder once' --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public-repo-is-anonymized"
 `;
@@ -151,19 +151,19 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case3] the 
 exports[`radio.task.push — the promise gate, via a stub gh given: [case4] a clone edits the title and body of a public issue (stub: PUBLIC) when: [t1] push --exid 41 with a new title and body, no --promise then: exit 2, the nudge prints the --exid 41 command, and no edit is sent 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
 
-🦫 hold up — this task goes to a public repo
+🦫 hold up — this task goes out on an open channel
    ├─ repo: sandpine/spot-forecast-widget (public)
-   ├─ the title and body must hold none of
-   │  ├─ secret sauce: the methods, designs, or strategy that give the source its edge
-   │  ├─ domain distillates: its private terms, models, or rules, spelled out
-   │  └─ customer, revenue, or other business detail
-   ├─ do link the source, by path and name (e.g., tree xyz of svc abc)
-   │  └─ whoever has access can then track down the original
-   └─ this push: naught sent, naught queued; once checked, re-run the command below
+   ├─ anyone can tune in, so keep what's private off the air
+   │  ├─ e.g., secret sauce, domain distillates, or whatever else only our own should know
+   │  └─ do say where it came from (e.g., tree xyz of svc abc), so our own can look it up
+   └─ this push: naught sent, naught queued
 
-🥥 did you know?
+🪵 did you know?
    ├─ you can recast a private example as one from a seaturtle surf school, or a beaver camp getaway
    └─ e.g., "a customer books a job" → "a surfer books a lesson"
+
+🌲 go on then, once it's safe to air
+   └─ re-run the command below
 
 rhx radio.task.push --via gh.issues --into sandpine/spot-forecast-widget --exid 41 --title 'lesson reminder retry' --description 'retry once, then report' --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public-repo-is-anonymized"
 `;
@@ -263,13 +263,13 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four
    ├─ still held
    │  ├─ <uuid> retry lesson reminders → sandpine/spot-forecast-widget (public-repo:unpromised)
    │  │  ├─ awaits: public repo, no anonymized promise on this record
-   │  │  ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no secret sauce, domain distillates, or customer, revenue, or other business detail (a link to the source is fine)
+   │  │  ├─ check its title and body at .behavior/.radio/record.<uuid>.json: anyone can tune in, so keep what's private off the air (e.g., secret sauce, domain distillates, or whatever else only our own should know)
    │  │  ├─ scrub the body if need be: rhx radio.task.queue set --uuid <uuid> --description @stdin
    │  │  ├─ once checked, vouch for it: rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized
    │  │  └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
    │  └─ <uuid> coach roster sync → sandpine/coachbook (public-repo:unpromised)
    │     ├─ awaits: public repo, no anonymized promise on this record
-   │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no secret sauce, domain distillates, or customer, revenue, or other business detail (a link to the source is fine)
+   │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: anyone can tune in, so keep what's private off the air (e.g., secret sauce, domain distillates, or whatever else only our own should know)
    │     ├─ scrub the body if need be: rhx radio.task.queue set --uuid <uuid> --description @stdin
    │     ├─ once checked, vouch for it: rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized
    │     └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
@@ -285,13 +285,13 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four
    ├─ still held
    │  ├─ <uuid> retry lesson reminders → sandpine/spot-forecast-widget (public-repo:unpromised)
    │  │  ├─ awaits: public repo, no anonymized promise on this record
-   │  │  ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no secret sauce, domain distillates, or customer, revenue, or other business detail (a link to the source is fine)
+   │  │  ├─ check its title and body at .behavior/.radio/record.<uuid>.json: anyone can tune in, so keep what's private off the air (e.g., secret sauce, domain distillates, or whatever else only our own should know)
    │  │  ├─ scrub the body if need be: rhx radio.task.queue set --uuid <uuid> --description @stdin
    │  │  ├─ once checked, vouch for it: rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized
    │  │  └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
    │  └─ <uuid> coach roster sync → sandpine/coachbook (public-repo:unpromised)
    │     ├─ awaits: public repo, no anonymized promise on this record
-   │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no secret sauce, domain distillates, or customer, revenue, or other business detail (a link to the source is fine)
+   │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: anyone can tune in, so keep what's private off the air (e.g., secret sauce, domain distillates, or whatever else only our own should know)
    │     ├─ scrub the body if need be: rhx radio.task.queue set --uuid <uuid> --description @stdin
    │     ├─ once checked, vouch for it: rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized
    │     └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
@@ -323,7 +323,7 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case6] four
    ├─ still held
    │  └─ <uuid> coach roster sync → sandpine/coachbook (public-repo:unpromised)
    │     ├─ awaits: public repo, no anonymized promise on this record
-   │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no secret sauce, domain distillates, or customer, revenue, or other business detail (a link to the source is fine)
+   │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: anyone can tune in, so keep what's private off the air (e.g., secret sauce, domain distillates, or whatever else only our own should know)
    │     ├─ scrub the body if need be: rhx radio.task.queue set --uuid <uuid> --description @stdin
    │     ├─ once checked, vouch for it: rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized
    │     └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
@@ -355,7 +355,7 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case7] a pr
    ├─ <uuid> retry lesson reminders → sandpine/spot-forecast-widget
    │  ├─ state: awaits promise (public-repo:unpromised): a drain sends it only once vouched for
    │  ├─ auth: as-robot:env(RADIO_PROMISE_TOKEN)
-   │  ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no secret sauce, domain distillates, or customer, revenue, or other business detail (a link to the source is fine)
+   │  ├─ check its title and body at .behavior/.radio/record.<uuid>.json: anyone can tune in, so keep what's private off the air (e.g., secret sauce, domain distillates, or whatever else only our own should know)
    │  ├─ scrub the body if need be: rhx radio.task.queue set --uuid <uuid> --description @stdin
    │  ├─ once checked, vouch for it: rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized
    │  └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
@@ -371,7 +371,7 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case7] a pr
    ├─ still held
    │  └─ <uuid> retry lesson reminders → sandpine/spot-forecast-widget (public-repo:unpromised)
    │     ├─ awaits: public repo, no anonymized promise on this record
-   │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no secret sauce, domain distillates, or customer, revenue, or other business detail (a link to the source is fine)
+   │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: anyone can tune in, so keep what's private off the air (e.g., secret sauce, domain distillates, or whatever else only our own should know)
    │     ├─ scrub the body if need be: rhx radio.task.queue set --uuid <uuid> --description @stdin
    │     ├─ once checked, vouch for it: rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized
    │     └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
@@ -551,8 +551,8 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case9] refu
    │  ├─ with no --promise, a push with text into a public repo stops before the send
    │  │  └─ exit 2, a nudge, and this push is DROPPED: naught sent, naught queued
    │  ├─ check the text, then re-run the printed command
-   │  │  ├─ it must hold no secret sauce, no domain distillates, and no business detail
-   │  │  └─ a link to the source, by path and name, is fine
+   │  │  ├─ anyone can tune in, so keep what's private off the air
+   │  │  └─ do say where it came from, so our own can look it up
    │  └─ status-only updates and os.fileops need no promise
    │
    └─ options
@@ -653,7 +653,7 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case10] a p
    ├─ still held
    │  └─ <uuid> retry lesson reminders → sandpine/spot-forecast-widget (public-repo:unpromised)
    │     ├─ awaits: public repo, no anonymized promise on this record
-   │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: no secret sauce, domain distillates, or customer, revenue, or other business detail (a link to the source is fine)
+   │     ├─ check its title and body at .behavior/.radio/record.<uuid>.json: anyone can tune in, so keep what's private off the air (e.g., secret sauce, domain distillates, or whatever else only our own should know)
    │     ├─ scrub the body if need be: rhx radio.task.queue set --uuid <uuid> --description @stdin
    │     ├─ once checked, vouch for it: rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized
    │     └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
@@ -673,19 +673,19 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case11] a p
    │     └─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
    └─ backlog = 1 awaits the radio
 
-🦫 hold up — this task goes to a public repo
+🦫 hold up — this task goes out on an open channel
    ├─ repo: sandpine/spot-forecast-widget (public)
-   ├─ the title and body must hold none of
-   │  ├─ secret sauce: the methods, designs, or strategy that give the source its edge
-   │  ├─ domain distillates: its private terms, models, or rules, spelled out
-   │  └─ customer, revenue, or other business detail
-   ├─ do link the source, by path and name (e.g., tree xyz of svc abc)
-   │  └─ whoever has access can then track down the original
-   └─ this push: naught sent, naught queued; once checked, re-run the command below
+   ├─ anyone can tune in, so keep what's private off the air
+   │  ├─ e.g., secret sauce, domain distillates, or whatever else only our own should know
+   │  └─ do say where it came from (e.g., tree xyz of svc abc), so our own can look it up
+   └─ this push: naught sent, naught queued
 
-🥥 did you know?
+🪵 did you know?
    ├─ you can recast a private example as one from a seaturtle surf school, or a beaver camp getaway
    └─ e.g., "a customer books a job" → "a surfer books a lesson"
+
+🌲 go on then, once it's safe to air
+   └─ re-run the command below
 
 rhx radio.task.push --via gh.issues --into sandpine/spot-forecast-widget --title 'retry lesson reminders' --description 'retry a failed reminder once' --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public-repo-is-anonymized"
 `;
@@ -693,23 +693,23 @@ rhx radio.task.push --via gh.issues --into sandpine/spot-forecast-widget --title
 exports[`radio.task.push — the promise gate, via a stub gh given: [case12] an --exid re-push inherits a body it did not pass (catalog #28) when: [t1] the gate opens; push --exid 5 --status CLAIMED, no body then: exit 2, and the nudge names the record path as text this push did not send 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
 
-🦫 hold up — this task goes to a public repo
+🦫 hold up — this task goes out on an open channel
    ├─ repo: sandpine/spot-forecast-widget (public)
    ├─ this record carries a body from an earlier push, at .behavior/.radio/record.<uuid>.json
    │  └─ a --promise here cannot vouch it; that body is dropped now
    ├─ to send status alone: re-run the same command, as you ran it
-   ├─ to send the body too: check it (none of the three below), then re-pipe it into the command below
-   ├─ the title and body must hold none of
-   │  ├─ secret sauce: the methods, designs, or strategy that give the source its edge
-   │  ├─ domain distillates: its private terms, models, or rules, spelled out
-   │  └─ customer, revenue, or other business detail
-   ├─ do link the source, by path and name (e.g., tree xyz of svc abc)
-   │  └─ whoever has access can then track down the original
-   └─ this push: naught sent, naught queued; once checked, run the command below with the body piped in
+   ├─ to send the body too: check it, then re-pipe it into the command below
+   ├─ anyone can tune in, so keep what's private off the air
+   │  ├─ e.g., secret sauce, domain distillates, or whatever else only our own should know
+   │  └─ do say where it came from (e.g., tree xyz of svc abc), so our own can look it up
+   └─ this push: naught sent, naught queued
 
-🥥 did you know?
+🪵 did you know?
    ├─ you can recast a private example as one from a seaturtle surf school, or a beaver camp getaway
    └─ e.g., "a customer books a job" → "a surfer books a lesson"
+
+🌲 go on then, once it's safe to air
+   └─ re-pipe the checked body into the command below
 
 rhx radio.task.push --via gh.issues --into sandpine/spot-forecast-widget --exid 5 --status CLAIMED --description @stdin --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public-repo-is-anonymized"
 `;
@@ -735,19 +735,19 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case12] an 
 exports[`radio.task.push — the promise gate, via a stub gh given: [case13] the printed command round-trips byte for byte (stub: PUBLIC) when: [t1] push a body with a quote, a dollar, a backtick, and a newline, no --promise then: exit 2, and the nudge holds the body quoted for a shell 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
 
-🦫 hold up — this task goes to a public repo
+🦫 hold up — this task goes out on an open channel
    ├─ repo: sandpine/spot-forecast-widget (public)
-   ├─ the title and body must hold none of
-   │  ├─ secret sauce: the methods, designs, or strategy that give the source its edge
-   │  ├─ domain distillates: its private terms, models, or rules, spelled out
-   │  └─ customer, revenue, or other business detail
-   ├─ do link the source, by path and name (e.g., tree xyz of svc abc)
-   │  └─ whoever has access can then track down the original
-   └─ this push: naught sent, naught queued; once checked, re-run the command below
+   ├─ anyone can tune in, so keep what's private off the air
+   │  ├─ e.g., secret sauce, domain distillates, or whatever else only our own should know
+   │  └─ do say where it came from (e.g., tree xyz of svc abc), so our own can look it up
+   └─ this push: naught sent, naught queued
 
-🥥 did you know?
+🪵 did you know?
    ├─ you can recast a private example as one from a seaturtle surf school, or a beaver camp getaway
    └─ e.g., "a customer books a job" → "a surfer books a lesson"
+
+🌲 go on then, once it's safe to air
+   └─ re-run the command below
 
 rhx radio.task.push --via gh.issues --into sandpine/spot-forecast-widget --title 'quote probe' --description 'it'\\''s $HOME and \`tick\` and "quotes"
 second line' --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public-repo-is-anonymized"
@@ -756,20 +756,20 @@ second line' --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public
 exports[`radio.task.push — the promise gate, via a stub gh given: [case14] a text and status push is nudged, then a status-only re-run (catalog #34) when: [t1] push --exid 5 --status DELIVERED --description <text>, no --promise then: exit 2, and the record is DROPPED 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
 
-🦫 hold up — this task goes to a public repo
+🦫 hold up — this task goes out on an open channel
    ├─ repo: sandpine/spot-forecast-widget (public)
    ├─ to send status alone: re-run it without --description
-   ├─ the title and body must hold none of
-   │  ├─ secret sauce: the methods, designs, or strategy that give the source its edge
-   │  ├─ domain distillates: its private terms, models, or rules, spelled out
-   │  └─ customer, revenue, or other business detail
-   ├─ do link the source, by path and name (e.g., tree xyz of svc abc)
-   │  └─ whoever has access can then track down the original
-   └─ this push: naught sent, naught queued; once checked, re-run the command below
+   ├─ anyone can tune in, so keep what's private off the air
+   │  ├─ e.g., secret sauce, domain distillates, or whatever else only our own should know
+   │  └─ do say where it came from (e.g., tree xyz of svc abc), so our own can look it up
+   └─ this push: naught sent, naught queued
 
-🥥 did you know?
+🪵 did you know?
    ├─ you can recast a private example as one from a seaturtle surf school, or a beaver camp getaway
    └─ e.g., "a customer books a job" → "a surfer books a lesson"
+
+🌲 go on then, once it's safe to air
+   └─ re-run the command below
 
 rhx radio.task.push --via gh.issues --into sandpine/spot-forecast-widget --exid 5 --status DELIVERED --description DROPPED-TEXT-DETAIL --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public-repo-is-anonymized"
 `;
@@ -794,23 +794,23 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case14] a t
 exports[`radio.task.push — the promise gate, via a stub gh given: [case15] an unvouched record is held at a shut gate, then a no-text push carries a stray --promise (catalog #39) when: [t1] the gate opens; push --exid 5 --status CLAIMED --promise <promise> then: exit 2, no request, and the nudge says a --promise here cannot vouch the body 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
 
-🦫 hold up — this task goes to a public repo
+🦫 hold up — this task goes out on an open channel
    ├─ repo: sandpine/spot-forecast-widget (public)
    ├─ this record carries a body from an earlier push, at .behavior/.radio/record.<uuid>.json
    │  └─ a --promise here cannot vouch it; that body is dropped now
    ├─ to send status alone: re-run the same command, as you ran it
-   ├─ to send the body too: check it (none of the three below), then re-pipe it into the command below
-   ├─ the title and body must hold none of
-   │  ├─ secret sauce: the methods, designs, or strategy that give the source its edge
-   │  ├─ domain distillates: its private terms, models, or rules, spelled out
-   │  └─ customer, revenue, or other business detail
-   ├─ do link the source, by path and name (e.g., tree xyz of svc abc)
-   │  └─ whoever has access can then track down the original
-   └─ this push: naught sent, naught queued; once checked, run the command below with the body piped in
+   ├─ to send the body too: check it, then re-pipe it into the command below
+   ├─ anyone can tune in, so keep what's private off the air
+   │  ├─ e.g., secret sauce, domain distillates, or whatever else only our own should know
+   │  └─ do say where it came from (e.g., tree xyz of svc abc), so our own can look it up
+   └─ this push: naught sent, naught queued
 
-🥥 did you know?
+🪵 did you know?
    ├─ you can recast a private example as one from a seaturtle surf school, or a beaver camp getaway
    └─ e.g., "a customer books a job" → "a surfer books a lesson"
+
+🌲 go on then, once it's safe to air
+   └─ re-pipe the checked body into the command below
 
 rhx radio.task.push --via gh.issues --into sandpine/spot-forecast-widget --exid 5 --status CLAIMED --description @stdin --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public-repo-is-anonymized"
 `;
@@ -842,22 +842,22 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case16] a c
    │     └─ behind claim #<exid> on the same issue: unsent, sends once it lands or is dropped
    └─ backlog = 1 awaits the radio
 
-🦫 hold up — this task goes to a public repo
+🦫 hold up — this task goes out on an open channel
    ├─ repo: sandpine/spot-forecast-widget (public)
    ├─ 1 update waits behind it on #<exid>; its deliver needs this claim first
    │  └─ a re-run sends that deliver first, and it is refused; push the deliver again once the claim lands
    ├─ to send status alone: re-run it without --description
-   ├─ the title and body must hold none of
-   │  ├─ secret sauce: the methods, designs, or strategy that give the source its edge
-   │  ├─ domain distillates: its private terms, models, or rules, spelled out
-   │  └─ customer, revenue, or other business detail
-   ├─ do link the source, by path and name (e.g., tree xyz of svc abc)
-   │  └─ whoever has access can then track down the original
-   └─ this push: naught sent, naught queued; once checked, re-run the command below
+   ├─ anyone can tune in, so keep what's private off the air
+   │  ├─ e.g., secret sauce, domain distillates, or whatever else only our own should know
+   │  └─ do say where it came from (e.g., tree xyz of svc abc), so our own can look it up
+   └─ this push: naught sent, naught queued
 
-🥥 did you know?
+🪵 did you know?
    ├─ you can recast a private example as one from a seaturtle surf school, or a beaver camp getaway
    └─ e.g., "a customer books a job" → "a surfer books a lesson"
+
+🌲 go on then, once it's safe to air
+   └─ re-run the command below
 
 rhx radio.task.push --via gh.issues --into sandpine/spot-forecast-widget --exid 5 --status CLAIMED --description 'claim note detail' --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public-repo-is-anonymized"
 `;
@@ -929,21 +929,20 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case19] a h
 exports[`radio.task.push — the promise gate, via a stub gh given: [case20] a new task with its body piped via --description @stdin into a public repo (catalog #45) when: [t0] push --description @stdin with a body, no --promise then: exit 2, no create, and the nudge asks to re-pipe the checked body, with its record path 1`] = `
 "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
 
-🦫 hold up — this task goes to a public repo
+🦫 hold up — this task goes out on an open channel
    ├─ repo: sandpine/spot-forecast-widget (public)
-   ├─ the title and body must hold none of
-   │  ├─ secret sauce: the methods, designs, or strategy that give the source its edge
-   │  ├─ domain distillates: its private terms, models, or rules, spelled out
-   │  └─ customer, revenue, or other business detail
-   ├─ do link the source, by path and name (e.g., tree xyz of svc abc)
-   │  └─ whoever has access can then track down the original
-   ├─ re-pipe the checked body into the command below
-   │  └─ the body this push piped: .behavior/.radio/record.<uuid>.json
-   └─ this push: naught sent, naught queued; once checked, run the command below with the body piped in
+   ├─ anyone can tune in, so keep what's private off the air
+   │  ├─ e.g., secret sauce, domain distillates, or whatever else only our own should know
+   │  └─ do say where it came from (e.g., tree xyz of svc abc), so our own can look it up
+   └─ this push: naught sent, naught queued
 
-🥥 did you know?
+🪵 did you know?
    ├─ you can recast a private example as one from a seaturtle surf school, or a beaver camp getaway
    └─ e.g., "a customer books a job" → "a surfer books a lesson"
+
+🌲 go on then, once it's safe to air
+   └─ re-pipe the checked body into the command below
+      └─ the body this push piped: .behavior/.radio/record.<uuid>.json
 
 rhx radio.task.push --via gh.issues --into sandpine/spot-forecast-widget --title 'swell legend' --description @stdin --auth 'as-robot:env(RADIO_PROMISE_TOKEN)' --promise task-to-public-repo-is-anonymized"
 `;

@@ -54,9 +54,9 @@ describe('asRadioPromiseNudgeOutput', () => {
         deliverNeedsClaim: false,
         backlogBranches: [],
       });
-      then('it names the repo, the checklist, and the command last', () => {
+      then('it names the repo, the rule, and the command last', () => {
         expect(output).toContain(
-          '🦫 hold up — this task goes to a public repo',
+          '🦫 hold up — this task goes out on an open channel',
         );
         expect(output).toContain('repo: sandpine/svc-lessons (public)');
         expect(output.split('\n').at(-1)).toEqual(
@@ -98,20 +98,24 @@ describe('asRadioPromiseNudgeOutput', () => {
         backlogBranches: [],
       });
       then('it forbids the knowledge, never the pointer to it', () => {
-        expect(output).toContain('├─ secret sauce: ');
-        expect(output).toContain('├─ domain distillates: ');
-        expect(output).toContain('customer, revenue, or other business detail');
-        expect(output).toContain('do link the source, by path and name');
+        expect(output).toContain(
+          "anyone can tune in, so keep what's private off the air",
+        );
+        expect(output).toContain('or whatever else only our own should know');
+        expect(output).toContain('do say where it came from');
       });
       then(
         'it tips a stand-in for a private example, above the command',
         () => {
-          expect(output).toContain('🥥 did you know?');
+          expect(output).toContain('🪵 did you know?');
           expect(output).toContain('a seaturtle surf school');
           expect(output).toContain('a beaver camp getaway');
-          expect(output.indexOf('🥥 did you know?')).toBeLessThan(
-            output.indexOf('rhx radio.task.push'),
+          expect(output.indexOf('🪵 did you know?')).toBeLessThan(
+            output.indexOf("🌲 go on then, once it's safe to air"),
           );
+          expect(
+            output.indexOf("🌲 go on then, once it's safe to air"),
+          ).toBeLessThan(output.indexOf('rhx radio.task.push'));
         },
       );
     });

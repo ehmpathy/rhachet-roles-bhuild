@@ -6,7 +6,7 @@
 | F2 | a nudged push's own record is dropped; a drained one is held | clean | ruled: as best-guessed (director, at 1.vision approval) | 85% |
 | F3 | drain `--promise` vouches for every public record in that drain | clean | overturned (commander, at the pr review): a promise is set per record, via `queue set` | 85% → overturned |
 | F4 | `internal` visibility sends as private | clean | ruled: as best-guessed (director, at 1.vision approval) | 90% |
-| F5 | the nudge opens with `🦫 hold up`, not `✋ ConstraintError:` | clean | open (disputed at 3.3.1, mech-failhides blocker.1) | 80% |
+| F5 | the nudge opens with `🦫 hold up`, not `✋ ConstraintError:` | clean | ruled: the 🦫 header stays, reworded (commander, at the pr review) | 80% |
 | F6 | the domain term is `promise`, in code as on the cli | clean | open (disputed at 3.3.1, arch-ambiguous-terms blocker.1) | 85% |
 | F7 | record keys in snapshots need no mask; they are stable hashes | clean | open (disputed at 3.3.1, ergo-acceptance-journey-coverage blocker.1) | 95% |
 | F8 | no real-github read of a private repo in the integration suite | clean | open (disputed at 3.3.1, ergo-acceptance-journey-coverage nitpick.2) | 85% |

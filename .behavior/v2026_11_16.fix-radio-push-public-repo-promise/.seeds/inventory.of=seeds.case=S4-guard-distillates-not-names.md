@@ -16,7 +16,7 @@
 
 ## .settled
 
-what the text must not hold is domain distillates and secret sauce. names and paths of a private source are
+the leak is knowledge, such as domain distillates and secret sauce (generalized in S6). names and paths of a private source are
 welcome, as a link for whoever has access. the nudge says both, and tips a surf-school or beaver-camp
 example. its lists use oxford commas.
 

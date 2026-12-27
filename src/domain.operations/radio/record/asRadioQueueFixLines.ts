@@ -16,7 +16,7 @@ const asRadioPromiseFixLines = (input: {
   recordPath: string;
   drop: string;
 }): string[] => [
-  `check its title and body at ${input.recordPath}: no secret sauce, domain distillates, or customer, revenue, or other business detail (a link to the source is fine)`,
+  `check its title and body at ${input.recordPath}: anyone can tune in, so keep what's private off the air (e.g., secret sauce, domain distillates, or whatever else only our own should know)`,
   `scrub the body if need be: rhx radio.task.queue set --uuid ${input.key} --description @stdin`,
   `once checked, vouch for it: ${asRadioVouchCommand({ key: input.key })}`,
   input.drop,

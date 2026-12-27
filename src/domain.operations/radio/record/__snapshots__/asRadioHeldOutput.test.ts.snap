@@ -47,7 +47,7 @@ exports[`asRadioHeldOutput given: [case2.2.1] a task held for its anonymized pro
    ├─ a task a → ehmpathy/rhachet
    │  ├─ state: awaits promise (public-repo:unpromised): a drain sends it only once vouched for
    │  ├─ auth: default (ehmpath-first)
-   │  ├─ check its title and body at .behavior/.radio/record.a.json: no secret sauce, domain distillates, or customer, revenue, or other business detail (a link to the source is fine)
+   │  ├─ check its title and body at .behavior/.radio/record.a.json: anyone can tune in, so keep what's private off the air (e.g., secret sauce, domain distillates, or whatever else only our own should know)
    │  ├─ scrub the body if need be: rhx radio.task.queue set --uuid a --description @stdin
    │  ├─ once checked, vouch for it: rhx radio.task.queue set --uuid a --promise task-to-public-repo-is-anonymized
    │  └─ or drop it: rhx radio.task.queue del --uuid a --why "<why>"

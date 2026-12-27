@@ -637,7 +637,7 @@ describe('radio.task.push via gh.issues', () => {
       });
 
       then('the nudge names the repo as public, read from github itself', () => {
-        expect(result.stdout).toContain('🦫 hold up — this task goes to a public repo');
+        expect(result.stdout).toContain('🦫 hold up — this task goes out on an open channel');
         expect(result.stdout).toContain(`repo: ${GITHUB_DEMO_REPO} (public)`);
       });
 

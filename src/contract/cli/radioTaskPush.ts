@@ -144,8 +144,8 @@ const HELP_TEXT = `
    │  ├─ with no --promise, a push with text into a public repo stops before the send
    │  │  └─ exit 2, a nudge, and this push is DROPPED: naught sent, naught queued
    │  ├─ check the text, then re-run the printed command
-   │  │  ├─ it must hold no secret sauce, no domain distillates, and no business detail
-   │  │  └─ a link to the source, by path and name, is fine
+   │  │  ├─ anyone can tune in, so keep what's private off the air
+   │  │  └─ do say where it came from, so our own can look it up
    │  └─ status-only updates and os.fileops need no promise
    │
    └─ options

@@ -2,8 +2,8 @@ slug: 'pr-680-at-the-shipgate'
 source: 'peer:human'
 status:
   choice: 'inflight'
-  reason: 'address the commander''s review of #680'
-updatedAt: '2026-12-25'
+  reason: 'second review round: the nudge takes the open-channel words and the log tip'
+updatedAt: '2026-12-27'
 why:
   ask: 'drive #675 to the shipgate: rebase #680, finish the route, push, every check green, description current'
   purpose: 'a text sent to a public repo cannot be taken back, so the promise gate must ship'
