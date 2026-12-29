@@ -56,6 +56,6 @@ reviews:
         double-check: did you leave the merge to the human?
 
         - did you run `--apply`, or merge, or enable automerge? (forbidden)
-        - the stone ends at a green watch. the human merges at the release gate
+        - the stone ends at a green watch. the human releases it, at the shipgate
 
   peer: []

@@ -4,7 +4,7 @@ ship the route's work: green locally on the full suite, then a green pr. never m
 
 ## .what
 
-this is the ship gate. the route's work leaves the local tree here.
+this stone brings the pull to the shipgate: no work is owed, and one act is left, the release, which is the human's. the route's work leaves the local tree here.
 
 this stone **asks for a commit**. it is the warrant `rule.forbid.commits-the-route-did-not-ask-for`
 names: a stone that names a commit as its deliverable.
@@ -186,7 +186,7 @@ cause verbatim.
 
 ### 4. stop
 
-never `--apply`, never merge. the human merges at the release gate.
+never `--apply`, never merge. the human releases it, at the shipgate.
 
 ## .a refused commit
 

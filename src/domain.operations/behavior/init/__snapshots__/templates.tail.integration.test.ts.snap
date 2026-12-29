@@ -7,7 +7,7 @@ exports[`templates.tail given: [case1] the 6.preship templates when: [t0] the st
 
 ## .what
 
-this is the ship gate. the route's work leaves the local tree here.
+this stone brings the pull to the shipgate: no work is owed, and one act is left, the release, which is the human's. the route's work leaves the local tree here.
 
 this stone **asks for a commit**. it is the warrant \`rule.forbid.commits-the-route-did-not-ask-for\`
 names: a stone that names a commit as its deliverable.
@@ -189,7 +189,7 @@ cause verbatim.
 
 ### 4. stop
 
-never \`--apply\`, never merge. the human merges at the release gate.
+never \`--apply\`, never merge. the human releases it, at the shipgate.
 
 ## .a refused commit
 
@@ -338,7 +338,7 @@ reviews:
         double-check: did you leave the merge to the human?
 
         - did you run \`--apply\`, or merge, or enable automerge? (forbidden)
-        - the stone ends at a green watch. the human merges at the release gate
+        - the stone ends at a green watch. the human releases it, at the shipgate
 
   peer: []
 "
