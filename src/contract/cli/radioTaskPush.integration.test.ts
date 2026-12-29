@@ -882,7 +882,7 @@ describe('radio.task.push.integration — CLI contract', () => {
             expect(result.stdout).toContain('rhx keyrack');
             expect(result.stdout).toContain('gh auth login');
             expect(result.stdout).not.toContain(
-              '--auth as-human (needs a gh login on this host)',
+              '--auth as-ambient (needs a gh login on this host)',
             );
           },
         );

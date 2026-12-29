@@ -1,7 +1,9 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`asRadioDrainFaultLines a record that awaits its promise reads \`awaits:\`, never \`fault:\` 1`] = `"awaits: ehmpathy/rhachet is public; the text needs a promise"`;
+
 exports[`asRadioDrainFaultLines an auth miss nests its checked spots under the fault line 1`] = `
-"fault: ✋ ConstraintError: --auth as-ehmpath found no ehmpath token
+"fault: --auth as-ehmpath found no ehmpath token
 └─ checked
    ├─ keyrack: not granted (status: absent)
    └─ ambient: git config user.email = bert@example.com, not an ehmpath email"

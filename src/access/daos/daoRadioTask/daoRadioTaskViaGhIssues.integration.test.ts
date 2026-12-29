@@ -232,7 +232,7 @@ describe.skip('daoRadioTaskViaGhIssues', () => {
 /**
  * .what = integration test for the github auth failure nudge (the 401 path)
  * .why = the vision's PRIMARY case: a rejected robot token must land on a
- *        graceful ✋ ConstraintError that names the `--auth as-human` unblock,
+ *        graceful ✋ ConstraintError that names the `--auth as-ambient` unblock,
  *        NOT a raw `Command failed` bubble.
  *
  * .note = this suite is NOT skipped — it needs an *invalid* token, which is
@@ -291,8 +291,8 @@ describe('daoRadioTaskViaGhIssues — github auth failure nudge', () => {
         },
       );
 
-      then('it names the as-human unblock as the primary move', () => {
-        expect((scene.error as Error).message).toContain('--auth as-human');
+      then('it names the as-ambient unblock as the primary move', () => {
+        expect((scene.error as Error).message).toContain('--auth as-ambient');
       });
 
       then('it does NOT leak the raw `Command failed` bubble', () => {

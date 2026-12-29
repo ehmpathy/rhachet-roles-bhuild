@@ -1,15 +1,21 @@
 import type { RadioTaskRecord } from '@src/domain.objects/RadioTaskRecord';
 
+import { asRadioVouchCommand } from '../promise/asRadioVouchCommand';
+import { isRadioPromiseHoldReason } from '../promise/isRadioPromiseHoldReason';
+import { RADIO_PROMISE_HOLD_DETAIL } from '../promise/RADIO_PROMISE_HOLD_DETAIL';
 import { asRadioAuthShown } from './asRadioAuthShown';
+import { asRadioAwaitPromiseCountLine } from './asRadioAwaitPromiseCountLine';
 import { asRadioQueueFixLines } from './asRadioQueueFixLines';
 import { asRadioReasonBehindOnIssue } from './asRadioReasonBehindOnIssue';
 import { asRadioReplayWarnLines } from './asRadioReplayWarnLines';
 import { asRadioTaskRecordLabel } from './asRadioTaskRecordLabel';
+import { asRadioTaskRecordPath } from './asRadioTaskRecordPath';
 import { asRadioTaskRecordState } from './asRadioTaskRecordState';
 import { asRadioTaskRepoSlug } from './asRadioTaskRepoSlug';
 import { asRadioTreeLines } from './asRadioTreeLines';
+import { isRadioTaskRecordTextUnvouched } from './isRadioTaskRecordTextUnvouched';
 
-type HeldEntry = { record: RadioTaskRecord; lift: string | null };
+type HeldEntry = { record: RadioTaskRecord; dir: string; lift: string | null };
 type HeldState = ReturnType<typeof asRadioTaskRecordState> | 'behind the halt';
 
 /**
@@ -104,6 +110,12 @@ const asHeldStateLines = (input: {
       `state: not reached (was behind ${behind.aheadKey}, no longer held; re-checked on next drain)`,
     ];
 
+  // held for its promise: a drain holds it again until its text is read and vouched for
+  if (state === 'awaits promise')
+    return [
+      `state: awaits promise (${record.reason}): a drain sends it only once vouched for`,
+    ];
+
   // no reason on record: naught holds it but its turn
   if (!record.reason)
     return [`state: ${state} (no fault on record; the next drain sends it)`];
@@ -111,6 +123,10 @@ const asHeldStateLines = (input: {
   // a gate reason on a record whose gate has since opened is history, not a cause
   if (state === 'not reached')
     return [`state: not reached (last held: ${record.reason}; since opened)`];
+
+  // a promise hold whose gate has since shut: its claim rides here; the fix lines carry only moves
+  if (isRadioPromiseHoldReason(record.reason))
+    return [`state: ${state} (${record.reason}): ${RADIO_PROMISE_HOLD_DETAIL}`];
   return [`state: ${state} (${record.reason})`];
 };
 
@@ -128,17 +144,24 @@ const asStateCountPhrases = (input: {
     entry,
     state: input.states[index],
   }));
-  const phrases: [HeldState, string, boolean][] = [
-    ['held at gate', 'at a gate', false],
-    ['set aside', 'set aside', true],
-    ['halted', 'halted', true],
-    ['behind the halt', 'behind the halt', false],
-    ['waits behind', 'behind an earlier update to the same issue', false],
-    ['not reached', 'not reached', false],
+  // a phrase reads after its count, so the verb agrees with it ("1 awaits", "2 await")
+  const phrases: [HeldState, (count: number) => string, boolean][] = [
+    ['held at gate', () => 'at a gate', false],
+    ['set aside', () => 'set aside', true],
+    ['halted', () => 'halted', true],
+    ['behind the halt', () => 'behind the halt', false],
+    ['waits behind', () => 'behind an earlier update to the same issue', false],
+    [
+      'awaits promise',
+      (count) => `${count === 1 ? 'awaits' : 'await'} an anonymized promise`,
+      true,
+    ],
+    ['not reached', () => 'not reached', false],
   ];
-  return phrases.flatMap(([state, phrase, isCodeShown]) => {
+  return phrases.flatMap(([state, asPhrase, isCodeShown]) => {
     const matched = entries.filter((one) => one.state === state);
     if (!matched.length) return [];
+    const phrase = asPhrase(matched.length);
     const codes = [
       ...new Set(matched.flatMap(({ entry }) => entry.record.reason ?? [])),
     ];
@@ -146,6 +169,31 @@ const asStateCountPhrases = (input: {
       ? [`${matched.length} ${phrase} (${codes.join(', ')})`]
       : [`${matched.length} ${phrase}`];
   });
+};
+
+/**
+ * .what = the last line of the held list: what delivers the backlog
+ * .why = a record that awaits a promise is not delivered by the next push or a plain drain, so
+ *        the footer counts it apart and names its one move
+ * .note = a record held for another reason, whose text goes to gh.issues with no promise, may yet
+ *         meet a public repo; the list reads no visibility, so the footer names the vouch it needs
+ */
+const asFooterLine = (input: {
+  held: HeldEntry[];
+  states: HeldState[];
+  isAnyOwed: boolean;
+}): string => {
+  const awaits = input.states.filter((state) => state === 'awaits promise');
+  if (awaits.length)
+    return `the next push, or \`rhx radio.task.queue drain\`, delivers the rest; ${asRadioAwaitPromiseCountLine({ count: awaits.length })}`;
+  const hedge = input.held.some(({ record }) =>
+    isRadioTaskRecordTextUnvouched({ record }),
+  )
+    ? `; for a public repo, check each and vouch first: \`${asRadioVouchCommand({ key: null })}\``
+    : '';
+  return input.isAnyOwed
+    ? `then the next push, or \`rhx radio.task.queue drain\`, delivers the backlog${hedge}`
+    : `the radio is open, so the next push, or \`rhx radio.task.queue drain\`, delivers the backlog${hedge}`;
 };
 
 /**
@@ -171,10 +219,11 @@ export const asRadioHeldOutput = (input: {
   const lifts = [...new Set(held.flatMap(({ lift }) => (lift ? [lift] : [])))];
   const isAnyOwed = states.some((state) => state !== 'not reached');
 
-  // stop reminder: one line, or naught. a set-aside task re-faults on the next push, so the
-  // line points to its fix; a halted one waits out its wall; else the next push delivers
+  // stop reminder: one line, or naught. a set-aside task re-faults on the next push, and one that
+  // awaits a promise is held again, so the line points to their fixes; a halted one waits out
+  // its wall; else the next push delivers
   const tail = (() => {
-    if (states.includes('set aside'))
+    if (states.includes('set aside') || states.includes('awaits promise'))
       return 'see each fix: rhx radio.task.queue get';
     if (states.includes('halted')) return `the next drain retries ${them}`;
     return `next push delivers ${them}`;
@@ -211,18 +260,17 @@ export const asRadioHeldOutput = (input: {
               ...asRadioReplayWarnLines({ record: entry.record }),
               ...asRadioQueueFixLines({
                 record: entry.record,
+                recordPath: asRadioTaskRecordPath(
+                  { dir: entry.dir, key: entry.record.key },
+                  { cwd: process.cwd() }, // cwd is the repo root, by contract (rule.forbid.cwd-override)
+                ),
                 authOverride: null,
                 detail: null,
               }),
             ],
           };
         }),
-        {
-          line: isAnyOwed
-            ? 'then the next push, or `rhx radio.task.queue drain`, delivers the backlog'
-            : 'the radio is open, so the next push, or `rhx radio.task.queue drain`, delivers the backlog',
-          children: [],
-        },
+        { line: asFooterLine({ held, states, isAnyOwed }), children: [] },
       ],
     }),
   ].join('\n');

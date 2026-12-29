@@ -7,8 +7,9 @@ describe('getGithubAuthFailureMessage', () => {
     when('[t0] the message is built', () => {
       const message = getGithubAuthFailureMessage({ role: 'as-robot' });
 
-      then('names the as-human unblock as the primary move', () => {
-        expect(message).toContain('--auth as-human');
+      then('names the as-ambient unblock as the primary move', () => {
+        expect(message).toContain('--auth as-ambient');
+        expect(message).not.toContain('--auth as-human');
       });
 
       then(

@@ -10,8 +10,12 @@ import { asRadioFaultDetailLine } from './asRadioFaultDetailLine';
  */
 export const asRadioDrainFaultLines = (input: {
   detail: string | null;
+  reason: string | null;
 }): string[] => {
-  const faultLine = asRadioFaultDetailLine({ detail: input.detail });
+  const faultLine = asRadioFaultDetailLine({
+    detail: input.detail,
+    reason: input.reason,
+  });
   if (!faultLine) return [];
 
   // an auth miss nests its checked spots; any other fault keeps its one line

@@ -4,6 +4,7 @@ import { asRadioHaltLines } from './asRadioHaltLines';
 import { asRadioQueueFixLines } from './asRadioQueueFixLines';
 import { asRadioReasonBehindOnIssue } from './asRadioReasonBehindOnIssue';
 import { asRadioTaskRecordLabel } from './asRadioTaskRecordLabel';
+import { asRadioTaskRecordPath } from './asRadioTaskRecordPath';
 import { asRadioTaskRepoSlug } from './asRadioTaskRepoSlug';
 import { isRadioFateBehindHalt } from './isRadioFateBehindHalt';
 import { isRadioFateRepushedMidSend } from './isRadioFateRepushedMidSend';
@@ -46,17 +47,24 @@ export const asRadioDrainHeldRow = (input: {
       lines: fate.detail ? [fate.detail] : [],
     });
 
-  // a fault of its own, or a wall: the fault, the halt, then the fix — a gate's lift sits
-  // under its own row, so it never reads as a lift for a faulted row beside it
+  // a fault of its own, or a wall: the fault, the halt, then the fix — a gate's lift sits under
+  // its own row, so it never reads as a lift for a faulted row
   return asRadioNestedLines({
     head: `${label} (${fate.record.reason ?? 'not reached'})`,
     lines: [
       ...(isRadioFateBehindHalt({ fate })
         ? []
-        : asRadioDrainFaultLines({ detail: fate.detail })),
+        : asRadioDrainFaultLines({
+            detail: fate.detail,
+            reason: fate.record.reason,
+          })),
       ...asRadioHaltLines({ fate }),
       ...asRadioQueueFixLines({
         record: fate.record,
+        recordPath: asRadioTaskRecordPath(
+          { dir: fate.dir, key: fate.record.key },
+          { cwd: process.cwd() }, // cwd is the repo root, by contract (rule.forbid.cwd-override)
+        ),
         authOverride: input.authOverride,
         detail: fate.detail,
       }),

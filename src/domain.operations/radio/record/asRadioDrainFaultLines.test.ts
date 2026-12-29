@@ -14,11 +14,13 @@ const TEST_CASES = [
         'fix',
         '└─ send as yourself, on purpose: --auth as-human',
       ].join('\n'),
+      reason: 'upstream:auth',
     },
     expect: {
       output: [
         [
-          'fault: ✋ ConstraintError: --auth as-ehmpath found no ehmpath token',
+          // the class header is cut from a child line (F25); the run's stderr opener still names it
+          'fault: --auth as-ehmpath found no ehmpath token',
           '└─ checked',
           '   ├─ keyrack: not granted (status: absent)',
           '   └─ ambient: git config user.email = bert@example.com, not an ehmpath email',
@@ -31,6 +33,7 @@ const TEST_CASES = [
     given: {
       detail:
         'GraphQL: Resource not accessible by integration (updateIssue)\nmore stderr',
+      reason: 'upstream:access',
     },
     expect: {
       output: [
@@ -39,8 +42,19 @@ const TEST_CASES = [
     },
   },
   {
+    description:
+      'a record that awaits its promise reads `awaits:`, never `fault:`',
+    given: {
+      detail: 'ehmpathy/rhachet is public; the text needs a promise',
+      reason: 'public-repo:unpromised',
+    },
+    expect: {
+      output: ['awaits: ehmpathy/rhachet is public; the text needs a promise'],
+    },
+  },
+  {
     description: 'no detail yields no fault line',
-    given: { detail: null },
+    given: { detail: null, reason: 'upstream:fault' },
     expect: { output: [] },
   },
 ];

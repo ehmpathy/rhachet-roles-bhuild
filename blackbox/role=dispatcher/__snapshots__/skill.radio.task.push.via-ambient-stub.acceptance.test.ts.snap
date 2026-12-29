@@ -41,14 +41,14 @@ exports[`radio.task.push via the ambient default, through the real skill given: 
    ├─ status  = QUEUED (upstream:auth)
    ├─ held at = .behavior/.radio/ (no route bound to this branch)
    ├─ backlog = 1 awaits the radio
-   └─ fix it: ✋ ConstraintError: --auth as-ehmpath found no ehmpath token
+   └─ fix it: --auth as-ehmpath found no ehmpath token
       ├─ checked
       │  ├─ keyrack: not granted (status: absent)
       │  └─ ambient: git config user.email = bert@example.com, not an ehmpath email
       ├─ fix
       │  ├─ set the robot token: rhx keyrack set --owner ehmpath --key EHMPATH_BEAVER_GITHUB_TOKEN --env prep
       │  └─ or send as yourself, on purpose: --auth as-human
-      ├─ amend it: rhx radio.task.queue set --uuid <uuid> --auth as-human (needs a gh login on this host)
+      ├─ amend it: rhx radio.task.queue set --uuid <uuid> --auth as-ambient (needs a gh login on this host)
       ├─ or drop it: rhx radio.task.queue del --uuid <uuid> --why "<why>"
       └─ then the next push delivers the backlog first"
 `;

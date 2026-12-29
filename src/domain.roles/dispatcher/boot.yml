@@ -11,10 +11,11 @@
 #   internals and the retired `radio.task.held` alias it no longer boots) and the four
 #   phone verbs (text, contacts, contacts.uses, daemon), whose headers boot in full,
 #   like each radio verb's, and name the receiver inbox, the group, the grove leg, and
-#   the stop hook.
+#   the stop hook. it also covers the `--promise` flag that push and queue headers
+#   name, since a seat must see the public-repo gate before it pushes.
 #   measure: `npx rhachet roles cost --what src/domain.roles/dispatcher/boot.yml`
 budget:
-  tokens: 4_200
+  tokens: 4_300
 
 always:
   briefs:

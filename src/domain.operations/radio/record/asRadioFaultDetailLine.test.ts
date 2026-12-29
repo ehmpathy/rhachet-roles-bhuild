@@ -36,6 +36,40 @@ const TEST_CASES = [
     expect: { output: 'fault: Command failed: gh issue list' },
   },
   {
+    description: 'a record that awaits a promise reads as a wait, not a fault',
+    given: {
+      detail: 'public repo, no anonymized promise on this record',
+      reason: 'public-repo:unpromised',
+    },
+    expect: {
+      output: 'awaits: public repo, no anonymized promise on this record',
+    },
+  },
+  {
+    description: 'a visibility read github refused is a fault, not a wait',
+    given: {
+      detail:
+        'github auth failed: the robot token was rejected by github (401)',
+      reason: 'upstream:401',
+    },
+    expect: {
+      output:
+        'fault: github auth failed: the robot token was rejected by github (401)',
+    },
+  },
+  {
+    description:
+      'a helpful-errors class header is cut, since the fault label already says so',
+    given: {
+      detail:
+        '✋ ConstraintError: --auth as-robot:env(TOKEN) specified but TOKEN is not set\nhint: export it',
+    },
+    expect: {
+      output:
+        'fault: --auth as-robot:env(TOKEN) specified but TOKEN is not set',
+    },
+  },
+  {
     description: 'no detail yields no line',
     given: { detail: null },
     expect: { output: null },
@@ -50,9 +84,9 @@ const TEST_CASES = [
 describe('asRadioFaultDetailLine', () => {
   TEST_CASES.map((thisCase) =>
     test(thisCase.description, () => {
-      expect(asRadioFaultDetailLine(thisCase.given)).toEqual(
-        thisCase.expect.output,
-      );
+      expect(
+        asRadioFaultDetailLine({ reason: null, ...thisCase.given }),
+      ).toEqual(thisCase.expect.output);
     }),
   );
 });
