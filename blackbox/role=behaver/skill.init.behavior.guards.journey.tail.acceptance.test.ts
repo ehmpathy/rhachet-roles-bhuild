@@ -17,16 +17,17 @@ import {
 import { asSnapshotStable } from './.test/skill.init.behavior.utils';
 
 /**
- * .what = the tail of the journey: 6.preship, then 7.reflect, then the route's end
- * .why = the tail stones are the last two of every route init writes (#590); this drives a route
+ * .what = the end of the journey: 6.preship, 7.1.reflect, 7.3.release, then the route's end
+ * .why = these are the last three stones of every route init writes (#590); this drives a route
  *        through them under the bhrain driver, so their order and their guards are proven live —
  *        not only by name order and template text
  *
  * .note = the self-review roster is stubbed to one slug per guard (genGuardedBehaviorScene), per
  *         rule.forbid.live-review-rosters-in-acceptance-journeys; `peer: []` and the absent
- *         `judges:` stay verbatim, since they are the shape under test
- * .note = the ship commit and push never run: a temp repo has no remote. the one `git commit`
- *         here is setup (the drop of `src/`). the ship acts are template text, held by
+ *         `judges:` stay verbatim, since they are the shape under test. 6.preship and
+ *         7.3.release hold no roster, so the stub leaves them as written
+ * .note = the commit, push and release never run: a temp repo has no remote. the one
+ *         `git commit` here is setup (the drop of `src/`). those acts are template text, held by
  *         templates.tail.integration.test.ts
  * .note = route.drive halts at each tail stone (the brain switch cannot land in a test session);
  *         the frontier is proven by its `stone =` and `brain =` rows, the snap stops at the
@@ -48,7 +49,7 @@ const asDriveOutputThroughFrontier = (input: { output: string }): string => {
 };
 
 describe('skill.init.behavior.guards.journey.tail', () => {
-  given('[case1] a heavy-guard behavior opened at its tail', () => {
+  given('[case1] a heavy-guard behavior opened at its last three stones', () => {
     const scene = useBeforeAll(async () => {
       const behavior = genGuardedBehaviorScene({
         prefix: 'journey-tail',
@@ -71,100 +72,61 @@ describe('skill.init.behavior.guards.journey.tail', () => {
       // [t0] enter the preship stone
       const preshipDrive = setRouteDriven(behavior);
 
-      // [t1] pass with no yield
-      const preshipPassWithoutYield = setStoneAs({
+      // [t1] write the yield, then pass preship: its guard holds no review and no judge
+      setYieldStaged({ ...behavior, stone: '6.preship' });
+      const preshipPass = setStoneAs({
         ...behavior,
         stone: '6.preship',
         as: 'passed',
       });
 
-      // [t2] write the yield; pass again → the self-review is asked
-      // .note = the yield lives in the route dir, ignored by .route/.gitignore, so force-add it;
-      //         bhrain artifact detection reads staged changes
-      const preshipYieldPath = path.join(
-        behavior.behaviorDir,
-        '6.preship.yield.md',
-      );
-      fs.writeFileSync(preshipYieldPath, '# preship\n\ntest preship.');
-      execSync(`git add -f "${preshipYieldPath}"`, {
-        cwd: behavior.repoDir,
-        stdio: 'pipe',
-      });
-      const preshipPassWithoutPromise = setStoneAs({
-        ...behavior,
-        stone: '6.preship',
-        as: 'passed',
-      });
-
-      // [t3] promise the self-review; pass → allowed
-      promiseAllReviewSelfs({ ...behavior, stone: '6.preship' });
-      const preshipPassAfterPromise = setStoneAs({
-        ...behavior,
-        stone: '6.preship',
-        as: 'passed',
-      });
-
-      // [t4] the drive moves on to the reflect stone
+      // [t2] the drive moves on to the reflect stone
       const reflectDrive = setRouteDriven(behavior);
 
-      // [t5] reflect: yield, self-review asked, promised, passed
-      const reflectYieldPath = path.join(
-        behavior.behaviorDir,
-        '7.reflect.yield.md',
-      );
-      fs.writeFileSync(reflectYieldPath, '# reflect\n\ntest reflect.');
-      execSync(`git add -f "${reflectYieldPath}"`, {
-        cwd: behavior.repoDir,
-        stdio: 'pipe',
-      });
+      // [t3] reflect: yield written, self-review asked, promised, passed
+      setYieldStaged({ ...behavior, stone: '7.1.reflect' });
       const reflectPassWithoutPromise = setStoneAs({
         ...behavior,
-        stone: '7.reflect',
+        stone: '7.1.reflect',
         as: 'passed',
       });
-      promiseAllReviewSelfs({ ...behavior, stone: '7.reflect' });
+      promiseAllReviewSelfs({ ...behavior, stone: '7.1.reflect' });
       const reflectPassAfterPromise = setStoneAs({
         ...behavior,
-        stone: '7.reflect',
+        stone: '7.1.reflect',
+        as: 'passed',
+      });
+
+      // [t4] the drive moves on to the release stone
+      const releaseDrive = setRouteDriven(behavior);
+
+      // [t5] write the yield, then pass release: its guard holds no review and no judge
+      setYieldStaged({ ...behavior, stone: '7.3.release' });
+      const releasePass = setStoneAs({
+        ...behavior,
+        stone: '7.3.release',
         as: 'passed',
       });
 
       // [t6] the drive past the last stone
       const finalDrive = setRouteDriven(behavior);
 
-      // [t7] the ship tool in a consumer that enrolled no role (case=16, c27): a nested git
-      //      repo with the scene's node_modules but no .agent/, so no role is linked
-      const repoUnenrolledDir = path.join(behavior.repoDir, '.temp', 'unenrolled');
-      fs.mkdirSync(repoUnenrolledDir, { recursive: true });
-      execSync('git init -q', { cwd: repoUnenrolledDir, stdio: 'pipe' });
-      fs.symlinkSync(
-        path.join(behavior.repoDir, 'node_modules'),
-        path.join(repoUnenrolledDir, 'node_modules'),
-      );
-      const skillUnenrolled = runSkill({
-        repo: 'ehmpathy',
-        skill: 'git.commit.set',
-        args: '--help',
-        cwd: repoUnenrolledDir,
-      });
-
       return {
         ...behavior,
         preshipDrive,
-        preshipPassWithoutYield,
-        preshipPassWithoutPromise,
-        preshipPassAfterPromise,
+        preshipPass,
         reflectDrive,
         reflectPassWithoutPromise,
         reflectPassAfterPromise,
+        releaseDrive,
+        releasePass,
         finalDrive,
-        skillUnenrolled,
       };
     });
 
     afterAll(() => scene.cleanup());
 
-    when('[t0] the driver enters the tail', () => {
+    when('[t0] the driver enters 6.preship', () => {
       then('the frontier is 6.preship, on sonnet, the build brain', () => {
         const output = asStreamsOutput({ call: scene.preshipDrive });
         expect(
@@ -176,49 +138,34 @@ describe('skill.init.behavior.guards.journey.tail', () => {
       });
     });
 
-    when('[t1] preship pass attempted with no yield', () => {
-      then('blocked: no yield on the stone', () => {
-        expect(scene.preshipPassWithoutYield.code).not.toEqual(0);
-        const output = asStreamsOutput({ call: scene.preshipPassWithoutYield });
+    when('[t1] preship is passed', () => {
+      then('allowed: no self review, no peer round, no judge', () => {
+        expect(scene.preshipPass.code).toEqual(0);
+        const output = asStreamsOutput({ call: scene.preshipPass });
         expect(asSnapshotStable(output)).toMatchSnapshot();
+        expect(output).not.toContain('review.self required');
       });
     });
 
-    when('[t2] preship pass attempted with a yield, no promise', () => {
-      then('blocked by the unpromised self-review', () => {
-        expect(scene.preshipPassWithoutPromise.code).not.toEqual(0);
-        const output = asStreamsOutput({ call: scene.preshipPassWithoutPromise });
-        expect(asSnapshotStable(output)).toMatchSnapshot();
-        expect(output).toContain('review.self required');
-      });
-    });
-
-    when('[t3] preship pass attempted after the promise', () => {
-      then('allowed: no peer round, no judge', () => {
-        expect(scene.preshipPassAfterPromise.code).toEqual(0);
-        const output = asStreamsOutput({ call: scene.preshipPassAfterPromise });
-        expect(asSnapshotStable(output)).toMatchSnapshot();
-        expect(output).toContain('passage = allowed');
-      });
-    });
-
-    when('[t4] the driver drives on', () => {
-      then('the frontier is 7.reflect, on opus, the design brain', () => {
+    when('[t2] the driver drives on to 7.1.reflect', () => {
+      then('the frontier is 7.1.reflect, on opus, the design brain', () => {
         const output = asStreamsOutput({ call: scene.reflectDrive });
         expect(
           asSnapshotStable(asDriveOutputThroughFrontier({ output })),
         ).toMatchSnapshot();
-        expect(output).toContain('stone = 7.reflect');
+        expect(output).toContain('stone = 7.1.reflect');
         expect(output).toContain('brain = claude-opus-5-5[1m]');
         expect(output).toContain('halted, brain switch could not land');
       });
     });
 
-    when('[t5] reflect is promised and passed', () => {
+    when('[t3] reflect is promised and passed', () => {
       // the [a] / [b] marks sort the snaps in journey order, since jest writes snaps by name
       then('[a] blocked before the self-review promise', () => {
         expect(scene.reflectPassWithoutPromise.code).not.toEqual(0);
-        const output = asStreamsOutput({ call: scene.reflectPassWithoutPromise });
+        const output = asStreamsOutput({
+          call: scene.reflectPassWithoutPromise,
+        });
         expect(asSnapshotStable(output)).toMatchSnapshot();
         expect(output).toContain('review.self required');
       });
@@ -229,14 +176,34 @@ describe('skill.init.behavior.guards.journey.tail', () => {
         expect(asSnapshotStable(output)).toMatchSnapshot();
         expect(output).toContain('passage = allowed');
       });
+    });
 
-      then('both tail stones hold a passage marker, preship first', () => {
+    when('[t4] the driver drives on to 7.3.release', () => {
+      then('the frontier is 7.3.release, on sonnet, the build brain', () => {
+        const output = asStreamsOutput({ call: scene.releaseDrive });
+        expect(
+          asSnapshotStable(asDriveOutputThroughFrontier({ output })),
+        ).toMatchSnapshot();
+        expect(output).toContain('stone = 7.3.release');
+        expect(output).toContain('brain = claude-sonnet-5-5[1m]');
+      });
+    });
+
+    when('[t5] release is passed', () => {
+      then('allowed: no self review, no peer round, no judge', () => {
+        expect(scene.releasePass.code).toEqual(0);
+        const output = asStreamsOutput({ call: scene.releasePass });
+        expect(asSnapshotStable(output)).toMatchSnapshot();
+        expect(output).not.toContain('review.self required');
+      });
+
+      then('the three stones hold a passage marker, in route order', () => {
         const passed = getStonesPassed(scene);
-        expect(passed).toContain('6.preship');
-        expect(passed).toContain('7.reflect');
-        expect(passed.indexOf('6.preship')).toBeLessThan(
-          passed.indexOf('7.reflect'),
+        const order = ['6.preship', '7.1.reflect', '7.3.release'].map((stone) =>
+          passed.indexOf(stone),
         );
+        expect(order.every((index) => index >= 0)).toEqual(true);
+        expect([...order].sort((a, b) => a - b)).toEqual(order);
       });
     });
 
@@ -245,18 +212,7 @@ describe('skill.init.behavior.guards.journey.tail', () => {
         const output = asStreamsOutput({ call: scene.finalDrive });
         expect(asSnapshotStable(output)).toMatchSnapshot();
         expect(output).toContain('route complete');
-        expect(output).not.toContain('stone = 6.preship');
-        expect(output).not.toContain('stone = 7.reflect');
-      });
-    });
-
-    // case=16, c27: a consumer with no mechanic role meets the absent skill at preship's first call
-    when('[t7] the ship tool is called where no role was enrolled', () => {
-      then('the call fails loud with the error rhachet prints for an absent skill', () => {
-        expect(scene.skillUnenrolled.code).not.toEqual(0);
-        const output = asStreamsOutput({ call: scene.skillUnenrolled });
-        expect(asSnapshotStable(output)).toMatchSnapshot();
-        expect(output).toContain('git.commit.set');
+        expect(output).not.toContain('stone = 7.3.release');
       });
     });
   });
@@ -317,13 +273,15 @@ describe('skill.init.behavior.guards.journey.tail', () => {
     });
 
     when('[t1] the route is re-inited at its own size', () => {
-      then('the re-init adds the four tail files, and no other stone', () => {
+      then('the re-init adds the six tail files, and no other stone', () => {
         expect(scene.reinit.code).toEqual(0);
         const output = asStreamsOutput({ call: scene.reinit });
         expect(output).toContain('+ 6.preship.stone');
         expect(output).toContain('+ 6.preship.guard');
-        expect(output).toContain('+ 7.reflect.stone');
-        expect(output).toContain('+ 7.reflect.guard');
+        expect(output).toContain('+ 7.1.reflect.stone');
+        expect(output).toContain('+ 7.1.reflect.guard');
+        expect(output).toContain('+ 7.3.release.stone');
+        expect(output).toContain('+ 7.3.release.guard');
         expect(output).not.toContain('+ 1.vision.stone');
         expect(output).not.toContain('+ 5.1.execution.from_vision.stone');
         expect(output).not.toContain('+ 5.3.verification.stone');
@@ -344,6 +302,21 @@ describe('skill.init.behavior.guards.journey.tail', () => {
 });
 
 /**
+ * .what = writes one stone's yield and stages it, as a driver would before a pass
+ * .why  = bhrain refuses a pass while no `$stone.yield*` exists; the route dir is ignored, so
+ *         the yield is force-added, since bhrain artifact detection reads staged changes
+ */
+const setYieldStaged = (input: {
+  repoDir: string;
+  behaviorDir: string;
+  stone: string;
+}): void => {
+  const yieldPath = path.join(input.behaviorDir, `${input.stone}.yield.md`);
+  fs.writeFileSync(yieldPath, `# ${input.stone}\n\ntest ${input.stone}.`);
+  execSync(`git add -f "${yieldPath}"`, { cwd: input.repoDir, stdio: 'pipe' });
+};
+
+/**
  * .what = passes one stone through its guard, as a driver would: yield, ask, promise each self
  *         review, a human approval where the guard judges it, then pass
  * .why  = [case2] needs a finished route, so each step fails loud here, never as a later frontier
@@ -357,10 +330,8 @@ const setStoneFinished = (input: {
   stone: string;
   approve: boolean;
 }): void => {
-  // write the yield and stage it (the route dir is ignored; bhrain reads staged changes)
-  const yieldPath = path.join(input.behaviorDir, `${input.stone}.yield.md`);
-  fs.writeFileSync(yieldPath, `# ${input.stone}\n\ntest ${input.stone}.`);
-  execSync(`git add -f "${yieldPath}"`, { cwd: input.repoDir, stdio: 'pipe' });
+  // write the yield and stage it
+  setYieldStaged(input);
 
   // ask the first self review, then promise every one
   setStoneAs({ ...input, as: 'passed' });

@@ -184,8 +184,10 @@ describe('init.behavior.idempotent', () => {
       const TAIL_FILES = [
         '6.preship.stone',
         '6.preship.guard',
-        '7.reflect.stone',
-        '7.reflect.guard',
+        '7.1.reflect.stone',
+        '7.1.reflect.guard',
+        '7.3.release.stone',
+        '7.3.release.guard',
       ];
 
       const scene = useBeforeAll(async () => {
@@ -230,7 +232,7 @@ describe('init.behavior.idempotent', () => {
         expect(asSnapshotStable(scene.reinit.stdout)).toMatchSnapshot();
       });
 
-      then('the four tail files are on disk again', () => {
+      then('the six tail files are on disk again', () => {
         TAIL_FILES.forEach((name) =>
           expect(fs.existsSync(path.join(scene.behaviorDir, name))).toBe(true),
         );
@@ -272,7 +274,8 @@ describe('init.behavior.idempotent', () => {
         expect(scene.reinit.exitCode).toBe(0);
         expect(scene.reinit.stdout).toContain('✓ 0.wish.md');
         expect(scene.reinit.stdout).toContain('✓ 6.preship.stone');
-        expect(scene.reinit.stdout).toContain('✓ 7.reflect.stone');
+        expect(scene.reinit.stdout).toContain('✓ 7.1.reflect.stone');
+        expect(scene.reinit.stdout).toContain('✓ 7.3.release.stone');
         expect(scene.reinit.stdout).toMatch(/\+ \S+\.stone/);
         expect(asSnapshotStable(scene.reinit.stdout)).toMatchSnapshot();
       });

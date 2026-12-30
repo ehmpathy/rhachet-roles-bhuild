@@ -32,8 +32,10 @@ exports[`init.behavior.idempotent given: [case5] direct: idempotent rerun on sam
    ├─ + 5.5.playtest.stone
    ├─ + 6.preship.guard
    ├─ + 6.preship.stone
-   ├─ + 7.reflect.guard
-   ├─ + 7.reflect.stone
+   ├─ + 7.1.reflect.guard
+   ├─ + 7.1.reflect.stone
+   ├─ + 7.3.release.guard
+   ├─ + 7.3.release.stone
    └─ + refs/template.[feedback].v1.[given].by_human.md
 
 🌲 go on then,
@@ -78,8 +80,10 @@ exports[`init.behavior.idempotent given: [case5] direct: idempotent rerun on sam
    ├─ ✓ 5.5.playtest.stone
    ├─ ✓ 6.preship.guard
    ├─ ✓ 6.preship.stone
-   ├─ ✓ 7.reflect.guard
-   ├─ ✓ 7.reflect.stone
+   ├─ ✓ 7.1.reflect.guard
+   ├─ ✓ 7.1.reflect.stone
+   ├─ ✓ 7.3.release.guard
+   ├─ ✓ 7.3.release.stone
    └─ ✓ refs/template.[feedback].v1.[given].by_human.md
 
 🌲 go on then,
@@ -124,8 +128,10 @@ exports[`init.behavior.idempotent given: [case9] direct: idempotent reruns prese
    ├─ + 5.5.playtest.stone
    ├─ + 6.preship.guard
    ├─ + 6.preship.stone
-   ├─ + 7.reflect.guard
-   ├─ + 7.reflect.stone
+   ├─ + 7.1.reflect.guard
+   ├─ + 7.1.reflect.stone
+   ├─ + 7.3.release.guard
+   ├─ + 7.3.release.stone
    └─ + refs/template.[feedback].v1.[given].by_human.md
 
 🌲 go on then,
@@ -149,8 +155,10 @@ exports[`init.behavior.idempotent given: [case10] direct: a route inited before 
    ├─ ✓ 5.3.verification.stone
    ├─ + 6.preship.guard
    ├─ + 6.preship.stone
-   ├─ + 7.reflect.guard
-   ├─ + 7.reflect.stone
+   ├─ + 7.1.reflect.guard
+   ├─ + 7.1.reflect.stone
+   ├─ + 7.3.release.guard
+   ├─ + 7.3.release.stone
    └─ ✓ refs/template.[feedback].v1.[given].by_human.md
 
 🌲 go on then,
@@ -195,8 +203,10 @@ exports[`init.behavior.idempotent given: [case11] direct: a nano route, re-inite
    ├─ + 5.5.playtest.stone
    ├─ ✓ 6.preship.guard
    ├─ ✓ 6.preship.stone
-   ├─ ✓ 7.reflect.guard
-   ├─ ✓ 7.reflect.stone
+   ├─ ✓ 7.1.reflect.guard
+   ├─ ✓ 7.1.reflect.stone
+   ├─ ✓ 7.3.release.guard
+   ├─ ✓ 7.3.release.stone
    └─ ✓ refs/template.[feedback].v1.[given].by_human.md
 
 🌲 go on then,

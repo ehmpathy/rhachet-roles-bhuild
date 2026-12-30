@@ -28,10 +28,12 @@ const BEHAVIOR_SIZE_CONFIG = {
       '5.1.execution.from_vision.guard',
       '5.3.verification.stone', // tests should never be forgotten
       '5.3.verification.guard',
-      '6.preship.stone', // ship tail: every size ends green on a pull (#590)
+      '6.preship.stone', // every size ends with its pull green, at the shipgate (#590)
       '6.preship.guard',
-      '7.reflect.stone', // then reflects on what to do better, three whys deep
-      '7.reflect.guard',
+      '7.1.reflect.stone', // then reflects on what to do better, three whys deep
+      '7.1.reflect.guard',
+      '7.3.release.stone', // then, once a human approves the pull, releases it
+      '7.3.release.guard',
     ],
     dels: [],
   },

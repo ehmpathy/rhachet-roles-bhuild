@@ -6,7 +6,8 @@ exports[`initBehaviorDir.brain given: [case1] size=nano, guard=light when: [t0] 
   "5.1.execution.from_vision → claude-sonnet-5-5[1m]",
   "5.3.verification → claude-sonnet-5-5[1m]",
   "6.preship → claude-sonnet-5-5[1m]",
-  "7.reflect → claude-opus-5-5[1m]",
+  "7.1.reflect → claude-opus-5-5[1m]",
+  "7.3.release → claude-sonnet-5-5[1m]",
 ]
 `;
 
@@ -16,7 +17,8 @@ exports[`initBehaviorDir.brain given: [case2] size=nano, guard=heavy when: [t0] 
   "5.1.execution.from_vision → claude-sonnet-5-5[1m]",
   "5.3.verification → claude-sonnet-5-5[1m]",
   "6.preship → claude-sonnet-5-5[1m]",
-  "7.reflect → claude-opus-5-5[1m]",
+  "7.1.reflect → claude-opus-5-5[1m]",
+  "7.3.release → claude-sonnet-5-5[1m]",
 ]
 `;
 
@@ -34,7 +36,8 @@ exports[`initBehaviorDir.brain given: [case3] size=mini, guard=light when: [t0] 
   "5.3.verification → claude-sonnet-5-5[1m]",
   "5.5.playtest → claude-sonnet-5-5[1m]",
   "6.preship → claude-sonnet-5-5[1m]",
-  "7.reflect → claude-opus-5-5[1m]",
+  "7.1.reflect → claude-opus-5-5[1m]",
+  "7.3.release → claude-sonnet-5-5[1m]",
 ]
 `;
 
@@ -52,7 +55,8 @@ exports[`initBehaviorDir.brain given: [case4] size=mini, guard=heavy when: [t0] 
   "5.3.verification → claude-sonnet-5-5[1m]",
   "5.5.playtest → claude-sonnet-5-5[1m]",
   "6.preship → claude-sonnet-5-5[1m]",
-  "7.reflect → claude-opus-5-5[1m]",
+  "7.1.reflect → claude-opus-5-5[1m]",
+  "7.3.release → claude-sonnet-5-5[1m]",
 ]
 `;
 
@@ -78,7 +82,8 @@ exports[`initBehaviorDir.brain given: [case5] size=medi, guard=light when: [t0] 
   "5.3.verification → claude-sonnet-5-5[1m]",
   "5.5.playtest → claude-sonnet-5-5[1m]",
   "6.preship → claude-sonnet-5-5[1m]",
-  "7.reflect → claude-opus-5-5[1m]",
+  "7.1.reflect → claude-opus-5-5[1m]",
+  "7.3.release → claude-sonnet-5-5[1m]",
 ]
 `;
 
@@ -104,7 +109,8 @@ exports[`initBehaviorDir.brain given: [case6] size=medi, guard=heavy when: [t0] 
   "5.3.verification → claude-sonnet-5-5[1m]",
   "5.5.playtest → claude-sonnet-5-5[1m]",
   "6.preship → claude-sonnet-5-5[1m]",
-  "7.reflect → claude-opus-5-5[1m]",
+  "7.1.reflect → claude-opus-5-5[1m]",
+  "7.3.release → claude-sonnet-5-5[1m]",
 ]
 `;
 
@@ -141,7 +147,8 @@ exports[`initBehaviorDir.brain given: [case7] size=mega, guard=light when: [t0] 
   "5.3.verification → claude-sonnet-5-5[1m]",
   "5.5.playtest → claude-sonnet-5-5[1m]",
   "6.preship → claude-sonnet-5-5[1m]",
-  "7.reflect → claude-opus-5-5[1m]",
+  "7.1.reflect → claude-opus-5-5[1m]",
+  "7.3.release → claude-sonnet-5-5[1m]",
 ]
 `;
 
@@ -178,7 +185,8 @@ exports[`initBehaviorDir.brain given: [case8] size=mega, guard=heavy when: [t0] 
   "5.3.verification → claude-sonnet-5-5[1m]",
   "5.5.playtest → claude-sonnet-5-5[1m]",
   "6.preship → claude-sonnet-5-5[1m]",
-  "7.reflect → claude-opus-5-5[1m]",
+  "7.1.reflect → claude-opus-5-5[1m]",
+  "7.3.release → claude-sonnet-5-5[1m]",
 ]
 `;
 
@@ -215,7 +223,8 @@ exports[`initBehaviorDir.brain given: [case9] size=giga, guard=light when: [t0] 
   "5.3.verification → claude-sonnet-5-5[1m]",
   "5.5.playtest → claude-sonnet-5-5[1m]",
   "6.preship → claude-sonnet-5-5[1m]",
-  "7.reflect → claude-opus-5-5[1m]",
+  "7.1.reflect → claude-opus-5-5[1m]",
+  "7.3.release → claude-sonnet-5-5[1m]",
 ]
 `;
 
@@ -252,7 +261,8 @@ exports[`initBehaviorDir.brain given: [case10] size=giga, guard=heavy when: [t0]
   "5.3.verification → claude-sonnet-5-5[1m]",
   "5.5.playtest → claude-sonnet-5-5[1m]",
   "6.preship → claude-sonnet-5-5[1m]",
-  "7.reflect → claude-opus-5-5[1m]",
+  "7.1.reflect → claude-opus-5-5[1m]",
+  "7.3.release → claude-sonnet-5-5[1m]",
 ]
 `;
 

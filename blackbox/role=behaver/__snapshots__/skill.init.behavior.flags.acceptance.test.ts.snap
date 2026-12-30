@@ -32,8 +32,10 @@ exports[`init.behavior.flags given: [case6] direct: --open flag with cat command
    ├─ + 5.5.playtest.stone
    ├─ + 6.preship.guard
    ├─ + 6.preship.stone
-   ├─ + 7.reflect.guard
-   ├─ + 7.reflect.stone
+   ├─ + 7.1.reflect.guard
+   ├─ + 7.1.reflect.stone
+   ├─ + 7.3.release.guard
+   ├─ + 7.3.release.stone
    └─ + refs/template.[feedback].v1.[given].by_human.md
 wish =
 
@@ -82,8 +84,10 @@ exports[`init.behavior.flags given: [case6] direct: --open flag with cat command
    ├─ + 5.5.playtest.stone
    ├─ + 6.preship.guard
    ├─ + 6.preship.stone
-   ├─ + 7.reflect.guard
-   ├─ + 7.reflect.stone
+   ├─ + 7.1.reflect.guard
+   ├─ + 7.1.reflect.stone
+   ├─ + 7.3.release.guard
+   ├─ + 7.3.release.stone
    └─ + refs/template.[feedback].v1.[given].by_human.md
 wish =
 
@@ -132,8 +136,10 @@ exports[`init.behavior.flags given: [case6] direct: --open flag with cat command
    ├─ + 5.5.playtest.stone
    ├─ + 6.preship.guard
    ├─ + 6.preship.stone
-   ├─ + 7.reflect.guard
-   ├─ + 7.reflect.stone
+   ├─ + 7.1.reflect.guard
+   ├─ + 7.1.reflect.stone
+   ├─ + 7.3.release.guard
+   ├─ + 7.3.release.stone
    └─ + refs/template.[feedback].v1.[given].by_human.md
 
 🌲 go on then,
@@ -180,8 +186,10 @@ exports[`init.behavior.flags given: [case7] direct: --open flag with unavailable
    ├─ + 5.5.playtest.stone
    ├─ + 6.preship.guard
    ├─ + 6.preship.stone
-   ├─ + 7.reflect.guard
-   ├─ + 7.reflect.stone
+   ├─ + 7.1.reflect.guard
+   ├─ + 7.1.reflect.stone
+   ├─ + 7.3.release.guard
+   ├─ + 7.3.release.stone
    └─ + refs/template.[feedback].v1.[given].by_human.md
 
 🌲 go on then,
@@ -261,8 +269,10 @@ exports[`init.behavior.flags given: [case10] unknown flag (silently ignored) whe
    ├─ ✓ 5.5.playtest.stone
    ├─ ✓ 6.preship.guard
    ├─ ✓ 6.preship.stone
-   ├─ ✓ 7.reflect.guard
-   ├─ ✓ 7.reflect.stone
+   ├─ ✓ 7.1.reflect.guard
+   ├─ ✓ 7.1.reflect.stone
+   ├─ ✓ 7.3.release.guard
+   ├─ ✓ 7.3.release.stone
    └─ ✓ refs/template.[feedback].v1.[given].by_human.md
 
 🌲 go on then,

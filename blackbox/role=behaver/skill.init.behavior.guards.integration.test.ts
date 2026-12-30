@@ -206,13 +206,13 @@ describe('skill.init.behavior.guards', () => {
         );
       });
 
-      then('the ship tail guards each carry a roster, since self-reviews are their only gate', () => {
-        // .why = 6.preship and 7.reflect hold `peer: []` and no judges (F5), so an empty
-        //        roster would let either stone pass on naught
+      then('7.1.reflect carries a roster; 6.preship and 7.3.release carry none', () => {
+        // .why = a reflection is judgment no command can read, so its guard holds two self
+        //        reviews. preship and release hold none: each check there is one a command reads
         const templates = getRostersFromTemplates().map((r) => r.template);
-        expect(templates).toEqual(
-          expect.arrayContaining(['6.preship.guard', '7.reflect.guard']),
-        );
+        expect(templates).toContain('7.1.reflect.guard');
+        expect(templates).not.toContain('6.preship.guard');
+        expect(templates).not.toContain('7.3.release.guard');
       });
 
       then('every slug reads as dash-case, since bhrain drops dotted slugs', () => {

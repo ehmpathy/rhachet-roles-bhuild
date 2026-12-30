@@ -1,0 +1,20 @@
+say what could have gone better, so the next route does.
+
+## why
+
+a lesson that stays in this session is lost with it. the sponsor reads your lessons in the pull, beside the work.
+
+## what to do
+
+1. read what happened, in the reviews, the halts, the fulcrums and the red runs. do not go by memory. name what went
+   worse than it could have.
+2. for each one, ask why three times. each answer is a deeper cause.
+3. for each cause, write the lesson as a brief, and the cure as a tool, a test or a hook, for the repo that owns it:
+   - this repo → make the change here, in this pull
+   - another repo → write it to `$BEHAVIOR_DIR_REL/.cascades/CR<NNN>-<slug>.md`, at `task: null`. do not send
+     it: the sponsor reads it first
+4. commit all changes, push, and see the pull green again.
+
+## you are done when
+
+each lesson is in the pull, listed in `$BEHAVIOR_DIR_REL/7.1.reflect.yield.md`, and naught has been sent.

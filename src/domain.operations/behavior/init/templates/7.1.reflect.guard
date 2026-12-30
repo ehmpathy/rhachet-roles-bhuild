@@ -1,0 +1,29 @@
+# provenance = self-referential source template; enables `rhx route.guard.upgrade` idempotency
+provenance:
+  uri: node_modules/rhachet-roles-bhuild/dist/domain.operations/behavior/init/templates/7.1.reflect.guard
+
+# brain = the brain the driver runs on for this stone; reflection is design work, so it drives on opus
+brain: claude-opus-5-5[1m]
+
+# guard for the reflect stone
+#
+# two self reviews, each for a judgment no command can read. no peer lane and no judges.
+reviews:
+  self:
+    - slug: has-read-the-record-not-memory
+      say: |
+        double-check: is each lesson drawn from the record, not from memory?
+
+        - for each one, can you cite where it shows: a review, a halt, a fulcrum, a red run?
+        - did you read the peer rounds of each stone, and the blockers raised twice?
+        - if you found naught to improve, what in the record backs it?
+
+    - slug: has-gone-three-whys-deep
+      say: |
+        double-check: does each lesson go three whys deep?
+
+        - is each answer a deeper cause, or the one above in new words?
+        - does each cause carry its own lesson, its own cure, and the repo that owns it?
+        - would a fourth why change the cure? if so, the third was not the root
+
+  peer: []

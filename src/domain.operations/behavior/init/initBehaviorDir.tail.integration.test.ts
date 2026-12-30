@@ -6,15 +6,15 @@ import { BEHAVIOR_SIZE_ORDER } from './getAllTemplatesBySize';
 import { initBehaviorDir } from './initBehaviorDir';
 
 /**
- * .what = the clamp: every route init writes ends in 6.preship, then 7.reflect
- * .why  = a route that ends at verification or playtest leaves its work on the local tree, since no
- *         stone asks the driver to ship (#590). this goes red if any size or variant loses the
- *         tail, gains a stone after it, or reorders the two.
+ * .what = the clamp: every route init writes ends in 6.preship, 7.1.reflect, then 7.3.release
+ * .why  = a route that ends at verification or playtest leaves its work uncommitted, since no
+ *         stone asks the driver to prepare a pull (#590). this goes red if any size or variant
+ *         loses a tail stone, gains a stone after them, or reorders them.
  *
  * .note = the route is read through bhrain's own `getAllStones`, so the order asserted is the
  *         order bhrain drives, not a local sort.
  */
-const TAIL_EXPECTED = ['6.preship', '7.reflect'];
+const TAIL_EXPECTED = ['6.preship', '7.1.reflect', '7.3.release'];
 const GUARD_VARIANTS = ['light', 'heavy'] as const;
 
 describe('initBehaviorDir.tail', () => {
@@ -38,15 +38,18 @@ describe('initBehaviorDir.tail', () => {
           });
 
           when('[t0] the route is read in bhrain order', () => {
-            then('its last two stones are 6.preship then 7.reflect', () => {
-              expect(scene.names.slice(-2)).toEqual(TAIL_EXPECTED);
-            });
+            then(
+              'its last three stones are 6.preship, 7.1.reflect, 7.3.release',
+              () => {
+                expect(scene.names.slice(-3)).toEqual(TAIL_EXPECTED);
+              },
+            );
 
             then('each tail stone appears exactly once', () => {
               const tailCounts = TAIL_EXPECTED.map(
                 (name) => scene.names.filter((found) => found === name).length,
               );
-              expect(tailCounts).toEqual([1, 1]);
+              expect(tailCounts).toEqual([1, 1, 1]);
             });
           });
         },

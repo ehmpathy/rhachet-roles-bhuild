@@ -1,0 +1,23 @@
+release the pull, once a human has approved it.
+
+## why
+
+an approval says yes to the work and to the lessons. so the lessons are sent now, and the work goes to prod.
+
+## what to do
+
+1. wait for the approval, `--as inflight`. asked for changes → make them, and the pull goes back for review.
+2. do what the approval asked for. "approved, as long as these are addressed" is an approval: meet the spirit of each
+   ask, and answer it on the pull.
+   - one of them led to a call that is dirty or one-way, or the pull is now far from what was approved → ask for a
+     second look in a comment on the pull, and wait
+3. send each file in `$BEHAVIOR_DIR_REL/.cascades/` still at `task: null`, via `rhx radio.task.push --via gh.issues`,
+   and write its number at `task:`.
+4. list each task in `$BEHAVIOR_DIR_REL/7.3.release.yield.md`, and pass this stone. then commit all changes and
+   push, so naught is left on this tree alone.
+5. release it: `rhx git.release --into prod --mode apply --watch`.
+   - a repo with no release by tag, or a sponsor who asked for main alone → `--into main`
+
+## you are done when
+
+it is live, each lesson is at its owner, and the tree could be deleted with no loss.

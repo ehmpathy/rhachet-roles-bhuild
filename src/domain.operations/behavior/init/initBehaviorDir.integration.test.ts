@@ -700,13 +700,15 @@ describe('initBehaviorDir.integration', () => {
   });
 
   given(
-    '[case8] a nano route that lacks 6.preship and 7.reflect, with a stone the driver edited',
+    '[case8] a nano route that lacks the tail stones, with a stone the driver edited',
     () => {
       const TAIL_NAMES = [
         '6.preship.stone',
         '6.preship.guard',
-        '7.reflect.stone',
-        '7.reflect.guard',
+        '7.1.reflect.stone',
+        '7.1.reflect.guard',
+        '7.3.release.stone',
+        '7.3.release.guard',
       ];
       const EDITED_CONTENT = 'the driver edited this stone\n';
 
@@ -743,7 +745,7 @@ describe('initBehaviorDir.integration', () => {
           }),
         );
 
-        then('it adds only the four tail files', () => {
+        then('it adds only the six tail files', () => {
           expect([...result.created].sort()).toEqual([...TAIL_NAMES].sort());
         });
 

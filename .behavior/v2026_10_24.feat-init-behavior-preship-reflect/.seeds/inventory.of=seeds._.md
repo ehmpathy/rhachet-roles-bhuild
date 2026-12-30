@@ -1,0 +1,14 @@
+# inventory.of=seeds
+
+the commander's review of #601, 2026-12-30: seven comments, each one seed. the shepherd ruled the sense
+of the rewrite on the same day; where a comment and the shepherd text disagree, the comment wins.
+
+| case | the seed | settled |
+|---|---|---|
+| S1 | naught is sent before the pull is approved; 7.reflect splits into 7.1.reflect and 7.3.release | the release waits on the approval, the cascades sent, and a fellable tree |
+| S2 | a refused commit is cured, never passed over | a wait cures a quota; a fix cures a code fault |
+| S3 | a brainless ehmpathy skill as the peer reviewer of preship | that reviewer ships apart, as bhuild #881; here only the self reviews go |
+| S4 | the self reviews of preship are waste | 6.preship has no self review |
+| S5 | preship prepares a pull; it ships naught | the stone names the shipgate as its end, never a ship |
+| S6 | the stones read like riddles; the roles section is noise | plain words for what each stone requires; no roles section |
+| S7 | commit all; no spurious omission | the file ledger goes, here and in 5.5.playtest; the mechanic rule is roles-ehmpathy #1951 |
