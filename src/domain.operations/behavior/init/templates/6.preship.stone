@@ -11,7 +11,8 @@ all of the work, says what it is for, and is proven by cicd.
 2. commit all changes. `git status` ends clean. for a file you did not expect, ask why it changed:
    - it belongs to the work, or a tool upgraded it → commit it
    - no repo should ever commit it → have it ignored, in the standard gitignore, not only here
-3. push, and make the pull's description true: what we gain, why we care, and each call you were unsure of.
+3. push. make the vision and the pull's description true of the work as it stands, rewritten in place: what we
+   gain, why we care, and each call you were unsure of.
 4. once no work is left, ask cicd to prove it; the push tells you how. red → repair the cause, and go again.
 
 ## when a commit or a push is refused

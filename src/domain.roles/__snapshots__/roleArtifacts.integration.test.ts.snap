@@ -48,6 +48,25 @@ zero tolerance. zero exceptions. that's the price of trust.
 
 </brief.say>
 
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.forbid.stale-visions.md.min">
+# rule.forbid.stale-visions
+
+> **a vision says what ships, now. a change that makes a line of it false rewrites that line in the same push.**
+
+the vision (\`1.vision.yield.md\`, its experience catalog, its demos) is the summary a reader leans on later to learn what happened.
+
+- rewrite the line in place; git and the seeds keep the history
+- a demo that no longer ships becomes what ships, or its file and row go; its number is never reused
+- an approval grades the vision at that moment; it does not freeze the text
+
+test: **is each line true of the work, against the diff as it stands?** no → rewrite it.
+
+blocker: a vision that says other than what ships · a note on top in place of the rewrite ("overruled", "kept as approved").
+
+⇒ \`rule.require.experience-catalog-evolution\`
+
+</brief.say>
+
 <brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.require.experience-catalog-evolution.md">
 # rule.require.experience-catalog-evolution
 
@@ -174,6 +193,8 @@ exports[`roleArtifacts given: [case5] each declared boot, against the budget it 
 "<readme path="src/domain.roles/behaver/readme.md">
 </readme>
 <brief.say path="src/domain.roles/behaver/briefs/practices/behavior.verification/philosophy.verification-strictness.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.forbid.stale-visions.md.min">
 </brief.say>
 <brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.require.experience-catalog-evolution.md">
 </brief.say>

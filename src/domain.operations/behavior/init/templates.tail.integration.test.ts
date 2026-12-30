@@ -283,10 +283,10 @@ describe('templates.tail', () => {
       );
 
       then(
-        'the description says what we gain, why we care, and each unsure call',
+        'the vision and the description say what ships, rewritten in place (S008)',
         () => {
           expect(scene.flat).toContain(
-            "make the pull's description true: what we gain, why we care, and each call you were unsure of.",
+            "make the vision and the pull's description true of the work as it stands, rewritten in place: what we gain, why we care, and each call you were unsure of.",
           );
         },
       );
@@ -334,13 +334,23 @@ describe('templates.tail', () => {
       });
 
       then(
-        'it holds no self review, no peer lane, no judge (S003, S004)',
+        'its one self review asks that the vision and the pull be fresh (S004, S008)',
         () => {
-          expect(scene.guard).not.toMatch(/^reviews:/m);
-          expect(scene.guard).not.toMatch(/^judges:/m);
-          expect(scene.guard).not.toMatch(/^artifacts:/m);
+          const slugs = [...scene.guard.matchAll(/- slug: ([\w-]+)/g)].map(
+            (match) => match[1]!,
+          );
+          expect(slugs).toEqual(['has-fresh-vision-and-pull']);
+          expect(scene.guard).toContain(
+            "read the vision and the pull's description again, against the diff as it stands.",
+          );
         },
       );
+
+      then('it has no peer lane, no judge, no artifact (S003)', () => {
+        expect(scene.guard).toContain('  peer: []');
+        expect(scene.guard).not.toMatch(/^judges:/m);
+        expect(scene.guard).not.toMatch(/^artifacts:/m);
+      });
 
       then('the guard text is snapped', () => {
         expect(scene.guard).toMatchSnapshot();
@@ -469,11 +479,22 @@ describe('templates.tail', () => {
       });
 
       then(
-        'the order is: approval, cascades, pass, commit and push, release (S001)',
+        'the vision and the description are made true after the asks, before the release (S008)',
+        () => {
+          expect(scene.flat).toContain(
+            "make the vision and the pull's description true of the work as it stands now, rewritten in place.",
+          );
+        },
+      );
+
+      then(
+        'the order is: approval, asks, cascades, fresh vision, pass, commit and push, release (S001, S008)',
         () => {
           const steps = [
             'wait for the approval',
+            'do what the approval asked for.',
             'send each file',
+            "make the vision and the pull's description true",
             'pass this stone.',
             'then commit all changes and push',
             'release it: `rhx git.release',
@@ -518,8 +539,21 @@ describe('templates.tail', () => {
         expect(scene.guard).toContain(`brain: ${BRAIN_BUILD}`);
       });
 
-      then('it holds no self review, no peer lane, no judge', () => {
-        expect(scene.guard).not.toMatch(/^reviews:/m);
+      then(
+        'its one self review asks that the vision and the pull be fresh, after the asks (S008)',
+        () => {
+          const slugs = [...scene.guard.matchAll(/- slug: ([\w-]+)/g)].map(
+            (match) => match[1]!,
+          );
+          expect(slugs).toEqual(['has-fresh-vision-and-pull']);
+          expect(asProseFlat({ text: scene.guard })).toContain(
+            "now that the approval's asks are met.",
+          );
+        },
+      );
+
+      then('it has no peer lane and no judge', () => {
+        expect(scene.guard).toContain('  peer: []');
         expect(scene.guard).not.toMatch(/^judges:/m);
       });
 

@@ -13,8 +13,9 @@ an approval says yes to the work and to the lessons. so the lessons are sent now
      second look in a comment on the pull, and wait
 3. send each file in `$BEHAVIOR_DIR_REL/.cascades/` still at `task: null`, via `rhx radio.task.push --via gh.issues`,
    and write its number at `task:`.
-4. list each task in `$BEHAVIOR_DIR_REL/7.3.release.yield.md`, and pass this stone. then commit all changes and
-   push, so naught is left on this tree alone.
+4. make the vision and the pull's description true of the work as it stands now, rewritten in place. list each
+   task in `$BEHAVIOR_DIR_REL/7.3.release.yield.md`, and pass this stone. then commit all changes and push, so
+   naught is left on this tree alone.
 5. release it: `rhx git.release --into prod --mode apply --watch`.
    - a repo with no release by tag, or a sponsor who asked for main alone → `--into main`
 

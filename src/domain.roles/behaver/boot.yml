@@ -3,7 +3,7 @@
 #   next 100. the boot-budget clamp turns red the moment the boot outgrows it.
 #   measure: `npx rhachet roles cost --what src/domain.roles/behaver/boot.yml`
 budget:
-  tokens: 2_200
+  tokens: 2_500
 
 always:
   briefs:
@@ -13,6 +13,9 @@ always:
 
       # cross-stage: keep the experience coverage contract current at every stage
       - briefs/practices/behavior.vision/rule.require.experience-catalog-evolution.md
+
+      # cross-stage: a vision says what ships, now; a change that makes a line false rewrites it
+      - briefs/practices/behavior.vision/rule.forbid.stale-visions.md
 
     ref:
       # the argument behind the said catalog-evolution cue — fetched to dispute or teach it

@@ -24,8 +24,8 @@ import { asSnapshotStable } from './.test/skill.init.behavior.utils';
  *
  * .note = the self-review roster is stubbed to one slug per guard (genGuardedBehaviorScene), per
  *         rule.forbid.live-review-rosters-in-acceptance-journeys; `peer: []` and the absent
- *         `judges:` stay verbatim, since they are the shape under test. 6.preship and
- *         7.3.release hold no roster, so the stub leaves them as written
+ *         `judges:` stay verbatim, since they are the shape under test. each tail stone holds a
+ *         roster: 6.preship and 7.3.release one (has-fresh-vision-and-pull), 7.1.reflect two
  * .note = the commit, push and release never run: a temp repo has no remote. the one
  *         `git commit` here is setup (the drop of `src/`). those acts are template text, held by
  *         templates.tail.integration.test.ts
@@ -72,8 +72,14 @@ describe('skill.init.behavior.guards.journey.tail', () => {
       // [t0] enter the preship stone
       const preshipDrive = setRouteDriven(behavior);
 
-      // [t1] write the yield, then pass preship: its guard holds no review and no judge
+      // [t1] preship: yield written, its one self-review asked, promised, passed
       setYieldStaged({ ...behavior, stone: '6.preship' });
+      const preshipPassWithoutPromise = setStoneAs({
+        ...behavior,
+        stone: '6.preship',
+        as: 'passed',
+      });
+      promiseAllReviewSelfs({ ...behavior, stone: '6.preship' });
       const preshipPass = setStoneAs({
         ...behavior,
         stone: '6.preship',
@@ -100,8 +106,14 @@ describe('skill.init.behavior.guards.journey.tail', () => {
       // [t4] the drive moves on to the release stone
       const releaseDrive = setRouteDriven(behavior);
 
-      // [t5] write the yield, then pass release: its guard holds no review and no judge
+      // [t5] release: yield written, its one self-review asked, promised, passed
       setYieldStaged({ ...behavior, stone: '7.3.release' });
+      const releasePassWithoutPromise = setStoneAs({
+        ...behavior,
+        stone: '7.3.release',
+        as: 'passed',
+      });
+      promiseAllReviewSelfs({ ...behavior, stone: '7.3.release' });
       const releasePass = setStoneAs({
         ...behavior,
         stone: '7.3.release',
@@ -114,11 +126,13 @@ describe('skill.init.behavior.guards.journey.tail', () => {
       return {
         ...behavior,
         preshipDrive,
+        preshipPassWithoutPromise,
         preshipPass,
         reflectDrive,
         reflectPassWithoutPromise,
         reflectPassAfterPromise,
         releaseDrive,
+        releasePassWithoutPromise,
         releasePass,
         finalDrive,
       };
@@ -138,12 +152,21 @@ describe('skill.init.behavior.guards.journey.tail', () => {
       });
     });
 
-    when('[t1] preship is passed', () => {
-      then('allowed: no self review, no peer round, no judge', () => {
+    when('[t1] preship is promised and passed', () => {
+      then('[a] blocked before the fresh-vision promise', () => {
+        expect(scene.preshipPassWithoutPromise.code).not.toEqual(0);
+        const output = asStreamsOutput({
+          call: scene.preshipPassWithoutPromise,
+        });
+        expect(asSnapshotStable(output)).toMatchSnapshot();
+        expect(output).toContain('review.self required');
+      });
+
+      then('[b] allowed after the promise: no peer round, no judge', () => {
         expect(scene.preshipPass.code).toEqual(0);
         const output = asStreamsOutput({ call: scene.preshipPass });
         expect(asSnapshotStable(output)).toMatchSnapshot();
-        expect(output).not.toContain('review.self required');
+        expect(output).toContain('passage = allowed');
       });
     });
 
@@ -189,12 +212,21 @@ describe('skill.init.behavior.guards.journey.tail', () => {
       });
     });
 
-    when('[t5] release is passed', () => {
-      then('allowed: no self review, no peer round, no judge', () => {
+    when('[t5] release is promised and passed', () => {
+      then('[a] blocked before the fresh-vision promise', () => {
+        expect(scene.releasePassWithoutPromise.code).not.toEqual(0);
+        const output = asStreamsOutput({
+          call: scene.releasePassWithoutPromise,
+        });
+        expect(asSnapshotStable(output)).toMatchSnapshot();
+        expect(output).toContain('review.self required');
+      });
+
+      then('[b] allowed after the promise: no peer round, no judge', () => {
         expect(scene.releasePass.code).toEqual(0);
         const output = asStreamsOutput({ call: scene.releasePass });
         expect(asSnapshotStable(output)).toMatchSnapshot();
-        expect(output).not.toContain('review.self required');
+        expect(output).toContain('passage = allowed');
       });
 
       then('the three stones hold a passage marker, in route order', () => {

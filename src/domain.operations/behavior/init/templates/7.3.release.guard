@@ -7,4 +7,18 @@ brain: claude-sonnet-5-5[1m]
 
 # guard for the release stone
 #
-# carries only the brain. no reviews; its judges (approved, cascades sent, tree clean) come later.
+# one self review: whether the vision and the pull say what ships, which no command can read. the
+# asks an approval carries change what ships, so it is read after they are met. its judges
+# (approved, cascades sent, tree clean) come later.
+reviews:
+  self:
+    - slug: has-fresh-vision-and-pull
+      say: |
+        read the vision and the pull's description again, against the diff as it stands, now that
+        the approval's asks are met.
+
+        - is each sentence true of the work as it stands? rewrite what is not, in place: no note on top, no log
+        - does either still name a stone, a step, or a call the diff no longer has?
+        - could a reader who opens only these two learn what happened here?
+
+  peer: []

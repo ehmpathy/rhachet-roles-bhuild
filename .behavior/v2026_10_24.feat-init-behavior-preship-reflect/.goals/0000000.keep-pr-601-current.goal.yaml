@@ -1,0 +1,15 @@
+slug: 'keep-pr-601-current'
+source: 'peer:human'
+status:
+  choice: 'fulfilled'
+  reason: 'rebased onto origin/main; head 34cd1051 MERGEABLE + CLEAN; test, review, provision runs green on that sha'
+updatedAt: '2026-11-22'
+why:
+  ask: 'continue'
+  purpose: 'pr 601 carries all of #590 and must stay mergeable for the commander''s review'
+  benefit: 'the commander can review and merge without a rebase round'
+what:
+  outcome: 'pr 601 rebased onto origin/main, pushed, checks green on the new head'
+how:
+  task: 'rebase onto origin/main, push as-human, watch, verify on the full head sha'
+  gate: 'gh pr view reads MERGEABLE + CLEAN and every run on the head sha succeeds'

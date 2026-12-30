@@ -1,7 +1,8 @@
 # inventory.of=seeds
 
-the commander's review of #601, 2026-12-30: seven comments, each one seed. the shepherd ruled the sense
-of the rewrite on the same day; where a comment and the shepherd text disagree, the comment wins.
+the commander's review of #601, 2026-12-30: seven comments, each one seed (S001–S007), and a chain of
+four at the vision (S008). the shepherd ruled the sense of each rewrite on the same day; where a comment
+and the shepherd text disagree, the comment wins.
 
 | case | the seed | settled |
 |---|---|---|
@@ -12,3 +13,4 @@ of the rewrite on the same day; where a comment and the shepherd text disagree, 
 | S005 | preship prepares a pull; it ships naught | the stone names the shipgate as its end, never a ship |
 | S006 | the stones read like riddles; the roles section is noise | plain words for what each stone requires; no roles section |
 | S007 | commit all; no spurious omission | the file ledger goes, here and in 5.5.playtest; the mechanic rule is roles-ehmpathy #1951 |
+| S008 | the vision and the pull say what ships | both rewritten in place; a fresh-vision self review at preship and release; `rule.forbid.stale-visions` |

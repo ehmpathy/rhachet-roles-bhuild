@@ -14,7 +14,8 @@ all of the work, says what it is for, and is proven by cicd.
 2. commit all changes. \`git status\` ends clean. for a file you did not expect, ask why it changed:
    - it belongs to the work, or a tool upgraded it → commit it
    - no repo should ever commit it → have it ignored, in the standard gitignore, not only here
-3. push, and make the pull's description true: what we gain, why we care, and each call you were unsure of.
+3. push. make the vision and the pull's description true of the work as it stands, rewritten in place: what we
+   gain, why we care, and each call you were unsure of.
 4. once no work is left, ask cicd to prove it; the push tells you how. red → repair the cause, and go again.
 
 ## when a commit or a push is refused
@@ -39,8 +40,20 @@ brain: claude-sonnet-5-5[1m]
 
 # guard for the preship stone
 #
-# carries only the brain. no reviews and no judges: each check here is one a command can read, and
-# a self review would only ask the driver to paste it. the reviewer with no brain comes in bhuild #881.
+# one self review: whether the vision and the pull say what ships, which no command can read. every
+# other check here is one a command can read, so it has no review. no judges. the reviewer with no
+# brain comes in bhuild #881.
+reviews:
+  self:
+    - slug: has-fresh-vision-and-pull
+      say: |
+        read the vision and the pull's description again, against the diff as it stands.
+
+        - is each sentence true of the work as it stands? rewrite what is not, in place: no note on top, no log
+        - does either still name a stone, a step, or a call the diff no longer has?
+        - could a reader who opens only these two learn what happened here?
+
+  peer: []
 "
 `;
 
@@ -117,8 +130,9 @@ an approval says yes to the work and to the lessons. so the lessons are sent now
      second look in a comment on the pull, and wait
 3. send each file in \`$BEHAVIOR_DIR_REL/.cascades/\` still at \`task: null\`, via \`rhx radio.task.push --via gh.issues\`,
    and write its number at \`task:\`.
-4. list each task in \`$BEHAVIOR_DIR_REL/7.3.release.yield.md\`, and pass this stone. then commit all changes and
-   push, so naught is left on this tree alone.
+4. make the vision and the pull's description true of the work as it stands now, rewritten in place. list each
+   task in \`$BEHAVIOR_DIR_REL/7.3.release.yield.md\`, and pass this stone. then commit all changes and push, so
+   naught is left on this tree alone.
 5. release it: \`rhx git.release --into prod --mode apply --watch\`.
    - a repo with no release by tag, or a sponsor who asked for main alone → \`--into main\`
 
@@ -138,6 +152,20 @@ brain: claude-sonnet-5-5[1m]
 
 # guard for the release stone
 #
-# carries only the brain. no reviews; its judges (approved, cascades sent, tree clean) come later.
+# one self review: whether the vision and the pull say what ships, which no command can read. the
+# asks an approval carries change what ships, so it is read after they are met. its judges
+# (approved, cascades sent, tree clean) come later.
+reviews:
+  self:
+    - slug: has-fresh-vision-and-pull
+      say: |
+        read the vision and the pull's description again, against the diff as it stands, now that
+        the approval's asks are met.
+
+        - is each sentence true of the work as it stands? rewrite what is not, in place: no note on top, no log
+        - does either still name a stone, a step, or a call the diff no longer has?
+        - could a reader who opens only these two learn what happened here?
+
+  peer: []
 "
 `;
