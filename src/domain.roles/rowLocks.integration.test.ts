@@ -63,6 +63,11 @@ const SITES_ROW_MUTATE: { lib: string; fn: string; row: string }[] = [
     row: 'ducts/{session}.json',
   },
   { lib: 'crewwork.sh', fn: '__crew_ledger_set', row: 'crews/{tree}.json' },
+  {
+    lib: 'crewwork.sh',
+    fn: '__crew_directive_set',
+    row: 'directives/{tree}.json',
+  },
 ];
 
 /**
@@ -122,6 +127,7 @@ describe('rowLocks', () => {
           { fn: '__duct_register_duct', found: true },
           { fn: '__duct_set_duct_session_id', found: true },
           { fn: '__crew_ledger_set', found: true },
+          { fn: '__crew_directive_set', found: true },
         ]);
       });
 
@@ -131,6 +137,7 @@ describe('rowLocks', () => {
           { fn: '__duct_register_duct', locked: true },
           { fn: '__duct_set_duct_session_id', locked: true },
           { fn: '__crew_ledger_set', locked: true },
+          { fn: '__crew_directive_set', locked: true },
         ]);
       });
     });

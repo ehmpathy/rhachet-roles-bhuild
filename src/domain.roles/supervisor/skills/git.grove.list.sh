@@ -258,7 +258,7 @@ for i in "${!FILES[@]}"; do
     row_name=$(basename "$f" .json)
     row_fix="${row_fix:-re-register it — git grove set <grove> --at camper@<tailnet-host>:22}"
     # the row's file names the grove, so the fix names it too, never a placeholder
-    echo "   $glyph 🌳 $row_name → 🟡 row unreadable — $row_why"
+    echo "   $glyph 🥽 $row_name → 🟡 row unreadable — $row_why"
     echo "   $cont     └─ fix → ${row_fix//<grove>/$row_name}"
     unreadable=1
     continue
@@ -266,7 +266,7 @@ for i in "${!FILES[@]}"; do
   IFS=$'\t' read -r power host port user alias name <<< "$reach_said"
 
   if [[ -z "$PROBE" ]]; then
-    echo "   $glyph 🌳 $name → $user@$host:$port (ssh:$alias)"
+    echo "   $glyph 🥽 $name → $user@$host:$port (ssh:$alias)"
     continue
   fi
 
@@ -278,7 +278,7 @@ for i in "${!FILES[@]}"; do
     odd)  mark="🟡 odd — a listener answered, and it is not ssh"; odd=1 ;;
   esac
 
-  echo "   $glyph 🌳 $name → $user@$host:$port (ssh:$alias)"
+  echo "   $glyph 🥽 $name → $user@$host:$port (ssh:$alias)"
   if [[ "$verdict" == "live" ]]; then
     echo "   $cont     └─ $mark"
   else

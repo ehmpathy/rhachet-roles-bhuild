@@ -127,6 +127,17 @@ export const asPriority = (row) => {
     //    exactly the rows a human cares most about
     sponsoredUntil: row.sponsored_until ?? null,
 
+    // 🛡️ the shield flags the grove's stow sweep reads, all from the view.
+    //   ⚡ urgent is derived here exactly as the render derives it — urg 1h,
+    //   not done — so the read and the glyph can never disagree. ⭐ alone is no
+    //   shield, so it is not among them
+    flags: {
+      eyes: row.eyes === 1,
+      fire: row.fire_route !== null && row.fire_route !== undefined,
+      fireRoute: row.fire_route ?? null,
+      urgent: row.opine_urg === '1h' && row.status !== 'done',
+    },
+
     opine: {
       sev: row.opine_sev,
       urg: row.opine_urg,

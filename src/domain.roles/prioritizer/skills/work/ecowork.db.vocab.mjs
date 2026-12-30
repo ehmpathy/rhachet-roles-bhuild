@@ -26,7 +26,7 @@
 //    the gaps grow because our capacity to tell items apart shrinks.
 export const SEV_ALLOWED = ['p0', 'p1', 'p2', 'p3', 'p5'];
 
-// 🔥 `1h` is the SHARP end of the urg ladder, and it means hotfix — drop it
+// ⚡ `1h` is the SHARP end of the urg ladder, and it means hotfix — drop it
 //    all, right now, prod bleeds while you read this.
 //
 // 🔴 .why the ladder grew a rung DOWNWARD rather than upward
@@ -40,10 +40,12 @@ export const SEV_ALLOWED = ['p0', 'p1', 'p2', 'p3', 'p5'];
 //    `1h` and the store refused the word. the refusal was correct against
 //    the ladder as declared, and the ladder was short.
 //
-// ⚠️ a row at `1h` that is not yet done renders 🔥 — see ecowork.sh. the
-//    glyph is DERIVED from urg + status and is never stored: a `hotfix`
-//    column would be a second name for a fact the opine already carries,
-//    and a second name drifts (rule.forbid.domain-term-synonyms).
+// 🟡 an entry at `1h` that is not yet done renders ⚡ urgent — see
+//    ecowork.sh. the glyph is DERIVED from urg + status and is never
+//    persisted: an `urgent` column would be a second name for a fact the
+//    opine already carries, and a second name drifts
+//    (rule.forbid.domain-term-synonyms). 🔥 fire is apart: an entry bound
+//    to an open `init.fire` route, never derived from urg.
 export const URG_ALLOWED = ['1h', '1d', '3d', '1w', '1m'];
 
 // urg to days, so a sort can order two urgencies that sort wrong as text

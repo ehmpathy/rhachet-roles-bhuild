@@ -217,4 +217,36 @@ describe('git.tree.behavior', () => {
       });
     });
   });
+
+  given('[case5] a sprout whose --why is no directive slug', () => {
+    when('[t0] --why carries spaces and capitals', () => {
+      const result = useBeforeAll(async () => {
+        const scene = genSproutScene();
+        return runSprout({
+          cwd: scene.cwd,
+          args: [
+            '--into',
+            'sandpine/svc-coaches',
+            '--name',
+            'beav/fix-queue',
+            '--size',
+            'nano',
+            '--wish',
+            scene.wish,
+            '--why',
+            'Book A Lesson',
+          ],
+        });
+      });
+
+      // a key the budget skill cannot look up bills naught, so the crew would
+      // run outside every bound; the refusal lands before any grove is reached
+      then('🔴 it refuses with exit 2, and names the slug shape', () => {
+        expect(result.exit).toEqual(2);
+        expect(result.stderr).toContain('is not a directive slug');
+        expect(result.stderr).toContain('--why book-a-lesson');
+        expect(result.stderr).toMatchSnapshot();
+      });
+    });
+  });
 });

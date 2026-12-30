@@ -1,0 +1,26 @@
+# .what = curates which of this role's briefs and skills load in FULL at session start
+#
+# .why  = the director's briefs are few and each governs a reflex taken every cycle,
+#         so the persona and its six baseline rules all boot whole.
+#
+# .mode = SUBJECT (the `always:` key), as the peer roles use.
+
+# .budget = the shipped boot payload, in o200k tokens, as a consumer seat renders it;
+#   frozen at its cost, rounded up to the next 100. the boot-budget clamp turns red
+#   the moment the boot outgrows it.
+#   measure: `npx rhachet roles cost --what src/domain.roles/director/boot.yml`
+budget:
+  tokens: 3_600
+
+always:
+  briefs:
+    say:
+      - briefs/im_a.director.md
+      - briefs/rule.*.md
+
+  skills:
+    say: []
+    # the test and its snapshots do not earn a boot
+    not:
+      - skills/**/*.ts
+      - skills/**/__snapshots__/**

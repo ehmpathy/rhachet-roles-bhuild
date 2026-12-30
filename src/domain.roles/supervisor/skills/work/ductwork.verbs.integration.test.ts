@@ -1175,6 +1175,46 @@ describe('ductwork', () => {
     });
   });
 
+  given('[case7b] a tmux server born under a low open-file limit', () => {
+    const scene = useBeforeAll(async () => {
+      const socket = genSocket('nofile');
+      const ductworkDir = tempDirs.genOne({ slug: 'registry' });
+      const cwd = tempDirs.genOne({ slug: 'cwd' });
+      // the caller's soft limit is cut to 256, the way a default shell can leave it. the server
+      // is born by the open, so its limit is read from the process of the server itself
+      const result = runDuct({
+        body: [
+          'ulimit -Sn 256',
+          `duct.open --on 'duct:///${TREE}/mechanic' --cwd '${cwd}'`,
+          "pid=$(__duct_tmux display-message -p '#{pid}')",
+          `awk '/^Max open files/ { print "limit=" $4 "/" $5 }' /proc/$pid/limits`,
+        ].join('\n'),
+        socket,
+        ductworkDir,
+      });
+      const [, soft, hard] =
+        result.stdout.match(/limit=(\w+)\/(\w+)/) ?? ([] as string[]);
+      return { socket, result, soft, hard };
+    });
+
+    afterAll(() => delTmuxServer({ socket: scene.socket }));
+
+    when('[t0] duct.open births the server', () => {
+      then(
+        'the server runs at its hard limit, capped at 1048576, not at 256',
+        () => {
+          expect(scene.result.exit).toEqual(0);
+          const hard =
+            scene.hard === 'unlimited'
+              ? 1048576
+              : Math.min(Number(scene.hard), 1048576);
+          expect(Number(scene.soft)).toEqual(hard);
+          expect(Number(scene.soft)).toBeGreaterThan(256);
+        },
+      );
+    });
+  });
+
   given('[case8] a caller who gives a bad uri', () => {
     const socket = genSocket('baduri');
     afterAll(() => delTmuxServer({ socket }));

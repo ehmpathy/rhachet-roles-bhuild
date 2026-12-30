@@ -1,0 +1,372 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`crewwork.stow given: [case1] three idle brains on a bound of one when: [t0] plan then: it names the coldest two to stow and signals no one 1`] = `
+"🦫 here's the lodge
+
+🥽 git.crew.stow --mode plan
+   ├─ directive:book-a-lesson · 3 live of bound 1
+   │  ├─ keep svc-lessons.beav.c/mechanic · idle 10s
+   │  ├─ stow svc-lessons.beav.a/mechanic · idle 900s · over-budget
+   │  └─ stow svc-lessons.beav.b/mechanic · idle 600s · over-budget
+   └─ 2 to stow
+"
+`;
+
+exports[`crewwork.stow given: [case1] three idle brains on a bound of one when: [t1] apply then: it records the session id, then TERMs the cold two and spares the third 1`] = `
+"🦫 dam set
+
+🥽 git.crew.stow --mode apply
+   ├─ directive:book-a-lesson · 3 live of bound 1
+   │  ├─ keep svc-lessons.beav.c/mechanic · idle 10s
+   │  ├─ stow svc-lessons.beav.a/mechanic · idle 900s · over-budget
+   │  └─ stow svc-lessons.beav.b/mechanic · idle 600s · over-budget
+   └─ 2 to stow
+
+🥽 stowed
+   ├─ svc-lessons.beav.a/mechanic · resume: rhx git.crew.resume --tree svc-lessons.beav.a --who mechanic
+   ├─ svc-lessons.beav.b/mechanic · resume: rhx git.crew.resume --tree svc-lessons.beav.b --who mechanic
+   └─ 2 stowed
+"
+`;
+
+exports[`crewwork.stow given: [case2] a brain mid-turn when: [t0] it is the coldest and the target is over bound then: it is kept with its shield named, the next one goes 1`] = `
+"🦫 here's the lodge
+
+🥽 git.crew.stow --mode plan
+   ├─ directive:book-a-lesson · 2 live of bound 1
+   │  ├─ keep svc-lessons.beav.a/mechanic · idle 900s · shield turn in flight
+   │  └─ stow svc-lessons.beav.b/mechanic · idle 100s · over-budget
+   └─ 1 to stow
+"
+`;
+
+exports[`crewwork.stow given: [case3] a shield read that fails when: [t0] the eyes read exits non-zero then: it stows no one, exit 1, and says the shields could not be read 1`] = `
+"💥 MalfunctionError: git.crew.stow: the shields could not be read
+   └─ fix: stowed no one; make the read answer, then retry: rhx eco.priority get --flags eyes,fire,urgent --output json
+"
+`;
+
+exports[`crewwork.stow given: [case4] a walked brain with no session file when: [t0] the walk and the session files disagree then: it stops with exit 1 and signals no one 1`] = `
+"💥 MalfunctionError: git.crew.stow: claude pid 401 has no session file at <tmp>/fx/…
+   └─ fix: stowed no one, since the walk and the session files disagree; check that pid 401 is a claude with: ps -o pid,comm,args -p 401, then retry
+"
+`;
+
+exports[`crewwork.stow given: [case5] every brain of an over-bound target is shielded when: [t0] eyes on one, a turn in flight on the other then: it exits 2 and names both fixes 1`] = `
+"✋ ConstraintError: git.crew.stow: directive:book-a-lesson is over its bound of 1 and the brains kept of it are shielded
+   ├─ shielded: svc-lessons.beav.a/mechanic · shield eyes
+   ├─ shielded: svc-lessons.beav.b/mechanic · shield turn in flight
+   ├─ fix: ask your human to lift an eyes shield with: rhx eco.priority set --slug <slug> --eyes off, taking the slug from rhx eco.priority get --flags eyes; a turn in flight ends on its own
+   └─ fix: raise the bound: rhx directive.budget set --directive book-a-lesson --crews 2
+"
+`;
+
+exports[`crewwork.stow given: [case6] a session file live but unseen by the walk when: [t0] a brain renamed its comm then: it stops with exit 1 rather than under-count 1`] = `
+"💥 MalfunctionError: git.crew.stow: session file <tmp>/fx/… is live (pid 601) but the walk did not see it
+   └─ fix: stowed no one, since an unseen brain would be under-counted; read its name with: ps -o comm= -p 601
+"
+`;
+
+exports[`crewwork.stow given: [case7] a sweep that overlaps another when: [t0] the grove lock is owned by a peer tick then: it skips with exit 0 and signals no one 1`] = `
+"🦫 stow skipped
+
+🥽 git.crew.stow --mode apply
+   └─ another stow or resume owns this grove's lock; no one was stowed this tick
+"
+`;
+
+exports[`crewwork.stow given: [case8] a directive with no declared bound when: [t0] its budget falls to the org bound then: the target is the org and the org bound applies 1`] = `
+"🦫 here's the lodge
+
+🥽 git.crew.stow --mode plan
+   ├─ org:sandpine · 2 live of bound 1
+   │  ├─ keep svc-lessons.beav.b/mechanic · idle 100s
+   │  └─ stow svc-lessons.beav.a/mechanic · idle 900s · over-budget
+   └─ 1 to stow
+"
+`;
+
+exports[`crewwork.stow given: [case9] a tmux server that is wedged when: [t0] the meter counts live brains then: the meter reads the process table, so the count is true 1`] = `
+"🦫 here's the lodge
+
+🥽 git.crew.stow --mode plan
+   ├─ directive:book-a-lesson · 2 live of bound 1
+   │  ├─ keep svc-lessons.beav.b/mechanic · idle 100s
+   │  └─ stow svc-lessons.beav.a/mechanic · idle 900s · over-budget
+   └─ 1 to stow
+"
+`;
+
+exports[`crewwork.stow given: [case10] a by-hand stow of one seat, with no pressure when: [t0] the seat is named and no shield covers it then: only that seat is ended, with its record written first 1`] = `
+"🦫 dam set
+
+🥽 git.crew.stow --mode apply
+   ├─ directive:book-a-lesson · 2 live of bound 5
+   │  ├─ keep svc-lessons.beav.a/mechanic · idle 100s
+   │  └─ stow svc-lessons.beav.b/mechanic · idle 100s · by hand
+   └─ 1 to stow
+
+🥽 stowed
+   ├─ svc-lessons.beav.b/mechanic · resume: rhx git.crew.resume --tree svc-lessons.beav.b --who mechanic
+   └─ 1 stowed
+"
+`;
+
+exports[`crewwork.stow given: [case10] a by-hand stow of one seat, with no pressure when: [t1] the seat is named and eyes shield it then: no seat is ended, and the refusal names the shield and the fix 1`] = `
+"✋ ConstraintError: git.crew.stow: svc-lessons.beav.b/mechanic has the shield 'eyes', so it was not stowed
+   └─ fix: ask your human to lift the eyes shield, then retry; the human runs: rhx eco.priority set --slug <slug> --eyes off, with the slug from rhx eco.priority get --flags eyes
+"
+`;
+
+exports[`crewwork.stow given: [case10] a by-hand stow of one seat, with no pressure when: [t2] the seat named is not live on this grove then: it refuses with exit 2 and ends no seat 1`] = `
+"✋ ConstraintError: git.crew.stow: no weighed brain for svc-lessons.beav.zzz/mechanic on this grove
+   ├─ why: the seat is not live here, or it sits in no duct, so the walk does not weigh it
+   └─ fix: read the weighed brains with: rhx git.crew.stow --mode plan
+"
+`;
+
+exports[`crewwork.stow given: [case11] a reviewer seat beside two workers, over bound when: [t0] the reviewer is the coldest then: the reviewer is kept and a worker goes in its place 1`] = `
+"🦫 here's the lodge
+
+🥽 git.crew.stow --mode plan
+   ├─ directive:book-a-lesson · 3 live of bound 1
+   │  ├─ keep svc-lessons.beav.a/reviewer.take · idle 900s
+   │  ├─ stow svc-lessons.beav.b/mechanic · idle 600s · over-budget
+   │  └─ stow svc-lessons.beav.c/mechanic · idle 300s · over-budget
+   └─ 2 to stow
+"
+`;
+
+exports[`crewwork.stow given: [case12] a brain whose transcript cannot be read when: [t0] it sits beside a brain that is idle then: the unread brain leans live, so the idle one goes 1`] = `
+"🦫 here's the lodge
+
+🥽 git.crew.stow --mode plan
+   ├─ directive:book-a-lesson · 2 live of bound 1
+   │  ├─ keep svc-lessons.beav.a/mechanic · idle 0s
+   │  └─ stow svc-lessons.beav.b/mechanic · idle 100s · over-budget
+   └─ 1 to stow
+"
+`;
+
+exports[`crewwork.stow given: [case13] a chosen seat whose record cannot land when: [t0] apply then: it signals no one and exits 1 with the owed seat named 1`] = `
+"💥 MalfunctionError: git.crew.stow: 1 seat(s) not fully stowed, 0 stowed
+   ├─ svc-lessons.beav.a/mechanic: no session id was recorded, so it was left alive
+   ├─ fix: read the reason above and clear it; a pid or a record that changed since the plan is cleared by a new plan
+   └─ fix: clear each reason above, then run rhx git.crew.stow --mode apply again
+"
+`;
+
+exports[`crewwork.stow given: [case14] crews with no directive record when: [t0] one is idle past the stale bound and one is fresh then: no bound weighs them, so only the stale one is stowed 1`] = `
+"🦫 here's the lodge
+
+🥽 git.crew.stow --mode plan
+   ├─ unrecorded · 2 live of bound none
+   │  ├─ keep svc-lessons.beav.b/mechanic · idle 10s
+   │  └─ stow svc-lessons.beav.a/mechanic · idle 300000s · stale
+   └─ 1 to stow
+"
+`;
+
+exports[`crewwork.stow given: [case15] a pid reused between the plan and the apply when: [t0] the process start of the chosen pid changes then: the seat is left alive and named as owed 1`] = `
+"💥 MalfunctionError: git.crew.stow: 1 seat(s) not fully stowed, 0 stowed
+   ├─ svc-lessons.beav.a/mechanic: pid 1501 changed since the plan, so it was left alive
+   ├─ fix: read the reason above and clear it; a pid or a record that changed since the plan is cleared by a new plan
+   └─ fix: clear each reason above, then run rhx git.crew.stow --mode apply again
+"
+`;
+
+exports[`crewwork.stow given: [case16] a by-hand stow of a remote crew foreman when: [t0] the seat is named then: it refuses with exit 2 and names the rule, not a shield 1`] = `
+"✋ ConstraintError: git.crew.stow: svc-lessons.beav.a/foreman is a foreman of a remote crew, which is never stowed
+   └─ fix: stow a worker seat of it, or run the stow on the grove of its human
+"
+`;
+
+exports[`crewwork.stow given: [case17] input the verb refuses when: [t0] each refused shape is tried then: each exits 2, names its cause, and names the fix 1`] = `
+[
+  "✋ ConstraintError: git.crew.stow: --mode 'zzz' is not plan or apply
+   └─ fix: --mode plan to read, --mode apply to stow
+",
+  "✋ ConstraintError: git.crew.stow: --tree and --who come as a pair
+   └─ fix: rhx git.crew.stow --tree <tree> --who <role>
+",
+  "✋ ConstraintError: git.crew.stow: --tree and --who come as a pair
+   └─ fix: rhx git.crew.stow --tree <tree> --who <role>
+",
+]
+`;
+
+exports[`crewwork.stow given: [case18] a stow, then a resume of the same seat when: [t0] the seat is stowed and then resumed then: the resume reads the id the stow recorded 1`] = `
+"🦫 dam set
+
+🥽 git.crew.stow --mode apply
+   ├─ directive:book-a-lesson · 2 live of bound 1
+   │  ├─ keep svc-lessons.beav.b/mechanic · idle 10s
+   │  └─ stow svc-lessons.beav.a/mechanic · idle 900s · over-budget
+   └─ 1 to stow
+
+🥽 stowed
+   ├─ svc-lessons.beav.a/mechanic · resume: rhx git.crew.resume --tree svc-lessons.beav.a --who mechanic
+   └─ 1 stowed
+🦫 dam set
+
+🥽 git.crew.resume --tree svc-lessons.beav.a --who mechanic --mode apply
+   ├─ session: sid-1801
+   ├─ cwd: <tmp>/crewwork/git/sandpine/_worktrees/svc-lessons.beav.a
+   └─ ✨ resumed on its recorded session
+"
+`;
+
+exports[`crewwork.stow given: [case19] a by-hand stow of a foreman of a local crew when: [t0] a worker of its crew is still live then: it refuses with exit 2, names the rule, and ends no seat 1`] = `
+"✋ ConstraintError: git.crew.stow: svc-lessons.beav.a/foreman is a duct seat that goes with the last other live seat of its crew
+   └─ fix: stow the other seats of svc-lessons.beav.a first, then this one
+"
+`;
+
+exports[`crewwork.stow given: [case19] a by-hand stow of a foreman of a local crew when: [t1] it is the only live seat of its crew then: it is stowed 1`] = `
+"🦫 dam set
+
+🥽 git.crew.stow --mode apply
+   ├─ directive:book-a-lesson · 1 live of bound 5
+   │  └─ stow svc-lessons.beav.a/foreman · idle 900s · by hand
+   └─ 1 to stow
+
+🥽 stowed
+   ├─ svc-lessons.beav.a/foreman · resume: rhx git.crew.resume --tree svc-lessons.beav.a --who foreman
+   └─ 1 stowed
+"
+`;
+
+exports[`crewwork.stow given: [case20] a blocked target beside a target that can stow when: [t0] apply then: the other target is stowed, and the blocked one is named with exit 2 1`] = `
+"🦫 dam set
+
+🥽 git.crew.stow --mode apply
+   ├─ directive:book-a-lesson · 2 live of bound 1
+   │  ├─ keep svc-lessons.beav.a/mechanic · idle 900s · shield eyes
+   │  └─ keep svc-lessons.beav.b/mechanic · idle 100s · shield turn in flight
+   ├─ directive:coachbook · 1 live of bound 1
+   │  └─ stow svc-lessons.beav.c/mechanic · idle 300000s · stale
+   └─ 1 to stow
+
+🥽 stowed
+   ├─ svc-lessons.beav.c/mechanic · resume: rhx git.crew.resume --tree svc-lessons.beav.c --who mechanic
+   └─ 1 stowed
+"
+`;
+
+exports[`crewwork.stow given: [case20] a blocked target beside a target that can stow when: [t0] apply then: the other target is stowed, and the blocked one is named with exit 2 2`] = `
+"✋ ConstraintError: git.crew.stow: directive:book-a-lesson is over its bound of 1 and the brains kept of it are shielded
+   ├─ shielded: svc-lessons.beav.a/mechanic · shield eyes
+   ├─ shielded: svc-lessons.beav.b/mechanic · shield turn in flight
+   ├─ fix: ask your human to lift an eyes shield with: rhx eco.priority set --slug <slug> --eyes off, taking the slug from rhx eco.priority get --flags eyes; a turn in flight ends on its own
+   └─ fix: raise the bound: rhx directive.budget set --directive book-a-lesson --crews 2
+"
+`;
+
+exports[`crewwork.stow given: [case21] a target kept over its bound by remote foremen when: [t0] apply then: it is a note on stdout, not a failure that names a shield 1`] = `
+"🦫 dam set
+
+🥽 git.crew.stow --mode apply
+   ├─ directive:book-a-lesson · 2 live of bound 1
+   │  ├─ keep svc-lessons.beav.a/foreman · idle 900s
+   │  └─ keep svc-lessons.beav.b/foreman · idle 800s
+   └─ 0 to stow
+
+🥽 stowed
+   └─ 0 stowed
+
+🥽 note
+   └─ directive:book-a-lesson stays over its bound of 1: 2 duct seats of remote crews are kept by rule
+"
+`;
+
+exports[`crewwork.stow given: [case22] a directive whose budget cannot be read when: [t0] apply, with a stale brain on it and a healthy target then: the stale brain is stowed, the other target is weighed, and the run exits 1 with the crew named 1`] = `
+"💥 MalfunctionError: git.crew.stow: the budget of 'coachbook' could not be read
+   └─ fix: its bound was not weighed, so only the stale rule and the shields apply to it; retry: rhx directive.budget get --directive coachbook --output json
+💥 MalfunctionError: git.crew.stow: the bound of these crews could not be read: svc-lessons.beav.b
+   └─ fix: the rest was weighed and applied; read the bound of each, then retry
+"
+`;
+
+exports[`crewwork.stow given: [case23] a brain that ends between the walk and the read of its file when: [t0] plan then: the ended brain is no brain to weigh, and the run goes on 1`] = `
+"🦫 here's the lodge
+
+🥽 git.crew.stow --mode plan
+   ├─ directive:book-a-lesson · 1 live of bound 5
+   │  └─ keep svc-lessons.beav.a/mechanic · idle 10s
+   └─ 0 to stow
+"
+`;
+
+exports[`crewwork.stow given: [case24] a conversation that changes between the plan and the signal when: [t0] the session id changes, then the seat is stowed and resumed then: the record has the conversation that was live at the signal 1`] = `
+"🦫 dam set
+
+🥽 git.crew.stow --mode apply
+   ├─ directive:book-a-lesson · 2 live of bound 1
+   │  ├─ keep svc-lessons.beav.b/mechanic · idle 10s
+   │  └─ stow svc-lessons.beav.a/mechanic · idle 900s · over-budget
+   └─ 1 to stow
+
+🥽 stowed
+   ├─ svc-lessons.beav.a/mechanic · resume: rhx git.crew.resume --tree svc-lessons.beav.a --who mechanic
+   └─ 1 stowed
+🦫 dam set
+
+🥽 git.crew.resume --tree svc-lessons.beav.a --who mechanic --mode apply
+   ├─ session: sid-2401-cleared
+   ├─ cwd: <tmp>/crewwork/git/sandpine/_worktrees/svc-lessons.beav.a
+   └─ ✨ resumed on its recorded session
+"
+`;
+
+exports[`crewwork.stow given: [case24] a conversation that changes between the plan and the signal when: [t1] a turn begins between the plan and the signal then: the seat is kept alive and named 1`] = `
+"🦫 dam set
+
+🥽 git.crew.stow --mode apply
+   ├─ directive:book-a-lesson · 2 live of bound 1
+   │  ├─ keep svc-lessons.beav.b/mechanic · idle 10s
+   │  └─ stow svc-lessons.beav.a/mechanic · idle 900s · over-budget
+   └─ 1 to stow
+
+🥽 keep
+   └─ svc-lessons.beav.a/mechanic: a turn began since the plan
+
+🥽 stowed
+   └─ 0 stowed
+"
+`;
+
+exports[`crewwork.stow given: [case25] a budget read with no crews key when: [t0] apply, with a stale brain on that directive then: no target reads as unbounded: the run exits 1 and names both crews 1`] = `
+"💥 MalfunctionError: git.crew.stow: the budget of 'book-a-lesson' has no crews key: {"quota":1}
+   └─ fix: its bound was not weighed, so only the stale rule and the shields apply to it; read: rhx directive.budget get --directive book-a-lesson --output json
+💥 MalfunctionError: git.crew.stow: the budget of 'book-a-lesson' has no crews key: {"quota":1}
+   └─ fix: its bound was not weighed, so only the stale rule and the shields apply to it; read: rhx directive.budget get --directive book-a-lesson --output json
+💥 MalfunctionError: git.crew.stow: the bound of these crews could not be read: svc-lessons.beav.a, svc-lessons.beav.b
+   └─ fix: the rest was weighed and applied; read the bound of each, then retry
+"
+`;
+
+exports[`crewwork.stow given: [case26] a tmux server that does not answer when: [t0] apply then: the call is cut at its bound, the duct is owed, and no stowed seat is claimed 1`] = `
+"💥 MalfunctionError: git.crew.stow: 1 seat(s) not fully stowed, 0 stowed
+   ├─ svc-lessons.beav.a/mechanic: claude ended and its record is kept, but the duct session svc-lessons_beav_a/mechanic did not close (or tmux did not answer in 1s); the walk no longer sees it, so close it by hand
+   ├─ fix: a duct that did not close wedges its seat; ask the human to end that seat, since rhx duct.stop erases the record that resume reads
+   └─ fix: clear each reason above, then run rhx git.crew.stow --mode apply again
+"
+`;
+
+exports[`crewwork.stow given: [case27] a shield read that may have missed an eyes flag when: [t0] the read is older than its bound then: it stows no one, exit 1, and names the age and the bound 1`] = `
+"💥 MalfunctionError: git.crew.stow: the shields read is 1801s old, past its bound of 1800s
+   └─ fix: stowed no one, since an eyes flag set since then would be missed; fetch the clone (git fetch), then retry
+"
+`;
+
+exports[`crewwork.stow given: [case27] a shield read that may have missed an eyes flag when: [t2] the age of the read cannot be known then: it stows no one, exit 1, and says the age is unknown 1`] = `
+"💥 MalfunctionError: git.crew.stow: the age of the shields read cannot be known
+   └─ fix: stowed no one; check that this clone is a git clone that can fetch, then retry
+"
+`;
+
+exports[`crewwork.stow given: [case27] a shield read that may have missed an eyes flag when: [t4] the clone trails its upstream then: it stows no one, exit 1, and says the read is stale 1`] = `
+"💥 MalfunctionError: git.crew.stow: the shield data of this clone trails its upstream, so the shields read is stale
+   └─ fix: stowed no one; sync the clone (git pull) so the eyes flags are current, then retry
+"
+`;

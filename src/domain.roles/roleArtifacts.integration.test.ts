@@ -66,6 +66,7 @@ const MS_BOOT_TIMEOUT = 85_000;
 const ROLES_WITH_BUDGET = [
   'behaver',
   'decomposer',
+  'director',
   'dispatcher',
   'dreamer',
   'prioritizer',
@@ -633,6 +634,7 @@ const asBootHaltMasked = (input: { why: string; repoDir: string }): string =>
 const GLYPH_BY_ROLE: Record<string, string> = {
   behaver: '🌲',
   decomposer: '🍄',
+  director: '🔱',
   dreamer: '🌙',
   prioritizer: '🔦',
   supervisor: '⛺',

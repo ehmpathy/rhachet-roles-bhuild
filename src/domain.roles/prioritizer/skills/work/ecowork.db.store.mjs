@@ -453,6 +453,8 @@ export const asStoreRekeyed = (stored) => {
     //   holds), so without this row every migrated sponsorship would violate
     //   the foreign key on the very open that created it
     ['goal_sponsorship', ['goal']],
+    ['goal_eyes', ['goal']],
+    ['goal_fire', ['goal']],
   ])
     for (const row of held(table))
       for (const column of columns) row[column] = asUuid(table, column, row[column]);

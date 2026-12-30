@@ -92,6 +92,32 @@ __duct_tmux_cmd() {
   printf 'tmux '
 }
 
+# .what = the shell text that lifts the open-file limit of the shell that runs it: soft = hard
+# .why  = a tmux server inherits the limit of the client that births it, and every pane it runs
+#         inherits the server's. a server born under the default soft limit (1024) runs out of
+#         file descriptors once a grove carries many crews, and a server at that wall stops to
+#         answer. a stall of this kind choked a grove on 2026-12-06. the lift belongs where the
+#         server is born, the one place it can be set
+# .note = an unlimited hard limit, or one past 1048576, is capped at 1048576, since tmux closes
+#         every descriptor up to the limit at its own start, and a huge limit makes that loop long
+# .note = it emits its own final space, as __duct_tmux_cmd does, so call sites concatenate it
+#         ahead of the tmux call: "$(__duct_nofile_cmd)$(__duct_tmux_cmd)new-session ..."
+__duct_nofile_cmd() {
+  printf '%s' 'h=$(ulimit -Hn); { [ "$h" = unlimited ] || [ "$h" -gt 1048576 ]; } && h=1048576; ulimit -Sn "$h" 2>/dev/null; '
+}
+
+# .what = run `tmux new-session` on the seam's server, with the open-file limit lifted first
+# .why  = the one local birth site of a duct server. the lift runs in a subshell, so the limit of
+#         the caller is never changed, and a server that already runs is unaffected by it
+__duct_new_session() {
+  (
+    h="$(ulimit -Hn)"
+    if [[ "$h" == unlimited || "$h" -gt 1048576 ]]; then h=1048576; fi
+    ulimit -Sn "$h" 2>/dev/null || true
+    __duct_tmux new-session "$@"
+  )
+}
+
 ######################################################################
 # registry: ~/.ductwork/hosts/{host}.json and ~/.ductwork/ducts/{session}.json
 ######################################################################

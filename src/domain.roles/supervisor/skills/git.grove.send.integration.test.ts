@@ -20,7 +20,7 @@ const PATH_SEND = join(__dirname, 'git.grove.send.sh');
 
 const ROW_HETZNER = {
   name: 'grove-sandpine-hetzner-v20261022',
-  host: 'grove-sandpine-hetzner-v20261022-1',
+  host: 'grove-sandpine-hetzner-v20261022-a',
 };
 const SSHCFG_CONVERGED = `Host ${ROW_HETZNER.name}\n  HostName ${ROW_HETZNER.host}\n  Port 22\n  User camper\n`;
 
@@ -92,7 +92,7 @@ describe('git.grove.send', () => {
           env: {
             SSH_STUB_EXIT: '255',
             SSH_STUB_SAID:
-              'ssh: connect to host grove-sandpine-hetzner-v20261022-1 port 22: Connection timed out',
+              'ssh: connect to host grove-sandpine-hetzner-v20261022-a port 22: Connection timed out',
           },
         }),
       );

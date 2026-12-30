@@ -170,7 +170,7 @@ fi
 #
 # ⚠️ `box` is a FORBIDDEN synonym of grove (term=grove._.choice._.md), so the
 #    fold is named for what it folds onto. the tension this surfaces — that
-#    `git.grove.list` prints one 🌳 per ENTRY, and so reports 4 groves where
+#    `git.grove.list` prints one 🥽 per ENTRY, and so reports 4 groves where
 #    there are 2 — is recorded as a dated finding in term=grove._.choice.reason.md
 #    rather than settled here.
 ######################################################################
@@ -269,8 +269,8 @@ for k in cpu memory io; do
   [ -r "$f" ] || continue
   # 🔴 `total` is the field that answers a question the averages CANNOT.
   #
-  #   avg10 / avg60 decay to zero within minutes, so a pressure spike at 3am is
-  #   invisible to a read taken at 9am. `total` is cumulative microseconds since
+  #   avg10 / avg60 decay to zero within minutes, so a pressure spike at night is
+  #   invisible to a read taken by day. `total` is cumulative microseconds since
   #   boot — it SURVIVES the spike, and divided by uptime it gives the share of
   #   the grove's life spent stalled.
   #
@@ -833,8 +833,8 @@ END { for (k in cpu) if (cpu[k] >= 1) print "roll=" cpu[k] "|" cnt[k] "|" k }' \
 #    ~zero to a cpu roll-up and a great deal to `runq` and to committed memory.
 #    ⇒ a thousand idle processes are INVISIBLE to every read above this line.
 #
-#    measured 2026-09-10 on grove-sandpine-v20260901: 1024 processes on a 4-cpu
-#    box, of which 219 were `tmux: client` against 17 `claude` clones — leaked
+#    measured 2026-09-10 on a 4-cpu box of grove-sandpine-v20260901, which ran
+#    1024 processes, of which 219 were `tmux: client` against 17 `claude` clones — leaked
 #    handles from the babysit sweep's own pane reads. the cpu roll-up accounted
 #    for ~30% of a box at runq 6, and the residue that held the rest had no row
 #    anywhere in this skill's output.
@@ -1121,7 +1121,7 @@ for key in "${GROVES[@]}"; do
     if [[ "$FORMAT" == "json" ]]; then
       echo "grove=$key"; echo "entries=$names"; echo "state=$rc"; echo "error=${err:-timeout}"; echo ""
     else
-      echo "🌳 $label"
+      echo "🥽 $label"
       echo "   └─ $state — $hint"
       echo ""
     fi
@@ -1340,7 +1340,7 @@ for key in "${GROVES[@]}"; do
   ####################################################################
   # the tree
   ####################################################################
-  echo "🌳 $label  ·  $host  ·  ${ncpu} cpu · $(hkb "$mem_total") ram · $(hkb "$disk_total") disk  ·  up ${up_d}"
+  echo "🥽 $label  ·  $host  ·  ${ncpu} cpu · $(hkb "$mem_total") ram · $(hkb "$disk_total") disk  ·  up ${up_d}"
 
   echo "   ├─ $v_cpu cpu    load ${load1} / ${ncpu} = ${load_pct}%  ·  idle ${vm_id}%  ·  runq ${vm_r} · blocked ${vm_b}"
   ####################################################################

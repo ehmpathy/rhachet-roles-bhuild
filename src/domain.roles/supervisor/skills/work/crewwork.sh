@@ -764,7 +764,7 @@ __crew_eco_json_read() {
 #   merged tree named. same fleet, same tree, opposite verdicts.
 #
 #   .measured 2026-09-16: `svc-reservations.beav.feat-rec-waitlist-capture`
-#   shipped to production — PR #355 merged 07:12:14Z, release-please cut
+#   shipped to production — PR #355 merged at hh:mm:ssZ, release-please cut
 #   v0.74.0, prod deploy green — and the very same tick rendered
 #
 #     🦫 no tree to fell — 40 polled, none merged · ⚠️  4 grove(s) UNREACHED
@@ -873,7 +873,7 @@ __crew_ongrove_reach_clause() {
 #   2026-09-16, grove-sandpine-v20260901 at load 7.17/4, idle 0%, runq 6,
 #   stall 47.74%@10s: this view rendered `41 polled, none merged` while
 #   `svc-reservations.beav.feat-rec-waitlist-capture` held PR #355, MERGED
-#   07:12:14Z — verified by hand that same tick. a real fell was available,
+#   at hh:mm:ssZ — verified by hand that same tick. a real fell was available,
 #   the render said there was none, and the contract's next rung is a
 #   provision ask. the defect would have bought hardware to relieve a grove
 #   that already held a free slot.
@@ -1063,7 +1063,7 @@ __crew_stone_owner_glyph() {
 #   stays a blocker, never a false "healable").
 #
 # .why a passed reset is HEALABLE, not a blocker
-#   `You've hit your limit · resets 9:30am (UTC)` holds a clone until that clock.
+#   `You've hit your limit · resets 9:xxam (UTC)` parks a clone until that clock.
 #   once the clock passes, the banner is STALE — a dead notice over an
 #   idle-but-live box — and the cure is a NUDGE to retry, not a wait
 #   (define.invariant.crew.ratelimit.healable-transient). a poll that reads the
@@ -1075,9 +1075,9 @@ __crew_stone_owner_glyph() {
 #   clock == the supervisor box clock. parse the `H:MMam/pm` after `resets `,
 #   derive today's epoch in the right zone, and call it PASSED iff
 #   now - reset ∈ [0, 64800s] (18h). the upper bound guards the midnight-wrap:
-#   a "resets 9:30am" read at 00:10 is TODAY's 9:30 (future), not 15h in the past.
+#   a "resets 9:xxam" read just after midnight is TODAY's 9:xx (future), not 15h in the past.
 #
-# args: $1 = the cap line (e.g. `You've hit your limit · resets 9:30am (UTC)`)
+# args: $1 = the cap line (e.g. `You've hit your limit · resets 9:xxam (UTC)`)
 # rc 0 = reset passed (HEALABLE) · rc 1 = future or unparseable (a real wait)
 __crew_cap_reset_passed() {
   local capline="$1" hm zone reset_epoch now_epoch delta
@@ -1117,12 +1117,12 @@ __crew_cap_reset_passed() {
 #   the DIRECT test of it, because every nudge this repo sends is recorded there,
 #   followed by whatever the clone answered.
 #
-#   measured 2026-09-16 on feat-peer-review-parallelism, at 07:13 UTC against a
-#   cap that read `resets 7:50am (UTC)` — 37m in the FUTURE. a peer WAS at work,
+#   measured 2026-09-16 on feat-peer-review-parallelism, early that morning against a
+#   cap that read `resets 7:xxam (UTC)` — 37m in the FUTURE. a peer WAS at work,
 #   the nudge landed, and the clone's very next line was the same banner:
 #
 #     ❯ a clone on this grove is actively at work, so the account has budget …
-#       ⎿  You've hit your limit · resets 7:50am (UTC)
+#       ⎿  You've hit your limit · resets 7:xxam (UTC)
 #
 #   two independent refutations in one pane: the reset clock, and the retry.
 #
@@ -2153,7 +2153,7 @@ __crew_duct_has_role() {
 #
 # 🔴 a caller sources crewwork.sh, never a part. a part sourced alone is a
 #    half-defined lib that fails on its first call into the core.
-CREWWORK_PARTS=(ledger view pane heal boot fell modal)
+CREWWORK_PARTS=(ledger view pane heal boot fell modal directive stow resume)
 __crew_load_parts() {
   local here part
   here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

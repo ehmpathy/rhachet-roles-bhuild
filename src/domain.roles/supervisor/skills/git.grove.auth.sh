@@ -100,7 +100,7 @@
 # ⚠️ .`claude auth status` CANNOT verify a token, and says otherwise
 #
 #   under CLAUDE_CODE_OAUTH_TOKEN it reports `loggedIn: true` for a string we
-#   invented — measured with the literal `sk-ant-oat01-notarealtoken`. it checks
+#   invented — measured with a made-up token that wore the oauth prefix. it checks
 #   PRESENCE, never validity, and returns no email to compare.
 #
 #   ⇒ so the terminus that grades `oauth` is USELESS here, and this mech must
@@ -465,7 +465,7 @@ if [[ -n "$owned" ]]; then
     echo "🦫 chew on it"
     echo ""
     echo "🔑 git.grove.auth $grove --brain claude --mech $mech"
-    echo "   ├─ 🌳 grove: ${host:-this box}"
+    echo "   ├─ 🥽 grove: ${host:-this box}"
     echo "   ├─ 🔧 duct: $AUTH_SESSION (ours — booted for this sign-in)"
 
     # ⚠️ REPLACE the duct, never reuse it.
@@ -826,7 +826,7 @@ if [[ -n "$code" ]]; then
   echo "🦫 chew on it"
   echo ""
   echo "🔑 git.grove.auth $grove --brain claude --mech $mech --code ***"
-  echo "   ├─ 🌳 grove: ${host:-this box}"
+  echo "   ├─ 🥽 grove: ${host:-this box}"
   echo "   ├─ 🔧 duct: $session"
 
   # 🔴 LEG 2 TAKES ITS OWN BEFORE, and this is not a duplicate of leg 1's.
@@ -1536,7 +1536,7 @@ if [[ -z "$owned" ]]; then
   echo "🦫 chew on it"
   echo ""
   echo "🔑 git.grove.auth $grove --brain claude --mech attach"
-  echo "   ├─ 🌳 grove: ${host:-this box}"
+  echo "   ├─ 🥽 grove: ${host:-this box}"
   echo "   ├─ 🔧 duct: $session"
 fi
 echo "   ├─ 🔭 read with capture-pane -J (wrapped rows rejoined)"

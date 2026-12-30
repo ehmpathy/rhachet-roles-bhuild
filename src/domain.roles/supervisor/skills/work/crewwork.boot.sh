@@ -2,7 +2,7 @@
 ######################################################################
 # crewwork.boot — the WORK axis: crew.boot ↔ crew.stop, crew.open, crew.list
 #
-# 🔴 .a PART of crewwork.sh — sourced, never executed, and only BY crewwork.sh.
+# 🔴 .a part of crewwork.sh — sourced, never executed, and only by crewwork.sh.
 #     a caller sources crewwork.sh, which loads every part. see
 #     __crew_load_parts there for why the lib is cut into parts at all.
 #
