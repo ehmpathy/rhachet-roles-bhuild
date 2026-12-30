@@ -58,26 +58,33 @@ reviews:
 `;
 
 exports[`templates.tail given: [case2] the 7.1.reflect templates when: [t0] the stone is read then: the stone text is snapped 1`] = `
-"say what could have gone better, so the next route does.
+"say what could have gone better, and ask its owner to fix it.
 
 ## why
 
-a lesson that stays in this session is lost with it. the sponsor reads your lessons in the pull, beside the work.
+a friction that stays in this session is lost with it. its owner solves it from the ground up. here you would only
+patch what you just tripped on, and leave one more brief behind.
 
 ## what to do
 
-1. read what happened, in the reviews, the halts, the fulcrums and the red runs. do not go by memory. name what went
-   worse than it could have.
-2. for each one, ask why three times. each answer is a deeper cause.
-3. for each cause, write the lesson as a brief, and the cure as a tool, a test or a hook, for the repo that owns it:
-   - this repo → make the change here, in this pull
-   - another repo → write it to \`$BEHAVIOR_DIR_REL/.cascades/CR<NNN>-<slug>.md\`, at \`task: null\`. do not send
-     it: the sponsor reads it first
-4. commit all changes, push, and see the pull green again.
+1. read what happened, in the reviews, the halts, the fulcrums and the red runs. do not go by memory. pick the
+   frictions that cost this route the most. few, or none, is a fine answer.
+2. for each one, ask why three times, to find the layer that should have caught it: a stone, a guard, a rule, a
+   skill, a tool.
+3. for each one, write one ask to \`$BEHAVIOR_DIR_REL/.cascades/CR<NNN>-<slug>.md\`, at \`task: null\`, with \`repo:\` set
+   to the repo that owns that layer, this one too if it does. it holds:
+   - what happened, as a short example a stranger can follow
+   - the layer that should have caught it, and why that one
+   - if you have one, a small idea, marked "to be skepticized"
+
+   do not send it: the sponsor reads it first.
+4. write no brief, no rule, no tool and no test here. that is the owner's work.
+5. commit all changes, push, and see the pull green again.
 
 ## you are done when
 
-each lesson is in the pull, listed in \`$BEHAVIOR_DIR_REL/7.1.reflect.yield.md\`, and naught has been sent.
+each friction worth its owner's time is one ask in the pull, listed in \`$BEHAVIOR_DIR_REL/7.1.reflect.yield.md\`, and
+naught has been sent or solved.
 "
 `;
 
@@ -86,7 +93,7 @@ exports[`templates.tail given: [case2] the 7.1.reflect templates when: [t1] the 
 provenance:
   uri: node_modules/rhachet-roles-bhuild/dist/domain.operations/behavior/init/templates/7.1.reflect.guard
 
-# brain = the brain the driver runs on for this stone; reflection is design work, so it drives on opus
+# brain = the brain the driver runs on for this stone; diagnosis is design work, so it drives on opus
 brain: claude-opus-5-5[1m]
 
 # guard for the reflect stone
@@ -96,19 +103,21 @@ reviews:
   self:
     - slug: has-read-the-record-not-memory
       say: |
-        double-check: is each lesson drawn from the record, not from memory?
+        double-check: is each friction drawn from the record, not from memory?
 
         - for each one, can you cite where it shows: a review, a halt, a fulcrum, a red run?
         - did you read the peer rounds of each stone, and the blockers raised twice?
-        - if you found naught to improve, what in the record backs it?
+        - if you found none worth an ask, what in the record backs it?
 
-    - slug: has-gone-three-whys-deep
+    - slug: has-diagnosed-not-solved
       say: |
-        double-check: does each lesson go three whys deep?
+        double-check: does each ask diagnose the friction, and leave the solution to its owner?
 
-        - is each answer a deeper cause, or the one above in new words?
-        - does each cause carry its own lesson, its own cure, and the repo that owns it?
-        - would a fourth why change the cure? if so, the third was not the root
+        - is each why a deeper cause, or the one above in new words?
+        - is one layer named, and one repo that owns it?
+        - could its owner see the friction from the example alone, with no other context?
+        - is an idea marked as an idea, "to be skepticized"?
+        - did you write a brief, a rule, a tool or a test here? take it out
 
   peer: []
 "
@@ -138,7 +147,7 @@ an approval says yes to the work and to the lessons. so the lessons are sent now
 
 ## you are done when
 
-it is live, each lesson is at its owner, and the tree could be deleted with no loss.
+it is live, each ask is at its owner, and the tree could be deleted with no loss.
 "
 `;
 

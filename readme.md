@@ -59,8 +59,8 @@ npx rhachet run --repo bhuild --role behaver --skill init.behavior \
   --name say-hello
 ```
 
-every route ends with `6.preship` (the pull, green, at the shipgate), `7.1.reflect` (lessons and
-cures), then `7.3.release`. a route inited before that tail gains it by a re-init at its own
+every route ends with `6.preship` (the pull, green, at the shipgate), `7.1.reflect` (what could have
+gone better, each an ask to the repo that owns it), then `7.3.release`. a route inited before that tail gains it by a re-init at its own
 `--size`: the re-init writes every absent
 file of that size and keeps every extant one, so it also restores any stone removed with
 `route.stone.del`. a bare re-run uses the default size, `medi`, and adds every medi stone.

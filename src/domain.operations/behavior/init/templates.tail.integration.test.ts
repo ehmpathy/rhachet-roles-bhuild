@@ -373,26 +373,42 @@ describe('templates.tail', () => {
         );
       });
 
-      then('it goes three whys deep', () => {
-        expect(scene.flat).toContain('ask why three times.');
-      });
-
-      then('a cure for this repo is made here, in this pull', () => {
-        expect(scene.flat).toContain(
-          'this repo → make the change here, in this pull',
-        );
-      });
-
       then(
-        'a cure for another repo is written to a cascade file, and not sent (S001)',
+        'it goes three whys deep, to the layer that should have caught it',
         () => {
           expect(scene.flat).toContain(
-            '`$BEHAVIOR_DIR_REL/.cascades/CR<NNN>-<slug>.md`, at `task: null`. do not send it: the sponsor reads it first',
+            'ask why three times, to find the layer that should have caught it: a stone, a guard, a rule, a skill, a tool.',
           );
-          expect(scene.flat).not.toContain('radio.task.push');
-          expect(scene.flat).toContain('naught has been sent.');
         },
       );
+
+      then(
+        'each friction is one ask to the repo that owns its layer, this one too (S009)',
+        () => {
+          expect(scene.flat).toContain(
+            'write one ask to `$BEHAVIOR_DIR_REL/.cascades/CR<NNN>-<slug>.md`, at `task: null`, with `repo:` set to the repo that owns that layer, this one too if it does.',
+          );
+          expect(scene.flat).toContain(
+            'what happened, as a short example a stranger can follow',
+          );
+          expect(scene.flat).toContain('marked "to be skepticized"');
+        },
+      );
+
+      then('it solves naught: no brief, rule, tool or test here (S009)', () => {
+        expect(scene.flat).toContain(
+          "write no brief, no rule, no tool and no test here. that is the owner's work.",
+        );
+        expect(scene.flat).not.toContain('make the change here');
+      });
+
+      then('the asks are not sent (S001)', () => {
+        expect(scene.flat).toContain(
+          'do not send it: the sponsor reads it first.',
+        );
+        expect(scene.flat).not.toContain('radio.task.push');
+        expect(scene.flat).toContain('naught has been sent or solved.');
+      });
 
       then(
         'it commits all changes, pushes, and sees the pull green again',
@@ -418,15 +434,18 @@ describe('templates.tail', () => {
       });
 
       then(
-        'it keeps exactly two self reviews: read from the record, three whys deep',
+        'it keeps exactly two self reviews: read from the record, diagnosed not solved (S009)',
         () => {
           const slugs = [...scene.guard.matchAll(/- slug: ([\w-]+)/g)].map(
             (match) => match[1]!,
           );
           expect(slugs).toEqual([
             'has-read-the-record-not-memory',
-            'has-gone-three-whys-deep',
+            'has-diagnosed-not-solved',
           ]);
+          expect(scene.guard).toContain(
+            'did you write a brief, a rule, a tool or a test here? take it out',
+          );
         },
       );
 
@@ -517,10 +536,10 @@ describe('templates.tail', () => {
       );
 
       then(
-        'it is done when live, each lesson at its owner, the tree fellable',
+        'it is done when live, each ask at its owner, the tree fellable',
         () => {
           expect(scene.flat).toContain(
-            'it is live, each lesson is at its owner, and the tree could be deleted with no loss.',
+            'it is live, each ask is at its owner, and the tree could be deleted with no loss.',
           );
         },
       );
