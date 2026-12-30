@@ -1,0 +1,185 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`templates.tail given: [case1] the 6.preship templates when: [t0] the stone is read then: the stone text is snapped 1`] = `
+"prepare the pull for its review.
+
+## why
+
+a reviewer should be able to open the pull, read it once, and approve it. so by the end of this stone the pull holds
+all of the work, says what it is for, and is proven by cicd.
+
+## what to do
+
+1. run the whole test suite here, and repair what is red.
+2. commit all changes. \`git status\` ends clean. for a file you did not expect, ask why it changed:
+   - it belongs to the work, or a tool upgraded it → commit it
+   - no repo should ever commit it → have it ignored, in the standard gitignore, not only here
+3. push, and see that the pull is whole for its reader:
+   - it has no conflict with main
+   - its title and description say what we gain, why we care, and each call you were unsure of
+   - the vision, and each doc the work touched, is true of the work as it stands
+   - each comment on it is answered, on its thread
+4. once no work is left, ask cicd to prove it; the push tells you how. red → repair the cause, and go again.
+
+a commit or a push is refused → cure the cause, then go on. a grant that is not yours to give → \`--as blocked\`,
+with the refusal and the command it names.
+
+## you are done when
+
+the pull holds every change, is whole for its reader, and is green at its newest commit; its url is in
+\`$BEHAVIOR_DIR_REL/6.preship.yield.md\`. do not release it: it is approved first.
+"
+`;
+
+exports[`templates.tail given: [case1] the 6.preship templates when: [t1] the guard is read then: the guard text is snapped 1`] = `
+"# provenance = self-referential source template; enables \`rhx route.guard.upgrade\` idempotency
+provenance:
+  uri: node_modules/rhachet-roles-bhuild/dist/domain.operations/behavior/init/templates/6.preship.guard
+
+# brain = the brain the driver runs on for this stone; preship is build work, so it drives on sonnet
+brain: claude-sonnet-5-5[1m]
+
+# guard for the preship stone
+#
+# one self review: whether the vision and the pull say what ships, which no command can read. every
+# other check here is one a command can read, so it has no review. no judges. the reviewer with no
+# brain comes in bhuild #881.
+reviews:
+  self:
+    - slug: has-fresh-vision-and-pull
+      say: |
+        read the vision and the pull's description again, against the diff as it stands.
+
+        - is each sentence true of the work as it stands? rewrite what is not, in place: no note on top, no log
+        - would a reader of the old vision have expected another outcome, or another contract? then copy
+          the old one into the route's \`.archive/\` first, under its own name (\`.1\`, then \`.2\`, on a clash)
+        - does either still name a stone, a step, or a call the diff no longer has?
+        - could a reader who opens only these two learn what happened here?
+
+  peer: []
+"
+`;
+
+exports[`templates.tail given: [case2] the 7.1.reflect templates when: [t0] the stone is read then: the stone text is snapped 1`] = `
+"say what could have gone better, and ask its owner to fix it.
+
+## why
+
+a friction that stays in this session is lost with it. its owner solves it from the ground up. here you would only
+patch what you just tripped on, and leave one more brief behind.
+
+## what to do
+
+1. read what happened, in the reviews, the halts, the fulcrums and the red runs. do not go by memory. pick the
+   frictions that cost this route the most. few, or none, is a fine answer.
+2. for each one, ask why three times, to find the layer that should have caught it: a stone, a guard, a rule, a
+   skill, a tool.
+3. for each one, write one ask to \`$BEHAVIOR_DIR_REL/.cascades/CR<NNN>-<slug>.md\`, at \`task: null\`, with \`repo:\` set
+   to the repo that owns that layer, this one too if it does. it holds:
+   - what happened, as a short example a stranger can follow
+   - the layer that should have caught it, and why that one
+   - if you have one, a small idea, marked "to be skepticized"
+
+   do not send it: it is read with the pull first.
+4. write no brief, no rule, no tool and no test here. that is the owner's work.
+5. commit all changes, push, and see the pull green again.
+
+## you are done when
+
+each friction worth its owner's time is one ask in the pull, listed in \`$BEHAVIOR_DIR_REL/7.1.reflect.yield.md\`, and
+naught has been sent or solved.
+"
+`;
+
+exports[`templates.tail given: [case2] the 7.1.reflect templates when: [t1] the guard is read then: the guard text is snapped 1`] = `
+"# provenance = self-referential source template; enables \`rhx route.guard.upgrade\` idempotency
+provenance:
+  uri: node_modules/rhachet-roles-bhuild/dist/domain.operations/behavior/init/templates/7.1.reflect.guard
+
+# brain = the brain the driver runs on for this stone; diagnosis is design work, so it drives on opus
+brain: claude-opus-5-5[1m]
+
+# guard for the reflect stone
+#
+# two self reviews, each for a judgment no command can read. no peer lane and no judges.
+reviews:
+  self:
+    - slug: has-read-the-record-not-memory
+      say: |
+        double-check: is each friction drawn from the record, not from memory?
+
+        - for each one, can you cite where it shows: a review, a halt, a fulcrum, a red run?
+        - did you read the peer rounds of each stone, and the blockers raised twice?
+        - if you found none worth an ask, what in the record backs it?
+
+    - slug: has-diagnosed-not-solved
+      say: |
+        double-check: does each ask diagnose the friction, and leave the solution to its owner?
+
+        - is each why a deeper cause, or the one above in new words?
+        - is one layer named, and one repo that owns it?
+        - could its owner see the friction from the example alone, with no other context?
+        - is an idea marked as an idea, "to be skepticized"?
+        - did you write a brief, a rule, a tool or a test here? take it out
+
+  peer: []
+"
+`;
+
+exports[`templates.tail given: [case3] the 7.3.release templates when: [t0] the stone is read then: the stone text is snapped 1`] = `
+"release the pull, once it has been approved.
+
+## why
+
+an approval says yes to the work and to the asks it leaves for their owners. so those asks are sent now, and the
+work goes to prod.
+
+## what to do
+
+1. wait for the approval, \`--as inflight\`. asked for changes → make them, and the pull goes back for review.
+2. an approval may carry asks, however it is said. it is still an approval: meet the spirit of each, and answer it
+   on the pull.
+   - one of them led to a call that is dirty or one-way, or the pull is now far from what was approved → ask for a
+     second look in a comment on the pull, and wait
+3. send each file in \`$BEHAVIOR_DIR_REL/.cascades/\` still at \`task: null\`, via \`rhx radio.task.push --via gh.issues\`,
+   and write its number at \`task:\`.
+4. make the pull whole for its reader again. list each task in \`$BEHAVIOR_DIR_REL/7.3.release.yield.md\`, and pass
+   this stone. then commit all changes and push, so naught is left on this tree alone.
+5. release it: \`rhx git.release --into prod --mode apply --watch\`.
+   - a repo with no release by tag, or a sponsor who asked for main alone → \`--into main\`
+
+## you are done when
+
+it is live, each ask is at its owner, and the tree could be deleted with no loss.
+"
+`;
+
+exports[`templates.tail given: [case3] the 7.3.release templates when: [t1] the guard is read then: the guard text is snapped 1`] = `
+"# provenance = self-referential source template; enables \`rhx route.guard.upgrade\` idempotency
+provenance:
+  uri: node_modules/rhachet-roles-bhuild/dist/domain.operations/behavior/init/templates/7.3.release.guard
+
+# brain = the brain the driver runs on for this stone; a release is build work, so it drives on sonnet
+brain: claude-sonnet-5-5[1m]
+
+# guard for the release stone
+#
+# one self review: whether the vision and the pull say what ships, which no command can read. the
+# asks an approval carries change what ships, so it is read after they are met. its judges
+# (approved, cascades sent, tree clean) come later.
+reviews:
+  self:
+    - slug: has-fresh-vision-and-pull
+      say: |
+        read the vision and the pull's description again, against the diff as it stands, now that
+        the approval's asks are met.
+
+        - is each sentence true of the work as it stands? rewrite what is not, in place: no note on top, no log
+        - would a reader of the old vision have expected another outcome, or another contract? then copy
+          the old one into the route's \`.archive/\` first, under its own name (\`.1\`, then \`.2\`, on a clash)
+        - does either still name a stone, a step, or a call the diff no longer has?
+        - could a reader who opens only these two learn what happened here?
+
+  peer: []
+"
+`;

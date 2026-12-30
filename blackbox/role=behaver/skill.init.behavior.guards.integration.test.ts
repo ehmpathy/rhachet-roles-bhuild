@@ -206,6 +206,17 @@ describe('skill.init.behavior.guards', () => {
         );
       });
 
+      then('each tail stone carries a roster: two at reflect, one at preship and release', () => {
+        // .why = each self review asks a judgment no command can read: a reflection, and whether
+        //        the vision and the pull say what ships (S008). every other tail check is one a
+        //        command reads, so it has no review
+        const slugsOf = (template: string) =>
+          getRostersFromTemplates().find((r) => r.template === template)?.slugs;
+        expect(slugsOf('7.1.reflect.guard')).toHaveLength(2);
+        expect(slugsOf('6.preship.guard')).toEqual(['has-fresh-vision-and-pull']);
+        expect(slugsOf('7.3.release.guard')).toEqual(['has-fresh-vision-and-pull']);
+      });
+
       then('every slug reads as dash-case, since bhrain drops dotted slugs', () => {
         for (const roster of getRostersFromTemplates())
           for (const slug of roster.slugs)
