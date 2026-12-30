@@ -5,7 +5,7 @@ exports[`templates.tail given: [case1] the 6.preship templates when: [t0] the st
 
 ## why
 
-a human should be able to open the pull, read it once, and approve it. so by the end of this stone the pull holds
+a reviewer should be able to open the pull, read it once, and approve it. so by the end of this stone the pull holds
 all of the work, says what it is for, and is proven by cicd.
 
 ## what to do
@@ -14,19 +14,20 @@ all of the work, says what it is for, and is proven by cicd.
 2. commit all changes. \`git status\` ends clean. for a file you did not expect, ask why it changed:
    - it belongs to the work, or a tool upgraded it → commit it
    - no repo should ever commit it → have it ignored, in the standard gitignore, not only here
-3. push. make the vision and the pull's description true of the work as it stands, rewritten in place: what we
-   gain, why we care, and each call you were unsure of.
+3. push, and see that the pull is whole for its reader:
+   - it has no conflict with main
+   - its title and description say what we gain, why we care, and each call you were unsure of
+   - the vision, and each doc the work touched, is true of the work as it stands
+   - each comment on it is answered, on its thread
 4. once no work is left, ask cicd to prove it; the push tells you how. red → repair the cause, and go again.
 
-## when a commit or a push is refused
-
-cure the cause, then go on. a fault in the work → repair it. closed at this hour → wait, and try again. a grant that
-only a human can give → \`--as blocked\`, with the refusal and the command it names.
+a commit or a push is refused → cure the cause, then go on. a grant that is not yours to give → \`--as blocked\`,
+with the refusal and the command it names.
 
 ## you are done when
 
-the pull holds every change, has no conflict, and is green at its newest commit; its url is in
-\`$BEHAVIOR_DIR_REL/6.preship.yield.md\`. do not release it: a human approves it first.
+the pull holds every change, is whole for its reader, and is green at its newest commit; its url is in
+\`$BEHAVIOR_DIR_REL/6.preship.yield.md\`. do not release it: it is approved first.
 "
 `;
 
@@ -50,6 +51,8 @@ reviews:
         read the vision and the pull's description again, against the diff as it stands.
 
         - is each sentence true of the work as it stands? rewrite what is not, in place: no note on top, no log
+        - would a reader of the old vision have expected another outcome, or another contract? then copy
+          the old one into the route's \`.archive/\` first, under its own name (\`.1\`, then \`.2\`, on a clash)
         - does either still name a stone, a step, or a call the diff no longer has?
         - could a reader who opens only these two learn what happened here?
 
@@ -77,7 +80,7 @@ patch what you just tripped on, and leave one more brief behind.
    - the layer that should have caught it, and why that one
    - if you have one, a small idea, marked "to be skepticized"
 
-   do not send it: the sponsor reads it first.
+   do not send it: it is read with the pull first.
 4. write no brief, no rule, no tool and no test here. that is the owner's work.
 5. commit all changes, push, and see the pull green again.
 
@@ -124,24 +127,24 @@ reviews:
 `;
 
 exports[`templates.tail given: [case3] the 7.3.release templates when: [t0] the stone is read then: the stone text is snapped 1`] = `
-"release the pull, once a human has approved it.
+"release the pull, once it has been approved.
 
 ## why
 
-an approval says yes to the work and to the lessons. so the lessons are sent now, and the work goes to prod.
+an approval says yes to the work and to the asks it leaves for their owners. so those asks are sent now, and the
+work goes to prod.
 
 ## what to do
 
 1. wait for the approval, \`--as inflight\`. asked for changes → make them, and the pull goes back for review.
-2. do what the approval asked for. "approved, as long as these are addressed" is an approval: meet the spirit of each
-   ask, and answer it on the pull.
+2. an approval may carry asks, however it is said. it is still an approval: meet the spirit of each, and answer it
+   on the pull.
    - one of them led to a call that is dirty or one-way, or the pull is now far from what was approved → ask for a
      second look in a comment on the pull, and wait
 3. send each file in \`$BEHAVIOR_DIR_REL/.cascades/\` still at \`task: null\`, via \`rhx radio.task.push --via gh.issues\`,
    and write its number at \`task:\`.
-4. make the vision and the pull's description true of the work as it stands now, rewritten in place. list each
-   task in \`$BEHAVIOR_DIR_REL/7.3.release.yield.md\`, and pass this stone. then commit all changes and push, so
-   naught is left on this tree alone.
+4. make the pull whole for its reader again. list each task in \`$BEHAVIOR_DIR_REL/7.3.release.yield.md\`, and pass
+   this stone. then commit all changes and push, so naught is left on this tree alone.
 5. release it: \`rhx git.release --into prod --mode apply --watch\`.
    - a repo with no release by tag, or a sponsor who asked for main alone → \`--into main\`
 
@@ -172,6 +175,8 @@ reviews:
         the approval's asks are met.
 
         - is each sentence true of the work as it stands? rewrite what is not, in place: no note on top, no log
+        - would a reader of the old vision have expected another outcome, or another contract? then copy
+          the old one into the route's \`.archive/\` first, under its own name (\`.1\`, then \`.2\`, on a clash)
         - does either still name a stone, a step, or a call the diff no longer has?
         - could a reader who opens only these two learn what happened here?
 

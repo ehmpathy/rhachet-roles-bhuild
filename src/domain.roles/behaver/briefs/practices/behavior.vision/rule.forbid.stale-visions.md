@@ -7,7 +7,11 @@ the vision (`1.vision.yield.md`, with its experience catalog and demos) is the s
 leans on later to learn what happened in a behavior. a vision kept as first approved, while the
 work moved on, tells that reader a story that did not ship.
 
-- rewrite the line in place. git and the seeds keep the history; the vision states the present
+- rewrite the line in place. the vision states the present
+- a significant change first copies the old vision to `$route/.archive/`, under its own name, and
+  commits it with the rest; on a clash `.1`, then `.2`. significant = a reader of the old vision
+  would have expected another outcome, or another contract. a repaired word is not; git and the
+  seeds keep its history
 - a demo that no longer ships becomes what ships, or its file and its catalog row go. its number
   is never given to another case
 - an approval grades the vision at that moment. it does not freeze the text

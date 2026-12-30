@@ -32,7 +32,7 @@ const BEHAVIOR_SIZE_CONFIG = {
       '6.preship.guard',
       '7.1.reflect.stone', // then reflects on what to do better, three whys deep
       '7.1.reflect.guard',
-      '7.3.release.stone', // then, once a human approves the pull, releases it
+      '7.3.release.stone', // then, once the pull is approved, releases it
       '7.3.release.guard',
     ],
     dels: [],

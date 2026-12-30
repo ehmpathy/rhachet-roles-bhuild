@@ -17,7 +17,7 @@ patch what you just tripped on, and leave one more brief behind.
    - the layer that should have caught it, and why that one
    - if you have one, a small idea, marked "to be skepticized"
 
-   do not send it: the sponsor reads it first.
+   do not send it: it is read with the pull first.
 4. write no brief, no rule, no tool and no test here. that is the owner's work.
 5. commit all changes, push, and see the pull green again.
 

@@ -1,7 +1,7 @@
 # inventory.of=seeds
 
 the commander's review of #601, 2026-12-30: seven comments, each one seed (S001–S007), and a chain of
-four at the vision (S008), and one on reflect (S009). the shepherd ruled the sense of each rewrite on the same day; where a comment
+four at the vision (S008), one on reflect (S009), and a last four (S010–S013). the shepherd ruled the sense of each rewrite on the same day; where a comment
 and the shepherd text disagree, the comment wins.
 
 | case | the seed | settled |
@@ -15,3 +15,7 @@ and the shepherd text disagree, the comment wins.
 | S007 | commit all; no spurious omission | the file ledger goes, here and in 5.5.playtest; the mechanic rule is roles-ehmpathy #1951 |
 | S008 | the vision and the pull say what ships | both rewritten in place; a fresh-vision self review at preship and release; `rule.forbid.stale-visions` |
 | S009 | reflect diagnoses, and asks; it solves naught | one ask per friction, to the repo that owns its layer; `has-diagnosed-not-solved` |
+| S010 | the push owes more than one part | the pull whole for its reader: no conflict, a true title and description, true docs, each comment answered |
+| S011 | an approval with asks, however it is said | still an approval: meet the spirit of each, answer it on the pull |
+| S012 | a significant vision change keeps the old one | copied to `$route/.archive/` first; significant = another outcome or contract; no lane reads it |
+| S013 | not always a human approves | "once it has been approved"; no stone names who approves |

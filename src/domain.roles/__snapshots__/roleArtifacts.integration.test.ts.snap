@@ -55,7 +55,8 @@ zero tolerance. zero exceptions. that's the price of trust.
 
 the vision (\`1.vision.yield.md\`, its experience catalog, its demos) is the summary a reader leans on later to learn what happened.
 
-- rewrite the line in place; git and the seeds keep the history
+- rewrite the line in place
+- significant change (a reader of the old one would expect another outcome or contract) → first copy the old vision to \`$route/.archive/\` under its own name (\`.1\`, \`.2\` on a clash), committed with the rest. a repaired word is not one
 - a demo that no longer ships becomes what ships, or its file and row go; its number is never reused
 - an approval grades the vision at that moment; it does not freeze the text
 

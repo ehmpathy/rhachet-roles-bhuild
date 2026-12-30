@@ -253,7 +253,7 @@ describe('templates.tail', () => {
           'prepare the pull for its review.',
         );
         expect(scene.flat).toContain(
-          'do not release it: a human approves it first.',
+          'do not release it: it is approved first.',
         );
         expect(scene.flat).not.toContain('--apply');
       });
@@ -282,14 +282,21 @@ describe('templates.tail', () => {
         },
       );
 
-      then(
-        'the vision and the description say what ships, rewritten in place (S008)',
-        () => {
-          expect(scene.flat).toContain(
-            "make the vision and the pull's description true of the work as it stands, rewritten in place: what we gain, why we care, and each call you were unsure of.",
-          );
-        },
-      );
+      then('the push leaves the pull whole for its reader (S008, S010)', () => {
+        expect(scene.flat).toContain(
+          'push, and see that the pull is whole for its reader:',
+        );
+        expect(scene.flat).toContain('- it has no conflict with main');
+        expect(scene.flat).toContain(
+          '- its title and description say what we gain, why we care, and each call you were unsure of',
+        );
+        expect(scene.flat).toContain(
+          '- the vision, and each doc the work touched, is true of the work as it stands',
+        );
+        expect(scene.flat).toContain(
+          '- each comment on it is answered, on its thread',
+        );
+      });
 
       then('cicd proves it once no work is left; red is repaired', () => {
         expect(scene.flat).toContain(
@@ -301,16 +308,17 @@ describe('templates.tail', () => {
       then('a refused commit or push is cured, never held (S002)', () => {
         expect(scene.flat).toContain('cure the cause, then go on.');
         expect(scene.flat).toContain(
-          'a grant that only a human can give → `--as blocked`',
+          'a grant that is not yours to give → `--as blocked`',
         );
         expect(scene.flat).not.toMatch(/\bheld\b|\bhold\b/);
+        expect(scene.flat).not.toContain('closed at this hour');
       });
 
       then(
-        'it is done at green, with no conflict, at the newest commit',
+        'it is done when the pull is whole and green at the newest commit',
         () => {
           expect(scene.flat).toContain(
-            'the pull holds every change, has no conflict, and is green at its newest commit;',
+            'the pull holds every change, is whole for its reader, and is green at its newest commit;',
           );
         },
       );
@@ -342,6 +350,15 @@ describe('templates.tail', () => {
           expect(slugs).toEqual(['has-fresh-vision-and-pull']);
           expect(scene.guard).toContain(
             "read the vision and the pull's description again, against the diff as it stands.",
+          );
+        },
+      );
+
+      then(
+        'a significant change to the vision leaves the old one in the archive (S012)',
+        () => {
+          expect(asProseFlat({ text: scene.guard })).toContain(
+            "would a reader of the old vision have expected another outcome, or another contract? then copy the old one into the route's `.archive/` first, under its own name (`.1`, then `.2`, on a clash)",
           );
         },
       );
@@ -404,7 +421,7 @@ describe('templates.tail', () => {
 
       then('the asks are not sent (S001)', () => {
         expect(scene.flat).toContain(
-          'do not send it: the sponsor reads it first.',
+          'do not send it: it is read with the pull first.',
         );
         expect(scene.flat).not.toContain('radio.task.push');
         expect(scene.flat).toContain('naught has been sent or solved.');
@@ -469,19 +486,26 @@ describe('templates.tail', () => {
         return { stone, flat: asProseFlat({ text: stone }) };
       });
 
-      then('it waits for a human to approve the pull (S001)', () => {
-        expect(scene.stone.split('\n')[0]).toEqual(
-          'release the pull, once a human has approved it.',
-        );
-        expect(scene.flat).toContain('wait for the approval, `--as inflight`.');
-      });
+      then(
+        'it waits for the pull to be approved, by whoever approves it (S001, S013)',
+        () => {
+          expect(scene.stone.split('\n')[0]).toEqual(
+            'release the pull, once it has been approved.',
+          );
+          expect(scene.flat).toContain(
+            'wait for the approval, `--as inflight`.',
+          );
+        },
+      );
 
       then(
-        'a conditional approval is met in spirit, and answered on the pull',
+        'an approval with asks, however said, is met in spirit and answered on the pull (S011)',
         () => {
           expect(scene.flat).toContain(
-            '"approved, as long as these are addressed" is an approval: meet the spirit of each ask, and answer it on the pull.',
+            'an approval may carry asks, however it is said. it is still an approval: meet the spirit of each, and answer it on the pull.',
           );
+          expect(scene.flat).not.toContain('as long as');
+          expect(scene.flat).not.toContain('lessons');
         },
       );
 
@@ -498,10 +522,10 @@ describe('templates.tail', () => {
       });
 
       then(
-        'the vision and the description are made true after the asks, before the release (S008)',
+        'the pull is made whole again after the asks, before the release (S008, S011)',
         () => {
           expect(scene.flat).toContain(
-            "make the vision and the pull's description true of the work as it stands now, rewritten in place.",
+            'make the pull whole for its reader again.',
           );
         },
       );
@@ -511,9 +535,9 @@ describe('templates.tail', () => {
         () => {
           const steps = [
             'wait for the approval',
-            'do what the approval asked for.',
+            'an approval may carry asks',
             'send each file',
-            "make the vision and the pull's description true",
+            'make the pull whole for its reader again.',
             'pass this stone.',
             'then commit all changes and push',
             'release it: `rhx git.release',
@@ -567,6 +591,15 @@ describe('templates.tail', () => {
           expect(slugs).toEqual(['has-fresh-vision-and-pull']);
           expect(asProseFlat({ text: scene.guard })).toContain(
             "now that the approval's asks are met.",
+          );
+        },
+      );
+
+      then(
+        'a significant change to the vision leaves the old one in the archive (S012)',
+        () => {
+          expect(asProseFlat({ text: scene.guard })).toContain(
+            "would a reader of the old vision have expected another outcome, or another contract? then copy the old one into the route's `.archive/` first, under its own name (`.1`, then `.2`, on a clash)",
           );
         },
       );
@@ -866,6 +899,62 @@ describe('templates.tail', () => {
           expect(scene.namesWithLedger).toEqual([]);
         },
       );
+    });
+  });
+
+  given(
+    '[case8] no review lane reads an archived vision as what ships (S012)',
+    () => {
+      const scene = useBeforeAll(async () => ({
+        lanesThatReadArchive: getAllFilesRecursive({ dir: TEMPLATES_DIR })
+          .filter((filePath) => /\.guard(\.\w+)?$/.test(filePath))
+          .flatMap((filePath) =>
+            readFileSync(filePath, 'utf-8')
+              .split('\n')
+              .filter((line) => /--paths-with '\*\*\/[^']*md/.test(line))
+              .filter(
+                (line) => !line.includes("--paths-without '**/.archive/**'"),
+              )
+              .map(
+                (line) =>
+                  `${path.relative(TEMPLATES_DIR, filePath)}: ${line.trim()}`,
+              ),
+          ),
+      }));
+
+      when('[t0] every guard is read', () => {
+        then(
+          'each lane that globs every .md in the repo leaves out `.archive/`',
+          () => {
+            expect(scene.lanesThatReadArchive).toEqual([]);
+          },
+        );
+      });
+    },
+  );
+
+  given('[case9] an approval is owed, never who gives it (S013)', () => {
+    const scene = useBeforeAll(async () => ({
+      texts: [
+        '6.preship.stone',
+        '6.preship.guard',
+        '7.1.reflect.stone',
+        '7.1.reflect.guard',
+        '7.3.release.stone',
+        '7.3.release.guard',
+      ].map((name) =>
+        asProseFlat({ text: getOneTemplateContentRequired({ name }) }),
+      ),
+    }));
+
+    when('[t0] each tail stone and guard is read', () => {
+      then('none says a human approves, or that only a human may grant', () => {
+        const PATTERN_WHO_APPROVES =
+          /\bhuman\b|\bsponsor reads\b|\bthe sponsor\b(?! who asked)/i;
+        expect(
+          scene.texts.filter((text) => PATTERN_WHO_APPROVES.test(text)),
+        ).toEqual([]);
+      });
     });
   });
 });

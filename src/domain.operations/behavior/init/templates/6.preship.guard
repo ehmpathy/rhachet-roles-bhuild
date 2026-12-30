@@ -17,6 +17,8 @@ reviews:
         read the vision and the pull's description again, against the diff as it stands.
 
         - is each sentence true of the work as it stands? rewrite what is not, in place: no note on top, no log
+        - would a reader of the old vision have expected another outcome, or another contract? then copy
+          the old one into the route's `.archive/` first, under its own name (`.1`, then `.2`, on a clash)
         - does either still name a stone, a step, or a call the diff no longer has?
         - could a reader who opens only these two learn what happened here?
 
