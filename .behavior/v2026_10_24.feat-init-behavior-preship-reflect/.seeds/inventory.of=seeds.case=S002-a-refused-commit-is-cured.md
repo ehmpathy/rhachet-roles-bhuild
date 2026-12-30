@@ -1,4 +1,4 @@
-# seed S2: a refused commit is cured, never passed over
+# seed S002: a refused commit is cured, never passed over
 
 source: #601 issuecomment-8220820336, 2026-12-30
 

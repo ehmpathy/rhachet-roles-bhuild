@@ -1,4 +1,4 @@
-# seed S7: commit everything; no spurious omission
+# seed S007: commit everything; no spurious omission
 
 source: #601 discussion_r5098123627, on `5.5.playtest.stone:134`, 2026-12-30
 

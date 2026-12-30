@@ -1,4 +1,4 @@
-# seed S6: the stones read like riddles; no roles section
+# seed S006: the stones read like riddles; no roles section
 
 source: #601 discussion_r5098099062, on `6.preship.stone:7`, 2026-12-30
 

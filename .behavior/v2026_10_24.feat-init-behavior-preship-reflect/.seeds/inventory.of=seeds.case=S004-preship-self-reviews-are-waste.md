@@ -1,4 +1,4 @@
-# seed S4: the self reviews of preship are waste
+# seed S004: the self reviews of preship are waste
 
 source: #601 discussion_r5098078534, on `6.preship.guard`, 2026-12-30
 

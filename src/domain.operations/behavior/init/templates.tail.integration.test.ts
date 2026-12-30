@@ -13,7 +13,7 @@ import { asRhxCallsFromTemplateText } from './.test/asRhxCallsFromTemplateText';
  *         and on the two early commit points
  * .why  = what these stones require lives only as prose a driver reads. no other test sees it, so
  *         an edit that brings back a held refusal, a file ledger, an early send, or a merge before
- *         the approval would ship silent. each assertion names the seed (S1–S7) it holds.
+ *         the approval would ship silent. each assertion names the seed (S001–S007) it holds.
  *
  * .note = reads the source templates directly (init copies them verbatim, save for
  *         $BEHAVIOR_DIR_REL), so this needs no route and no driver
@@ -62,8 +62,8 @@ const PATTERN_SHIP_CALL =
 
 /**
  * .what = the words a tail stone must not use
- * .why  = a stone that must be decoded is a riddle (S6); "ship" claims a release preship never
- *         makes (S5); the file ledger and the held refusal are gone (S2, S7)
+ * .why  = a stone that must be decoded is a riddle (S006); "ship" claims a release preship never
+ *         makes (S005); the file ledger and the held refusal are gone (S002, S007)
  */
 const PATTERN_RIDDLE =
   /\bship(s|ped)?\b|ship gate|release gate|leaves the (local )?tree|\btail\b|\barm\b|\brides\b|the record\b|on the box|off the box/i;
@@ -248,7 +248,7 @@ describe('templates.tail', () => {
         return { stone, flat: asProseFlat({ text: stone }) };
       });
 
-      then('it prepares the pull, and releases none (S5)', () => {
+      then('it prepares the pull, and releases none (S005)', () => {
         expect(scene.stone.split('\n')[0]).toEqual(
           'prepare the pull for its review.',
         );
@@ -264,14 +264,14 @@ describe('templates.tail', () => {
         );
       });
 
-      then('it commits all changes, so git status ends clean (S7)', () => {
+      then('it commits all changes, so git status ends clean (S007)', () => {
         expect(scene.flat).toContain(
           'commit all changes. `git status` ends clean.',
         );
       });
 
       then(
-        'a file it did not expect is committed, or ignored by the standard (S7)',
+        'a file it did not expect is committed, or ignored by the standard (S007)',
         () => {
           expect(scene.flat).toContain(
             'it belongs to the work, or a tool upgraded it → commit it',
@@ -298,7 +298,7 @@ describe('templates.tail', () => {
         expect(scene.flat).toContain('red → repair the cause, and go again.');
       });
 
-      then('a refused commit or push is cured, never held (S2)', () => {
+      then('a refused commit or push is cured, never held (S002)', () => {
         expect(scene.flat).toContain('cure the cause, then go on.');
         expect(scene.flat).toContain(
           'a grant that only a human can give → `--as blocked`',
@@ -315,7 +315,7 @@ describe('templates.tail', () => {
         },
       );
 
-      then('it keeps no file ledger (S7)', () => {
+      then('it keeps no file ledger (S007)', () => {
         expect(scene.stone).not.toMatch(PATTERN_LEDGER);
       });
 
@@ -333,11 +333,14 @@ describe('templates.tail', () => {
         expect(scene.guard).toContain(`brain: ${BRAIN_BUILD}`);
       });
 
-      then('it holds no self review, no peer lane, no judge (S3, S4)', () => {
-        expect(scene.guard).not.toMatch(/^reviews:/m);
-        expect(scene.guard).not.toMatch(/^judges:/m);
-        expect(scene.guard).not.toMatch(/^artifacts:/m);
-      });
+      then(
+        'it holds no self review, no peer lane, no judge (S003, S004)',
+        () => {
+          expect(scene.guard).not.toMatch(/^reviews:/m);
+          expect(scene.guard).not.toMatch(/^judges:/m);
+          expect(scene.guard).not.toMatch(/^artifacts:/m);
+        },
+      );
 
       then('the guard text is snapped', () => {
         expect(scene.guard).toMatchSnapshot();
@@ -371,7 +374,7 @@ describe('templates.tail', () => {
       });
 
       then(
-        'a cure for another repo is written to a cascade file, and not sent (S1)',
+        'a cure for another repo is written to a cascade file, and not sent (S001)',
         () => {
           expect(scene.flat).toContain(
             '`$BEHAVIOR_DIR_REL/.cascades/CR<NNN>-<slug>.md`, at `task: null`. do not send it: the sponsor reads it first',
@@ -437,7 +440,7 @@ describe('templates.tail', () => {
         return { stone, flat: asProseFlat({ text: stone }) };
       });
 
-      then('it waits for a human to approve the pull (S1)', () => {
+      then('it waits for a human to approve the pull (S001)', () => {
         expect(scene.stone.split('\n')[0]).toEqual(
           'release the pull, once a human has approved it.',
         );
@@ -459,14 +462,14 @@ describe('templates.tail', () => {
         );
       });
 
-      then('the cascades are sent only after the approval (S1)', () => {
+      then('the cascades are sent only after the approval (S001)', () => {
         expect(scene.flat).toContain(
           'send each file in `$BEHAVIOR_DIR_REL/.cascades/` still at `task: null`, via `rhx radio.task.push --via gh.issues`, and write its number at `task:`.',
         );
       });
 
       then(
-        'the order is: approval, cascades, pass, commit and push, release (S1)',
+        'the order is: approval, cascades, pass, commit and push, release (S001)',
         () => {
           const steps = [
             'wait for the approval',
@@ -618,7 +621,7 @@ describe('templates.tail', () => {
           },
         );
 
-        then('a refused checkpoint is cured, never held (S2)', () => {
+        then('a refused checkpoint is cured, never held (S002)', () => {
           scene.checkpoints.forEach((checkpoint) => {
             const flat = asProseFlat({ text: checkpoint.section });
             expect(flat).toContain(
@@ -641,7 +644,7 @@ describe('templates.tail', () => {
     },
   );
 
-  given('[case5] the tail speaks plain words and paved calls (S6)', () => {
+  given('[case5] the tail speaks plain words and paved calls (S006)', () => {
     const scene = useBeforeAll(async () => ({
       files: TAIL_NAMES.map((name) => ({
         name,
@@ -794,7 +797,7 @@ describe('templates.tail', () => {
     },
   );
 
-  given('[case7] no template keeps a file ledger (S7)', () => {
+  given('[case7] no template keeps a file ledger (S007)', () => {
     const scene = useBeforeAll(async () => ({
       namesWithLedger: getAllFilesRecursive({ dir: TEMPLATES_DIR })
         .filter((filePath) =>

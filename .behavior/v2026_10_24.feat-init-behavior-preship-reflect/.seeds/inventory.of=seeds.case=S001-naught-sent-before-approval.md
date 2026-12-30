@@ -1,4 +1,4 @@
-# seed S1: naught is sent before the approval
+# seed S001: naught is sent before the approval
 
 source: #601 issuecomment-8220769237, 2026-12-30
 

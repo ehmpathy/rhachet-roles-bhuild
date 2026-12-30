@@ -1,4 +1,4 @@
-# seed S3: a brainless peer reviewer, in place of the self reviews
+# seed S003: a brainless peer reviewer, in place of the self reviews
 
 source: #601 discussion_r5098076420, on `6.preship.guard`, 2026-12-30
 

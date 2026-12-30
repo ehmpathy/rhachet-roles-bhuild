@@ -1,4 +1,4 @@
-# seed S5: preship prepares a pull; it ships naught
+# seed S005: preship prepares a pull; it ships naught
 
 source: #601 discussion_r5098080958, on `6.preship.stone:1`, 2026-12-30
 
