@@ -65,12 +65,13 @@ type PullRead = {
   body: string;
   headRefOid?: string;
   url?: string;
+  state?: string;
 };
 
 const getPullOfBranch = (input: { repo: string }): PullRead => {
   const got = run({
     cmd: 'gh',
-    args: ['pr', 'view', '--json', 'number,body,headRefOid,url'],
+    args: ['pr', 'view', '--json', 'number,body,headRefOid,url,state'],
     cwd: input.repo,
   });
   if (!got.ok)
@@ -79,7 +80,13 @@ const getPullOfBranch = (input: { repo: string }): PullRead => {
       detail: got.err,
     });
   // external boundary: the json of `gh` has no type here; the keys come from --json above
-  return JSON.parse(got.out) as PullRead;
+  const pull = JSON.parse(got.out) as PullRead;
+  // a closed or merged pull of the same branch name is no pull to ship
+  if (pull.state && pull.state !== 'OPEN')
+    throw new ConstraintError(`the pull of this branch is ${pull.state}`, {
+      fix: 'open a pull for the branch, or reopen this one',
+    });
+  return pull;
 };
 
 /**
@@ -117,10 +124,12 @@ export const asPullBodyWithCalls = (input: {
   entries: string[];
   links: string[];
 }): string => {
+  // a body edited in the browser of github has CRLF line ends; read it as one dialect
+  const body = input.body.replace(/\r\n/g, '\n');
   const sectionPattern =
     /^## calls to check[ \t]*\n([\s\S]*?)(?=^## |(?![\s\S]))/m;
-  const kept = (sectionPattern.exec(input.body)?.[1] ?? '').trim();
-  const rest = input.body.replace(sectionPattern, '').trimEnd();
+  const kept = (sectionPattern.exec(body)?.[1] ?? '').trim();
+  const rest = body.replace(sectionPattern, '').trimEnd();
   const section = [
     '## calls to check',
     '',

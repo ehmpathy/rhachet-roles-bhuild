@@ -1,6 +1,7 @@
 import { ConstraintError } from 'helpful-errors';
 import { z } from 'zod';
 
+import { spawnSync } from 'node:child_process';
 import { isAbsolute, join } from 'node:path';
 import {
   asShipVerdictOutput,
@@ -69,7 +70,15 @@ export const cliRouteShipJudge = async (): Promise<void> => {
     throw new ConstraintError(
       '--route is required; pass the route dir, as `--route $route` in a guard',
     );
-  const repo = process.cwd();
+  // the root of the worktree, so a run from a subdirectory reads the same paths
+  const top = spawnSync('git', ['rev-parse', '--show-toplevel'], {
+    cwd: process.cwd(),
+  });
+  if (top.status !== 0)
+    throw new ConstraintError(
+      'route.ship.judge runs inside the git worktree of the route; run it from there',
+    );
+  const repo = top.stdout.toString().trim();
   const route = isAbsolute(named.route) ? named.route : join(repo, named.route);
 
   let verdict: ShipVerdict;

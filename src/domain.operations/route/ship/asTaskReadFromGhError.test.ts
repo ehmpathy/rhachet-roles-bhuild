@@ -55,6 +55,30 @@ describe('asPullBodyWithCalls', () => {
     expect(out.match(/## calls to check/g)).toHaveLength(1);
   });
 
+  test('a body with CRLF line ends keeps one section, and the call it named', () => {
+    const body = [
+      '## solution',
+      '',
+      'it works.',
+      '',
+      '## calls to check',
+      '',
+      '- [F012] named by the driver',
+      '',
+      '## pushback footnote',
+      '',
+      'tell us.',
+    ].join('\r\n');
+    const out = asPullBodyWithCalls({
+      body,
+      entries: ['- [F014] a new call'],
+      links: [],
+    });
+    expect(out.match(/## calls to check/g)).toHaveLength(1);
+    expect(out).toContain('- [F012] named by the driver');
+    expect(out).toContain('- [F014] a new call');
+  });
+
   test('a body with no section gets one, at the end', () => {
     const out = asPullBodyWithCalls({
       body: '## solution\n\nit works.',

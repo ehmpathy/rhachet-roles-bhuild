@@ -21,5 +21,10 @@ from the route `feat-shipgate-refuses-unsent`, of `ehmpathy/rhachet-roles-bhuild
 - **the last branch of the tree**: `asShipVerdictOutput` ends the tree with a bare `└─`; the vision and the snapshots show it, so a change of it follows the snapshots
 - **the width**: the vision's own samples of a 404 and of a problem line pass 100 columns, and `asWrappedLines` counts a 3-space indent that `asTreeLines` swaps for 6
 - **the faults of a read**: a bad json read or a throw that is no `ConstraintError` prints a stack with no `passed:` line, and a bad `task:` format reads as access trouble
-- **the repo root**: the judge reads the root of the worktree by `git rev-parse --show-toplevel`, and not `process.cwd()`
+- **a radio that knows no cascade**: `radio.task.push` keeps no cascade rule; one route-side operation reads the cascade, calls the push with explicit flags, and writes `task:`. the `--from` flag, its clash refusal, and the write-back leave radio, and `--from` stops to mutate `named`
+- **the answers that owe a cascade**: a fulcrum or an answer names a cascade in its head (`cascade: CR001`), read through `asDocWithHead`, so the judge drops the scan of prose and the walk of the route. it sits in bhrain beside `getAllDisputesUnsure`
+- **the wordings that decide a status**: the git text of a branch with no upstream, and the gh text of a task not found, are read by `git for-each-ref --format=%(upstream)` and by the status of `gh api -i`; until then each is an entry of `inventory.of=assumption`
+- **the commit of an approval**: `pull-approved?` compares the `commit.oid` of each review to `headRefOid`, or records that an approval of an earlier commit stands
+- **the mechanism lookup**: the type of a mechanism derives from the array of mechanisms, the contract reads `z.enum`, and the dispatch is a `Record<ShipMechanism, Judge>`
+- **the repo root**: the judge reads the root of the worktree by `git rev-parse --show-toplevel`, and not `process.cwd()` (done in the contract; `asRepoRelative` by `path.relative` stays)
 - **why it is not done here**: each is a change of the shape of the build the sponsor approved, or of the dispatcher role; the route would need a new vision to carry it
