@@ -1,8 +1,7 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`roadmap.render.sh given: [case1] the skill is asked for help when: [t0] --help runs then: the help says what, why, usage, and guarantee 1`] = `
-"#####################################################################
-.what = render a roadmap page: inline a json content file into the
+".what = render a roadmap page: inline a json content file into the
         roadmap page template, one self-contained html page
 
 .why  = the template carries no roadmap; a change to the roadmap is a change
@@ -51,7 +50,6 @@ guarantee:
     fix named; else exit 2
   - never writes outside the repo; a prior version is never overwritten
     by default
-#####################################################################
 "
 `;
 

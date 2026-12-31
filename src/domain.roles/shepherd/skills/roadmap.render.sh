@@ -62,7 +62,7 @@ while [[ $# -gt 0 ]]; do
     --content) CONTENT="$2"; shift 2 ;;
     --into) INTO="$2"; shift 2 ;;
     --idem) IDEM="$2"; shift 2 ;;
-    --help|-h) sed -n '2,/^####*$/p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --help|-h) awk 'NR > 2 && /^#####/ { exit } NR > 2 { sub(/^# ?/, ""); print }' "$0"; exit 0 ;;
     *) echo "✋ ConstraintError: unknown option: $1" >&2; echo "   fix: roadmap.render --help" >&2; exit 2 ;;
   esac
 done

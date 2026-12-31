@@ -1,8 +1,7 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`roadmap.progress.get.sh given: [case1] the skill is asked for help when: [t0] --help runs then: the help names what, why, usage, and guarantee 1`] = `
-"#####################################################################
-.what = get a roadmap's progress: each task that runs behind its laid
+".what = get a roadmap's progress: each task that runs behind its laid
         days, with the ask a shepherd sends its coordinator
 
 .why  = a shepherd chases what runs behind; the eye on a roadmap page
@@ -32,7 +31,6 @@ guarantee:
     input · --when hook.onStop always exits 0
   - --as checkin is text for a phone, so it exits 0 even with a flag:
     read the text for what is behind, never the exit code
-#####################################################################
 "
 `;
 

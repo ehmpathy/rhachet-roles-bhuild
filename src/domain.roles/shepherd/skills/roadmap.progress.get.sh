@@ -45,7 +45,7 @@ while [[ $# -gt 0 ]]; do
     --now) NOW="$2"; shift 2 ;;
     --when) WHEN="$2"; shift 2 ;;
     --as) AS="$2"; shift 2 ;;
-    --help|-h) sed -n '2,/^####*$/p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --help|-h) awk 'NR > 2 && /^#####/ { exit } NR > 2 { sub(/^# ?/, ""); print }' "$0"; exit 0 ;;
     *) echo "✋ ConstraintError: unknown option: $1" >&2; echo "   fix: roadmap.progress.get --help" >&2; exit 2 ;;
   esac
 done

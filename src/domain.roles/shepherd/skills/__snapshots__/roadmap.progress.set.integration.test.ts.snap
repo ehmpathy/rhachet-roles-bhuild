@@ -1,8 +1,7 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`roadmap.progress.set.sh given: [case1] the skill is asked for help when: [t0] --help runs then: the help names what, why, usage, and guarantee 1`] = `
-"#####################################################################
-.what = set the roadmap's progress from its source: read each task's tree
+".what = set the roadmap's progress from its source: read each task's tree
         and pull, with no brain, and post what moved as a new roadmap content
         version
 
@@ -34,7 +33,6 @@ guarantee:
   - plan by default; apply writes a new content version, never overwrites one
   - apply writes only when a route status changed
   - exit 0 = read ok · exit 2 = bad input
-#####################################################################
 "
 `;
 

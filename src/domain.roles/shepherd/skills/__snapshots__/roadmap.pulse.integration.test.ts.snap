@@ -1,8 +1,7 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`roadmap.pulse.sh given: [case2] the skill is asked for help when: [t0] --help runs then: the help names what, why, usage, and guarantee 1`] = `
-"#####################################################################
-.what = one shepherd pulse, with no brain: roadmap.progress.set, a
+".what = one shepherd pulse, with no brain: roadmap.progress.set, a
         render if aught moved, then roadmap.progress.get plus the route
         and pull reads, to alarm only on what newly owes the shepherd an act
 
@@ -57,7 +56,6 @@ guarantee:
     day it stands; --all keeps none
   - exit 0 = no new alarm · exit 2 = a new alarm, or bad input ·
     exit 1 = a read malfunction
-#####################################################################
 "
 `;
 

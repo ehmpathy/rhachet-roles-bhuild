@@ -1,8 +1,7 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t0] --help runs then: it names every color and font 1`] = `
-"#####################################################################
-.what = set the colors and fonts of a repo's roadmap pages
+".what = set the colors and fonts of a repo's roadmap pages
 
 .why  = each org brands its own pages. this writes the brand file for
         you: every key checked, the rest of the file kept
@@ -40,7 +39,6 @@ guarantee:
     file leaves out draws in its default. to drop a key, cut it from the file
   - refuses a malformed value, or a file it cannot read, with exit 2 and the fix
   - a re-run with the same keys changes naught
-#####################################################################
 "
 `;
 
