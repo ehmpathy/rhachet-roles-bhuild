@@ -6,10 +6,16 @@
 
 > can we invert the color of the 'on the critical path' box when its within the major dark background tasktree box?
 
+> undo the invert, but outline the box. also, why is the font white on critipath instead of the sand like the rest?
+
+> and yes n001 n002 exactly
+
 ## .settled
 
 - the version of a roadmap's content is the day it was written, then its iteration in three digits, e.g. `v2026.12.31.n002`
-- on a dark box, the critical path chip is light, with its words in the color of the path
+- the iteration runs on, one number per version
+- on a dark box, the critical path chip keeps its fill and gains an outline; the inverted chip was tried and turned down
+- words on the color of the critical path are sand, as on every other dark fill
 
 ## .landed
 

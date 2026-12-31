@@ -16,7 +16,7 @@ clean: `asContentVersion` and `getContentVersionFault` are the one place for the
 two-way before release. after, content a repo already wrote would owe an edit.
 
 ## .confidence
-80%. the wisher may have meant the file names too, or a count per day.
+settled: the wisher confirmed the count, one number per version, as taken (S86).
 
 ## .where
 `roadmap/roadmap.content.js`.

@@ -148,7 +148,7 @@
   .inv .lvl-major > summary .slug { background: var(--screen); border-color: var(--screen); font-size: 17px; }
   /* on the ink of a major, a chip is light with ink text; the critical path keeps its color */
   .inv .lvl-major > summary .call { color: var(--ink); border-color: var(--screen-tint); background: var(--screen-tint); }
-  .inv .lvl-major > summary .call.crit { color: var(--critipath); border-color: #fff; background: #fff; }
+  .inv .lvl-major > summary .call.crit { color: var(--screen-tint); background: var(--critipath); }
   .inv .lvl-minor > summary { background: var(--backend-soft); border-color: var(--quiet); color: var(--ink); }
   .inv .lvl-minor > summary .title { font-size: 19px; }
   .inv .lvl-minor > summary .slug { border-color: var(--quiet); }
@@ -158,7 +158,7 @@
   .inv .lvl-task.B > summary .slug { background: var(--backend); }
   .inv .lvl-task.crit > summary { border-color: var(--critipath); box-shadow: 0 4px 0 var(--critipath); }
   .inv .lvl-task > summary .call { color: var(--ink); }
-  .inv .lvl-task > summary .call.crit { color: #fff; background: var(--critipath); border-color: var(--critipath); }
+  .inv .lvl-task > summary .call.crit { color: var(--screen-tint); background: var(--critipath); border-color: var(--critipath); }
   .inv .lvl-task.flash > summary { outline: 6px solid var(--screen); }
   .inv summary:hover { filter: brightness(.98); }
   .inv .more { margin: 6px 0 10px; padding: 14px 20px; background: var(--paper); border: 2px solid var(--hair); border-radius: 10px; font-size: 16.5px; }
@@ -523,7 +523,7 @@
       const codeW = xCode - x, relW = xEnd - xRel;
       if (task.size[0] > 0) inner.push(midText(x + codeW / 2, codeW > 70 ? `${task.size[0]}d code` : `${task.size[0]}d`, 14));
       inner.push(midText(xRel + relW / 2, `${task.size[1]}d`, 14));
-      if (crit) inner.push(`<circle cx="${xEnd}" cy="${y}" r="9" fill="var(--critipath)" stroke="#fff" stroke-width="2"/><path transform="translate(${xEnd},${y + 0.4})" d="${STAR}" fill="#fff"/>`);
+      if (crit) inner.push(`<circle cx="${xEnd}" cy="${y}" r="9" fill="var(--critipath)" stroke="#fff" stroke-width="2"/><path transform="translate(${xEnd},${y + 0.4})" d="${STAR}" fill="var(--screen-tint)"/>`);
       const name = `${key}, ${task.title}, ${asSizeText(task)}, ${asDayLabel(was.start)} to ${asDayLabel(was.end)}${l === was ? '' : ', begun late'}${crit ? ', on the critical path' : ''}`;
       parts.push(`<g class="brick${isDone(task) ? ' done' : ''}${isDirectional(key) ? ' ghost' : ''}" data-key="${key}" data-task="${key}" tabindex="0" role="link" aria-label="${esc(name)}">${inner.join('')}</g>`);
       const hasBuild = task.waits.some(([, kind]) => kind === 'build');
