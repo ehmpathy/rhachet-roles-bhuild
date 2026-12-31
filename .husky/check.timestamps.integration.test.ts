@@ -36,14 +36,27 @@ const runCommitOnStaged = (input: {
   slug: string;
   file: string;
   content: string;
-}): { status: number | null; stderr: string; staged: string } => {
+  before?: (args: { cwd: string }) => void;
+}): {
+  cwd: string;
+  status: number | null;
+  stderr: string;
+  staged: string;
+} => {
   const cwd = genTempDir({ slug: input.slug, git: true });
 
   // wire the real hooks in; husky's own loader is a stub, as an installed husky leaves it
   const dirHooks = path.join(cwd, '.husky');
   fs.mkdirSync(path.join(dirHooks, '_'), { recursive: true });
   fs.writeFileSync(path.join(dirHooks, '_', 'husky.sh'), '');
-  ['pre-commit', 'check.yalc.sh', 'check.timestamps.sh'].forEach((name) => {
+  [
+    'pre-commit',
+    'check.yalc.sh',
+    'check.timestamps.lock.sh',
+    'check.timestamps.hint.sh',
+    'check.timestamps.sh',
+    'check.secrets.sh',
+  ].forEach((name) => {
     fs.copyFileSync(path.join(__dirname, name), path.join(dirHooks, name));
     fs.chmodSync(path.join(dirHooks, name), 0o755);
   });
@@ -52,6 +65,7 @@ const runCommitOnStaged = (input: {
   // stage the one file under test, then commit it as a human would
   fs.writeFileSync(path.join(cwd, input.file), input.content);
   execSync(`git add ${input.file}`, { cwd });
+  input.before?.({ cwd });
   const run = spawnSync(
     'git',
     [
@@ -66,6 +80,7 @@ const runCommitOnStaged = (input: {
     { cwd },
   );
   return {
+    cwd,
     status: run.status,
     stderr: run.stderr.toString('utf-8'),
     staged: execSync('git diff --cached --name-only', { cwd })
@@ -89,7 +104,7 @@ const asMaskedGitLines = (input: { text: string }): string =>
   input.text
     .split('\n')
     .map((line) =>
-      line.startsWith('💥') || line === '' ? line : '<a line from git>',
+      /^(💥|   └─ |$)/.test(line) ? line : '<a line from git>',
     )
     .join('\n');
 
@@ -123,14 +138,6 @@ describe('check.timestamps', () => {
 
       then('the words a human reads are pinned', () => {
         expect(asMaskedClock({ text: result.stderr })).toMatchSnapshot();
-      });
-
-      then('the brief its why: line names is on disk in this repo', () => {
-        const why = result.stderr.match(/why: (\S+\.md)/)?.[1];
-        expect(why).toEqual(
-          '.agent/repo=.this/role=any/briefs/rule.forbid.timestamps-in-tracked-files.md',
-        );
-        expect(fs.existsSync(path.join(__dirname, '..', why!))).toBe(true);
       });
     });
   });
@@ -192,8 +199,9 @@ describe('check.timestamps', () => {
 
       then('it names the class and the file, on stderr', () => {
         expect(result.stderr).toContain(
-          '💥 MalfunctionError: check.timestamps failed to read staged content for lessons.md',
+          '💥 MalfunctionError: check.timestamps could not read the staged blob',
         );
+        expect(result.stderr).toContain('└─ lessons.md');
         expect(result.stdout).toEqual('');
       });
 
@@ -257,6 +265,28 @@ describe('check.timestamps', () => {
         );
       });
 
+      then('it names the fix: a plain date passes', () => {
+        expect(result.stderr).toContain(
+          'fix: cut it to a datestamp (YYYY-MM-DD)',
+        );
+      });
+
+      then('the brief its rule: line names is on disk in this repo', () => {
+        const rule = result.stderr.match(/rule: (\S+\.md)/)?.[1];
+        expect(rule).toEqual(
+          '.agent/repo=.this/role=any/briefs/rule.forbid.timestamps-in-tracked-files.md',
+        );
+        expect(fs.existsSync(path.join(__dirname, '..', rule!))).toBe(true);
+      });
+
+      then('the words a committer reads are pinned', () => {
+        // snap from the gate's header on: an earlier hook may print a notice of what the box lacks
+        const words = result.stderr.slice(
+          result.stderr.indexOf('✋ ConstraintError:'),
+        );
+        expect(asMaskedClock({ text: words })).toMatchSnapshot();
+      });
+
       then('the file stays staged, uncommitted', () => {
         expect(result.staged).toEqual('lessons.md');
       });
@@ -274,6 +304,65 @@ describe('check.timestamps', () => {
       then('the commit succeeds, and naught is left staged', () => {
         expect(result.status).toEqual(0);
         expect(result.staged).toEqual('');
+        expect(result.stderr).not.toContain('datestamp');
+      });
+    });
+
+    when('[t2] a later check refuses the commit', () => {
+      const result = useThen('the commit is refused', async () =>
+        runCommitOnStaged({
+          slug: 'check-timestamps-commit-secret',
+          file: 'lessons.md',
+          // the example key aws prints in its own docs, joined so this file can be committed
+          content: `# sandpine lessons\n\n${['AKIA', 'IOSFODNN7EXAMPLE'].join('')}\n`,
+        }),
+      );
+
+      then('it wears its own words, and never the timestamp hint', () => {
+        expect(result.status).not.toEqual(0);
+        expect(result.stderr).toContain('a secret key shape is staged');
+        expect(result.stderr).not.toContain('datestamp');
+      });
+    });
+  });
+
+  given('[case7] a gate that someone softened, under its lock', () => {
+    when('[t0] a commit with no timestamp is tried', () => {
+      const result = useThen('the commit is refused', async () =>
+        runCommitOnStaged({
+          slug: 'check-timestamps-lock',
+          file: 'lessons.md',
+          content: '# sandpine lessons\n\npushed_at: 2026-09-29\n',
+          before: ({ cwd }) =>
+            fs.appendFileSync(
+              path.join(cwd, '.husky', 'check.timestamps.sh'),
+              '\n# exempt lessons.md\n',
+            ),
+        }),
+      );
+
+      then('the commit fails, though its file is clean', () => {
+        expect(result.status).not.toEqual(0);
+        expect(result.staged).toEqual('lessons.md');
+      });
+
+      then('the lock says what changed, why it halts, and the fix', () => {
+        expect(result.stderr).toContain('✋ ConstraintError:');
+        expect(result.stderr).toContain('fix:');
+        // snap from the lock's header on: an earlier hook may print a notice of what the box lacks.
+        // the id found is the blob of the softened gate, so it moves with each upgrade of the gate
+        expect(
+          result.stderr
+            .slice(result.stderr.indexOf('✋ ConstraintError:'))
+            .replace(/found: [0-9a-f]{40}/, 'found: {BLOB}'),
+        ).toMatchSnapshot();
+      });
+
+      then('the lock itself exits 2, a constraint', () => {
+        const run = spawnSync('sh', ['.husky/check.timestamps.lock.sh'], {
+          cwd: result.cwd,
+        });
+        expect(run.status).toEqual(2);
       });
     });
   });

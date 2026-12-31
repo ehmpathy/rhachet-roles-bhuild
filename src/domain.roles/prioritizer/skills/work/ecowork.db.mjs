@@ -50,7 +50,7 @@
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { ConstraintError } from './ecowork.db.vocab.mjs';
-import { SCHEMA, VIEWS, INDEXES, setSchemaMigrated, setSponsorFlagRetired, setGoalColumnRetired } from './ecowork.db.schema.mjs';
+import { SCHEMA, VIEWS, INDEXES, getToday, setSchemaMigrated, setSponsorFlagRetired, setGoalColumnRetired } from './ecowork.db.schema.mjs';
 import { setStoreDumped, setDbRestored, assertDbPathIsNotDebris, setStoreIgnoreRulesFound } from './ecowork.db.store.mjs';
 import { setPriority, getPriority, delPriority, mvGoal } from './ecowork.db.verbs.mjs';
 
@@ -169,13 +169,14 @@ const genDb = (path) => {
   db.exec(`
     DROP VIEW IF EXISTS priority_live;
     DROP VIEW IF EXISTS goal_orchestration_slug;
+    DROP VIEW IF EXISTS goal_sponsorship_uri;
   `);
 
   // 🔴 AFTER the view drops above. sqlite re-parses EVERY view on ANY
   //   DROP COLUMN, so a view left stale by a peer migration refuses this one —
   //   measured 2026-09-21, `no such column: pb.goal` raised by the SPONSORED
   //   drop, over a view it never reads.
-  setSponsorFlagRetired(db, new Date().toISOString());
+  setSponsorFlagRetired(db, getToday());
 
   // 🔴 AFTER the sponsor retirement and BEFORE the indexes.
   //   after  — the sponsor half reads `priority.goal` to key each episode onto
@@ -183,7 +184,7 @@ const genDb = (path) => {
   //            carried sponsorship would be reported as an orphan
   //   before — INDEXES no longer names `priority (goal)`, so the index this
   //            drops must be gone before that statement could re-create it
-  setGoalColumnRetired(db, new Date().toISOString());
+  setGoalColumnRetired(db, getToday());
   db.exec(INDEXES);
   // 🔴 after MIGRATE for the same reason an index is: a view names columns,
   //   so a view over a column the schema has not yet added throws `no such

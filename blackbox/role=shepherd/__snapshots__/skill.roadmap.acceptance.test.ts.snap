@@ -1,0 +1,106 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`roadmap skills acceptance (as consumer) given: [case1] a consumer with the shepherd role and one roadmap when: [t0] the shepherd sets the brand of its pages then: the brand is written 1`] = `
+"🪨 run solid skill repo=bhuild/role=shepherd/skill=roadmap.brand.set
+
+🦫 dam fine
+
+🏮 roadmap.brand.set --mode apply
+   ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json (new: starts from the default)
+   ├─ colors
+   │  ├─ header: #E9DAC6 (default)
+   │  ├─ ink: #2B4916 ✨ was #453A2E (default)
+   │  ├─ critipath: #2F5233 (default)
+   │  ├─ alert: #A9572F (default)
+   │  ├─ screen: #F0D9B8 (default)
+   │  ├─ backend: #E8E6E1 (default)
+   │  ├─ quiet: #736A5D (default)
+   │  └─ paper: #FCF9F6 (default)
+   ├─ fonts
+   │  ├─ head: Winky Sans (default)
+   │  ├─ body: Nunito Sans (default)
+   │  ├─ mono: Fira Code (default)
+   │  └─ href: https://fonts.googleapis.com/css2?family=Winky+Sans:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap (default)
+   ├─ logo: beaver (default)
+   └─ wrote it. commit the file, then redraw a page: rhx roadmap.render.set --content <x.json> --into <y.html> --idem upsert"
+`;
+
+exports[`roadmap skills acceptance (as consumer) given: [case1] a consumer with the shepherd role and one roadmap when: [t1] it renders the roadmap then: the page is drawn, and wears the brand 1`] = `
+"🪨 run solid skill repo=bhuild/role=shepherd/skill=roadmap.render.set
+
+🦫 dam fine
+
+🏮 roadmap.render.set --content .behavior/v{DATE}.lesson-reminders/appendix/roadmap.content.v2026.12.01.n001.json --into .behavior/v{DATE}.lesson-reminders/appendix/roadmap.v2026.12.01.n001.html
+   ├─ template: roadmap.template.html
+   ├─ brand: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json
+   ├─ wrote: .behavior/v{DATE}.lesson-reminders/appendix/roadmap.v2026.12.01.n001.html
+   └─ see it: rhx roadmap.render.get --page .behavior/v{DATE}.lesson-reminders/appendix/roadmap.v2026.12.01.n001.html --open"
+`;
+
+exports[`roadmap skills acceptance (as consumer) given: [case1] a consumer with the shepherd role and one roadmap when: [t2] it renders into the same page again then: it is refused with exit 2, and the fix named 1`] = `
+"🪨 run solid skill repo=bhuild/role=shepherd/skill=roadmap.render.set
+
+🪨 run solid skill repo=bhuild/role=shepherd/skill=roadmap.render.set
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: page already present: .behavior/v{DATE}.lesson-reminders/appendix/roadmap.v2026.12.01.n001.html
+   └─ fix: render into a new version, or pass --idem upsert to overwrite it"
+`;
+
+exports[`roadmap skills acceptance (as consumer) given: [case1] a consumer with the shepherd role and one roadmap when: [t3] it pulls the progress of each task then: it reads the tree of the crew, and posts version 2 1`] = `
+"🪨 run solid skill repo=bhuild/role=shepherd/skill=roadmap.progress.set
+
+🦫 dam fine
+
+🏮 roadmap.progress.set --mode apply --content .behavior/v{DATE}.lesson-reminders/appendix/roadmap.content.v2026.12.01.n001.json
+   └─ M1.1.1B: stone 2 of 3, 4.1.roadmap, not begun (local); pull: #42 ready for review ✨ moved
+      └─ 🗿 4.1.roadmap, yield 🌾
+
+🌱 reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
+
+🌊 posted: .behavior/v{DATE}.lesson-reminders/appendix/roadmap.content.v{TODAY}.n002.json (1 moved)"
+`;
+
+exports[`roadmap skills acceptance (as consumer) given: [case1] a consumer with the shepherd role and one roadmap when: [t4] it asks what runs behind then: it reads version 2, names the late task and the day lost 1`] = `
+"🪨 run solid skill repo=bhuild/role=shepherd/skill=roadmap.progress.get
+
+🦫 tail slap
+
+🏮 roadmap.progress.get --content .behavior/v{DATE}.lesson-reminders/appendix/roadmap.content.v{TODAY}.n002.json
+   ├─ now: day 9.0, fri jan 10
+   ├─ posted: {TODAY}
+   ├─ live: day 10, sat jan 11 at best, at the end of M1.1.1B
+   │  └─ slipped 6d from day 4, sun jan 5 as laid: a re-cut is owed
+   ├─ behind: 1
+   │  └─ M1.1.1B release-late, in review (pull #42), no buffer: each day it slips moves the live day
+   │     ├─ laid: day 0, wed jan 1 to day 4, sun jan 5
+   │     └─ ask: M1.1.1B reminder sends on schedule runs behind: 5.0d past its end (day 4, sun jan 5); no buffer: each day it slips moves the live day. its pull #42 is ready for review, yet its route is at 4.1.roadmap. who reviews it, and what does its route still owe?
+   │
+   └─ chase: one text per ask, to the coordinator
+      └─ ✋ no coordinator address: charter.granted.shepherd.md is absent from .behavior/v{DATE}.lesson-reminders/
+         └─ fix: ask the sponsor to grant the charter, from charter.outline (role shepherd)
+
+🪨 run solid skill repo=bhuild/role=shepherd/skill=roadmap.progress.get
+   └─ ✋ blocked by constraints
+"
+`;
+
+exports[`roadmap skills acceptance (as consumer) given: [case1] a consumer with the shepherd role and one roadmap when: [t5] a pulse runs, and version 2 has no page yet then: it draws the page through rhx, and alarms the late task 1`] = `
+"🪨 run solid skill repo=bhuild/role=shepherd/skill=roadmap.pulse
+
+🦫 tail slap
+
+🏮 roadmap.pulse
+   ├─ content: .behavior/v{DATE}.lesson-reminders/appendix/roadmap.content.v{TODAY}.n002.json (unchanged)
+   ├─ rendered: .behavior/v{DATE}.lesson-reminders/appendix/roadmap.v{TODAY}.n002.html
+   ├─ reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
+   └─ alarms: 2 in all, 2 new
+      ├─ M1.1.1B review-owed: pull #42 at c0a57a1
+      │  └─ act: first-pass the pull against its task and seams; then it is the sponsor's
+      └─ M1.1.1B release-late: no buffer left
+         └─ act: run \`rhx roadmap.progress.get\`, and send its ask
+
+🪨 run solid skill repo=bhuild/role=shepherd/skill=roadmap.pulse
+   └─ ✋ blocked by constraints
+"
+`;

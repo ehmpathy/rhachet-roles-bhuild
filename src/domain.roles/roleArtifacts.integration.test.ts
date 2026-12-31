@@ -69,6 +69,7 @@ const ROLES_WITH_BUDGET = [
   'dispatcher',
   'dreamer',
   'prioritizer',
+  'shepherd',
   'supervisor',
 ] as const;
 
@@ -261,7 +262,8 @@ const isRoleFileShipped = (input: { relPath: string }): boolean => {
   if (name === 'readme.md' || name.endsWith('.template.md')) return true;
   if (name === 'boot.yml') return true;
   if (dirs.includes('briefs') && /\.md(\.min)?$/.test(name)) return true;
-  if (dirs.includes('skills') && /\.(sh|mjs|jsonc)$/.test(name)) return true;
+  if (dirs.includes('skills') && /\.(sh|mjs|jsonc|js|html|png)$/.test(name))
+    return true;
   if (dirs.includes('inits') && /\.(sh|jsonc)$/.test(name)) return true;
   if (dirs.includes('templates') && name.endsWith('.md')) return true;
   if (dirLast === 'templates' && /\.(stone|guard)$|\.guard\./.test(name))
@@ -635,6 +637,7 @@ const GLYPH_BY_ROLE: Record<string, string> = {
   decomposer: '🍄',
   dreamer: '🌙',
   prioritizer: '🔦',
+  shepherd: '🏮',
   supervisor: '⛺',
 };
 

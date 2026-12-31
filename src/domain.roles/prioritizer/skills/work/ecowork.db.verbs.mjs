@@ -12,7 +12,7 @@
 import { randomUUID } from 'node:crypto';
 import { ASK_RUNGS, DUR_DEFAULT, ConstraintError, isAskRung, CLEAR } from './ecowork.db.vocab.mjs';
 import { GOAL_RE, asGoalParts, isGoalBeneath, asSurgoals, asGoalRollupClause, setServeSet, assertSurgoalDeclared, assertNoOrphansLeft } from './ecowork.db.goal.mjs';
-import { STATUS_ALLOWED, STATUS_DEFAULT, genGoalUuid, getGoalUuidOfSlug } from './ecowork.db.schema.mjs';
+import { STATUS_ALLOWED, STATUS_DEFAULT, getToday, genGoalUuid, getGoalUuidOfSlug } from './ecowork.db.schema.mjs';
 import { asPriority, ORDER_BY, flagQuantDisagreement, withGates } from './ecowork.db.read.mjs';
 import { assertSlugIsGoalUri, assertVocabularies, assertTreeGrain } from './ecowork.db.assert.mjs';
 
@@ -199,6 +199,30 @@ export const setGateSide = (db, { slug, side, slugs, now }) => {
 };
 
 /**
+ * .what = cast a sponsor window flag to its day, or refuse it with the fix
+ *
+ * .why  = the window is compared as text against a `YYYY-MM-DD` day, so a value
+ *         of any other shape would read as live or lapsed at random. an iso
+ *         datetime is taken for its day; an omission and `none` pass through
+ */
+export const asSponsorDay = (flag, given) => {
+  if (given === undefined || given === null || given === CLEAR) return given;
+
+  const [, day] = /^(\d{4}-\d{2}-\d{2})(?:T.*)?$/.exec(given) ?? [];
+  const parsed = day ? new Date(day) : null; // js casts a bare iso day as utc
+
+  // `2026-02-31` has the shape and is no day; js rolls it over or refuses it
+  const isRealDay =
+    parsed && !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(day);
+  if (!isRealDay)
+    throw new ConstraintError(
+      `${flag} '${given}' is not a date.\n` +
+        `  fix: give the day as YYYY-MM-DD, e.g. ${flag} '2027-01-01'`,
+    );
+  return day;
+};
+
+/**
  * .what = upsert one priority, keyed on its slug — PARTIAL by default
  *
  * 🔴 .why an omitted field PRESERVES rather than nulls
@@ -320,7 +344,7 @@ export const setSponsorship = (db, input) => {
         `  fix: rhx eco.priority set --slug ${input.slug} --sponsor \\\n` +
         `         --sponsor-who '<your name>' \\\n` +
         `         --sponsor-why '<what the budget buys>' \\\n` +
-        `         [--sponsor-until '<iso date>']`,
+        `         [--sponsor-until '<YYYY-MM-DD>']`,
     );
 
   db.prepare(
@@ -350,7 +374,7 @@ export const setPriority = (db, input) => {
         `       rhx eco.priority goal.mv --from '${input.slug}' --to '<the new goal uri>'`,
     );
 
-  const now = new Date().toISOString();
+  const now = getToday();
   const prior = db.prepare('SELECT * FROM priority WHERE slug = ?').get(input.slug);
 
   // .what = the merge — omitted keeps, `none` clears, a value writes
@@ -623,8 +647,8 @@ export const setPriority = (db, input) => {
     unsponsor: input.sponsored === false,
     who: input.sponsorWho,
     why: input.sponsorWhy,
-    since: input.sponsorSince,
-    until: input.sponsorUntil,
+    since: asSponsorDay('--sponsor-since', input.sponsorSince),
+    until: asSponsorDay('--sponsor-until', input.sponsorUntil),
     now,
   });
 
@@ -964,7 +988,7 @@ export const mvGoal = (db, input) => {
       );
   }
 
-  const now = new Date().toISOString();
+  const now = getToday();
   const write = db.prepare('UPDATE priority SET slug = ?, set_at = ? WHERE slug = ?');
   const rename = db.prepare('UPDATE goal SET uri = ?, set_at = ? WHERE uri = ?');
 

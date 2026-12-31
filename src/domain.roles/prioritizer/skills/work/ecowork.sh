@@ -385,7 +385,8 @@ __eco_render_one() {
   lapse=""
   if [[ -n "$until" ]]; then
     local days
-    days=$(( ( $(date -d "$until" +%s 2>/dev/null || echo 0) - $(date +%s) ) / 86400 ))
+    # whole utc days, since `until` is a day rather than an instant
+    days=$(( ( $(date -ud "$until" +%s 2>/dev/null || echo 0) - $(date -ud "$(date -u +%F)" +%s) ) / 86400 ))
     if   [[ "$days" -le 7 ]]; then lapse=" ⏳${days}d"
     else                           lapse=" (${days}d)"; fi
   fi

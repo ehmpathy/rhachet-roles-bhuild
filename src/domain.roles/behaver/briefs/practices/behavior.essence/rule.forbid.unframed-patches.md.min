@@ -1,0 +1,9 @@
+# rule.forbid.unframed-patches
+
+> **never bolt a case or a correction onto a concept as it stands.** that loses its essence, and its peers' with it.
+
+patches: a clause or a "but also" for the last case · the last sentence said, pasted in as the definition · a word swapped on every page, unread · a fix that never read the concept's peers
+test: could a reader tell which case or correction came last? yes → patched
+bound: a typo, a dead link, a wrong number is fixed in place
+blocker: a clause for the last case, the concept never restated · a peer left false
+instead: `rule.require.reframe-to-the-essence` · peer: `rule.forbid.overcorrect`

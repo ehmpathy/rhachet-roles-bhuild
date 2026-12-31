@@ -77,8 +77,6 @@ const loadBoot = (): typeof import('./boot.behavior') =>
   require('./boot.behavior');
 const loadDream = (): typeof import('./catch.dream') =>
   require('./catch.dream');
-const loadDecompose = (): typeof import('./decompose.behavior') =>
-  require('./decompose.behavior');
 const loadFeedbackGive = (): typeof import('./feedback.give') =>
   require('./feedback.give');
 const loadFeedbackTakeGet = (): typeof import('./feedback.take.get') =>
@@ -107,14 +105,11 @@ const loadRadioQueue = (): typeof import('./radioTaskQueue') =>
   require('./radioTaskQueue');
 const loadReflect = (): typeof import('./reflect.on.reviews.self') =>
   require('./reflect.on.reviews.self');
-const loadReview = (): typeof import('./review.behavior') =>
-  require('./review.behavior');
 
 export const cli = {
   bindBehavior: asLazyCli(() => loadBind().bindBehavior),
   bootBehavior: asLazyCli(() => loadBoot().bootBehavior),
   catchDream: asLazyCli(() => loadDream().catchDream),
-  decomposeBehavior: asLazyCli(() => loadDecompose().decomposeBehavior),
   feedbackGive: asLazyCli(() => loadFeedbackGive().feedbackGive),
   feedbackTakeGet: asLazyCli(() => loadFeedbackTakeGet().feedbackTakeGet),
   feedbackTakeSet: asLazyCli(() => loadFeedbackTakeSet().feedbackTakeSet),
@@ -134,5 +129,4 @@ export const cli = {
   radioTaskPush: asLazyCli(() => loadRadioPush().cliRadioTaskPush),
   radioTaskQueue: asLazyCli(() => loadRadioQueue().cliRadioTaskQueue),
   reflectOnReviewsSelf: asLazyCli(() => loadReflect().reflectOnReviewsSelf),
-  reviewBehavior: asLazyCli(() => loadReview().reviewBehavior),
 };

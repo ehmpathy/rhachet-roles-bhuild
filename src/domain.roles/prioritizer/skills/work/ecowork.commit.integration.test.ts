@@ -916,12 +916,9 @@ describe('ecowork.db', () => {
                 refused
                   .map((r) => `  ${r.check} exited ${r.status}\n    ${r.out}`)
                   .join('\n') +
-                `\n  fix:   exempt the store in that check — it is a DATA STORE, not a\n` +
-                `         snapshot. in .husky/check.timestamps.sh:\n` +
-                `           case "$file" in\n` +
-                `             *.ts | *.sh) continue ;;\n` +
-                `             .eco/*) continue ;;\n` +
-                `           esac\n` +
+                `\n  fix:   change what the prioritizer WRITES, never the check. a stamp is a\n` +
+                `         day (getToday), and setStampsCutToDay cuts what a prior\n` +
+                `         version wrote. a new column that carries a stamp owes both\n` +
                 `  ⇒ the store is complete, atomic, trackable, and UNCOMMITTABLE. the\n` +
                 `    other eight axes all stay green in this state, because each\n` +
                 `    grades the file and none grades the commit path`,

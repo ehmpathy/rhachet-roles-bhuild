@@ -9,7 +9,6 @@ export const genBehaviorFixture = (input: {
   repoDir: string;
   behaviorName: string;
   withCriteria?: boolean;
-  withDecomposed?: boolean;
   withFeedbackTemplate?: boolean;
   withExecution?: boolean;
   datePrefix?: string;
@@ -36,14 +35,6 @@ export const genBehaviorFixture = (input: {
     fs.writeFileSync(
       path.join(behaviorDir, '2.criteria.md'),
       `# criteria for ${input.behaviorName}\n\n- must support basic operations\n- must handle edge cases`,
-    );
-  }
-
-  // optionally mark as decomposed
-  if (input.withDecomposed) {
-    fs.writeFileSync(
-      path.join(behaviorDir, 'z.decomposed.md'),
-      `# decomposed\n\nthis behavior was decomposed into:\n\n- sub-behavior-1\n- sub-behavior-2\n`,
     );
   }
 

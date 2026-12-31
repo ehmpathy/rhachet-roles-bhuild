@@ -348,25 +348,22 @@ export const SCHEMA = `
  *    fact of its own, and a second copy of a fact is a fact that can drift.
  */
 /**
- * 🔴 .what = "now", spelled so it compares against a js ISO timestamp
+ * .what = the utc day, as `YYYY-MM-DD` — the one stamp this module writes
  *
- * .why  = every timestamp this store writes is `new Date().toISOString()`,
- *         and every comparison against one is LEXICOGRAPHIC — sqlite has no
- *         date type, so `since <= now` is a string compare on the raw text.
- *
- *         ⇒ the two spellings must match to the character. sqlite's own
- *           `datetime('now')` yields `2026-09-15 17:33:17` — a space where
- *           the js form has a `T`, no milliseconds, no `Z`. compare that
- *           against `2026-09-15T17:33:17.762Z` and `'2026-09-15 …' < '2026-09-15T…'`
- *           holds for EVERY row, because a space sorts below `T`.
- *
- * 🔴 .why that defect would not announce itself
- *         it does not throw. it renders every sponsorship as live, forever,
- *         which is exactly the state this table was built to end. so the
- *         format string is the whole guarantee, and `%f` (not `%S`) plus the
- *         literal `Z` are the two halves a reader is most likely to trim.
+ * .why  = the csv is tracked in git, and a clock time in a tracked file churns
+ *         on every rerun and halts at the commit gate. a day says enough: which
+ *         day a priority was set, which day a sponsorship opens or lapses
  */
-export const SQL_NOW = `(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`;
+export const getToday = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * 🔴 .what = the same utc day, as sqlite spells it
+ *
+ * .why  = every comparison against a stamp is LEXICOGRAPHIC, since sqlite has
+ *         no date type. so the two spellings must match to the character, and
+ *         `date('now')` equals `getToday()` byte for byte, in utc
+ */
+export const SQL_TODAY = `(date('now'))`;
 
 export const VIEWS = `
   CREATE VIEW IF NOT EXISTS goal_orchestration_slug AS
@@ -387,7 +384,7 @@ export const VIEWS = `
     SELECT g.uri AS goal, s.who AS who, s.why AS why,
            s.since AS since, s.until AS until, s.set_at AS set_at,
            CASE
-             WHEN s.since <= ${SQL_NOW} AND (s.until IS NULL OR s.until > ${SQL_NOW})
+             WHEN s.since <= ${SQL_TODAY} AND (s.until IS NULL OR s.until > ${SQL_TODAY})
              THEN 1 ELSE 0
            END AS live
       FROM goal_sponsorship s
@@ -406,12 +403,10 @@ export const VIEWS = `
    *   two homes is one that can drift.
    *
    * ⚠️ .why the clock is sqlite's and not the caller's
-   *   a view takes no parameter, so 'now' must come from sqlite. the format
-   *   string below is chosen to match 'new Date().toISOString()' EXACTLY —
-   *   '2026-09-15T17:33:17.762Z' — because every timestamp this store writes
-   *   is a js ISO string and the comparison is lexicographic. drop the 'Z',
-   *   use a space instead of the 'T', or take '%S' over '%f', and the
-   *   comparison silently reads every sponsorship as lapsed.
+   *   a view takes no parameter, so today must come from sqlite. SQL_TODAY
+   *   spells it as getToday does, 'YYYY-MM-DD' in utc, since the comparison
+   *   is lexicographic. an 'until' of today has lapsed; a 'since' of today
+   *   is open.
    *
    * 🔴 .the bound — a WRITE must still target the table
    *   sqlite will not update through this view, and that is the correct
@@ -425,16 +420,16 @@ export const VIEWS = `
                FROM goal_sponsorship s
                JOIN goal g ON g.uuid = s.goal
               WHERE g.uri = p.slug
-                AND s.since <= ${SQL_NOW}
-                AND (s.until IS NULL OR s.until > ${SQL_NOW})
+                AND s.since <= ${SQL_TODAY}
+                AND (s.until IS NULL OR s.until > ${SQL_TODAY})
            ) THEN 1 ELSE 0 END AS sponsored,
            (SELECT MIN(s.until)
               FROM goal_sponsorship s
               JOIN goal g ON g.uuid = s.goal
              WHERE g.uri = p.slug
                AND s.until IS NOT NULL
-               AND s.since <= ${SQL_NOW}
-               AND s.until > ${SQL_NOW}) AS sponsored_until
+               AND s.since <= ${SQL_TODAY}
+               AND s.until > ${SQL_TODAY}) AS sponsored_until
       FROM priority p;
 `;
 

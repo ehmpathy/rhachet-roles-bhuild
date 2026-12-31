@@ -58,8 +58,9 @@ const asSnapshotStable = (output: string): string =>
   stripAnsi(output)
     // /tmp/eco-priority-dist-Ab3xK9 -> /tmp/{REPO}
     .replace(/\/tmp\/eco-priority-dist-[A-Za-z0-9]+/g, '/tmp/{REPO}')
-    // 2026-09-28T11:11:22.644Z -> {TIME}
-    .replace(/\d{4}-\d{2}-\d{2}T[\d:]+\.\d+Z/g, '{TIME}');
+    // 2026-09-28 -> {DAY}. a clock time is left unmasked, so one that comes back
+    // shows in the snapshot rather than hides under the mask
+    .replace(/\d{4}-\d{2}-\d{2}(?!T)/g, '{DAY}');
 
 /**
  * .what = invokes the skill the way a HUMAN does — `rhx <skill> <verb>`

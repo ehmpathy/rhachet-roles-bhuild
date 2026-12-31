@@ -1,0 +1,89 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`decomposition.init.sh given: [case1] the skill is asked for help when: [t0] --help runs then: it exits 0, and names what, why, usage, and guarantee 1`] = `
+".what = init a behavior as a decomposition: findsert its route via
+        init.behavior, then upgrade it for the way its tasks ship
+
+.why  = "make this a decomposition" should find its skill by the words
+        a human says. a decomposition's objective is its blueprint and
+        roadmap; --via names who ships each task:
+        - shepherd: other crews ship each task; this route's actor is
+                    the shepherd, and guides them via the coordinator
+                    see define.shepherd-behavior
+        - marathon: this route's own crew ships each task: it stacks a
+                    subbehavior per task and drives each, in series
+                    (behavior.upgrade.for.marathon, not yet paved)
+
+        shepherd drives many crews in parallel; marathon drives one crew
+        through many routes in series. when to pick which, and what each
+        costs: define.decomposition-via (role decomposer)
+
+usage:
+  rhx decomposition.init --via shepherd --name <name>       # findsert the route, upgrade it
+  rhx decomposition.init --via shepherd --name @branch      # the route of this branch
+  rhx decomposition.init --via shepherd --name <name> --size mini --wish @stdin
+
+options:
+  --via     shepherd | marathon (required)
+  every other arg is proxied to init.behavior, unchanged (rhx init.behavior --help)
+
+guarantee:
+  - find: a route bound to this branch, or named --name, is upgraded as
+    it stands; init.behavior never runs on it, so no stone is added, and
+    each flag meant for it (--size, --wish) is named as unused
+  - insert: else init.behavior creates the route, then it is upgraded
+  - --via shepherd: behavior.upgrade.for.shepherd (role shepherd) --mode apply
+  - --via marathon: refused until behavior.upgrade.for.marathon is paved
+  - refused before any route is made: --size nano, which has no roadmap
+    stone; a --name other than the route this branch is bound to; and a
+    repo that has not linked the role shepherd
+  - idempotent: an upgraded route is left as it was
+  - exit 0 = done, 1 = malfunction, 2 = constraint
+"
+`;
+
+exports[`decomposition.init.sh given: [case2] no --via, or an unknown one when: [t0] it runs with no --via then: it refuses with exit 2, names both vias, and names the fix 1`] = `
+"✋ ConstraintError: --via must be shepherd or marathon, got ''
+   ├─ shepherd: many crews ship the tasks in parallel; this actor guides them
+   ├─ marathon: this crew stacks a subbehavior per task and drives each in series (not yet paved)
+   └─ fix: rhx decomposition.init --via shepherd --name <name>
+"
+`;
+
+exports[`decomposition.init.sh given: [case2] no --via, or an unknown one when: [t1] it runs with --via parade then: it refuses with exit 2, and names the fix 1`] = `
+"✋ ConstraintError: --via must be shepherd or marathon, got 'parade'
+   ├─ shepherd: many crews ship the tasks in parallel; this actor guides them
+   ├─ marathon: this crew stacks a subbehavior per task and drives each in series (not yet paved)
+   └─ fix: rhx decomposition.init --via shepherd --name <name>
+"
+`;
+
+exports[`decomposition.init.sh given: [case3] --via marathon, whose upgrade is not yet paved when: [t0] it runs then: it refuses with exit 2, and names the fix 1`] = `
+"✋ ConstraintError: --via marathon needs behavior.upgrade.for.marathon, which is not yet paved
+   └─ fix: use --via shepherd, or pave behavior.upgrade.for.marathon (role=shepherd skills)
+"
+`;
+
+exports[`decomposition.init.sh given: [case5] a --dir that does not exist when: [t0] it runs with --via shepherd then: it refuses with exit 2, names the directory, and the fix 1`] = `
+"✋ ConstraintError: --dir not found: absent
+   └─ fix: pass --dir of an extant directory in this repo, or omit it to use this one
+"
+`;
+
+exports[`decomposition.init.sh given: [case6] --size nano, which has no roadmap stone when: [t0] it runs with --via shepherd then: it refuses with exit 2 before any route is made 1`] = `
+"✋ ConstraintError: --size nano has no roadmap stone, and a decomposition's objective is its roadmap
+   └─ fix: use --size mini or larger, or omit it for the default
+"
+`;
+
+exports[`decomposition.init.sh given: [case7] a branch bound to a route of another name when: [t0] it runs with --name of a route that is not bound then: it refuses with exit 2, and upgrades no other route 1`] = `
+"✋ ConstraintError: branch feat/board-rentals is bound to v2026_12_01.board-rentals, not to a route named lesson-reminders
+   └─ fix: pass --name @branch to upgrade the bound one, or make lesson-reminders on a branch of its own
+"
+`;
+
+exports[`decomposition.init.sh given: [case8] a repo that has not linked the role shepherd when: [t0] it runs with --via shepherd then: it refuses with exit 2 before any route is made 1`] = `
+"✋ ConstraintError: the shepherd role is not linked, so --via shepherd has no upgrade to run
+   └─ fix: npx rhachet roles link --repo bhuild --role shepherd, then rerun
+"
+`;

@@ -11,7 +11,8 @@ export {
 } from './constants';
 export { stripAnsi, sanitizeOutput } from './stripAnsi';
 export {
-  getRepoClaudeSettings,
+  getAllRepoClaudeHooks,
   REPO_CLAUDE_SETTINGS_PATH,
-} from './getRepoClaudeSettings';
+} from './getAllRepoClaudeHooks';
 export { setFileInRepo } from './setFileInRepo';
+export { setShepherdLinked } from './setShepherdLinked';

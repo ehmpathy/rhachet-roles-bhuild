@@ -1,0 +1,152 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`roadmap.brand.get.sh given: [case1] a repo with no brand when: [t0] --help runs then: it names the skill that sets a brand 1`] = `
+".what = get the colors, fonts, and logo of a repo's roadmap pages, as
+        they are now; or draw options for them, side by side on one page
+
+.why  = to change a brand, first see it: each key, its value, and which
+        ones are still the default. then pick by eye, never by hex code
+
+usage:
+  rhx roadmap.brand.get
+  rhx roadmap.brand.get options --fonts.head 'Figtree, Onest, Albert Sans' --open
+  rhx roadmap.brand.get options --colors.screen '#FFDEAD, #E3C9A8' --open
+  rhx roadmap.brand.get options --open \\
+    --option 'wheat: colors.screen=#FFDEAD, colors.alert=#B0652A' \\
+    --option 'pond: colors.screen=#C5DAD7, colors.alert=#BD4F2E, fonts.head=Onest'
+
+options, each drawn as a sample of the page, after the brand as it is now:
+  --<key>    one key of rhx roadmap.brand.set, as a comma list: one option
+             per value
+  --option   one option of many keys: '<name>: <key>=<value>, <key>=<value>'
+  --open     open the page in your browser
+  a font is any name on https://fonts.google.com; the page links it for you,
+  and names one that is not served. below each name is the call that takes it
+  how to find fonts and colors worth a look: howto.compare-roadmap-brands
+  (role shepherd, briefs/roadmap/)
+
+guarantee:
+  - never writes the brand. to change a key: rhx roadmap.brand.set --help
+  - options writes one page, in a dir git ignores, and draws it anew each run
+  - a file it cannot read, or a malformed value, exits 2 with the fix
+"
+`;
+
+exports[`roadmap.brand.get.sh given: [case1] a repo with no brand when: [t1] it runs then: it shows every default, and writes naught 1`] = `
+"🦫 dam fine
+
+🏮 roadmap.brand.get
+   ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json (not yet written: the first render writes the default)
+   ├─ colors
+   │  ├─ header: #E9DAC6 (default)
+   │  ├─ ink: #453A2E (default)
+   │  ├─ critipath: #2F5233 (default)
+   │  ├─ alert: #A9572F (default)
+   │  ├─ screen: #F0D9B8 (default)
+   │  ├─ backend: #E8E6E1 (default)
+   │  ├─ quiet: #736A5D (default)
+   │  └─ paper: #FCF9F6 (default)
+   ├─ fonts
+   │  ├─ head: Winky Sans (default)
+   │  ├─ body: Nunito Sans (default)
+   │  ├─ mono: Fira Code (default)
+   │  └─ href: https://fonts.googleapis.com/css2?family=Winky+Sans:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap (default)
+   ├─ logo: beaver (default)
+   ├─ compare options for it: rhx roadmap.brand.get --help
+   └─ set a color, a font, or the logo: rhx roadmap.brand.set --help
+"
+`;
+
+exports[`roadmap.brand.get.sh given: [case2] a repo that declares a brand when: [t0] it runs then: it shows each value it declares, and marks the defaults 1`] = `
+"🦫 dam fine
+
+🏮 roadmap.brand.get
+   ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json
+   ├─ colors
+   │  ├─ header: #E9DAC6 (default)
+   │  ├─ ink: #2B4916
+   │  ├─ critipath: #2F5233 (default)
+   │  ├─ alert: #A9572F (default)
+   │  ├─ screen: #F0D9B8 (default)
+   │  ├─ backend: #E8E6E1 (default)
+   │  ├─ quiet: #736A5D (default)
+   │  └─ paper: #FCF9F6 (default)
+   ├─ fonts
+   │  ├─ head: Winky Sans (default)
+   │  ├─ body: Quicksand
+   │  ├─ mono: Fira Code (default)
+   │  └─ href: https://fonts.googleapis.com/css2?family=Winky+Sans:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap (default)
+   ├─ logo: beaver (default)
+   ├─ 🟡 the default fonts.href does not serve Quicksand: a reader who lacks it sees the system font. set --fonts.href to a stylesheet that does
+   ├─ compare options for it: rhx roadmap.brand.get --help
+   └─ set a color, a font, or the logo: rhx roadmap.brand.set --help
+"
+`;
+
+exports[`roadmap.brand.get.sh given: [case3] a call it cannot take when: [t0] a file that is not json then: it refuses with exit 2, the fix named 1`] = `
+"✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json: not json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+   └─ fix: repair it, or remove it for the default brand
+"
+`;
+
+exports[`roadmap.brand.get.sh given: [case3] a call it cannot take when: [t1] a color that is not #rrggbb then: it refuses with exit 2, the fix named 1`] = `
+"✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json: colors.ink is not a color: "navy"
+   └─ fix: write it as #rrggbb, e.g. #2B4916
+"
+`;
+
+exports[`roadmap.brand.get.sh given: [case3] a call it cannot take when: [t2] an unknown option then: it refuses with exit 2, the fix named 1`] = `
+"✋ ConstraintError: unknown option: --color
+   └─ fix: rhx roadmap.brand.get --help
+"
+`;
+
+exports[`roadmap.brand.get.sh given: [case3] a call it cannot take when: [t3] options, and none named then: it refuses with exit 2, the fix named 1`] = `
+"✋ ConstraintError: no option to compare
+   └─ fix: name some, e.g. rhx roadmap.brand.get options --fonts.head 'Figtree, Onest'
+"
+`;
+
+exports[`roadmap.brand.get.sh given: [case3] a call it cannot take when: [t4] an option that is not a name and its keys then: it refuses with exit 2, the fix named 1`] = `
+"✋ ConstraintError: --option is not a name and its keys: "wheat colors.screen=#FFDEAD"
+   └─ fix: write it as --option 'wheat: colors.screen=#FFDEAD, colors.alert=#B0652A'
+"
+`;
+
+exports[`roadmap.brand.get.sh given: [case3] a call it cannot take when: [t5] an option of a key no brand takes then: it refuses with exit 2, the fix named 1`] = `
+"✋ ConstraintError: wheat: unknown key: screen
+   └─ fix: use a key of rhx roadmap.brand.set --help, e.g. colors.ink, fonts.head, logo
+"
+`;
+
+exports[`roadmap.brand.get.sh given: [case3] a call it cannot take when: [t6] an option whose color is not #rrggbb then: it refuses with exit 2, the fix named 1`] = `
+"✋ ConstraintError: navy: colors.ink is not a color: "navy"
+   └─ fix: write it as #rrggbb, e.g. #2B4916
+"
+`;
+
+exports[`roadmap.brand.get.sh given: [case3] a call it cannot take when: [t7] an option of a stylesheet then: it refuses with exit 2, the fix named 1`] = `
+"✋ ConstraintError: https://sandpine.example/f.css: fonts.href is not an option
+   └─ fix: drop it: the page links each font it compares from google fonts
+"
+`;
+
+exports[`roadmap.brand.get.sh given: [case3] a call it cannot take when: [t8] a key, and options not asked for then: it refuses with exit 2, the fix named 1`] = `
+"✋ ConstraintError: --open and each key draw options, and options was not asked for
+   ├─ fix: to compare some: rhx roadmap.brand.get options --fonts.head 'Figtree, Onest'
+   └─ or, to set one: rhx roadmap.brand.set --help
+"
+`;
+
+exports[`roadmap.brand.get.sh given: [case4] options to compare, in a repo with no brand when: [t0] two title fonts and one named option are asked for then: it names each option, and the page that draws them 1`] = `
+"🦫 dam fine
+
+🏮 roadmap.brand.get options
+   ├─ now: the brand as it is, to compare against
+   ├─ Figtree: fonts.head Figtree
+   ├─ Onest: fonts.head Onest
+   ├─ wheat: colors.screen #FFDEAD, colors.alert #B0652A
+   ├─ page: .agent/.cache/repo=bhuild/role=shepherd/skill=roadmap.brand.get/options.html
+   └─ add --open to see it, pick one, then run the call below its name
+"
+`;

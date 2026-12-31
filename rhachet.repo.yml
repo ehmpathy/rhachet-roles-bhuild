@@ -43,6 +43,15 @@ roles:
     skills:
       dirs: dist/domain.roles/prioritizer/skills
     boot: dist/domain.roles/prioritizer/boot.yml
+  - slug: shepherd
+    readme: dist/domain.roles/shepherd/readme.md
+    briefs:
+      dirs: dist/domain.roles/shepherd/briefs
+    skills:
+      dirs: dist/domain.roles/shepherd/skills
+    inits:
+      dirs: dist/domain.roles/shepherd/inits
+    boot: dist/domain.roles/shepherd/boot.yml
   - slug: supervisor
     readme: dist/domain.roles/supervisor/readme.md
     briefs:

@@ -48,7 +48,7 @@
 #                        [--status <s>] [--gates <slug>] [--gated-by <slug>]
 #                        [--surgoal <goal-uri>]
 #                        [--sponsor --sponsor-who <who> --sponsor-why <why>
-#                          [--sponsor-since <ts>] [--sponsor-until <ts>]]
+#                          [--sponsor-since <date>] [--sponsor-until <date>]]
 #                        [--unsponsor]
 #   rhx eco.priority get [--slug <s>] [--sev <s>] [--urg <u>]
 #                        [--status <s>] [--ready]
@@ -325,8 +325,8 @@
 #   --sponsor-who MANDATORY on --sponsor — the human who authorized it
 #   --sponsor-why MANDATORY on --sponsor — why they committed the budget.
 #                 same matrix cell rule as --why: time, cash, or rank
-#   --sponsor-since  when it opened   (default: now)
-#   --sponsor-until  when it LAPSES   (default: OPEN-ENDED)
+#   --sponsor-since  the day it opened, YYYY-MM-DD   (default: today, utc)
+#   --sponsor-until  the day it LAPSES, YYYY-MM-DD   (default: OPEN-ENDED)
 #
 #   --sponsored   on get — only rows sponsored right now
 #   --unsponsored on get — only rows that are NOT

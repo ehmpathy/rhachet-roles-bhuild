@@ -1,0 +1,9 @@
+# rule.forbid.underfit
+
+> **never leave out a part of what a concept is.** say all that is true of every case, and all that sets it apart from its peers.
+
+test: does it leave its nearest peer out? · handed to someone who knows no more, what would they get wrong? · after a rewrite or a cut, is each part of the essence still there?
+👎 a reservation is a surfer and a date → 👍 a surfer's place in one lesson
+bound: short is no underfit. what is true of only some cases is rightly left out; a part not known yet is named as open
+blocker: a definition or contract that lets its nearest peer in · a part of the essence lost in a rewrite, a cut, or a correction
+mirror: `rule.forbid.overfit`

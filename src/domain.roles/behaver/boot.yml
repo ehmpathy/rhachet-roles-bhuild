@@ -3,11 +3,27 @@
 #   next 100. the boot-budget clamp turns red the moment the boot outgrows it.
 #   measure: `npx rhachet roles cost --what src/domain.roles/behaver/boot.yml`
 budget:
-  tokens: 2_500
+  tokens: 3_900
 
 always:
   briefs:
+    # the deep dives of one definition: `define.experience` names them, so the boot lists it alone
+    not:
+      - briefs/practices/behavior.vision/define.experience._.*.md
+
     say:
+      # what a behavior is, and how it differs from a route: read before the word is written
+      - briefs/define.behavior.md
+
+      # discern the essence of a behavior, and of the concepts it is composed of, at every stage
+      - briefs/practices/behavior.essence/define.essence.md
+      - briefs/practices/behavior.essence/rule.require.reframe-to-the-essence.md
+      - briefs/practices/behavior.essence/rule.forbid.overfit.md
+      - briefs/practices/behavior.essence/rule.forbid.underfit.md
+      - briefs/practices/behavior.essence/rule.forbid.shoehorn.md
+      - briefs/practices/behavior.essence/rule.forbid.unframed-patches.md
+      - briefs/practices/behavior.essence/rule.forbid.overcorrect.md
+
       # philosophy
       - briefs/practices/behavior.verification/philosophy.verification-strictness.md
 
@@ -48,6 +64,10 @@ always:
       # roadmap rules
       - briefs/practices/behavior.roadmap/rule.prefer.clear-deliverables.md
       - briefs/practices/behavior.roadmap/rule.prefer.dependency-order.md
+
+      # essence rules on the extra part, in what is built and in what is told; `define.essence` names both
+      - briefs/practices/behavior.essence/rule.forbid.overparanoia.md
+      - briefs/practices/behavior.essence/rule.forbid.overexplanation.md
 
       # verification rules
       - briefs/practices/behavior.verification/rule.require.external-contract-integration-tests.md

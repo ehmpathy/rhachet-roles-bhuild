@@ -6,7 +6,13 @@
  *         runs against and why, live in ecowork.harness.ts.
  */
 import { execFileSync, spawnSync } from 'child_process';
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'fs';
 import { dirname, join } from 'path';
 import { given, then, useBeforeAll } from 'test-fns';
 
@@ -14,6 +20,7 @@ import { tempDirs } from '../../../.test/tempDirs';
 import {
   asCsvFields,
   eco,
+  genConsumerRepo,
   genDbPath,
   getStoreRows,
   PATH_ECOWORK_DB,
@@ -334,6 +341,43 @@ describe('ecowork.db', () => {
       },
     );
 
+    // the boundary: `until` is the day it LAPSES, so the last funded day is the
+    //   one before. a record in whole days owes this day one answer
+    then(
+      '[t8b] a sponsorship whose until is TODAY has lapsed, and one to a later day has not',
+      () => {
+        const db2 = genDbPath({ slug: 'eco-sponsor-until-today' });
+        const asDayFromNow = (days: number): string =>
+          new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+        const isSponsoredWithUntil = (slug: string, until: string): boolean => {
+          eco({
+            db: db2,
+            verb: 'set',
+            payload: {
+              slug,
+              what: 'funded to a day',
+              sev: 'p2',
+              urg: '1m',
+              sponsored: true,
+              sponsorWho: 'bert',
+              sponsorWhy: 'a pilot, to a day',
+              sponsorSince: '2024-01-01',
+              sponsorUntil: until,
+            },
+          });
+          return eco({ db: db2, verb: 'get', payload: { slug } }).priorities[0]
+            .sponsored;
+        };
+        expect(
+          isSponsoredWithUntil('bigrock://sandpine.today', asDayFromNow(0)),
+        ).toEqual(false);
+        // two days on, so a midnight between the write and the read moves naught
+        expect(
+          isSponsoredWithUntil('bigrock://sandpine.later', asDayFromNow(2)),
+        ).toEqual(true);
+      },
+    );
+
     // ⇒ and the live-but-bounded case is the one a human must SEE, or the
     //   row drops off the rank on a date nobody was told about
     then(
@@ -361,7 +405,9 @@ describe('ecowork.db', () => {
           payload: { slug: 'bigrock://sandpine.bounded' },
         }).priorities[0];
         expect(got.sponsored).toEqual(true);
-        expect(got.sponsoredUntil).toEqual(until);
+        // an iso datetime is taken for its day: the csv is tracked, so it never
+        // carries a time of day (rule.forbid.timestamps-in-tracked-files)
+        expect(got.sponsoredUntil).toEqual(until.slice(0, 10));
 
         const render = spawnSync(
           'bash',
@@ -999,5 +1045,91 @@ describe('ecowork.db', () => {
         expect(scene.behindOnDisk).toEqual(['bigrock://first-row']);
       },
     );
+  });
+
+  // the csv is tracked, and the commit gate refuses a time of day in a tracked
+  // file. so each stamp is a day, and one a prior version wrote is cut on open
+  given('[case62] a csv whose stamps carry a time of day', () => {
+    const PART = 'subrock://coverage/part';
+    const CLOCK = /\d{2}:\d{2}/;
+
+    const scene = useBeforeAll(async () => {
+      const consumer = genConsumerRepo({ slug: 'eco-stamps-with-a-clock' });
+      const paths = readdirSync(consumer.dirEco)
+        .filter((file) => file.endsWith('.csv'))
+        .map((file) => join(consumer.dirEco, file));
+      const readAll = () => paths.map((path) => readFileSync(path, 'utf8'));
+
+      const written = readAll();
+
+      // put a clock on each day, as a prior version wrote them
+      for (const path of paths)
+        writeFileSync(
+          path,
+          readFileSync(path, 'utf8').replace(
+            /\d{4}-\d{2}-\d{2}/g,
+            (day) => `${day}T00:00:00.000Z`,
+          ),
+        );
+      const legacy = readAll();
+
+      const got = eco({ db: consumer.db, verb: 'get', payload: {} });
+      const opened = readAll();
+      eco({ db: consumer.db, verb: 'get', payload: {} });
+      const reopened = readAll();
+
+      return { written, legacy, got, opened, reopened };
+    });
+
+    then('[t0] each table was given a clock, so the claims below bite', () => {
+      expect(scene.legacy.length).toBeGreaterThan(1);
+      for (const text of scene.legacy) expect(text).toMatch(CLOCK);
+    });
+
+    then('[t1] a fresh write carries days alone', () => {
+      for (const text of scene.written) expect(text).not.toMatch(CLOCK);
+    });
+
+    then('[t2] one open cuts every clock, and changes naught else', () => {
+      expect(scene.opened).toEqual(scene.written);
+    });
+
+    then('[t3] a second open writes the same bytes', () => {
+      expect(scene.reopened).toEqual(scene.opened);
+    });
+
+    then('[t4] a sponsorship that was live is still live', () => {
+      const part = scene.got.priorities.find(
+        (priority: { slug: string }) => priority.slug === PART,
+      );
+      expect(part.sponsored).toEqual(true);
+    });
+
+    then('[t5] a --sponsor-until that is no date is refused', () => {
+      for (const until of ['next friday', '2026-02-31', '2027-01']) {
+        const said = spawnSync(
+          'node',
+          [PATH_ECOWORK_DB, 'set', genDbPath({ slug: 'eco-until-no-date' })],
+          {
+            input: JSON.stringify({
+              slug: 'bigrock://sandpine.until',
+              what: 'a lapse nobody can compare',
+              sev: 'p2',
+              urg: '1m',
+              sponsored: true,
+              sponsorWho: 'bert',
+              sponsorWhy: 'a pilot',
+              sponsorUntil: until,
+            }),
+            encoding: 'utf8',
+            timeout: 30_000,
+          },
+        );
+        expect(said.status).toEqual(2);
+        expect(said.stderr).toContain(`--sponsor-until '${until}'`);
+        expect(said.stderr).toContain('YYYY-MM-DD');
+        expect(said.stderr).toMatchSnapshot();
+      }
+    });
   });
 });

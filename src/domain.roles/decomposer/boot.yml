@@ -3,35 +3,61 @@
 #   clamp turns red the moment the boot outgrows it.
 #   measure: `npx rhachet roles cost --what src/domain.roles/decomposer/boot.yml`
 budget:
-  tokens: 500
+  tokens: 4900
 
 always:
   briefs:
-    say: []
+    # the entaskment forbids and the dependency order boot at say, from their `.md.min`:
+    # a cue that fires before a tasktree is written. a decomposer once cut 57 tasks for a
+    # wish with three benefits while no such cue was resident; the same wish recut to 13
+    say:
+      - briefs/entask/order/rule.require.dependency-order-at-every-level.md
+      - briefs/entask/order/rule.forbid.out-of-dependency-order.md
+      - briefs/entask/task/rule.forbid.over-entaskment.md
+      - briefs/entask/task/rule.forbid.under-entaskment.md
+      - briefs/entask/slug/rule.forbid.incompliant-tasks.md
+      - briefs/entask/task/rule.forbid.unearned-tasks.md
+      - briefs/entask/slug/rule.forbid.dispatch-titles-without-slugs.md
+      - briefs/entask/slug/rule.forbid.reuse-a-dispatched-task-slug.md
+      - briefs/entask/milestone/rule.forbid.overpacked-majors.md
+      - briefs/entask/screen/rule.forbid.endpoints-found-at-frontend-build.md
+      - briefs/entask/task/rule.require.every-task-earns-its-place.md
+      - briefs/entask/direction/rule.forbid.dispatch-of-directional-work.md
 
     ref:
-      # decompose rules
-      - briefs/decompose/rule.require.contexts.bounded.md
-      - briefs/decompose/rule.require.dependencies.directional.md
-      - briefs/decompose/rule.require.wish.scoped.md
-      - briefs/decompose/rule.require.vision.scoped.md
-      - briefs/decompose/rule.require.names.ubiquitous.md
-
-      # review rules
-      - briefs/review/rule.require.context.threshold.md
-      - briefs/review/rule.require.domain.bounded.md
+      # the seam with the shepherd, which roadmaps the tasktree
+      - briefs/seam/define.decomposer-shepherd-intersection.md
+      # entaskment: how a wish is cut into tasks
+      - briefs/define.decomposition-via.md
+      - briefs/entask/define.entaskment.md
+      - briefs/entask/howto.decompose-into-a-tasktree.md
+      - briefs/entask/direction/rule.require.directional-work-marked-and-undispatched.md
+      - briefs/entask/order/rule.require.max-concurrency.md
+      - briefs/entask/order/rule.forbid.build-wait-where-a-prove-wait-serves.md
+      # its forbid peer at say names each of its shapes, so the cue fires from there
+      - briefs/entask/screen/rule.require.screen-options-census-their-endpoints.md
+      - briefs/entask/screen/howto.draw-screen-options-and-census-their-endpoints.md
+      - briefs/entask/task/rule.require.decompose-by-release-and-benefit.md
+      - briefs/entask/slug/rule.require.task-slugs-by-milestone.md
+      - briefs/entask/slug/rule.require.task-title-carries-its-slug.md
+      - briefs/entask/slug/rule.require.freeze-a-task-slug-once-dispatched.md
+      - briefs/entask/milestone/rule.forbid.overpacked-majors.demo=sandpine-m3-grab-bag.md
+      - briefs/entask/task/rule.forbid.term=ticket.md
+      - briefs/entask/task/rule.forbid.tests-released-apart-from-their-mechanism.md
 
       # the seam with the prioritizer — landed by the supervisor/prioritizer lift,
       # per ehmpathy/rhachet-roles-bhuild#385 deliverable 1, which names THIS role
       # as its home. it is a `ref` rather than a `say` because a decomposer needs it
       # only once it meets a goal tree, and a reader who suspects it exists can fetch
       # it by name — the boot manifest's own test for ref-level legitimacy.
-      - briefs/define.decomposer-prioritizer-intersection.md
+      - briefs/seam/define.decomposer-prioritizer-intersection.md
 
   skills:
-    # the tests and their fixture repos never ship, so they never boot; listed here so a
-    # `roles cost` on the src spec reads what a seat is handed
+    ref:
+      - skills/decomposition.init.sh
+    # the alias boots nowhere: it names no skill of its own, and the readme names it. the tests
+    # never ship, so they never boot; listed here so a `roles cost` on the src spec reads what a
+    # seat is handed
     not:
+      - skills/init.decomposition.sh
       - skills/**/*.test.ts
-      # a glob skips dot dirs, so the fixture repos' `.behavior/` needs its own segment
-      - skills/.test/assets/example.repo/*/.behavior/*/*.md

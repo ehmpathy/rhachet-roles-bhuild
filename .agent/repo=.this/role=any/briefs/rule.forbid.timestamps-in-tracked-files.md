@@ -37,7 +37,9 @@ a datestamp is allowed: it changes at most once a day, it names a coarse fact a 
 | a lock or cache envelope under a dir that ignores itself (`.gitignore` of `*`) | the dir can never be staged |
 | the git commit's own date | git already records when; the file need not |
 | an upstream's own field (a gh issue `createdAt`) | the remote holds it, not the repo |
-| a declared data store (`.eco/*`, the prioritizer's plaintext store) | a store row's `createdAt` is a fact of the data, not churn from a rerun; the gate exempts `.eco/*` by name |
+
+no tracked file is exempt, the prioritizer's `.eco/*.csv` included: each stamp it writes is a day
+(`getToday`), and a clock time a prior version wrote is cut to its day on open.
 
 ## .how
 
@@ -83,17 +85,15 @@ pushed_at: 2026-10-08
 
 - a timestamp written into a tracked file by repo code = **blocker**, unless the file is a home the
   `.where a timestamp may live instead` table names
-- a timestamp committed by hand into a tracked file outside `.ts` / `.sh` = **blocker**, with the
-  same exemptions (the gate exempts `.eco/*` by name)
+- a timestamp committed by hand into a tracked file outside `.ts` / `.sh` = **blocker**
+- an exemption added to the gate, by path or by pattern = **blocker**; fix the writer
 - a writer with no test that proves its output holds no timestamp = **blocker**
 - a datestamp = **false positive** (allowed)
 
 ## .see also
 
-- `.husky/check.timestamps.sh` — the gate; adopted from declapract-typescript-ehmpathy, with
-  repo-local additions marked inline (the `.eco/*` exemption, class-qualified headers, both halt
-  branches on stderr, git's stderr kept out of the scan, the halt names "tracked files", staged paths listed raw so a
-  non-ascii name reads). a
-  declapract upgrade is not a no-op here
+- `.husky/check.timestamps.sh` — the gate, adopted whole from declapract-typescript-ehmpathy;
+  `.husky/check.timestamps.lock.sh` halts a commit if this repo's copy differs from the practice.
+  `.husky/check.timestamps.hint.sh`, this repo's own, names the fix after a refusal
 - `rule.forbid.any-time` (mechanic) — represent time with iso-time types inside code
 - `rule.require.snapshots` (mechanic) — snapshots must be stable to be useful

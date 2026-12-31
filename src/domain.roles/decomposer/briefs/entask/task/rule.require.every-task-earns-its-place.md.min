@@ -1,0 +1,7 @@
+# rule.require.every-task-earns-its-place
+a task stays in the tasktree only where its benefit answers a need the wish has. a task that guards a harm that cannot happen here, or gives a part more rigor than its job asks, is cut. (over-entaskment cuts a part that is no benefit; this cuts a benefit nobody needs.)
+test: "name who is harmed, on this wish's path, if this task is cut." a person and a harm you can point to in the code → stays · the harm needs a path the wish never takes → cut · the harm is one the part's job tolerates → cut (a count in an observability log off by a little: it is no ledger)
+shapes that fail: a fix for a branch the wish's flow never reaches (read who calls it; note the read in the claim it seemed to break) · dedupe or exactness added to an observability log (keep the signal live, drop the rigor) · a check that joins an outside report into a service with no use for it (a fast follow where it is read, or naught)
+case: a forecast widget tasktree carried three such tasks (a reminder-send dedupe in the metrics service, a fallback fix on a reservation kind the flow never mints, a click-report join moved to a fast follow); each read as prudent, each would have cost a pull, a review, and a release.
+blocker: a task whose harm cannot be named on the wish's path · rigor added that the part's job does not ask for.
+peer: `rule.forbid.over-entaskment` · `rule.forbid.unearned-tasks` · `rule.forbid.endpoints-found-at-frontend-build` · `howto.decompose-into-a-tasktree`

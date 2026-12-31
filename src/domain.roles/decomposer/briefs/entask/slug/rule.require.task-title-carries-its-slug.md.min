@@ -1,0 +1,8 @@
+# rule.require.task-title-carries-its-slug
+every dispatched task's title opens with its slug in brackets: `[M2.1.1F] the prerendered forecast widget`. the slug is the one key that joins a roadmap task to its issue, its radio record, its tree, and its pull.
+why: a dispatch outlives the roadmap's draft; the roadmap is recut and renumbered while the issue and radio record keep their pushed title; with no shared key a reader joins by guess and a recut leaves dead dispatches nobody finds.
+how: title `[M$N.$M.$O[FB]] <the task's title, as in the tasktree>` · the pull and the tree branch carry the same slug in their title · the roadmap's task section links the dispatch (issue number or radio uuid), the dispatch links back by its slug · a recut that renames a task renames its dispatch's title in the same change · a cut task's dispatch is dropped (if kept back) or closed (if filed), with the seed that cut it as its why.
+test: can a reader find every dispatch of this tasktree with one search for `[M`, and does each slug match a task in the latest tasktree?
+blocker: a dispatch with no `[M…]` slug in its title · a dispatch whose slug names no task in the latest tasktree, left open.
+case: radio records kept back from dispatch still carried retired `T##` slugs after a recut.
+peer: `rule.require.task-slugs-by-milestone` · `rule.forbid.dispatch-titles-without-slugs` · `rule.forbid.incompliant-tasks`

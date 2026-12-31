@@ -1,0 +1,9 @@
+# rule.forbid.shoehorn
+
+> **never force a case into a concept whose essence it lacks.** if it must bend to get in, it belongs elsewhere, or is a concept of its own.
+
+test: were this concept not already here, would anyone have put the case in it?
+👎 a board rental as a lesson with no instructor → 👍 a rental
+bound: where the essence is true of it, it belongs, however odd it looks
+blocker: a case that stays in only by an exception, an empty field, or a sense the word does not have
+peers: `rule.forbid.overfit` · `rule.forbid.underfit`
