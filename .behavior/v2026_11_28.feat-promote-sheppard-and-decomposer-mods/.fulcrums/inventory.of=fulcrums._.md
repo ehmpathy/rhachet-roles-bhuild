@@ -21,7 +21,7 @@
 | `F15-the-husky-changes-are-not-this-routes` | the staged `.husky` files ride this pr as staged, and the prioritizer writes days so its data passes the strict gate | clean | two-way | ruled by the wisher (S17, S19) | settled |
 | `F16-the-skill-test-helper-mirrors-spawn-options` | `cwd` and `env` of the test helper stay optional, as `spawnSync`'s own are | clean | two-way | disputed (5.1 peer r7) | 75% |
 | `F17-the-pulse-runs-its-children-at-the-repo-root` | the pulse's child skills run at the git root, the user's root | clean | two-way | disputed (5.1 peer r1) | 80% |
-| `F18-the-moved-render-of-the-pull-is-proved-by-its-cases` | the pull's moved renders are proved by its self-test cases, not a fixture repo | clean | two-way | disputed (5.1 peer r8) | 70% |
+| `F18-the-moved-render-of-the-pull-is-proved-by-its-cases` | the render of a moved tree is proved on a crew's tree on disk, not by unit cases alone | clean | two-way | settled for the peer reviewers (5.1 r8, r10) | settled |
 | `F19-message-polish-nitpicks-wait-for-the-skill-split` | message text, `fix:` lines, and self-test snapshots wait for the split of F14 | clean | two-way | disputed (5.1 peer r9) | 65% |
 | `F20-route-artifacts-name-the-source-in-a-public-pr` | the tracked route ships with each private name replaced by a neutral label | clean | one-way | ruled by the wisher (S19); the ask log in `.goals/` is open | settled |
 | `F21-the-pulse-renders-on-an-absent-page` | the pulse renders whenever the newest version's page is absent | clean | two-way | open | 88% |

@@ -12,6 +12,6 @@
 - **rework**: clean — a glyph swap in the role readme, the skill headers, and the snapshots
 - **confidence**: settled for 🏮 and 🍄. 🏮 `U+1F3EE` is a Wide base
 - **where**: `shepherd/readme.md`, `shepherd/briefs/define.shepherd-behavior.md`,
-  `skills/roadmap.progress.{check,pull,pulse}.sh`, `shepherd/skills/roadmap.render.sh`,
+  each `roadmap.*.sh` and `behavior.upgrade.for.shepherd.sh` of `shepherd/skills/`,
   `glyphsRetired.integration.test.ts`
 - **verdict**: 🏮 ruled by the wisher (S11); 🕯️ came before it (S5), then 🧭 and the animals

@@ -207,6 +207,31 @@ describe('roadmap.progress.set.sh', () => {
         expect(fs.existsSync(pathOfVersion(3))).toEqual(false);
       });
     });
+
+    when('[t3] it applies from v1, whose next version is on disk', () => {
+      const before = useThen('v2 is read', () => ({
+        text: fs.readFileSync(pathOfVersion(2), 'utf8'),
+      }));
+      const result = useThen('the skill runs', () =>
+        invokeSkillViaBash({
+          skill: SKILL,
+          args: [
+            ...['--content', `${CONTENT}/roadmap.content.v1.json`],
+            ...['--mode', 'apply', '--clones', scene.crew.clones],
+          ],
+          cwd: scene.dir,
+          env: { ...scene.crew.env, TMPDIR: scene.tmp },
+        }),
+      );
+
+      then('it refuses, and never writes over a posted version', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.stderr).toContain('next version already exists');
+        expect(result.stderr).toContain('fix:');
+        expect(result.stderr).toMatchSnapshot();
+        expect(fs.readFileSync(pathOfVersion(2), 'utf8')).toEqual(before.text);
+      });
+    });
   });
 
   given('[case5] a task whose tree is a real branch of a public repo', () => {

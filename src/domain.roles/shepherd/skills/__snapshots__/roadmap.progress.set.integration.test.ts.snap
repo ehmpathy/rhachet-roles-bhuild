@@ -190,3 +190,9 @@ exports[`roadmap.progress.set.sh given: [case6] a task whose tree moved: a stone
 🌊 naught moved; no new version
 "
 `;
+
+exports[`roadmap.progress.set.sh given: [case6] a task whose tree moved: a stone passed, a pull open when: [t3] it applies from v1, whose next version is on disk then: it refuses, and never writes over a posted version 1`] = `
+"✋ ConstraintError: next version already exists: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json
+   fix: pass --content at the newest version
+"
+`;
