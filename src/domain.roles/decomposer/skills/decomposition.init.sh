@@ -128,10 +128,13 @@ fi
 if [[ -n "$NAME" && "$NAME" != "@branch" ]]; then FOUND+=( .behavior/v*."$NAME"/.route ); fi
 
 # refuse a repo that cannot run the upgrade, before any route is made: else init.behavior would
-# leave a plain route behind, and only then would the upgrade refuse. rhachet links a role's skills
-# flat or one directory down, by how the role declares them, so both are read
-LINKED=( "$(git rev-parse --show-toplevel)"/.agent/repo=*/role=shepherd/skills/{,*/}behavior.upgrade.for.shepherd.sh )
-if [[ ${#LINKED[@]} -eq 0 ]]; then
+# leave a plain route behind, and only then would the upgrade refuse. rhachet finds a skill by its
+# name at any depth of a linked role, so this looks as deep, through the links
+LINKED=""
+for SKILLS in "$(git rev-parse --show-toplevel)"/.agent/repo=*/role=shepherd/skills; do
+  LINKED+="$(find -L "$SKILLS" -name behavior.upgrade.for.shepherd.sh)"
+done
+if [[ -z "$LINKED" ]]; then
   echo "✋ ConstraintError: the shepherd role is not linked, so --via shepherd has no upgrade to run" >&2
   echo "   └─ fix: npx rhachet roles link --repo bhuild --role shepherd, then rerun" >&2
   exit 2
