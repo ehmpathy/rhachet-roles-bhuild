@@ -75,6 +75,9 @@ export const getBhrainReaders = (input: { repo: string }): BhrainReaders => {
   ).version;
   const require = createRequire(join(root, 'package.json'));
 
+  // the casts below sit at the one external boundary: bhrain ships no types for
+  // these dist files, and each export is checked to be a function before use.
+  // removal: a typed export of the readers from bhrain retires them.
   const readers = {} as Record<string, unknown>;
   const absent: string[] = [];
   for (const [name, path] of Object.entries(READER_PATHS)) {

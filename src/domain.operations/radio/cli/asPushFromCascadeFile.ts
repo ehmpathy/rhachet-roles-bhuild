@@ -74,7 +74,8 @@ export const asCascadeTextWithTask = (input: {
   const at = lines.findIndex(
     (line, i) => i > 0 && i < end && /^task:/.test(line),
   );
-  if (at >= 0) lines[at] = `task: ${input.task}`;
-  else lines.splice(end, 0, `task: ${input.task}`);
-  return lines.join('\n');
+  const task = `task: ${input.task}`;
+  if (at < 0)
+    return [...lines.slice(0, end), task, ...lines.slice(end)].join('\n');
+  return [...lines.slice(0, at), task, ...lines.slice(at + 1)].join('\n');
 };

@@ -52,6 +52,7 @@ const getPullOfBranch = (input: { repo: string }) => {
       fix: 'push the branch and open its pull',
       detail: got.err,
     });
+  // external boundary: the json of `gh` has no type here; the keys come from --json above
   return JSON.parse(got.out) as { number: number; body: string };
 };
 
@@ -167,6 +168,7 @@ const judgeApproved = async (input: { repo: string }): Promise<ShipVerdict> => {
     throw new ConstraintError('the reviews of the pull could not be read', {
       detail: got.err,
     });
+  // external boundary: the json of `gh` has no type here; the keys come from --json above
   const raw = JSON.parse(got.out) as {
     reviews: {
       author: { login: string };
@@ -244,7 +246,7 @@ const judgeDispatched = async (input: {
     const task = String(cascade.task ?? '');
     if (cascade.task === null)
       problems.push(`${cascade.name}: task is null; not sent`);
-    else if (/^dropped\b/i.test(task) && !/^dropped\.\s*\S/i.test(task))
+    if (/^dropped\b/i.test(task) && !/^dropped\.\s*\S/i.test(task))
       problems.push(`${cascade.name}: dropped with no why`);
     if (!cascade.repo) problems.push(`${cascade.name}: no repo in its head`);
     if (cascade.task !== null && !/^dropped\b/i.test(task)) {
@@ -305,8 +307,11 @@ const getProblemsOfAnswersAboutCascades = (input: {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       if (entry.name === 'node_modules' || entry.name === '.cascades') continue;
       const path = join(dir, entry.name);
-      if (entry.isDirectory()) walk(path);
-      else if (
+      if (entry.isDirectory()) {
+        walk(path);
+        continue;
+      }
+      if (
         entry.name.endsWith('.md') &&
         (path.includes('/.fulcrums/') || entry.name.includes('.taken'))
       )

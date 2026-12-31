@@ -151,6 +151,29 @@ describe('getShipVerdict', () => {
     });
   });
 
+  given('[case5b] a tree with a commit its upstream lacks', () => {
+    const scene = genRepo({ withBhrain: false });
+    const remote = mkdtempSync(join(tmpdir(), 'ship-remote-'));
+    execSync('git init -q --bare', { cwd: remote });
+    writeFileSync(join(scene.repo, 'a.txt'), 'x');
+    execSync('git add a.txt && git commit -q -m first', { cwd: scene.repo });
+    execSync(`git remote add origin ${remote}`, { cwd: scene.repo });
+    execSync('git push -q -u origin HEAD', { cwd: scene.repo });
+    writeFileSync(join(scene.repo, 'b.txt'), 'y');
+    execSync('git add b.txt && git commit -q -m second', { cwd: scene.repo });
+
+    when('[t0] fellable? judges it', () => {
+      then('it refuses and names the unpushed commit', async () => {
+        const verdict = await getShipVerdict({
+          mechanism: 'fellable?',
+          ...scene,
+        });
+        expect(verdict.passed).toEqual(false);
+        expect(verdict.reason).toContain('unpushed');
+      });
+    });
+  });
+
   given('[case7] a route with an unruled one-way call', () => {
     const scene = genRepo({ withBhrain: true });
     mkdirSync(join(scene.route, '.fulcrums'));
