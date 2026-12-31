@@ -8,7 +8,7 @@ import {
   readFileSync,
   writeFileSync,
 } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { asWrappedLines, type ShipVerdict } from './asShipVerdictOutput';
 import { getBhrainReaders } from './getBhrainReaders';
 import { getPullApproval, type PullReview } from './getPullApproval';
@@ -46,10 +46,21 @@ const isRadioQueueNotEmpty = (input: { repo: string }): boolean => {
   return queue.out !== '' && !/naught/.test(queue.out);
 };
 
-const getPullOfBranch = (input: { repo: string }) => {
+/**
+ * .what = the pull of a branch: its number, body, head sha, and url
+ * .note = sha and url are optional so a test seam may leave them out
+ */
+type PullRead = {
+  number: number;
+  body: string;
+  headRefOid?: string;
+  url?: string;
+};
+
+const getPullOfBranch = (input: { repo: string }): PullRead => {
   const got = run({
     cmd: 'gh',
-    args: ['pr', 'view', '--json', 'number,body'],
+    args: ['pr', 'view', '--json', 'number,body,headRefOid,url'],
     cwd: input.repo,
   });
   if (!got.ok)
@@ -58,7 +69,7 @@ const getPullOfBranch = (input: { repo: string }) => {
       detail: got.err,
     });
   // external boundary: the json of `gh` has no type here; the keys come from --json above
-  return JSON.parse(got.out) as { number: number; body: string };
+  return JSON.parse(got.out) as PullRead;
 };
 
 /**
@@ -67,9 +78,11 @@ const getPullOfBranch = (input: { repo: string }) => {
 const getCallsOwed = async (input: { route: string; repo: string }) => {
   const readers = getBhrainReaders({ repo: input.repo });
   const unsure = await readers.getAllDisputesUnsure({ route: input.route });
-  const owed: string[] = unsure.map(
-    (dispute) => dispute.name.match(/F\d+/)?.[0] ?? dispute.name,
-  );
+  // an id is `F` and digits; a dispute whose name has none is no call to name
+  const owed: string[] = unsure.flatMap((dispute) => {
+    const id = /F\d+/.exec(dispute.name)?.[0];
+    return id ? [id] : [];
+  });
   const dir = join(input.route, '.fulcrums');
   const files = existsSync(dir) ? readdirSync(dir) : [];
   for (const file of files) {
@@ -84,10 +97,41 @@ const getCallsOwed = async (input: { route: string; repo: string }) => {
   return owed.filter((id, i, all) => all.indexOf(id) === i);
 };
 
+/**
+ * .what = the pull body with each owed call named under `## calls to check`
+ * .why = a call already named, and the prose around it, stay as the driver wrote them;
+ *        the section sits before a `## pushback footnote`, which the wish places last
+ */
+export const asPullBodyWithCalls = (input: {
+  body: string;
+  entries: string[];
+  links: string[];
+}): string => {
+  const sectionPattern =
+    /^## calls to check[ \t]*\n([\s\S]*?)(?=^## |(?![\s\S]))/m;
+  const kept = (sectionPattern.exec(input.body)?.[1] ?? '').trim();
+  const rest = input.body.replace(sectionPattern, '').trimEnd();
+  const section = [
+    '## calls to check',
+    '',
+    ...(kept ? [kept, ''] : []),
+    ...input.entries,
+    '',
+    ...input.links,
+  ]
+    .join('\n')
+    .trimEnd();
+  const footnote = /^## pushback footnote/m.exec(rest);
+  if (!footnote) return `${rest}\n\n${section}\n`;
+  const before = rest.slice(0, footnote.index).trimEnd();
+  const after = rest.slice(footnote.index);
+  return `${before}\n\n${section}\n\n${after}\n`;
+};
+
 const judgeFlagged = async (input: {
   route: string;
   repo: string;
-  readPull?: (input: { repo: string }) => { number: number; body: string };
+  readPull?: (input: { repo: string }) => PullRead;
 }): Promise<ShipVerdict> => {
   const owed = await getCallsOwed(input);
   if (!owed.length)
@@ -107,16 +151,8 @@ const judgeFlagged = async (input: {
       lines: [],
     };
   // write the whole description to a file, with the section in place, and name the command
-  const repoName = run({
-    cmd: 'gh',
-    args: ['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner'],
-    cwd: input.repo,
-  }).out;
-  const branch = run({
-    cmd: 'git',
-    args: ['rev-parse', '--abbrev-ref', 'HEAD'],
-    cwd: input.repo,
-  }).out;
+  // links point at the head sha, so they outlive a squash merge and a deleted branch
+  const repoUrl = pull.url?.replace(/\/pull\/\d+.*$/, '') ?? '';
   const dir = join(input.route, '.fulcrums');
   const entries: string[] = [];
   const links: string[] = [];
@@ -132,22 +168,16 @@ const judgeFlagged = async (input: {
         ).replace(/^# /, '')
       : id;
     entries.push(`- [${id}] ${title}`);
-    if (file && repoName && branch) {
-      const rel = `${input.route.replace(`${input.repo}/`, '')}/.fulcrums/${file}`;
-      links.push(
-        `[${id}]: https://github.com/${repoName}/blob/${branch}/${rel}`,
-      );
+    if (file && repoUrl && pull.headRefOid) {
+      const rel = relative(input.repo, join(input.route, '.fulcrums', file));
+      links.push(`[${id}]: ${repoUrl}/blob/${pull.headRefOid}/${rel}`);
     }
   }
-  const body = pull.body.replace(
-    /^## calls to check[\s\S]*?(?=^## |(?![\s\S]))/m,
-    '',
-  );
-  const text = `${body.trimEnd()}\n\n## calls to check\n\n${entries.join('\n')}\n\n${links.join('\n')}\n`;
+  const text = asPullBodyWithCalls({ body: pull.body, entries, links });
   const out = join(input.route, '.route', '6.preship.description.md');
   mkdirSync(join(input.route, '.route'), { recursive: true });
   writeFileSync(out, text);
-  const relOut = out.replace(`${input.repo}/`, '');
+  const relOut = relative(input.repo, out);
   return {
     passed: false,
     reason: `the pull does not name: ${absent.join(', ')}`,
@@ -162,8 +192,11 @@ const judgeFlagged = async (input: {
   };
 };
 
-const judgeApproved = async (input: { repo: string }): Promise<ShipVerdict> => {
-  const pull = getPullOfBranch({ repo: input.repo });
+const judgeApproved = async (input: {
+  repo: string;
+  readPull?: (input: { repo: string }) => PullRead;
+}): Promise<ShipVerdict> => {
+  const pull = (input.readPull ?? getPullOfBranch)({ repo: input.repo });
   const got = run({
     cmd: 'gh',
     args: ['pr', 'view', String(pull.number), '--json', 'reviews'],
@@ -171,19 +204,22 @@ const judgeApproved = async (input: { repo: string }): Promise<ShipVerdict> => {
   });
   if (!got.ok)
     throw new ConstraintError('the reviews of the pull could not be read', {
+      fix: 'run `gh pr view --json reviews`, fix what it says, then run the judge again',
       detail: got.err,
     });
   // external boundary: the json of `gh` has no type here; the keys come from --json above
   const raw = JSON.parse(got.out) as {
     reviews: {
-      author: { login: string };
+      author: { login: string } | null;
+      // a deleted account reads as a null author, and its review counts for none
       state: string;
       authorAssociation: string;
       submittedAt: string;
     }[];
   };
   const reviews: PullReview[] = [];
-  for (const review of raw.reviews)
+  for (const review of raw.reviews) {
+    if (!review.author) continue;
     reviews.push({
       user: {
         login: review.author.login,
@@ -193,6 +229,7 @@ const judgeApproved = async (input: { repo: string }): Promise<ShipVerdict> => {
       author_association: review.authorAssociation,
       submitted_at: review.submittedAt,
     });
+  }
   const approval = getPullApproval({
     reviews,
     robots: reviews
@@ -230,8 +267,22 @@ const readTaskViaGh = (input: { task: string; repo: string }): TaskRead => {
     cwd: input.repo,
   });
   if (got.ok) return 'found';
-  return /Could not find|404|not found/i.test(got.err) ? 'absent' : 'fault';
+  return asTaskReadFromGhError({ err: got.err });
 };
+
+/**
+ * .what = whether the stderr of a failed `gh issue view` says the task is not found
+ * .why = a typo, or a private repo, reads as these texts; any other text is a fault of github
+ * .note = the texts are captured from real `gh` runs, and clamped by a unit test
+ */
+export const asTaskReadFromGhError = (input: {
+  err: string;
+}): 'absent' | 'fault' =>
+  /Could not resolve to an? (issue|Repository)|Could not find|\b404\b|not found/i.test(
+    input.err,
+  )
+    ? 'absent'
+    : 'fault';
 
 const judgeDispatched = async (input: {
   route: string;
@@ -256,7 +307,10 @@ const judgeDispatched = async (input: {
     if (cascade.task !== null && !/^dropped\b/i.test(task)) {
       const read = readTask({ task, repo: input.repo });
       // a task in another repo than the cascade names is no send of this cascade
-      if (cascade.repo && !task.startsWith(`${cascade.repo}#`))
+      if (
+        cascade.repo &&
+        !task.toLowerCase().startsWith(`${cascade.repo.toLowerCase()}#`)
+      )
         problems.push(
           `${cascade.name}: ${task} is not a task of ${cascade.repo}, the repo its head names`,
         );
@@ -368,6 +422,12 @@ const judgeFellable = (input: {
     args: ['status', '--porcelain'],
     cwd: input.repo,
   });
+  // a git fault is no clean tree; fail closed and name the fix
+  if (!status.ok)
+    throw new ConstraintError('git status could not be read', {
+      fix: 'run this judge inside the git worktree of the route',
+      detail: status.err,
+    });
   // only the own `.route/` of this route is passed over; any other dirt counts
   const routeOwn = `${input.route.replace(`${input.repo}/`, '')}/.route/`;
   const dirty = status.out
@@ -379,6 +439,12 @@ const judgeFellable = (input: {
     args: ['log', '@{u}..HEAD', '--oneline'],
     cwd: input.repo,
   });
+  // only a branch with no upstream reads as "never pushed"; any other fault fails closed
+  if (!unpushed.ok && !/no upstream|unknown revision|no such branch/i.test(unpushed.err))
+    throw new ConstraintError('git log could not be read', {
+      fix: 'run this judge inside the git worktree of the route',
+      detail: unpushed.err,
+    });
   const problems = [
     ...(dirty.length ? [`${dirty.length} path(s) uncommitted`] : []),
     ...(unpushed.ok && unpushed.out ? ['a commit is unpushed'] : []),
@@ -405,7 +471,7 @@ export const getShipVerdict = async (input: {
   route: string;
   repo: string;
   readTask?: (input: { task: string; repo: string }) => TaskRead;
-  readPull?: (input: { repo: string }) => { number: number; body: string };
+  readPull?: (input: { repo: string }) => PullRead;
   readQueue?: (input: { repo: string }) => boolean;
 }): Promise<ShipVerdict> => {
   if (input.mechanism === 'flagged?') return judgeFlagged(input);
