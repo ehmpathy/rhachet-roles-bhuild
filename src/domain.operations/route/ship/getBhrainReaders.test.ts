@@ -1,9 +1,9 @@
 import { getError } from 'helpful-errors';
+import { given, then, when } from 'test-fns';
+
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { given, then, when } from 'test-fns';
-
 import { getBhrainReaders } from './getBhrainReaders';
 
 describe('getBhrainReaders', () => {

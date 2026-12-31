@@ -40,7 +40,9 @@ export const getPullApproval = (input: {
     latest.add(login);
   }
   const logins = [...latest];
-  const approvers = logins.filter((login) => byLogin[login]!.status === 'APPROVED');
+  const approvers = logins.filter(
+    (login) => byLogin[login]!.status === 'APPROVED',
+  );
   const changesBy = logins.filter(
     (login) => byLogin[login]!.status === 'CHANGES_REQUESTED',
   );

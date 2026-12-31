@@ -36,9 +36,9 @@ describe('asPushFromCascadeFile', () => {
         });
         expect(text).toContain('task: sandpine/svc-lessons#12');
         expect(text).not.toContain('task: null');
-        expect(
-          asPushFromCascadeFile({ text, path: 'CL001.md' }).task,
-        ).toEqual('sandpine/svc-lessons#12');
+        expect(asPushFromCascadeFile({ text, path: 'CL001.md' }).task).toEqual(
+          'sandpine/svc-lessons#12',
+        );
       });
     });
   });

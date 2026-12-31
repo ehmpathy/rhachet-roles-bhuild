@@ -2,7 +2,9 @@ import { given, then, when } from 'test-fns';
 
 import { getPullApproval, type PullReview } from './getPullApproval';
 
-const review = (input: Partial<PullReview> & { login: string }): PullReview => ({
+const review = (
+  input: Partial<PullReview> & { login: string },
+): PullReview => ({
   user: { login: input.login, type: 'User' },
   status: 'APPROVED',
   author_association: 'COLLABORATOR',

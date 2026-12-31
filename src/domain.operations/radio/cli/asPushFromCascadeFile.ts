@@ -25,7 +25,8 @@ export const asPushFromCascadeFile = (input: {
     const found = /^([a-z]+):\s*(.*?)\s*(\s#.*)?$/.exec(line);
     if (!found) continue;
     const value = found[2]!.trim();
-    head[found[1]!] = value === '' || value === 'null' || value === '~' ? null : value;
+    head[found[1]!] =
+      value === '' || value === 'null' || value === '~' ? null : value;
   }
 
   const repo = head.repo ?? null;
@@ -41,7 +42,9 @@ export const asPushFromCascadeFile = (input: {
   const body = lines.slice(end + 1);
   const at = body.findIndex((line) => /^# /.test(line));
   if (at < 0)
-    throw new ConstraintError(`${input.path} has no title: a line that opens with \`# \``);
+    throw new ConstraintError(
+      `${input.path} has no title: a line that opens with \`# \``,
+    );
   const title = body[at]!.replace(/^# /, '').trim();
   if (title === TITLE_UNSET)
     throw new ConstraintError(
@@ -50,7 +53,10 @@ export const asPushFromCascadeFile = (input: {
 
   return {
     title,
-    body: body.slice(at + 1).join('\n').trim(),
+    body: body
+      .slice(at + 1)
+      .join('\n')
+      .trim(),
     repo,
     task,
   };

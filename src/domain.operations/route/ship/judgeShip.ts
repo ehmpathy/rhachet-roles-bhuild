@@ -1,4 +1,5 @@
 import { ConstraintError } from 'helpful-errors';
+
 import { spawnSync } from 'node:child_process';
 import {
   existsSync,
@@ -8,7 +9,6 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-
 import { asWrappedLines, type ShipVerdict } from './asShipVerdictOutput';
 import { getBhrainReaders } from './getBhrainReaders';
 import { getPullApproval, type PullReview } from './getPullApproval';
@@ -41,7 +41,7 @@ const isRadioQueueNotEmpty = (input: { repo: string }): boolean => {
   return queue.ok && queue.out !== '' && !/naught/.test(queue.out);
 };
 
-const getPullOfBranch =(input: { repo: string }) => {
+const getPullOfBranch = (input: { repo: string }) => {
   const got = run({
     cmd: 'gh',
     args: ['pr', 'view', '--json', 'number,body'],
@@ -81,6 +81,7 @@ const getCallsOwed = async (input: { route: string; repo: string }) => {
 const judgeFlagged = async (input: {
   route: string;
   repo: string;
+  readPull?: (input: { repo: string }) => { number: number; body: string };
 }): Promise<ShipVerdict> => {
   const owed = await getCallsOwed(input);
   if (!owed.length)
@@ -89,7 +90,7 @@ const judgeFlagged = async (input: {
       reason: 'no unsure or one-way call is owed',
       lines: [],
     };
-  const pull = getPullOfBranch({ repo: input.repo });
+  const pull = (input.readPull ?? getPullOfBranch)({ repo: input.repo });
   const section = pull.body.split(/^## calls to check\s*$/m)[1] ?? '';
   const named = section.split(/^## /m)[0]!;
   const absent = owed.filter((id) => !named.includes(id));
@@ -118,18 +119,24 @@ const judgeFlagged = async (input: {
       name.includes(`case=${id}`),
     );
     const title = file
-      ? (readFileSync(join(dir, file), 'utf-8')
-          .split('\n')
-          .find((line) => /^# /.test(line)) ?? '')
-          .replace(/^# /, '')
+      ? (
+          readFileSync(join(dir, file), 'utf-8')
+            .split('\n')
+            .find((line) => /^# /.test(line)) ?? ''
+        ).replace(/^# /, '')
       : id;
     entries.push(`- [${id}] ${title}`);
     if (file && repoName && branch) {
       const rel = `${input.route.replace(`${input.repo}/`, '')}/.fulcrums/${file}`;
-      links.push(`[${id}]: https://github.com/${repoName}/blob/${branch}/${rel}`);
+      links.push(
+        `[${id}]: https://github.com/${repoName}/blob/${branch}/${rel}`,
+      );
     }
   }
-  const body = pull.body.replace(/^## calls to check[\s\S]*?(?=^## |(?![\s\S]))/m, '');
+  const body = pull.body.replace(
+    /^## calls to check[\s\S]*?(?=^## |(?![\s\S]))/m,
+    '',
+  );
   const text = `${body.trimEnd()}\n\n## calls to check\n\n${entries.join('\n')}\n\n${links.join('\n')}\n`;
   const out = join(input.route, '.route', '6.preship.description.md');
   mkdirSync(join(input.route, '.route'), { recursive: true });
@@ -149,9 +156,7 @@ const judgeFlagged = async (input: {
   };
 };
 
-const judgeApproved = async (input: {
-  repo: string;
-}): Promise<ShipVerdict> => {
+const judgeApproved = async (input: { repo: string }): Promise<ShipVerdict> => {
   const pull = getPullOfBranch({ repo: input.repo });
   const got = run({
     cmd: 'gh',
@@ -309,6 +314,7 @@ export const judgeShip = async (input: {
   route: string;
   repo: string;
   readTask?: (input: { task: string; repo: string }) => TaskRead;
+  readPull?: (input: { repo: string }) => { number: number; body: string };
 }): Promise<ShipVerdict> => {
   if (input.mechanism === 'flagged?') return judgeFlagged(input);
   if (input.mechanism === 'pull-approved?') return judgeApproved(input);

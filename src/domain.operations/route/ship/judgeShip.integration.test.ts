@@ -1,14 +1,9 @@
-import { execSync } from 'node:child_process';
-import {
-  mkdirSync,
-  mkdtempSync,
-  symlinkSync,
-  writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { given, then, when } from 'test-fns';
 
+import { execSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { asShipVerdictOutput, LINE_WIDTH_MAX } from './asShipVerdictOutput';
 import { judgeShip } from './judgeShip';
 
@@ -156,12 +151,61 @@ describe('judgeShip', () => {
     });
   });
 
+  given('[case7] a route with an unruled one-way call', () => {
+    const scene = genRepo({ withBhrain: true });
+    mkdirSync(join(scene.route, '.fulcrums'));
+    writeFileSync(
+      join(
+        scene.route,
+        '.fulcrums',
+        'inventory.of=fulcrums.case=F012-reminder.md',
+      ),
+      '---\nrework: clean\nrevoke: one-way\nconfidence: 95%\nverdict: null\n---\n# send the reminder twice\n',
+    );
+
+    when('[t0] the pull does not name it', () => {
+      then(
+        'flagged? refuses and prints the set command on its own line',
+        async () => {
+          const verdict = await judgeShip({
+            mechanism: 'flagged?',
+            ...scene,
+            readPull: () => ({ number: 891, body: '## what\n\nthe gain' }),
+          });
+          expect(verdict.passed).toEqual(false);
+          expect(verdict.reason).toContain('F012');
+          expect(verdict.lines).toContain(
+            'rhx git.pull.description.set --which 891 --mode apply --from .behavior/v2026_01_01.sample/.route/6.preship.description.md',
+          );
+        },
+      );
+    });
+
+    when('[t1] the pull names it under calls to check', () => {
+      then('flagged? passes', async () => {
+        const verdict = await judgeShip({
+          mechanism: 'flagged?',
+          ...scene,
+          readPull: () => ({
+            number: 891,
+            body: '## calls to check\n\n- [F012] send the reminder twice\n',
+          }),
+        });
+        expect(verdict.passed).toEqual(true);
+      });
+    });
+  });
+
   given('[case6] a verdict', () => {
     when('[t0] it is rendered', () => {
       then('reason follows passed, and no line overflows', () => {
         const out = asShipVerdictOutput({
           mechanism: 'dispatched?',
-          verdict: { passed: false, reason: 'a cascade is not sent', lines: [] },
+          verdict: {
+            passed: false,
+            reason: 'a cascade is not sent',
+            lines: [],
+          },
         });
         expect(out.indexOf('passed: false')).toBeLessThan(
           out.indexOf('reason:'),

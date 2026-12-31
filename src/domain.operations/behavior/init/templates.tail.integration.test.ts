@@ -402,14 +402,17 @@ describe('templates.tail', () => {
         },
       );
 
-      then('it has no peer lane and no artifact, and one judge: flagged?', () => {
-        expect(scene.guard).toContain('  peer: []');
-        expect(scene.guard).not.toMatch(/^artifacts:/m);
-        expect(scene.guard).toMatch(/^judges:/m);
-        expect(scene.guard).toContain(
-          "rhx route.ship.judge --mechanism 'flagged?' --stone $stone --route $route",
-        );
-      });
+      then(
+        'it has no peer lane and no artifact, and one judge: flagged?',
+        () => {
+          expect(scene.guard).toContain('  peer: []');
+          expect(scene.guard).not.toMatch(/^artifacts:/m);
+          expect(scene.guard).toMatch(/^judges:/m);
+          expect(scene.guard).toContain(
+            "rhx route.ship.judge --mechanism 'flagged?' --stone $stone --route $route",
+          );
+        },
+      );
 
       then('the guard text is snapped', () => {
         expect(scene.guard).toMatchSnapshot();
@@ -648,11 +651,7 @@ describe('templates.tail', () => {
 
       then('it has no peer lane and three judges', () => {
         expect(scene.guard).toContain('  peer: []');
-        for (const mechanism of [
-          'pull-approved?',
-          'dispatched?',
-          'fellable?',
-        ])
+        for (const mechanism of ['pull-approved?', 'dispatched?', 'fellable?'])
           expect(scene.guard).toContain(
             `rhx route.ship.judge --mechanism '${mechanism}' --stone $stone --route $route`,
           );
