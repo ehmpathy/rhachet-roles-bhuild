@@ -2,7 +2,7 @@
 rework: clean
 revoke: two-way
 confidence: 88%
-verdict: null
+verdict: upheld by the shepherd of rhachet-briefs-ehmpathy#16, way b, as a reference link
 ---
 # F003: a fulcrum link is a blob url at the head branch
 
@@ -31,3 +31,7 @@ the relative-link behavior in pull bodies is from experience, not re-tested in t
 ## where
 
 the section render in `flagged?`.
+
+## verdict
+
+upheld, way b. by the line width rule the table carries `[F012]`, and `[F012]: <url>` sits alone on its own line under it, so no cell carries a long url.
