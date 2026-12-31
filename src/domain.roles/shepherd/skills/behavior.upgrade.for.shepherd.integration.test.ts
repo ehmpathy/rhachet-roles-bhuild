@@ -65,6 +65,7 @@ describe('behavior.upgrade.for.shepherd.sh', () => {
       then('it refuses with exit 2, and says why', () => {
         expect(result.exitCode).toEqual(2);
         expect(result.stderr).toContain('ConstraintError: no roadmap stone');
+        expect(result.stderr).toContain('└─ fix: ');
       });
     });
 
@@ -92,6 +93,7 @@ describe('behavior.upgrade.for.shepherd.sh', () => {
       then('it refuses with exit 2', () => {
         expect(result.exitCode).toEqual(2);
         expect(result.stderr).toContain('--mode must be plan or apply');
+        expect(result.stderr).toContain('└─ fix: ');
       });
     });
   });

@@ -75,10 +75,12 @@ if [[ -z "$CONTENT" || -z "$INTO" ]]; then
 fi
 if [[ ! -f "$CONTENT" ]]; then
   echo "✋ ConstraintError: content file not found: $CONTENT" >&2
+  echo "   fix: pass --content <roadmap.content.vN.json>" >&2
   exit 2
 fi
 if [[ "$IDEM" != "findsert" && "$IDEM" != "upsert" ]]; then
   echo "✋ ConstraintError: --idem must be findsert or upsert, got: $IDEM" >&2
+  echo "   fix: roadmap.render --idem findsert  (or --idem upsert)" >&2
   exit 2
 fi
 if [[ -f "$INTO" && "$IDEM" == "findsert" ]]; then
@@ -133,7 +135,7 @@ if ('built' in content.meta && !content.meta.day0Exempt) {
   const dayAfterBuilt = `${next.getUTCFullYear()}-${pad(next.getUTCMonth() + 1)}-${pad(next.getUTCDate())}`;
   if (content.meta.day0 !== dayAfterBuilt) fail(`meta.day0 ${content.meta.day0} is not the day after meta.built ${content.meta.built}\n   fix: set meta.day0 to ${dayAfterBuilt} (rule.require.day0-is-tomorrow)\n   or, for a roadmap whose day 0 was laid before that rule: set meta.day0Exempt to why`);
 }
-if ('asOf' in content.meta && !isoDate.test(content.meta.asOf)) fail(`content.meta.asOf ${content.meta.asOf} is no yyyy-mm-dd date`);
+if ('asOf' in content.meta && !isoDate.test(content.meta.asOf)) fail(`content.meta.asOf ${content.meta.asOf} is no yyyy-mm-dd date\n   fix: write it as yyyy-mm-dd, e.g. 2026-12-03`);
 const seen = new Set();
 const decisionSlugs = new Set(content.decisions.map((d) => d.slug));
 // directional work (a major marked directional) is never dispatched: no dispatched task waits on it, and no critical path or cutover names it
@@ -150,10 +152,10 @@ for (const task of content.tasks) {
   for (const call of task.calls) if (!decisionSlugs.has(call)) fail(`${task.slug} calls ${call}, which is no declared decision\n   fix: declare ${call} in content.decisions, or drop the call`);
   // progress is optional: { started, shippable, released } as iso dates or null, in that order, plus a note
   if (task.progress) {
-    if (!content.meta.asOf) fail(`${task.slug} posts progress, but content.meta.asOf is absent; set it to the date the progress was posted`);
+    if (!content.meta.asOf) fail(`${task.slug} posts progress, but content.meta.asOf is absent\n   fix: set content.meta.asOf to the date the progress was posted`);
     const p = task.progress;
     const marks = [p.started ?? null, p.shippable ?? null, p.released ?? null];
-    for (const m of marks) if (m !== null && !isoDate.test(m)) fail(`${task.slug} progress date ${m} is no yyyy-mm-dd date`);
+    for (const m of marks) if (m !== null && !isoDate.test(m)) fail(`${task.slug} progress date ${m} is no yyyy-mm-dd date\n   fix: write it as yyyy-mm-dd, or null a mark not yet reached`);
     for (let i = 1; i < marks.length; i++) if (marks[i] !== null && (marks[i - 1] === null || marks[i] < marks[i - 1])) fail(`${task.slug} progress marks must run started <= shippable <= released, each after the one before\n   fix: order the progress dates, or null a mark not yet reached`);
     if (marks[0] !== null && marks[0] < content.meta.day0) fail(`${task.slug} started ${marks[0]}, before day 0 (${content.meta.day0})\n   fix: set progress.started to day 0 or later`);
   }
@@ -168,12 +170,12 @@ for (const task of content.tasks) {
   if (!Array.isArray(task.size) || task.size.length !== 2 || !task.size.every((n) => Number.isInteger(n) && n >= 0)) fail(`${task.slug}.size must be [code days, release days], whole numbers\n   fix: set size to two whole numbers, e.g. [2, 1]`);
   // tree: the worktree a crew works the task in; null while no crew works it. its repo is the task's repo, bare or as <org>/<repo>
   if (task.tree == null) continue;
-  if (typeof task.tree.repo !== 'string' || typeof task.tree.branch !== 'string' || !task.tree.branch) fail(`${task.slug}.tree must be null, or { repo, branch }`);
+  if (typeof task.tree.repo !== 'string' || typeof task.tree.branch !== 'string' || !task.tree.branch) fail(`${task.slug}.tree must be null, or { repo, branch }\n   fix: name both the repo and the branch, or set tree to null until a crew works the task`);
   // either side may be bare or <org>/<repo>: the repo name, the last segment, must match
   if (task.tree.repo.split('/').pop() !== String(task.repo).split('/').pop()) fail(`${task.slug}.tree.repo ${task.tree.repo} differs from its repo ${task.repo}\n   fix: name the repo of the task, bare or as <org>/<repo>`);
 }
 // laid: optional { start, end } iso dates; where declared, they match the schedule the page derives
-if (!isoDate.test(content.meta.day0)) fail('meta.day0 must be YYYY-MM-DD');
+if (!isoDate.test(content.meta.day0)) fail(`meta.day0 ${content.meta.day0} is no yyyy-mm-dd date\n   fix: write it as yyyy-mm-dd, e.g. 2026-12-03`);
 const asUtcMs = (iso) => { const [y, m, d] = iso.split('-'); return Date.UTC(Number(y), Number(m) - 1, Number(d)); };
 const asDayOfIso = (iso) => Math.round((asUtcMs(iso) - asUtcMs(content.meta.day0)) / 86400000);
 const asIsoOfDay = (n) => {
@@ -204,7 +206,8 @@ if (branded.defect) fail(`${BRAND_AT} ${branded.defect.msg}\n   fix: ${branded.d
 const html = fs.readFileSync(template, 'utf8');
 const slot = '__ROADMAP_CONTENT__';
 const slotBrand = '<!--__ROADMAP_BRAND__-->';
-for (const each of [slot, slotBrand]) if (html.split(each).length !== 2) fail(`the template must carry exactly one ${each} slot`);
+// the template ships with this skill, so a bad slot is the package's fault, never the caller's
+for (const each of [slot, slotBrand]) if (html.split(each).length !== 2) throw new Error(`the template must carry exactly one ${each} slot; reinstall rhachet-roles-bhuild`);
 const inline = JSON.stringify(contentDrawn).replace(/</g, '\\u003c');
 const brandHtml = branded.brand ? asBrandHtml({ brand: branded.brand }) : '';
 // findsert writes with flag wx, so check and write are one step: a render that races loses loud, never clobbers

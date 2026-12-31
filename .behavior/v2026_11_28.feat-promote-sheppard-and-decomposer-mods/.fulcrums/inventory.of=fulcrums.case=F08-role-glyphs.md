@@ -5,8 +5,8 @@
   - a role glyph is an object, never an animal: animals are mascots (🦫 is bhuild's)
   - the red lantern is hung through the night to walk the crews home
   - the pr first took 🕯️ for the shepherd (ruled by the wisher, S5); the wisher then swapped it for
-    🏮 (S11). 🕯️ was a supervisor draft that never shipped, so it left `GLYPHS_RETIRED` earlier; no
-    file of `src/` now uses it
+    🏮 (S11). 🕯️ was a supervisor draft that never shipped; no file of `src/` uses it, so it
+    stays in `GLYPHS_RETIRED`
   - the render first took 🪵, the work-item marker of the supervisor persona. the wisher asked why
     one role would carry two artifacts; it should not, so the render header takes the decomposer's 🍄
 - **rework**: clean — a glyph swap in the role readme, the skill headers, and the snapshots

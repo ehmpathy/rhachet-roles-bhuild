@@ -626,7 +626,7 @@ const asBootHaltMasked = (input: { why: string; repoDir: string }): string =>
  * .what = the artifact glyph each role wears, as its readme must open with
  * .why  = a role's glyph IS its identity to a human, and it renders in every
  *         place the readme does. a rename that leaves the old glyph behind
- *         ships the retired slugentity alongside the new one
+ *         ships the retired identity alongside the new one
  *
  * .note = each row is READ off the readme it guards rather than guessed. a
  *         guessed row makes this clamp assert the author's memory instead of
@@ -708,7 +708,7 @@ describe('roleArtifacts', () => {
       });
 
       // 🔴 the artifact cutover clamp. a port that keeps a role's OLD glyph
-      //    ships the old slugentity under the new name. the retired set, and the
+      //    ships the old identity under the new name. the retired set, and the
       //    package-wide ban on it, live in `glyphsRetired.integration.test.ts`
       //    — which is the one file permitted to write those characters, since
       //    a ban has to name what it bans

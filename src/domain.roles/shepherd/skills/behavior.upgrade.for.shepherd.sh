@@ -70,7 +70,7 @@ while [[ $# -gt 0 ]]; do
     --skill|--repo|--role) shift 2 ;;
     *)
       echo "✋ ConstraintError: unknown arg $1" >&2
-      echo "   └─ valid: --route, --mode plan|apply, --help" >&2
+      echo "   └─ fix: use one of --route <dir>, --mode plan|apply, --help" >&2
       exit 2
       ;;
   esac
@@ -79,6 +79,7 @@ done
 # reject an unknown mode
 if [[ "$MODE" != "plan" && "$MODE" != "apply" ]]; then
   echo "✋ ConstraintError: --mode must be plan or apply, got '$MODE'" >&2
+  echo "   └─ fix: behavior.upgrade.for.shepherd --mode plan  (or --mode apply)" >&2
   exit 2
 fi
 
@@ -106,11 +107,12 @@ ROUTE="${ROUTE%/}"
 # reject a route that does not exist, or is not a behaver route
 if [[ ! -d "$ROUTE" ]]; then
   echo "✋ ConstraintError: route not found at $ROUTE" >&2
+  echo "   └─ fix: pass --route <dir> of an extant route; rhx route.bind.get shows the bound one" >&2
   exit 2
 fi
 if [[ ! -f "$ROUTE/4.1.roadmap.stone" ]]; then
   echo "✋ ConstraintError: no roadmap stone at $ROUTE/4.1.roadmap.stone" >&2
-  echo "   └─ behavior.upgrade.for.shepherd upgrades a behaver route (rhx init.behavior); this route has no roadmap" >&2
+  echo "   └─ fix: pass --route of a behaver route, the kind rhx init.behavior makes; this one has no roadmap" >&2
   exit 2
 fi
 

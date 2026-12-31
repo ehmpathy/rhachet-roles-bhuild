@@ -630,6 +630,53 @@ describe('roadmap.render.sh', () => {
           ],
         }),
       },
+      {
+        name: 'an asOf that is no date',
+        args: ARGS,
+        roadmap: (p) => ({ ...p, meta: { ...p.meta, asOf: 'soon' } }),
+      },
+      {
+        name: 'progress posted with no asOf',
+        args: ARGS,
+        roadmap: (p) => ({
+          ...p,
+          tasks: [
+            { ...p.tasks[0]!, progress: { started: '2026-12-02' } },
+            ...p.tasks.slice(1),
+          ],
+        }),
+      },
+      {
+        name: 'a progress mark that is no date',
+        args: ARGS,
+        roadmap: (p) => ({
+          ...p,
+          meta: { ...p.meta, asOf: '2026-12-06' },
+          tasks: [
+            { ...p.tasks[0]!, progress: { started: 'soon' } },
+            ...p.tasks.slice(1),
+          ],
+        }),
+      },
+      {
+        name: 'a tree with no branch',
+        args: ARGS,
+        roadmap: (p) => ({
+          ...p,
+          tasks: [
+            { ...p.tasks[0]!, tree: { repo: 'sandpine/svc-lessons' } },
+            ...p.tasks.slice(1),
+          ],
+        }),
+      },
+      {
+        name: 'a day 0 that is no date',
+        args: ARGS,
+        roadmap: (p) => ({
+          ...p,
+          meta: { ...p.meta, built: undefined, day0: 'soon' },
+        }),
+      },
     ];
 
     REFUSALS.forEach((refusal, i) =>
@@ -656,6 +703,7 @@ describe('roadmap.render.sh', () => {
 
         then('it refuses with exit 2, and the message is snapped', () => {
           expect(result.exitCode).toEqual(2);
+          expect(result.stderr).toContain('\n   fix: ');
           expect(result).toMatchSnapshot();
         });
       }),

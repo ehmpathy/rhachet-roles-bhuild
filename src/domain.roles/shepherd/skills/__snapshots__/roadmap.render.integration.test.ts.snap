@@ -115,6 +115,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content file not found: nonesuch.json
+   fix: pass --content <roadmap.content.vN.json>
 ",
   "stdout": "",
 }
@@ -124,6 +125,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: --idem must be findsert or upsert, got: nonesuch
+   fix: roadmap.render --idem findsert  (or --idem upsert)
 ",
   "stdout": "",
 }
@@ -285,6 +287,56 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
   "exitCode": 2,
   "stderr": "✋ ConstraintError: M1.0.1B.laid is {"start":"2026-12-02","end":"2026-12-09"}, but its size and waits derive {"start":"2026-12-02","end":"2026-12-05"}
    fix: set laid to that, or drop it
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by its own message when: [t20] an asOf that is no date then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: content.meta.asOf soon is no yyyy-mm-dd date
+   fix: write it as yyyy-mm-dd, e.g. 2026-12-03
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by its own message when: [t21] progress posted with no asOf then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: M1.0.1B posts progress, but content.meta.asOf is absent
+   fix: set content.meta.asOf to the date the progress was posted
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by its own message when: [t22] a progress mark that is no date then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: M1.0.1B progress date soon is no yyyy-mm-dd date
+   fix: write it as yyyy-mm-dd, or null a mark not yet reached
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by its own message when: [t23] a tree with no branch then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: M1.0.1B.tree must be null, or { repo, branch }
+   fix: name both the repo and the branch, or set tree to null until a crew works the task
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by its own message when: [t24] a day 0 that is no date then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: meta.day0 soon is no yyyy-mm-dd date
+   fix: write it as yyyy-mm-dd, e.g. 2026-12-03
 ",
   "stdout": "",
 }

@@ -11,7 +11,7 @@
 | `F05-domain-cases-recast-in-sandpine` | each source worked case is recast in the surf-school demo, or cut | clean | two-way | best-guessed | 85% |
 | `F06-dispatcher-lends-the-channel` | bhuild's dispatcher replaces the source's collaborator role as the shepherd's channel | clean | two-way | best-guessed | 85% |
 | `F07-pulse-names-a-cadence-not-a-tool` | the pulse brief names a three-hour cadence; one brain's cron tool is one way to run it | clean | two-way | best-guessed | 80% |
-| `F08-role-glyphs` | 🏮 for the shepherd (an object, since animals are mascots; lifted out of the retired list), its roadmap page too; 🍄 for the decomposer | clean | two-way | 🏮 ruled by the wisher (S5) | settled |
+| `F08-role-glyphs` | 🏮 for the shepherd (an object, since animals are mascots; the candle it replaced stays retired), its roadmap page too; 🍄 for the decomposer | clean | two-way | 🏮 ruled by the wisher (S11) | settled |
 | `F09-term-clusters-for-the-new-words` | `entask`/`entaskment`, `shepherd`, and `coordinator` each get a domain-term cluster with fresh evidence | clean | two-way | answered by `rule.require.persist-domain-term-evidence` | 85% |
 | `F10-the-bound-bites-the-shipped-package` | "no private fact" binds `src/` and `blackbox/` by clamp; the route archive is scrubbed by hand | clean | one-way | widened to the route by the wisher (S19) | settled |
 | `F11-a-recut-demo-rides-the-decomposer-case` | `shepherd@cut × violation` is a step of `case=2`, not its own case | clean | two-way | disputed (i003 experience-coverage nitpick.3) | 85% |
