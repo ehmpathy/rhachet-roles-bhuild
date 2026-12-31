@@ -50,10 +50,13 @@
 | `F44-the-page-noun-stays-render` | `roadmap.render.set` and `.get`, over the offered `roadmap.raster` | clean until released | two-way | best-guessed | 75% |
 | `F45-law-stays-beside-rule` | `law` is kept and defined beside `rule`; `precedent` is offered in its place | clean until released | two-way | best-guessed | 75% |
 | `F46-the-stale-repo-pair-leaves-the-decomposer` | the upgrade of a stale repo is the shepherd's foresight, and the decomposer keeps no cue of it | clean | two-way | the seat ruled by the wisher (S70); the lost cue best-guessed | 88% |
-| `F47-the-default-title-font-is-fredoka` | the default title font is Fredoka: flowy, never cursive | clean | two-way | the kind of font ruled by the wisher (S75); the font best-guessed | 70% |
+| `F47-the-default-title-font` | the default title font is Winky Sans, picked by eye from nine | clean | two-way | ruled by the wisher (S75, S80) | settled |
 | `F48-the-header-keys-are-required` | a roadmap that says no `meta.what`, or names no `meta.roadmap.tree`, is refused with its fix | clean until released | two-way | the header ruled by the wisher (S77); the refusal best-guessed | 85% |
+| `F49-the-template-version-is-the-package-version` | the footer names the template by the version of the package that ships it | clean | two-way | the footer ruled by the wisher (S79); which version best-guessed | 88% |
+| `F50-options-are-a-comma-list-or-a-name-and-its-keys` | `roadmap.brand.get options` takes a comma list per key, or `--option '<name>: <key>=<value>'`, and draws one page git ignores | clean until released | two-way | the verb and its brief ruled by the wisher (S81); the shape best-guessed | 85% |
+| `F51-one-glyph-for-a-pull-still-with-its-crew` | 🐢 marks a draft, a check that runs or is red, and changes asked; the alert color tells the last two apart | clean | two-way | a common glyph from nature asked by the wisher (S82); one, and 🐢, best-guessed | 85% |
 
-still the wisher's, since no evidence here can answer them, and each a clean change later: F33 (the noon limit), F38 (the brand's keys), F44 (`render` or `raster`), F45 (`law` or `precedent`), F47 (the title font).
+still the wisher's, since no evidence here can answer them, and each a clean change later: F33 (the noon limit), F38 (the brand's keys), F44 (`render` or `raster`), F45 (`law` or `precedent`).
 
 vision assumption → entry: A1 → F01 · A2 → F02 · A3 → F03 · A4 → F04 · A5 → F06 · A6 → F07 ·
 A7 → F08 · A8 → F09 · A9 → F10. F05 has no `A` line; it is stated in `.what this builds`.

@@ -186,7 +186,14 @@ describe('roadmap.render.set.sh', () => {
       then('every slot is filled, and the logo travels in the page', () => {
         const html = fs.readFileSync(scene.page, 'utf-8');
         expect(html).not.toContain('__ROADMAP_');
-        expect(html).toContain('src="data:image/png;base64,');
+        expect(html).toContain('src="data:image/svg+xml;base64,');
+      });
+
+      then('the footer names the version of the template that drew it', () => {
+        const { version } = JSON.parse(
+          fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf-8'),
+        );
+        expect(fs.readFileSync(scene.page, 'utf-8')).toContain(`>v${version}<`);
       });
     });
 
@@ -972,8 +979,8 @@ describe('roadmap.render.set.sh', () => {
       then('that color is set, the rest draw in the default', () => {
         expect(result.run.exitCode).toEqual(0);
         expect(asBrandSlot(result.html)).toContain('--ink: #2B4916;');
-        expect(asBrandSlot(result.html)).toContain('--alert: #E76F51;');
-        expect(asBrandSlot(result.html)).toContain('--head: "Fredoka"');
+        expect(asBrandSlot(result.html)).toContain('--alert: #A9572F;');
+        expect(asBrandSlot(result.html)).toContain('--head: "Winky Sans"');
       });
 
       then('its file is left as it was', () => {

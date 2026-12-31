@@ -8,6 +8,7 @@ the wisher ruled that each org sets the page's colors, fonts, and logo in a file
 - `colors`, named by what each marks: `header`, `ink`, `alert`, `screen`, `backend`, `quiet`, `paper`
 - `fonts`: `head`, `body`, `mono`, and `href`, the stylesheet that serves them
 - `logo`: `beaver`, or an image of the repo by its path from the root
+- the default colors are dune and the default title font is Winky Sans, both ruled by the wisher (S80)
 - an unknown key or a malformed value is refused, with its fix
 - `roadmap.brand.set` writes the file, one flag per key (S35); `roadmap.brand.get` shows the brand as it is (S66). both sit beside `roadmap.render.*`, in the shepherd
 

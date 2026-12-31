@@ -122,9 +122,11 @@ once delivery starts, post progress so the page draws it over the laid days:
   the ink color, its late stretch turns solid in the ink color, and its tag reads
   `⛵ released <weekday> <date>, 2.0d late` in the ink color. the alert color is kept for
   lateness that still runs, so a finished task never reads as late work in flight
-- a **pull line** under the title, in place of its repo and size, once a pull is open: its link,
-  colored by whose move it is. the ink color with 👀 when it is ready for review (the sponsor's
-  move), the alert color when changes are asked or a check is red (the crew's), neutral for all else
+- each task's **label** names its repo without its org; the tasktree names it whole
+- a **pull line** under the title, once a pull is open: its repo, then its link, on the one line where
+  its repo and size were; its brick already says its size. 👀 in the ink color
+  when it is ready for review (the sponsor's move), 🐢 while it is under repair, in the alert
+  color once changes are asked or a check is red and neutral until then, 🍂 once closed unmerged
 - a **seat line** past the brick: the exact line its crew's seat shows for its route
   (`route.line`, bhrain's own render, e.g. `🗿 1.vision, judge, approved? 👋`), and where it was read
   from: a local tree, or origin, named with the day it was pushed (`as pushed <date>`). 🟡 a crew
@@ -133,8 +135,8 @@ once delivery starts, post progress so the page draws it over the laid days:
   tag takes the upper line and the seat line sits below it, so the two never run into one line
 - a task not begun is tagged **start late** once now passes the last day its code could begin and still
   release on time; a dotted box in the alert color marks it
-- the **now line** reads the viewer's clock, so the page tracks the day it is opened; `?now=<iso>`
-  pins it. progress is only as fresh as `asOf`, which the header names
+- the **today line** reads the viewer's clock, so the page tracks the day it is opened; `?now=<iso>`
+  pins it. the footer names that day, beside the version of the content and of the template. progress is only as fresh as `asOf`, which the header names
 - post progress from the execution yield, as a new content version, each time a task's status moves
 
 🟡 **a task added in delivery carries `addedAt`** (`"addedAt": "<iso date>"`, on the task). its code
@@ -158,8 +160,9 @@ same way, so the page and the check agree on every buffer.
 
 ## .the keys — what a reader looks for first, drawn above the chart
 
-- **★ critical path**: one brick per task, as wide as its days, filled by its spent share, up to the
-  🏁 live day. where the page derives another path than `critPath` names, a 🟡 says so
+- **★ critical path**: one brick per task, as wide as its days, up to the 🏁 live day, a brick too. a
+  task under way is hatched for the days spent, up to a slanted edge, and white for the days left
+  (`day 1.7 of 4`); ✋ marks one that is blocked, ⛵ one that is released. where the page derives another path than `critPath` names, a 🟡 says so
 - **⏰ late**: one chip per task that runs late, with its days over; drawn once progress is posted
 
 each brick and chip opens its task in the tasktree below.
@@ -167,7 +170,8 @@ each brick and chip opens its task in the tasktree below.
 ## .the legend — one swatch per mark, drawn with the chart's own marks
 
 the legend is a dropdown above the chart, in two sections: **boxes**, what is drawn on the chart, and
-**statuses**, what is written beside a task once progress is posted.
+**statuses**, what is written beside a task once progress is posted. the tasktree has its own, in two
+sections: **levels** (major, minor, task) and **whose step it is** (😶 a clone's, ⚙️ cicd's, 👇 yours).
 
 the legend is the page's contract with its reader: every mark the chart can draw has one swatch,
 and each swatch is built from the same svg the chart uses, so the two can never drift. a new mark
@@ -195,19 +199,21 @@ the **boxes**, in legend order:
 | dashed line to a dot | a prove wait: it stops only the release |
 | line in the alert color | a wait on the critical path |
 | faint rule in the backend tone | the end of a sunday |
+| brick with a slanted edge, above the chart | a task of the critical path under way: its days spent, then its days left |
 | faint box in the ink color, a dot below | time spent so far; the dot where it became shippable |
 | dashed, alert color, past the brick | time spent past its laid end, while it runs |
 | solid, ink color, past the brick, a dot | released, its day and any days late in the tag |
 | dotted box, alert color | start late |
 | dotted line, alert color, brick to box | started late |
-| vertical line, ink color | now |
+| vertical line, ink color | today |
 
 the **statuses**, in legend order:
 
 | mark | sense |
 |---|---|
 | `👀 pull #N`, ink color | ready for your review; a click opens it |
-| `pull #N`, alert or neutral color | the crew's move, or no one's |
+| `🐢 pull #N`, neutral or alert color | under repair |
+| `🍂 pull #N`, neutral color | closed, never merged |
 | `🌴 pull #N`, ink color | its pull approved |
 | `🌊 pull #N`, ink color | its pull released into main |
 | `⛵ pull #N`, ink color | its task released into prod |
@@ -225,6 +231,7 @@ there, and says so**, so every option is in plain view. change it with one skill
 
 ```sh
 rhx roadmap.brand.get                                       # see the brand as it is now
+rhx roadmap.brand.get options --fonts.head 'Figtree, Onest' --open   # draw options side by side, and pick by eye
 rhx roadmap.brand.set --help                                # every color, font, and logo, with examples
 rhx roadmap.brand.set --colors.ink '#2B4916' --mode apply   # set one color; the rest is kept
 rhx roadmap.brand.set --logo assets/logo.svg --mode apply   # an image of this repo, in place of the beaver
@@ -255,6 +262,7 @@ commit the file, changed or not, so every shepherd of the repo draws in the same
 }
 ```
 
+- to find fonts and colors worth a look: `howto.compare-roadmap-brands`
 - every key is optional: one left out keeps its default
 - `href` serves the fonts, so a new font owes its stylesheet. with no network, a font the reader lacks
   falls back to the system one, so the page always reads

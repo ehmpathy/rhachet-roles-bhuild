@@ -240,10 +240,18 @@ const branded = getBrandOfRepo({ repoRoot });
 if (branded.defect) fail(`${BRAND_AT}: ${branded.defect.msg}\n   └─ fix: ${branded.defect.fix}`);
 const brand = branded.brand || BRAND_DEFAULT;
 const html = fs.readFileSync(template, 'utf8');
+// the template's version is that of the package it ships in: the nearest package.json above its real path
+const getPackageVersion = (dir) => {
+  const file = path.join(dir, 'package.json');
+  if (fs.existsSync(file)) return `v${JSON.parse(fs.readFileSync(file, 'utf8')).version}`;
+  if (path.dirname(dir) === dir) throw new Error('no package.json above the template; reinstall rhachet-roles-bhuild');
+  return getPackageVersion(path.dirname(dir));
+};
 // each slot and what fills it, the content last, so no text of the content is ever read as a slot
 const slots = [
   ['<!--__ROADMAP_BRAND__-->', asBrandHtml({ brand })],
   ['__ROADMAP_LOGO__', asLogoUri({ brand, repoRoot })],
+  ['__ROADMAP_TEMPLATE_VERSION__', getPackageVersion(path.dirname(fs.realpathSync(template)))],
   ['__ROADMAP_CONTENT__', JSON.stringify(contentDrawn).replace(/</g, '\\u003c')],
 ];
 // the template ships with this skill, so a bad slot is the package's fault, never the caller's

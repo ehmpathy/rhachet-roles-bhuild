@@ -61,18 +61,18 @@ exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t2] a c
 🏮 roadmap.brand.set --mode plan
    ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json (new: starts from the default)
    ├─ colors
-   │  ├─ header: #FCE166 (default)
-   │  ├─ ink: #2B4916 ✨ was #1B4965 (default)
-   │  ├─ alert: #E76F51 (default)
-   │  ├─ screen: #CAE9FF (default)
-   │  ├─ backend: #E3E9ED (default)
-   │  ├─ quiet: #5C7A89 (default)
-   │  └─ paper: #FAFCFD (default)
+   │  ├─ header: #E9DAC6 (default)
+   │  ├─ ink: #2B4916 ✨ was #523A34 (default)
+   │  ├─ alert: #A9572F (default)
+   │  ├─ screen: #F0D9B8 (default)
+   │  ├─ backend: #E8E6E1 (default)
+   │  ├─ quiet: #7D6A66 (default)
+   │  └─ paper: #FCF9F6 (default)
    ├─ fonts
-   │  ├─ head: Fredoka (default)
+   │  ├─ head: Winky Sans (default)
    │  ├─ body: Nunito Sans (default)
    │  ├─ mono: Fira Code (default)
-   │  └─ href: https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap (default)
+   │  └─ href: https://fonts.googleapis.com/css2?family=Winky+Sans:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap (default)
    ├─ logo: beaver (default)
    └─ run with --mode apply to write it
 "
@@ -81,13 +81,13 @@ exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t2] a c
 exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t3] a font, its stylesheet, and a logo are set in apply mode then: the file is the whole default, with those keys laid over 1`] = `
 "{
   "colors": {
-    "header": "#FCE166",
-    "ink": "#1B4965",
-    "alert": "#E76F51",
-    "screen": "#CAE9FF",
-    "backend": "#E3E9ED",
-    "quiet": "#5C7A89",
-    "paper": "#FAFCFD"
+    "header": "#E9DAC6",
+    "ink": "#523A34",
+    "alert": "#A9572F",
+    "screen": "#F0D9B8",
+    "backend": "#E8E6E1",
+    "quiet": "#7D6A66",
+    "paper": "#FCF9F6"
   },
   "fonts": {
     "head": "Pacifico",
@@ -106,18 +106,18 @@ exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t3] a f
 🏮 roadmap.brand.set --mode apply
    ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json (new: starts from the default)
    ├─ colors
-   │  ├─ header: #FCE166 (default)
-   │  ├─ ink: #1B4965 (default)
-   │  ├─ alert: #E76F51 (default)
-   │  ├─ screen: #CAE9FF (default)
-   │  ├─ backend: #E3E9ED (default)
-   │  ├─ quiet: #5C7A89 (default)
-   │  └─ paper: #FAFCFD (default)
+   │  ├─ header: #E9DAC6 (default)
+   │  ├─ ink: #523A34 (default)
+   │  ├─ alert: #A9572F (default)
+   │  ├─ screen: #F0D9B8 (default)
+   │  ├─ backend: #E8E6E1 (default)
+   │  ├─ quiet: #7D6A66 (default)
+   │  └─ paper: #FCF9F6 (default)
    ├─ fonts
-   │  ├─ head: Pacifico ✨ was Fredoka (default)
+   │  ├─ head: Pacifico ✨ was Winky Sans (default)
    │  ├─ body: Nunito Sans (default)
    │  ├─ mono: Fira Code (default)
-   │  └─ href: https://fonts.googleapis.com/css2?family=Pacifico ✨ was https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap (default)
+   │  └─ href: https://fonts.googleapis.com/css2?family=Pacifico ✨ was https://fonts.googleapis.com/css2?family=Winky+Sans:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap (default)
    ├─ logo: assets/logo.svg ✨ was beaver (default)
    └─ wrote it. commit the file, then redraw a page: rhx roadmap.render.set --content <x.json> --into <y.html> --idem upsert
 "
@@ -129,18 +129,18 @@ exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t4] a f
 🏮 roadmap.brand.set --mode plan
    ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json (new: starts from the default)
    ├─ colors
-   │  ├─ header: #FCE166 (default)
-   │  ├─ ink: #1B4965 (default)
-   │  ├─ alert: #E76F51 (default)
-   │  ├─ screen: #CAE9FF (default)
-   │  ├─ backend: #E3E9ED (default)
-   │  ├─ quiet: #5C7A89 (default)
-   │  └─ paper: #FAFCFD (default)
+   │  ├─ header: #E9DAC6 (default)
+   │  ├─ ink: #523A34 (default)
+   │  ├─ alert: #A9572F (default)
+   │  ├─ screen: #F0D9B8 (default)
+   │  ├─ backend: #E8E6E1 (default)
+   │  ├─ quiet: #7D6A66 (default)
+   │  └─ paper: #FCF9F6 (default)
    ├─ fonts
-   │  ├─ head: Pacifico ✨ was Fredoka (default)
+   │  ├─ head: Pacifico ✨ was Winky Sans (default)
    │  ├─ body: Nunito Sans (default)
    │  ├─ mono: Fira Code (default)
-   │  └─ href: https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap (default)
+   │  └─ href: https://fonts.googleapis.com/css2?family=Winky+Sans:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap (default)
    ├─ logo: beaver (default)
    ├─ 🟡 the default fonts.href does not serve Pacifico: a reader who lacks it sees the system font. set --fonts.href to a stylesheet that does
    └─ run with --mode apply to write it
@@ -153,18 +153,18 @@ exports[`roadmap.brand.set.sh given: [case2] a repo that declares a brand when: 
 🏮 roadmap.brand.set --mode apply
    ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json
    ├─ colors
-   │  ├─ header: #FCE166 (default)
+   │  ├─ header: #E9DAC6 (default)
    │  ├─ ink: #123456
    │  ├─ alert: #C6704F
-   │  ├─ screen: #CAE9FF (default)
-   │  ├─ backend: #E3E9ED (default)
-   │  ├─ quiet: #5C7A89 (default)
-   │  └─ paper: #FAFCFD (default)
+   │  ├─ screen: #F0D9B8 (default)
+   │  ├─ backend: #E8E6E1 (default)
+   │  ├─ quiet: #7D6A66 (default)
+   │  └─ paper: #FCF9F6 (default)
    ├─ fonts
-   │  ├─ head: Fredoka (default)
+   │  ├─ head: Winky Sans (default)
    │  ├─ body: Quicksand
    │  ├─ mono: Fira Code (default)
-   │  └─ href: https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap (default)
+   │  └─ href: https://fonts.googleapis.com/css2?family=Winky+Sans:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap (default)
    ├─ logo: beaver (default)
    ├─ 🟡 the default fonts.href does not serve Quicksand: a reader who lacks it sees the system font. set --fonts.href to a stylesheet that does
    └─ already so: naught to write

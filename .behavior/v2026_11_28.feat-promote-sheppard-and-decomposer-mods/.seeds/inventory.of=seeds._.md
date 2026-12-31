@@ -80,5 +80,9 @@
 | `S76-the-legend-is-a-dropdown-in-two-sections` | the legend opens on demand, boxes apart from statuses; the caption is drawn, not written | the template |
 | `S77-the-header-says-what-the-surbehavior-brings` | the header says what the behavior brings, never its status, and links its repo, tree, and stone | F48 |
 | `S78-the-first-render-writes-the-default-brand` | the default brand is a file the first render writes, and says it wrote | F38 |
+| `S79-the-page-marks-are-drawn-and-dated` | no today label in the gantt; the footer dates and versions the page; each mark is drawn like a brick | F49 |
+| `S80-the-default-look-is-dune-with-winky-sans` | the default colors are dune and the default title font Winky Sans (replaces the blue look of S75) | F38, F47 |
+| `S81-brand-options-are-a-tool` | `roadmap.brand.get options` draws options side by side; a brief says how to find them | F50 |
+| `S82-a-pull-shares-one-line-with-its-repo` | two lines per label; the repo with no org, then the pull, each status with a glyph | F51 |
 
 a seed's `.landed` cites a brief or skill by the path it had then; S73 nested the dirs, and each file kept its name.

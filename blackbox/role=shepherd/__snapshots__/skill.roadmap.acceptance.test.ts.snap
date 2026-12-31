@@ -8,18 +8,18 @@ exports[`roadmap skills acceptance (as consumer) given: [case1] a consumer with 
 🏮 roadmap.brand.set --mode apply
    ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json (new: starts from the default)
    ├─ colors
-   │  ├─ header: #FCE166 (default)
-   │  ├─ ink: #2B4916 ✨ was #1B4965 (default)
-   │  ├─ alert: #E76F51 (default)
-   │  ├─ screen: #CAE9FF (default)
-   │  ├─ backend: #E3E9ED (default)
-   │  ├─ quiet: #5C7A89 (default)
-   │  └─ paper: #FAFCFD (default)
+   │  ├─ header: #E9DAC6 (default)
+   │  ├─ ink: #2B4916 ✨ was #523A34 (default)
+   │  ├─ alert: #A9572F (default)
+   │  ├─ screen: #F0D9B8 (default)
+   │  ├─ backend: #E8E6E1 (default)
+   │  ├─ quiet: #7D6A66 (default)
+   │  └─ paper: #FCF9F6 (default)
    ├─ fonts
-   │  ├─ head: Fredoka (default)
+   │  ├─ head: Winky Sans (default)
    │  ├─ body: Nunito Sans (default)
    │  ├─ mono: Fira Code (default)
-   │  └─ href: https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap (default)
+   │  └─ href: https://fonts.googleapis.com/css2?family=Winky+Sans:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap (default)
    ├─ logo: beaver (default)
    └─ wrote it. commit the file, then redraw a page: rhx roadmap.render.set --content <x.json> --into <y.html> --idem upsert"
 `;

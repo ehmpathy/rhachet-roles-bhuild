@@ -44,6 +44,8 @@ always:
     not:
       # the seat: which brain drives a shepherd route, named by `catalog.of=rule-subdomain`
       - briefs/seat/rule.*.shepherd-routes-*.md
+      # the roadmap: how to pick a brand by eye, named by the help of roadmap.brand.get
+      - briefs/roadmap/howto.compare-roadmap-brands.md
       # foresight
       - briefs/foresight/day0/*.md
       - briefs/foresight/followup/*.md

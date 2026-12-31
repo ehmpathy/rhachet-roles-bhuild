@@ -6,8 +6,10 @@ import { invokeSkillViaBash } from '../../../../../.test/utils/invokeSkillViaBas
 
 const SKILL = path.join(__dirname, 'roadmap.brand.get.sh');
 const BRAND_AT = '.agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json';
+const PAGE_AT =
+  '.agent/.cache/repo=bhuild/role=shepherd/skill=roadmap.brand.get/options.html';
 
-/** .what = run the skill in a fresh repo that may declare a brand, and read the file it leaves */
+/** .what = run the skill in a fresh repo that may declare a brand, and read each file it leaves */
 const getInRepo = (input: {
   slug: string;
   brand: string | null;
@@ -23,9 +25,13 @@ const getInRepo = (input: {
     fs.writeFileSync(file, input.brand);
   }
   const run = invokeSkillViaBash({ skill: SKILL, args: input.args, cwd: dir });
+  const getFile = (at: string) =>
+    fs.existsSync(at) ? fs.readFileSync(at, 'utf8') : null;
   return {
     run,
-    file: fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null,
+    file: getFile(file),
+    page: getFile(path.join(dir, PAGE_AT)),
+    ignore: getFile(path.join(dir, path.dirname(PAGE_AT), '.gitignore')),
   };
 };
 
@@ -50,7 +56,7 @@ describe('roadmap.brand.get.sh', () => {
 
       then('it shows every default, and writes naught', () => {
         expect(result.run.exitCode).toEqual(0);
-        expect(result.run.stdout).toContain('ink: #1B4965 (default)');
+        expect(result.run.stdout).toContain('ink: #523A34 (default)');
         expect(result.run.stdout).toContain('logo: beaver (default)');
         expect(result.file).toEqual(null);
         expect(result.run.stdout).toMatchSnapshot();
@@ -88,6 +94,32 @@ describe('roadmap.brand.get.sh', () => {
         args: [],
       },
       { name: 'an unknown option', brand: null, args: ['--color', 'x'] },
+      { name: 'options, and none named', brand: null, args: ['options'] },
+      {
+        name: 'an option that is not a name and its keys',
+        brand: null,
+        args: ['options', '--option', 'wheat colors.screen=#FFDEAD'],
+      },
+      {
+        name: 'an option of a key no brand takes',
+        brand: null,
+        args: ['options', '--option', 'wheat: screen=#FFDEAD'],
+      },
+      {
+        name: 'an option whose color is not #rrggbb',
+        brand: null,
+        args: ['options', '--colors.ink', 'navy'],
+      },
+      {
+        name: 'an option of a stylesheet',
+        brand: null,
+        args: ['options', '--fonts.href', 'https://sandpine.example/f.css'],
+      },
+      {
+        name: 'a key, and options not asked for',
+        brand: null,
+        args: ['--fonts.head', 'Onest'],
+      },
     ];
 
     REFUSALS.forEach((refusal, i) =>
@@ -107,5 +139,59 @@ describe('roadmap.brand.get.sh', () => {
         });
       }),
     );
+  });
+
+  given('[case4] options to compare, in a repo with no brand', () => {
+    when('[t0] two title fonts and one named option are asked for', () => {
+      const result = useThen('the skill runs', () =>
+        getInRepo({
+          slug: 'case4-0',
+          brand: null,
+          args: [
+            'options',
+            '--fonts.head',
+            'Figtree, Onest',
+            '--option',
+            'wheat: colors.screen=#FFDEAD, colors.alert=#B0652A',
+          ],
+        }),
+      );
+
+      then('it names each option, and the page that draws them', () => {
+        expect(result.run.exitCode).toEqual(0);
+        expect(result.run.stdout).toContain(`page: ${PAGE_AT}`);
+        expect(result.run.stdout).toMatchSnapshot();
+      });
+
+      then('the page draws the brand as it is first, then each option', () => {
+        expect((result.page || '').match(/<b>[^<]+<\/b>/g)).toEqual([
+          '<b>now</b>',
+          '<b>Figtree</b>',
+          '<b>Onest</b>',
+          '<b>wheat</b>',
+        ]);
+      });
+
+      then('each option wears its own keys over the brand', () => {
+        expect(result.page).toContain('--head: &quot;Onest&quot;');
+        expect(result.page).toContain(
+          '--alert: #B0652A; --screen: #FFDEAD; --backend: #E8E6E1;',
+        );
+      });
+
+      then('each option carries the one call that takes it', () => {
+        expect(result.page).toContain(
+          "rhx roadmap.brand.set --fonts.head 'Onest' --fonts.href 'https://fonts.googleapis.com/css?family=Onest:400,500,600,700%7C",
+        );
+        expect(result.page).toContain(
+          "rhx roadmap.brand.set --colors.screen '#FFDEAD' --colors.alert '#B0652A' --mode apply",
+        );
+      });
+
+      then('the brand is never written, and git ignores the page', () => {
+        expect(result.file).toEqual(null);
+        expect(result.ignore).toEqual('*\n');
+      });
+    });
   });
 });

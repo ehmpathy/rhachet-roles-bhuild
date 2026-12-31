@@ -59,9 +59,14 @@
   .keys .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .keys .name { flex: none; width: 116px; font-weight: 700; color: var(--ink); }
   .keys a, .keys .end, .keys .calm { font-size: 14.5px; text-decoration: none; border-radius: 7px; padding: 4px 11px; white-space: nowrap; }
-  .keys .leg { min-width: calc(var(--days) * 44px); display: inline-flex; justify-content: space-between; gap: 14px; color: var(--ink); border: 2px solid var(--alert); box-shadow: 0 3px 0 var(--alert); background: linear-gradient(to right, var(--screen) var(--share), #fff var(--share)); }
+  .keys .leg { min-width: calc(var(--days) * 44px); display: inline-flex; justify-content: space-between; gap: 14px; color: var(--ink); border: 2px solid var(--alert); box-shadow: 0 3px 0 var(--alert); background: #fff; }
+  .keys .leg.full { background: var(--screen); }
+  /* a task under way: the days spent are hatched, up to a slanted edge; the days left are white */
+  .keys .leg.part { background:
+    linear-gradient(110deg, transparent calc(var(--share) - 1px), var(--alert) calc(var(--share) - 1px), var(--alert) calc(var(--share) + 1px), #fff calc(var(--share) + 1px)),
+    repeating-linear-gradient(110deg, var(--ink-wash) 0 3px, transparent 3px 9px), var(--screen); }
   .keys code { font-size: 14px; font-weight: 600; }
-  .keys .end { font-weight: 700; color: var(--screen); background: var(--ink); }
+  .keys .end { font-weight: 700; color: var(--screen); background: var(--ink); border: 2px solid var(--alert); box-shadow: 0 3px 0 var(--alert); }
   .keys .late { font-weight: 700; color: var(--alert); border: 2px dashed var(--alert); background: var(--alert-wash); }
   .keys .calm { font-weight: 600; color: var(--quiet); }
   .keys .arrow { color: var(--alert); font-weight: 700; }
@@ -75,6 +80,13 @@
   .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 10px 40px; margin-top: 10px; padding: 14px 20px 18px; background: #fff; border: 2px solid var(--ink); border-radius: 12px; font-size: 15px; }
   .legend h3 { margin: 0 0 8px; font: 700 20px/1.3 var(--head); color: var(--ink); }
   .legend .mark { display: grid; grid-template-columns: 100px 1fr; align-items: center; gap: 10px; padding: 3px 0; }
+
+  .legend .mark svg { display: block; }
+  .legend .level { display: inline-block; min-width: 72px; text-align: center; font: 600 13px/1.7 var(--mono); border: 2px solid var(--ink); border-radius: 7px; background: #fff; color: var(--ink); }
+  .legend .level.major { background: var(--ink); color: var(--screen); }
+  .legend .level.minor { background: var(--backend-soft); border-color: var(--quiet); }
+  .legend .level.task { box-shadow: 0 3px 0 var(--ink); }
+  .legend .level.crit { border-color: var(--alert); box-shadow: 0 3px 0 var(--alert); }
 
   .chart { background: #fff; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; }
   .chart .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; border-bottom: 2px solid var(--hair); background: var(--paper); }
@@ -97,7 +109,7 @@
   .inv .lvl-task.done > summary { opacity: .55; filter: grayscale(1); text-decoration: line-through; }
   .inv .lvl-major.ghost { opacity: .45; }
   .chart svg .hit { stroke: transparent; stroke-width: 14; fill: none; pointer-events: stroke; }
-  .chart svg a.pull-line:hover text, .chart svg a.pull-line:focus text { text-decoration-thickness: 2px; opacity: .78; }
+  .chart svg a.pull-line:hover tspan, .chart svg a.pull-line:focus tspan { text-decoration-thickness: 2px; opacity: .78; }
 
   #tip .term { display: block; font: 700 13px var(--mono); color: var(--ink); margin-top: 10px; }
   #tip .what { font-size: 16px; font-weight: 600; color: var(--text); }
@@ -133,7 +145,8 @@
   .inv .lvl-major > summary { background: var(--ink); color: var(--screen-tint); margin-top: 14px; }
   .inv .lvl-major > summary .title { font-size: 24px; color: var(--screen); }
   .inv .lvl-major > summary .slug { background: var(--screen); border-color: var(--screen); font-size: 17px; }
-  .inv .lvl-major > summary .call { color: var(--screen-tint); background: transparent; }
+  /* on the ink of a major, a chip is light with ink text; the critical path keeps its color */
+  .inv .lvl-major > summary .call { color: var(--ink); border-color: var(--screen-tint); background: var(--screen-tint); }
   .inv .lvl-major > summary .call.crit { color: #fff; border-color: var(--alert); background: var(--alert); }
   .inv .lvl-minor > summary { background: var(--backend-soft); border-color: var(--quiet); color: var(--ink); }
   .inv .lvl-minor > summary .title { font-size: 19px; }
@@ -203,7 +216,8 @@
   <details class="twin"><summary>every wait, as a table</summary><div id="twin"></div></details>
 
   <h2>the tasktree</h2>
-  <p class="note">each course steps back one level: major, minor, task. open a task for its whole definition: <code>.what</code>, <code>.why</code>, <code>.cost</code>, the rough <code>.how</code>, its waits, its steps, and a link to the full handoff. 😶 a clone's step (a prep test is each crew's own), ⚙️ cicd's, 👇 yours: the shipgate, your review and approval of the pull; the crew then releases, and cicd applies prep and prod. no one applies prod by hand. a clone is one of the <code>rhx clone</code> suite.</p>
+  <p class="note">what ships, and in what order. open a task for its whole definition.</p>
+  <details class="drop"><summary>legend</summary><div class="legend" id="tree-legend"></div></details>
   <div class="inv-tools"><button data-inv="tasks">open to tasks</button><button data-inv="open">open all</button><button data-inv="close">close all</button></div>
   <div class="inv" id="inv"></div>
 </main>
@@ -212,8 +226,9 @@
 
 <footer>
   <div class="wrap">
-    <p>source: <code id="source"></code>: its tasktree, its dependency order, its critical path, and each task's section</p>
-    <p>the chart, the table, and the tasktree are drawn from one content file. the critical path is derived from the roadmap's sizes and waits, and checked against the roadmap's own.</p>
+    <p>today: <b id="today"></b></p>
+    <p>content: <code id="content-version"></code> · template: <code title="the version of rhachet-roles-bhuild that drew this page">__ROADMAP_TEMPLATE_VERSION__</code></p>
+    <p>source: <code id="source"></code></p>
   </div>
 </footer>
 
@@ -325,8 +340,18 @@
     const [py, pm, pd] = route.pushedAt.split('-');
     return `${route.line} (as pushed ${asShortDate(new Date(Date.UTC(Number(py), Number(pm) - 1, Number(pd))))})`;
   };
-  // whose move a pull's status names: the sponsor's, the crew's, or no one's yet
-  const asPullMove = (status) => (status === 'ready for review' ? 'sponsor' : /^(changes asked|checks red)/.test(status) ? 'crew' : 'none');
+  // what a blocked task waits on: the reason its crew gave when it marked the stone blocked, as roadmap.progress.set posts it
+  const asBlocker = (route) => (route && /^blocked: /.test(route.status || '') && !/wait for human approval/.test(route.status) ? route.status.replace(/^blocked: /, '') : null);
+  // a pull's mark: how far it has reached, else whose move it is; every status has a glyph, so none reads as unread
+  const asPullMark = ({ status, released }) => {
+    if (released) return { glyph: '⛵', move: 'done', says: 'released into prod' };
+    if (status === 'merged') return { glyph: '🌊', move: 'done', says: 'released into main' };
+    if (status === 'approved') return { glyph: '🌴', move: 'done', says: status };
+    if (status === 'closed') return { glyph: '🍂', move: 'none', says: status };
+    if (status === 'ready for review') return { glyph: '👀', move: 'sponsor', says: status };
+    // under repair by its crew: one glyph, and the alert color once changes are asked or a check is red
+    return { glyph: '🐢', move: /^(changes asked|checks red)/.test(status) ? 'crew' : 'none', says: status };
+  };
   const PULL_INK = { sponsor: 'var(--ink)', crew: 'var(--alert)', none: 'rgba(0,0,0,0.62)', done: 'var(--ink)' };
 
   // transformers
@@ -355,6 +380,8 @@
 
   // geometry: a day per DAY px; narrow screens get a slim label column and slimmer days
   const NS = 'http://www.w3.org/2000/svg';
+  // the star of the critical path, drawn about its own center: as text, each font would seat it at its own height
+  const STAR = 'M0,-5.5 L1.35,-1.86 L5.23,-1.7 L2.19,.71 L3.23,4.45 L0,2.3 L-3.23,4.45 L-2.19,.71 L-5.23,-1.7 L-1.35,-1.86 z';
   const NARROW = window.innerWidth < 900;
   const LABEL_W = NARROW ? 150 : 400, DAY = NARROW ? 30 : 42, INSET = 2, TOP = 70, HEAD_H = 40, ROW_H = 58, BRICK_H = 32;
   const SPAN = LAST_DAY + 1;
@@ -471,7 +498,7 @@
       const codeW = xCode - x, relW = xEnd - xRel;
       if (task.size[0] > 0) inner.push(midText(x + codeW / 2, codeW > 70 ? `${task.size[0]}d code` : `${task.size[0]}d`, 14));
       inner.push(midText(xRel + relW / 2, `${task.size[1]}d`, 14));
-      if (crit) inner.push(`<circle cx="${xEnd}" cy="${y}" r="9" fill="var(--alert)" stroke="#fff" stroke-width="2"/><text x="${xEnd}" y="${y + 1}" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#fff">★</text>`);
+      if (crit) inner.push(`<circle cx="${xEnd}" cy="${y}" r="9" fill="var(--alert)" stroke="#fff" stroke-width="2"/><path transform="translate(${xEnd},${y + 0.4})" d="${STAR}" fill="#fff"/>`);
       const name = `${key}, ${task.title}, ${asSizeText(task)}, ${asDayLabel(l.start)} to ${asDayLabel(l.end)}${crit ? ', on the critical path' : ''}`;
       parts.push(`<g class="brick${isDone(task) ? ' done' : ''}${isDirectional(key) ? ' ghost' : ''}" data-key="${key}" data-task="${key}" tabindex="0" role="link" aria-label="${esc(name)}">${inner.join('')}</g>`);
       const hasBuild = task.waits.some(([, kind]) => kind === 'build');
@@ -486,8 +513,7 @@
       for (const task of TASKS) {
         const s = SPENT[task.slug];
         const route = (task.progress || {}).route || null;
-        // what a blocked task waits on: the reason its crew gave when it marked the stone blocked, as roadmap.progress.set posts it
-        const blocker = route && /^blocked: /.test(route.status || '') && !/wait for human approval/.test(route.status) ? route.status.replace(/^blocked: /, '') : null;
+        const blocker = asBlocker(route);
         if (!s && !route) continue;
         const l = laid[task.slug], cid = task.slug.replace(/\./g, '-');
         const y = asTopY(task.slug) - 5, h = BRICK_H + 10;
@@ -525,34 +551,29 @@
         parts.push(`<g class="spent${isDone(task) ? ' done' : ''}" data-key="${task.slug}" pointer-events="none">${out.join('')}</g>`);
       }
       const xNow = asX(Math.min(NOW_DAY, SPAN));
-      const nowText = `now, ${asDayLabel(Math.floor(NOW_DAY))}`;
-      parts.push(`<g class="now" pointer-events="none"><line x1="${xNow}" x2="${xNow}" y1="${TOP - 10}" y2="${HEIGHT - 10}" stroke="var(--ink)" stroke-width="2.5"/><path d="M${xNow - 6},${TOP - 10} h12 l-6,7 z" fill="var(--ink)"/><rect x="${xNow - 4}" y="0" width="${nowText.length * 7.4 + 16}" height="19" rx="6" fill="var(--ink)"/><text x="${xNow + 4}" y="13.5" font-size="12.5" font-weight="700" fill="var(--screen)">${nowText}</text></g>`);
+      // the line alone: the footer names the day, so no label crowds the dates above the chart
+      parts.push(`<g class="now" pointer-events="none"><line x1="${xNow}" x2="${xNow}" y1="${TOP - 10}" y2="${HEIGHT - 10}" stroke="var(--ink)" stroke-width="2.5"/><path d="M${xNow - 6},${TOP - 10} h12 l-6,7 z" fill="var(--ink)"/></g>`);
     }
     // the row labels: slug and title over the repo and size
     for (const course of placed) for (const row of course.rows) {
       const task = row.task, cy = row.y + ROW_H / 2;
       const clip = (text, n) => (text.length > n ? `${text.slice(0, n - 1)}…` : text);
       const head = `<tspan font-family="var(--mono)" font-weight="600">${task.slug}</tspan>${NARROW ? '' : `  ${esc(task.title)}`}`;
-      // under the title: its repo and size, always; then its pull and whose move it is, once a pull is open
+      // under the title, one line: its repo and size, until a pull is open; then its repo and its pull, since its brick
+      // already says its size. a third line would crowd the task above and the task below
       const pull = OVERLAY && task.progress && task.progress.pull && task.progress.pull.number ? task.progress.pull : null;
-      // how far a pull has reached: 🌴 approved, 🌊 released into main, ⛵ released into prod (its task released)
-      const reach = !pull ? null : task.progress.released ? 'prod' : pull.status === 'merged' ? 'main' : pull.status === 'approved' ? 'approved' : null;
-      const move = !pull ? null : reach ? 'done' : asPullMove(pull.status);
-      const subPlain = NARROW ? clip(task.title, 20) : `${task.repo}, ${asSizeText(task)}`;
-      const subPull = !pull ? null
-        : reach === 'prod' ? `⛵ pull #${pull.number}, released into prod`
-        : reach === 'main' ? `🌊 pull #${pull.number}, released into main`
-        : reach === 'approved' ? `🌴 pull #${pull.number}, approved`
-        : `${move === 'sponsor' ? '👀 ' : ''}pull #${pull.number}, ${pull.status}`;
-      // wide, with a pull: three lines, so the repo and size stay in view above the pull line
-      const three = pull && !NARROW;
-      const [headY, plainY, pullY] = three ? [cy - 12, cy + 6, cy + 23] : [cy - 3, cy + 16, cy + 16];
-      const plainSvg = `<text x="22" y="${plainY}" font-size="${NARROW ? 12.5 : 14}" font-weight="500" fill="rgba(0,0,0,0.62)">${esc(subPlain)}</text>`;
+      const mark = pull ? asPullMark({ status: String(pull.status || 'open'), released: Boolean(task.progress.released) }) : null;
+      // the chart drops the org, the same for nearly every task; the tip and the tasktree name it
+      const repoShort = task.repo.split('/').pop();
+      const subPlain = NARROW ? clip(task.title, 20) : `${repoShort} · ${asSizeText(task)}`;
+      const subPull = pull ? `${mark.glyph} pull #${pull.number}, ${mark.says}` : null;
+      // the repo yields first where the two outgrow the column (.fit)
+      const subRepo = pull && !NARROW ? `<tspan class="fit">${esc(repoShort)}</tspan> · ` : '';
       const pullSvg = pull
-        ? `<a class="pull-line" data-move="${move}" href="${esc(pull.url || '')}" target="_blank"><title>${esc(`${subPull}: open it`)}</title><text x="22" y="${pullY}" font-size="${NARROW ? 12.5 : 14}" font-weight="${move === 'none' ? 500 : 700}" fill="${PULL_INK[move]}" text-decoration="underline">${esc(NARROW ? clip(subPull, 22) : subPull)}</text></a>`
+        ? `<a class="pull-line" data-move="${mark.move}" href="${esc(pull.url || '')}" target="_blank"><title>${esc(`${subPull}, in ${task.repo}: open it`)}</title><tspan font-weight="${mark.move === 'none' ? 500 : 700}" fill="${PULL_INK[mark.move]}" text-decoration="underline">${esc(NARROW ? clip(subPull, 22) : subPull)}</tspan></a>`
         : '';
-      const subSvg = three ? `${plainSvg}${pullSvg}` : pull ? pullSvg : plainSvg;
-      parts.push(`<g class="lbl${isDone(task) ? ' done' : ''}${isDirectional(task.slug) ? ' ghost' : ''}" data-key="${task.slug}"><title>${esc(`${task.slug} ${task.title}`)}</title><text x="22" y="${headY}" font-size="${NARROW ? 14 : 17}" font-weight="700" fill="var(--ink)" xml:space="preserve">${head}</text>${subSvg}</g>`);
+      const subSvg = `<text x="22" y="${cy + 16}" font-size="${NARROW ? 12.5 : 14}" font-weight="500" fill="rgba(0,0,0,0.62)" xml:space="preserve">${pull ? `${subRepo}${pullSvg}` : esc(subPlain)}</text>`;
+      parts.push(`<g class="lbl${isDone(task) ? ' done' : ''}${isDirectional(task.slug) ? ' ghost' : ''}" data-key="${task.slug}"><title>${esc(`${task.slug} ${task.title}, ${task.repo}, ${asSizeText(task)}`)}</title><text x="22" y="${cy - 3}" font-size="${NARROW ? 14 : 17}" font-weight="700" fill="var(--ink)" xml:space="preserve">${head}</text>${subSvg}</g>`);
     }
     return { svg: `<svg id="gantt" xmlns="${NS}" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}" font-family="var(--body)" role="img" aria-label="schedule of ${TASKS.length} tasks, each a block from code start to release, with a line for each of ${waits.length} waits; the table below holds the same waits">${parts.join('')}</svg>`, waits };
   };
@@ -575,8 +596,11 @@
       const spent = s && !s.startLate ? s.to - s.from : 0;
       const isReleased = Boolean(s && s.released);
       const share = isReleased ? 1 : Math.min(1, spent / (l.end - l.start));
-      const text = isReleased ? `⛵ ${days}d` : spent > 0 ? `${spent.toFixed(1)} / ${l.end - l.start}d` : `${days}d`;
-      legs.push(`<a class="leg" href="#${asAnchor(slug)}" title="${esc(getTask(slug).title)}" style="--days:${days};--share:${Math.round(share * 100)}%"><code>${slug}</code><span>${text}</span></a><span class="arrow" aria-hidden="true">→</span>`);
+      const blocker = isReleased ? null : asBlocker((getTask(slug).progress || {}).route);
+      const text = isReleased ? `⛵ ${days}d` : `${blocker ? '✋ ' : ''}${spent > 0 ? `day ${spent.toFixed(1)} of ${l.end - l.start}` : `${days}d`}`;
+      const says = `${getTask(slug).title}${isReleased ? ': released' : spent > 0 ? `: ${spent.toFixed(1)} of its ${l.end - l.start} days spent` : ''}${blocker ? `, blocked on ${blocker}` : ''}`;
+      const fill = share >= 1 ? ' full' : share > 0 ? ' part' : '';
+      legs.push(`<a class="leg${fill}" href="#${asAnchor(slug)}" title="${esc(says)}" style="--days:${days};--share:${Math.round(share * 100)}%"><code>${slug}</code><span>${text}</span></a><span class="arrow" aria-hidden="true">→</span>`);
     }
     const live = `<span class="end" title="${esc(`${META.rollout.kind || 'rollout'}: ${META.rollout.note || ''}`)}">🏁 live ${asDayLabel(LIVE_DAY)}</span>`;
     const wrong = CRIT_MATCH ? '' : `<span class="late">🟡 the roadmap names ${esc(CRIT_PATH_ROADMAP.join(' → '))}: one of the two is wrong</span>`;
@@ -589,7 +613,10 @@
     return `<div class="line"><span class="name">★ critical path</span>${legs.join('')}${live}${wrong}</div>${OVERLAY ? `<div class="line"><span class="name">⏰ late</span>${lates.join('') || '<span class="calm">🌴 naught</span>'}</div>` : ''}`;
   };
 
-  // the legend: each swatch is drawn with the same marks the chart uses
+  // one section of a legend: a title, then each mark beside its sense
+  const asLegendSection = (title, marks) => (marks.length ? `<section><h3>${title}</h3>${marks.reduce((acc, [mark, text]) => `${acc}<div class="mark"><span>${mark}</span><span>${text}</span></div>`, '')}</section>` : '');
+
+  // the chart's legend: each swatch is drawn with the same marks the chart uses
   const asLegendHtml = () => {
     const sw = (inner, w = 70) => `<svg width="${w}" height="24" viewBox="0 0 ${w} 24" aria-hidden="true">${inner}</svg>`;
     const hatch = (patternRef) => `<defs><pattern id="${patternRef}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="8" fill="var(--ink)" fill-opacity=".16"/></pattern></defs>`;
@@ -606,26 +633,44 @@
       [sw('<line x1="2" y1="12" x2="60" y2="12" stroke="var(--alert)" stroke-width="3"/><circle cx="64" cy="12" r="4.5" fill="var(--alert)" stroke="#fff" stroke-width="2"/>'), 'a wait on the critical path'],
       [sw('<line x1="35" y1="0" x2="35" y2="24" stroke="var(--quiet)" stroke-width="3" opacity=".22"/>'), 'the end of a sunday'],
       ...(OVERLAY ? [
+        [sw('<path d="M8,2 H42 L36,18 H8 a5,5 0 0 1 -5,-5 V7 a5,5 0 0 1 5,-5 z" fill="var(--screen)"/><path d="M42,2 L36,18" stroke="var(--alert)" stroke-width="2"/><rect x="2" y="2" width="66" height="16" rx="5" fill="none" stroke="var(--alert)" stroke-width="2"/><rect x="4" y="19" width="62" height="3" rx="1.5" fill="var(--alert)"/>'), 'a brick of the critical path above: its days spent, then its days left'],
         [sw('<rect x="2" y="2" width="66" height="20" rx="7" fill="var(--ink-wash)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="40" cy="22" r="4" fill="var(--ink)" stroke="#fff" stroke-width="1.5"/>'), 'time spent so far; the dot is where it became shippable'],
         [sw('<rect x="2" y="2" width="66" height="20" rx="7" fill="none" stroke="var(--ink)" stroke-width="2.5" clip-path="inset(0 50% 0 0)"/><path d="M36,2 H61 a7,7 0 0 1 7,7 v6 a7,7 0 0 1 -7,7 H36" fill="none" stroke="var(--alert)" stroke-width="2.5" stroke-dasharray="7 4"/>'), 'time spent past its end'],
         [sw('<rect x="2" y="2" width="66" height="20" rx="7" fill="var(--ink-wash)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="68" cy="12" r="5" fill="var(--ink)" stroke="#fff" stroke-width="2"/>'), 'released, on the day it ends'],
         [sw('<rect x="2" y="2" width="66" height="20" rx="7" fill="none" stroke="var(--alert)" stroke-width="2.5" stroke-dasharray="2 5"/>'), 'start late: not begun, and it had to be'],
         [sw('<line x1="4" y1="12" x2="34" y2="12" stroke="var(--alert)" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/><rect x="36" y="2" width="32" height="20" rx="7" fill="var(--ink-wash)" stroke="var(--ink)" stroke-width="2.5"/>'), 'started late: begun after its brick'],
-        [sw('<line x1="35" y1="0" x2="35" y2="24" stroke="var(--ink)" stroke-width="2.5"/>'), 'now'],
+        [sw('<line x1="35" y1="0" x2="35" y2="24" stroke="var(--ink)" stroke-width="2.5"/>'), 'today'],
       ] : []),
     ];
     const statuses = OVERLAY ? [
       [says('👀 pull #n', 'var(--ink)'), 'ready for your review'],
-      [says('pull #n', 'var(--alert)'), 'the crew\'s move: changes asked, or a check red'],
-      [says('pull #n', PULL_INK.none), 'no one\'s move yet: a check out, or a draft'],
+      [says('🐢 pull #n', 'var(--alert)'), 'under repair'],
+      [says('🍂 pull #n', PULL_INK.none), 'closed, never merged'],
       [says('🌴 pull #n', 'var(--ink)'), 'approved'],
       [says('🌊 pull #n', 'var(--ink)'), 'released into main'],
       [says('⛵ pull #n', 'var(--ink)'), 'released into prod'],
       [says('🗿 1.vision', 'var(--quiet)', false), 'the stone its crew is at, as its seat shows it'],
       [says('✋ blocked on', 'var(--alert)', false), 'what it waits on, and whose move that is'],
     ] : [];
-    const asSection = (title, marks) => (marks.length ? `<section><h3>${title}</h3>${marks.reduce((acc, [mark, text]) => `${acc}<div class="mark">${mark}<span>${text}</span></div>`, '')}</section>` : '');
-    return asSection('boxes', boxes) + asSection('statuses', statuses);
+    return asLegendSection('boxes', boxes) + asLegendSection('statuses', statuses);
+  };
+
+  // the tasktree's legend: each swatch wears the class its mark wears in the tree
+  const asTreeLegendHtml = () => {
+    const level = (cls, slug) => `<span class="level ${cls}">${slug}</span>`;
+    const step = (glyph, cls = '') => `<span class="step ${cls}">${glyph}</span>`;
+    const levels = [
+      [level('major', 'M1'), 'a major: one course of the whole'],
+      [level('minor', 'M1.1'), 'a minor: one part of its major'],
+      [level('task', 'M1.1.1'), 'a task: one pull'],
+      [level('task crit', 'M1.1.1'), '★ a task on the critical path'],
+    ];
+    const steps = [
+      [step('😶'), 'a clone\'s: the code, the proof, the release'],
+      [step('⚙️'), 'cicd\'s: it alone applies prep and prod'],
+      [step('👇', 'human'), 'yours: a call, or the shipgate, your review and approval of the pull'],
+    ];
+    return asLegendSection('levels', levels) + asLegendSection('whose step it is', steps);
   };
 
   // the table twin
@@ -700,9 +745,12 @@
   // the lede says what the whole behavior brings; where delivery stands is the chart's to show
   document.getElementById('lede').textContent = META.what;
   document.getElementById('stamp').innerHTML = asStampHtml();
+  document.getElementById('today').textContent = asDayLabel(Math.floor(NOW_DAY));
+  document.getElementById('content-version').textContent = META.version;
   document.getElementById('source').textContent = META.roadmap.source;
   document.getElementById('keys').innerHTML = asKeysHtml();
   document.getElementById('legend').innerHTML = asLegendHtml();
+  document.getElementById('tree-legend').innerHTML = asTreeLegendHtml();
   document.getElementById('twin').innerHTML = asTwinHtml();
   document.getElementById('inv').innerHTML = asInventoryHtml();
 
@@ -737,12 +785,12 @@
   const svg = pane.querySelector('svg');
   const tip = document.getElementById('tip');
 
-  // fit each task label inside the label column: trim its last text with an ellipsis, measured
+  // fit each task label inside the label column: trim its .fit part, else its last text, with an ellipsis, measured
   // in the rendered font, so no title runs onto the blocks; the full title stays in its <title>
   const fitLabels = () => {
     const room = LABEL_W - 22 - 8;
     for (const text of svg.querySelectorAll('g.lbl text')) {
-      const tail = text.lastChild;
+      const tail = (text.querySelector('.fit') || text).lastChild;
       if (!tail || tail.nodeType !== Node.TEXT_NODE) continue;
       tail.full = tail.full || tail.nodeValue;
       const full = tail.full;

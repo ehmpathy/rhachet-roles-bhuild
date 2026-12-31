@@ -19,19 +19,19 @@ const LOGO_SHIPPED = 'beaver';
  */
 const BRAND_DEFAULT = {
   colors: {
-    header: '#FCE166',
-    ink: '#1B4965',
-    alert: '#E76F51',
-    screen: '#CAE9FF',
-    backend: '#E3E9ED',
-    quiet: '#5C7A89',
-    paper: '#FAFCFD',
+    header: '#E9DAC6',
+    ink: '#523A34',
+    alert: '#A9572F',
+    screen: '#F0D9B8',
+    backend: '#E8E6E1',
+    quiet: '#7D6A66',
+    paper: '#FCF9F6',
   },
   fonts: {
-    head: 'Fredoka',
+    head: 'Winky Sans',
     body: 'Nunito Sans',
     mono: 'Fira Code',
-    href: 'https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap',
+    href: 'https://fonts.googleapis.com/css2?family=Winky+Sans:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap',
   },
   logo: LOGO_SHIPPED,
 };
@@ -193,10 +193,10 @@ const asBrandWhole = ({ brand }) => ({
   logo: 'logo' in brand ? brand.logo : BRAND_DEFAULT.logo,
 });
 
-/** .what = the font link and the css of a brand, for the head of the page */
-const asBrandHtml = ({ brand }) => {
+/** .what = a brand as the css variables the page reads, on one line */
+const asBrandCss = ({ brand }) => {
   const { colors, fonts } = asBrandWhole({ brand });
-  const lines = [
+  return [
     ...BRAND_COLORS.reduce(
       (acc, key) => [...acc, `--${key}: ${colors[key]};`],
       [],
@@ -208,19 +208,39 @@ const asBrandHtml = ({ brand }) => {
       ],
       [],
     ),
-  ];
-  return `<link rel="stylesheet" href="${fonts.href.replace(/&/g, '&amp;')}">\n<style>:root { ${lines.join(' ')} }</style>`;
+  ].join(' ');
+};
+
+/** .what = the font link and the css of a brand, for the head of the page */
+const asBrandHtml = ({ brand }) => {
+  const { fonts } = asBrandWhole({ brand });
+  return `<link rel="stylesheet" href="${fonts.href.replace(/&/g, '&amp;')}">\n<style>:root { ${asBrandCss({ brand })} }</style>`;
+};
+
+/** .what = bytes of an image kind as a data uri */
+const asDataUri = ({ kind, bytes }) =>
+  `data:${kind};base64,${Buffer.from(bytes).toString('base64')}`;
+
+/**
+ * .what = the shipped logo in a frame drawn like a brick: its corner, its edge, in the ink of the brand
+ * .why = the beaver's own image is an opaque white square, cut close to its nose and tail
+ * .note = 84 units a side, the size the page draws it at, so the corner and the edge match a brick's own
+ */
+const asShippedLogoUri = ({ ink }) => {
+  const file = path.join(__dirname, `roadmap.brand.logo.${LOGO_SHIPPED}.png`);
+  const beaver = asDataUri({ kind: 'image/png', bytes: fs.readFileSync(file) });
+  const frame = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 84"><rect x="1.25" y="1.25" width="81.5" height="81.5" rx="7" fill="#FFFFFF" stroke="${ink}" stroke-width="2.5"/><image x="13" y="13" width="58" height="58" href="${beaver}"/></svg>`;
+  return asDataUri({ kind: 'image/svg+xml', bytes: frame });
 };
 
 /** .what = the logo of a brand as a data uri, so the page carries it and fetches naught */
 const asLogoUri = ({ brand, repoRoot }) => {
-  const { logo } = asBrandWhole({ brand });
-  const file =
-    logo === LOGO_SHIPPED
-      ? path.join(__dirname, `roadmap.brand.logo.${LOGO_SHIPPED}.png`)
-      : path.join(repoRoot, logo);
-  const kind = LOGO_KINDS[path.extname(file)];
-  return `data:${kind};base64,${fs.readFileSync(file).toString('base64')}`;
+  const { logo, colors } = asBrandWhole({ brand });
+  if (logo === LOGO_SHIPPED) return asShippedLogoUri({ ink: colors.ink });
+  return asDataUri({
+    kind: LOGO_KINDS[path.extname(logo)],
+    bytes: fs.readFileSync(path.join(repoRoot, logo)),
+  });
 };
 
 /**
@@ -267,9 +287,12 @@ const asBrandBranches = ({ before, after }) => {
 module.exports = {
   BRAND_AT,
   BRAND_DEFAULT,
+  BRAND_FONTS,
   getBrandDefect,
   getBrandOfRepo,
   setBrandOfRepo,
+  asBrandWhole,
+  asBrandCss,
   asBrandHtml,
   asLogoUri,
   asBrandBranches,
