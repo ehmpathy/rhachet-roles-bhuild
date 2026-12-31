@@ -9,7 +9,7 @@
  *         it whole. the suite's shared fixtures, and its account of what it
  *         runs against and why, live in ductwork.harness.ts.
  */
-import { spawnSync } from 'child_process';
+import { spawn } from 'child_process';
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { given, then, useBeforeAll, when } from 'test-fns';
@@ -1428,21 +1428,30 @@ describe('ductwork', () => {
     });
 
     when('[t3] a litter sweep meets a server whose owner has exited', () => {
-      // a pid that provably ran and exited — the shape a crashed run leaves
-      const ownerGone = spawnSync('true').pid;
-      const socket = `${PREFIX_TEST_SOCKET}orphan-${ownerGone}-${Math.random()
-        .toString(36)
-        .slice(2, 8)}`;
-      SOCKETS_MADE.add(socket);
+      // .why the owner lives until the server is up, and only then exits: this
+      //      suite's parts run in parallel, and each one's boot sweeps the box.
+      //      an owner dead from the start made the server litter as it opened,
+      //      so a peer's sweep could take it before this case ever saw it
       const scene = useBeforeAll(async () => {
+        const owner = spawn('sleep', ['120'], { stdio: 'ignore' });
+        const socket = `${PREFIX_TEST_SOCKET}orphan-${owner.pid}-${Math.random()
+          .toString(36)
+          .slice(2, 8)}`;
+        SOCKETS_MADE.add(socket);
         const opened = runDuct({
           body: `duct.open --on 'duct:///orphantree/mechanic' --cwd /tmp`,
           socket,
           ductworkDir: tempDirs.genOne({ slug: 'registry' }),
         });
         const upBefore = hasTmuxServer({ socket });
-        const reaped = delStaleTestServers();
-        return { opened, upBefore, reaped };
+
+        // the owner exits, as a crashed run does; await it, since a child not
+        // yet collected still answers a signal, and so reads as alive
+        const exited = new Promise((done) => owner.once('exit', done));
+        owner.kill('SIGKILL');
+        await exited;
+        delStaleTestServers();
+        return { socket, opened, upBefore };
       });
 
       then('the scene really had an orphan server to reap', () => {
@@ -1450,9 +1459,11 @@ describe('ductwork', () => {
         expect(scene.upBefore).toEqual(true);
       });
 
+      // .note = graded on the server, never on this sweep's own count: once the
+      //        owner is gone a peer's sweep may take the server first, and that
+      //        is the same law at work. a sweep that spared it leaves its pid
       then('the sweep reaps it', () => {
-        expect(scene.reaped).toBeGreaterThan(0);
-        expect(getTestServerPids({ socket })).toEqual([]);
+        expect(getTestServerPids({ socket: scene.socket })).toEqual([]);
       });
     });
   });
