@@ -1,6 +1,12 @@
 import { ConstraintError } from 'helpful-errors';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 
 import { asWrappedLines, type ShipVerdict } from './asShipVerdictOutput';
@@ -80,15 +86,52 @@ const judgeFlagged = async (input: {
       reason: 'each owed call is named in the pull',
       lines: [],
     };
+  // write the whole description to a file, with the section in place, and name the command
+  const repoName = run({
+    cmd: 'gh',
+    args: ['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner'],
+    cwd: input.repo,
+  }).out;
+  const branch = run({
+    cmd: 'git',
+    args: ['rev-parse', '--abbrev-ref', 'HEAD'],
+    cwd: input.repo,
+  }).out;
+  const dir = join(input.route, '.fulcrums');
+  const entries: string[] = [];
+  const links: string[] = [];
+  for (const id of absent) {
+    const file = (existsSync(dir) ? readdirSync(dir) : []).find((name) =>
+      name.includes(`case=${id}`),
+    );
+    const title = file
+      ? (readFileSync(join(dir, file), 'utf-8')
+          .split('\n')
+          .find((line) => /^# /.test(line)) ?? '')
+          .replace(/^# /, '')
+      : id;
+    entries.push(`- [${id}] ${title}`);
+    if (file && repoName && branch) {
+      const rel = `${input.route.replace(`${input.repo}/`, '')}/.fulcrums/${file}`;
+      links.push(`[${id}]: https://github.com/${repoName}/blob/${branch}/${rel}`);
+    }
+  }
+  const body = pull.body.replace(/^## calls to check[\s\S]*?(?=^## |(?![\s\S]))/m, '');
+  const text = `${body.trimEnd()}\n\n## calls to check\n\n${entries.join('\n')}\n\n${links.join('\n')}\n`;
+  const out = join(input.route, '.route', '6.preship.description.md');
+  mkdirSync(join(input.route, '.route'), { recursive: true });
+  writeFileSync(out, text);
+  const relOut = out.replace(`${input.repo}/`, '');
   return {
     passed: false,
     reason: `the pull does not name: ${absent.join(', ')}`,
     lines: [
       '',
       ...asWrappedLines({
-        text: 'name each under a `## calls to check` section of the pull description, with its confidence and the line that would turn it.',
+        text: 'the description is written with the section in place. check each call, then set it:',
         indent: '   ',
       }),
+      `rhx git.pull.description.set --which ${pull.number} --mode apply --from ${relOut}`,
     ],
   };
 };
