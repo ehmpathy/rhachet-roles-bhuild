@@ -74,7 +74,7 @@ exports[`radio.task.queue.integration — CLI contract given: [case14] a verb wi
 
 exports[`radio.task.queue.integration — CLI contract given: [case14] a verb with a flag it does not read when: [t3] drain runs with a --promise, as though it vouched the whole line then: it refuses before any send, and names the vouch per record 1`] = `"✋ ConstraintError: drain does not read --promise. drop it, then run again. drain reads --auth (see --help). a promise is made one record at a time, once its text is read: \`rhx radio.task.queue set --uuid <uuid> --promise task-to-public-repo-is-anonymized\`."`;
 
-exports[`radio.task.queue.integration — CLI contract given: [case15] set with a blank --description when: [t0] the queue skill runs then: it refuses to blank the body 1`] = `"✋ ConstraintError: --description is empty; pass the new body, e.g. --description "reminder: lesson at 9am", or pipe it via @stdin"`;
+exports[`radio.task.queue.integration — CLI contract given: [case15] set with a blank --description when: [t0] the queue skill runs then: it refuses to blank the body 1`] = `"✋ ConstraintError: --description is empty; pass the new body, e.g. --description "reminder: bring your board", or pipe it via @stdin"`;
 
 exports[`radio.task.queue.integration — a journey across faults, via a stub gh given: [case11] an update the robot may not write, and a create behind it when: [t0] drain runs then: the stdout reads as a human sees it 1`] = `
 "🦫 back in the river! part of the backlog is delivered

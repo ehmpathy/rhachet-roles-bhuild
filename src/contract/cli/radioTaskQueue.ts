@@ -217,7 +217,7 @@ const asDescriptionFromArg = (input: {
   if (description === null) return null;
   if (description.trim().length > 0) return description;
   throw new ConstraintError(
-    '--description is empty; pass the new body, e.g. --description "reminder: lesson at 9am", or pipe it via @stdin',
+    '--description is empty; pass the new body, e.g. --description "reminder: bring your board", or pipe it via @stdin',
   );
 };
 

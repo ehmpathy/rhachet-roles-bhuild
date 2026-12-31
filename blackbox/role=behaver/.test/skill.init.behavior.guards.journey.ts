@@ -626,6 +626,25 @@ export const asGuardWithSelfReviewsStubbed = (input: {
 };
 
 /**
+ * .what = a guard whose shipgate judges each pass at once
+ * .why = a shipgate judge reads the pull, the tree, and the radio queue of the repo it runs in;
+ *        a temp repo has no remote, no pull, and no radio, so a live judge could only refuse.
+ *        the guard text that names each judge is checked by templates.tail.integration.test.ts,
+ *        and each verdict by getShipVerdict.integration.test.ts
+ */
+export const asGuardWithShipJudgesStubbed = (input: {
+  content: string;
+}): string =>
+  input.content
+    .split('\n')
+    .flatMap((line) =>
+      line.includes('route.ship.judge')
+        ? ['  - echo "ship judge stubbed; its verdicts are read in isolation"']
+        : [line],
+    )
+    .join('\n');
+
+/**
  * .what = a consumer repo with a heavy-guard behavior initialized, ready to drive
  * .why = each stone's journey suite starts from this one scene, so the stones
  *        run as parallel suites rather than one serial chain
@@ -685,8 +704,10 @@ export const genGuardedBehaviorScene = (input: {
     const guardPath = path.join(behaviorDir, guardFile);
     fs.writeFileSync(
       guardPath,
-      asGuardWithSelfReviewsStubbed({
-        content: fs.readFileSync(guardPath, 'utf-8'),
+      asGuardWithShipJudgesStubbed({
+        content: asGuardWithSelfReviewsStubbed({
+          content: fs.readFileSync(guardPath, 'utf-8'),
+        }),
       }),
     );
   }

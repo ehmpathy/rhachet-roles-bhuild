@@ -112,15 +112,22 @@ exports[`skill.init.behavior.guards.journey.tail given: [case1] a heavy-guard be
    └─ ✋ blocked by constraints"
 `;
 
-exports[`skill.init.behavior.guards.journey.tail given: [case1] a heavy-guard behavior opened at its last three stones when: [t1] preship is promised and passed then: [b] allowed after the promise: no peer round, no judge 1`] = `
+exports[`skill.init.behavior.guards.journey.tail given: [case1] a heavy-guard behavior opened at its last three stones when: [t1] preship is promised and passed then: [b] allowed after the promise: no peer round, the stubbed ship judges pass 1`] = `
 "[stdout]
 🪨 run solid skill repo=bhrain/role=driver/skill=route.stone.set
 
 🦉 the way speaks for itself
+   │
+   └─ ✓ judge.1 - allowed [time]
 
 🗿 route.stone.set
    ├─ stone = 6.preship
-   ├─ passage = allowed (artifacts only)
+   ├─ passage = allowed
+   ├─ guard
+   │  ├─ artifacts
+   │  └─ judges
+   │      └─ j1: echo "ship judge stubbed; its verdicts are read in isolation"
+   │          └─ finished [time] ✓
    │
    └─ the way continues, run
       └─ rhx route.drive"
@@ -364,15 +371,30 @@ exports[`skill.init.behavior.guards.journey.tail given: [case1] a heavy-guard be
    └─ ✋ blocked by constraints"
 `;
 
-exports[`skill.init.behavior.guards.journey.tail given: [case1] a heavy-guard behavior opened at its last three stones when: [t5] release is promised and passed then: [b] allowed after the promise: no peer round, no judge 1`] = `
+exports[`skill.init.behavior.guards.journey.tail given: [case1] a heavy-guard behavior opened at its last three stones when: [t5] release is promised and passed then: [b] allowed after the promise: no peer round, the stubbed ship judges pass 1`] = `
 "[stdout]
 🪨 run solid skill repo=bhrain/role=driver/skill=route.stone.set
 
 🦉 the way speaks for itself
+   │
+   ├─ ✓ judge.1 - allowed [time]
+   │
+   ├─ ✓ judge.2 - allowed [time]
+   │
+   └─ ✓ judge.3 - allowed [time]
 
 🗿 route.stone.set
    ├─ stone = 7.3.release
-   ├─ passage = allowed (artifacts only)
+   ├─ passage = allowed
+   ├─ guard
+   │  ├─ artifacts
+   │  └─ judges
+   │      ├─ j1: echo "ship judge stubbed; its verdicts are read in isolation"
+   │      │   └─ finished [time] ✓
+   │      ├─ j2: echo "ship judge stubbed; its verdicts are read in isolation"
+   │      │   └─ finished [time] ✓
+   │      └─ j3: echo "ship judge stubbed; its verdicts are read in isolation"
+   │          └─ finished [time] ✓
    │
    └─ the way continues, run
       └─ rhx route.drive"
