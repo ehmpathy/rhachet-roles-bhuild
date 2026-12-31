@@ -103,6 +103,8 @@ const loadRadioPush = (): typeof import('./radioTaskPush') =>
   require('./radioTaskPush');
 const loadRadioQueue = (): typeof import('./radioTaskQueue') =>
   require('./radioTaskQueue');
+const loadRouteShipJudge = (): typeof import('./routeShipJudge') =>
+  require('./routeShipJudge');
 const loadReflect = (): typeof import('./reflect.on.reviews.self') =>
   require('./reflect.on.reviews.self');
 
@@ -128,5 +130,6 @@ export const cli = {
   radioTaskPull: asLazyCli(() => loadRadioPull().cliRadioTaskPull),
   radioTaskPush: asLazyCli(() => loadRadioPush().cliRadioTaskPush),
   radioTaskQueue: asLazyCli(() => loadRadioQueue().cliRadioTaskQueue),
+  routeShipJudge: asLazyCli(() => loadRouteShipJudge().cliRouteShipJudge),
   reflectOnReviewsSelf: asLazyCli(() => loadReflect().reflectOnReviewsSelf),
 };

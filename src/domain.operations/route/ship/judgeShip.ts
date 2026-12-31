@@ -1,0 +1,225 @@
+import { ConstraintError } from 'helpful-errors';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { asWrappedLines, type ShipVerdict } from './asShipVerdictOutput';
+import { getBhrainReaders } from './getBhrainReaders';
+import { getPullApproval, type PullReview } from './getPullApproval';
+
+export type ShipMechanism =
+  | 'flagged?'
+  | 'pull-approved?'
+  | 'dispatched?'
+  | 'fellable?';
+
+const run = (input: { cmd: string; args: string[]; cwd: string }) => {
+  const result = spawnSync(input.cmd, input.args, { cwd: input.cwd });
+  return {
+    ok: result.status === 0,
+    out: (result.stdout ?? '').toString().trim(),
+    err: (result.stderr ?? '').toString().trim(),
+  };
+};
+
+const getPullOfBranch = (input: { repo: string }) => {
+  const got = run({
+    cmd: 'gh',
+    args: ['pr', 'view', '--json', 'number,body'],
+    cwd: input.repo,
+  });
+  if (!got.ok)
+    throw new ConstraintError('no pull found for this branch', {
+      fix: 'push the branch and open its pull',
+      detail: got.err,
+    });
+  return JSON.parse(got.out) as { number: number; body: string };
+};
+
+/**
+ * .what = the calls the pull must name: unsure disputes and unruled one-way calls
+ */
+const getCallsOwed = async (input: { route: string; repo: string }) => {
+  const readers = getBhrainReaders({ repo: input.repo });
+  const unsure = await readers.getAllDisputesUnsure({ route: input.route });
+  const owed: string[] = unsure.map(
+    (dispute) => dispute.name.match(/F\d+/)?.[0] ?? dispute.name,
+  );
+  const dir = join(input.route, '.fulcrums');
+  const files = existsSync(dir) ? readdirSync(dir) : [];
+  for (const file of files) {
+    const id = /case=(F\d+)/.exec(file)?.[1];
+    if (!id) continue;
+    const { head } = readers.asDocWithHead({
+      text: readFileSync(join(dir, file), 'utf-8'),
+    });
+    if (head.revoke === 'one-way' && (head.verdict ?? null) === null)
+      owed.push(id);
+  }
+  return owed.filter((id, i, all) => all.indexOf(id) === i);
+};
+
+const judgeFlagged = async (input: {
+  route: string;
+  repo: string;
+}): Promise<ShipVerdict> => {
+  const owed = await getCallsOwed(input);
+  if (!owed.length)
+    return {
+      passed: true,
+      reason: 'no unsure or one-way call is owed',
+      lines: [],
+    };
+  const pull = getPullOfBranch({ repo: input.repo });
+  const section = pull.body.split(/^## calls to check\s*$/m)[1] ?? '';
+  const named = section.split(/^## /m)[0]!;
+  const absent = owed.filter((id) => !named.includes(id));
+  if (!absent.length)
+    return {
+      passed: true,
+      reason: 'each owed call is named in the pull',
+      lines: [],
+    };
+  return {
+    passed: false,
+    reason: `the pull does not name: ${absent.join(', ')}`,
+    lines: [
+      '',
+      ...asWrappedLines({
+        text: 'name each under a `## calls to check` section of the pull description, with its confidence and the line that would turn it.',
+        indent: '   ',
+      }),
+    ],
+  };
+};
+
+const judgeApproved = async (input: {
+  repo: string;
+}): Promise<ShipVerdict> => {
+  const pull = getPullOfBranch({ repo: input.repo });
+  const got = run({
+    cmd: 'gh',
+    args: ['pr', 'view', String(pull.number), '--json', 'reviews'],
+    cwd: input.repo,
+  });
+  if (!got.ok)
+    throw new ConstraintError('the reviews of the pull could not be read', {
+      detail: got.err,
+    });
+  const raw = JSON.parse(got.out) as {
+    reviews: {
+      author: { login: string };
+      state: string;
+      authorAssociation: string;
+      submittedAt: string;
+    }[];
+  };
+  const reviews: PullReview[] = [];
+  for (const review of raw.reviews)
+    reviews.push({
+      user: {
+        login: review.author.login,
+        type: review.author.login.includes('[bot]') ? 'Bot' : 'User',
+      },
+      status: review.state,
+      author_association: review.authorAssociation,
+      submitted_at: review.submittedAt,
+    });
+  const approval = getPullApproval({
+    reviews,
+    robots: reviews
+      .filter((review) => /^seaturtle/i.test(review.user!.login))
+      .map((review) => review.user!.login),
+  });
+  if (approval.approved)
+    return {
+      passed: true,
+      reason: `approved by ${approval.approvers.join(', ')}`,
+      lines: [],
+    };
+  return {
+    passed: false,
+    reason: approval.changesBy.length
+      ? `changes are requested by ${approval.changesBy.join(', ')}`
+      : 'no approval that counts stands on the pull',
+    lines: [],
+  };
+};
+
+const judgeDispatched = async (input: {
+  route: string;
+  repo: string;
+}): Promise<ShipVerdict> => {
+  const readers = getBhrainReaders({ repo: input.repo });
+  const cascades = await readers.getAllCascades({ route: input.route });
+  const problems: string[] = [];
+  for (const cascade of cascades) {
+    const task = String(cascade.task ?? '');
+    if (cascade.task === null)
+      problems.push(`${cascade.name}: task is null; not sent`);
+    else if (/^dropped\b/i.test(task) && !/^dropped\.\s*\S/i.test(task))
+      problems.push(`${cascade.name}: dropped with no why`);
+    if (!cascade.repo) problems.push(`${cascade.name}: no repo in its head`);
+  }
+  const queue = run({
+    cmd: 'rhx',
+    args: ['radio.task.queue', 'get'],
+    cwd: input.repo,
+  });
+  if (queue.ok && /\bQUEUED\b/.test(queue.out))
+    problems.push('a push waits in the radio queue');
+  if (!problems.length)
+    return {
+      passed: true,
+      reason: 'each cascade is sent or dropped with a why',
+      lines: [],
+    };
+  return {
+    passed: false,
+    reason: problems[0]!,
+    lines: ['', ...problems.map((problem) => `   ├─ ${problem}`)],
+  };
+};
+
+const judgeFellable = (input: { repo: string }): ShipVerdict => {
+  const status = run({
+    cmd: 'git',
+    args: ['status', '--porcelain'],
+    cwd: input.repo,
+  });
+  const dirty = status.out
+    .split('\n')
+    .filter(Boolean)
+    .filter((line) => !/\.route\//.test(line));
+  const unpushed = run({
+    cmd: 'git',
+    args: ['log', '@{u}..HEAD', '--oneline'],
+    cwd: input.repo,
+  });
+  const problems = [
+    ...(dirty.length ? [`${dirty.length} path(s) uncommitted`] : []),
+    ...(unpushed.ok && unpushed.out ? ['a commit is unpushed'] : []),
+  ];
+  if (!problems.length)
+    return {
+      passed: true,
+      reason: 'the tree is committed and pushed',
+      lines: [],
+    };
+  return {
+    passed: false,
+    reason: problems.join('; '),
+    lines: ['', ...dirty.slice(0, 10).map((line) => `   ├─ ${line.trim()}`)],
+  };
+};
+
+export const judgeShip = async (input: {
+  mechanism: ShipMechanism;
+  route: string;
+  repo: string;
+}): Promise<ShipVerdict> => {
+  if (input.mechanism === 'flagged?') return judgeFlagged(input);
+  if (input.mechanism === 'pull-approved?') return judgeApproved(input);
+  if (input.mechanism === 'dispatched?') return judgeDispatched(input);
+  return judgeFellable(input);
+};
