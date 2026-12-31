@@ -8,14 +8,18 @@ import {
   runRhachetSkill,
   setShepherdLinked,
 } from '../.test/infra';
+import { asRoadmapTodayMasked } from '../../src/.test/utils/asRoadmapTodayMasked';
+import { asRoadmapVersionToday } from '../../src/.test/utils/asRoadmapVersionToday';
 import { genCrewTreeOnDisk } from '../../src/.test/utils/genCrewTreeOnDisk';
 import { asSnapshotStable } from '../role=behaver/.test/skill.init.behavior.utils';
 
 const APPENDIX = '.behavior/v2026_12_01.lesson-reminders/appendix';
-const CONTENT = `${APPENDIX}/roadmap.content.v1.json`;
-const PAGE = `${APPENDIX}/roadmap.v1.html`;
-const CONTENT_POSTED = `${APPENDIX}/roadmap.content.v2.json`;
-const PAGE_POSTED = `${APPENDIX}/roadmap.v2.html`;
+const CONTENT = `${APPENDIX}/roadmap.content.v2026.12.01.n001.json`;
+const PAGE = `${APPENDIX}/roadmap.v2026.12.01.n001.html`;
+// a post is named by the day it is made: today, by the clock
+const VERSION_POSTED = asRoadmapVersionToday({ iteration: 2 });
+const CONTENT_POSTED = `${APPENDIX}/roadmap.content.${VERSION_POSTED}.json`;
+const PAGE_POSTED = `${APPENDIX}/roadmap.${VERSION_POSTED}.html`;
 
 /**
  * .what = the demo roadmap: one task, whole enough to draw, and late since day 0 is long past
@@ -67,16 +71,16 @@ const ROADMAP = {
  * .why = a pulse counts days by the clock; the words are the contract
  */
 const asDaysMasked = (stdout: string): string =>
-  asSnapshotStable(stdout)
+  asPostDayMasked(asSnapshotStable(stdout))
     .replace(/\b\d+\.\d\b/g, 'N.N')
     .replace(/\bday \d+/g, 'day N');
 
 /**
- * .what = the output with the day of the post masked
+ * .what = the output with the day of the post masked, in its own line and in each version it names
  * .why = a pull posts as of the day it runs, by the clock
  */
 const asPostDayMasked = (stdout: string): string =>
-  stdout.replace(/posted: \d{4}-\d{2}-\d{2}/, 'posted: {TODAY}');
+  asRoadmapTodayMasked(stdout).replace(/posted: \d{4}-\d{2}-\d{2}/, 'posted: {TODAY}');
 
 /**
  * .why = a shepherd reaches each roadmap skill by `rhx`, from a repo that linked the role; the
@@ -172,7 +176,9 @@ describe('roadmap skills acceptance (as consumer)', () => {
         expect(result).toMatchObject({ exitCode: 0, stderr: '' });
         expect(result.stdout).toContain('M1.1.1B: stone 2 of 3');
         expect(result.stdout).toContain(`posted: ${CONTENT_POSTED}`);
-        expect(asSnapshotStable(result.stdout)).toMatchSnapshot();
+        expect(
+          asPostDayMasked(asSnapshotStable(result.stdout)),
+        ).toMatchSnapshot();
       });
     });
 

@@ -9,7 +9,7 @@
 #         file:// with no server
 #
 # usage:
-#   rhx roadmap.render.set --content roadmap.content.v8.json --into roadmap.v8.html
+#   rhx roadmap.render.set --content roadmap.content.<version>.json --into roadmap.<version>.html
 #   rhx roadmap.render.set --help
 #   rhx roadmap.render.get --open    # then see the newest page in your browser
 #
@@ -19,8 +19,8 @@
 #               decisions, majors, minors, and tasks (slug, title, repo, size,
 #               waits, calls, steps), each wait a [task slug, build|prove, ...]
 #               meta.what says what the whole behavior brings, for the header;
-#               meta.version is the day it was written, then its iteration, the
-#               N of its roadmap.content.vN.json, e.g. v2026.12.01.n008;
+#               meta.version is the day it was written, then its iteration, e.g.
+#               v2026.12.01.n008; its file is roadmap.content.<version>.json;
 #               meta.roadmap is { name, source, tree: { repo, branch } }, the
 #               stone the roadmap lives in, linked from the header
 #   --into      the html page to write (required, within the repo); refuses
@@ -95,7 +95,7 @@ if [[ -z "$CONTENT" || -z "$INTO" ]]; then
 fi
 if [[ ! -f "$CONTENT" ]]; then
   echo "✋ ConstraintError: content file not found: $CONTENT" >&2
-  echo "   └─ fix: pass --content <roadmap.content.vN.json>" >&2
+  echo "   └─ fix: pass --content roadmap.content.<version>.json" >&2
   exit 2
 fi
 if [[ "$IDEM" != "findsert" && "$IDEM" != "upsert" ]]; then
@@ -148,7 +148,7 @@ process.on('uncaughtException', (e) => { process.stderr.write(`💥 MalfunctionE
 let contentText;
 try { contentText = fs.readFileSync(contentPath, 'utf8'); } catch (e) { fail(`content file unreadable: ${contentPath} (${e.code || e.message})\n   └─ fix: check the file is a readable file`); }
 let content;
-try { content = JSON.parse(contentText); } catch (e) { fail(`content is not json: ${e.message}\n   └─ fix: repair the content file, or pass a valid roadmap.content.vN.json`); }
+try { content = JSON.parse(contentText); } catch (e) { fail(`content is not json: ${e.message}\n   └─ fix: repair the content file, or pass a valid roadmap.content.<version>.json`); }
 for (const key of ['meta', 'decisions', 'majors', 'minors', 'tasks']) if (!(key in content)) fail(`content lacks key: ${key}\n   └─ fix: add ${key} to the content file; its shape is in howto.render-a-roadmap (role shepherd)`);
 for (const key of ['title', 'version', 'roadmap', 'rollout', 'day0', 'critPath']) if (!(key in content.meta)) fail(`content.meta lacks key: ${key}\n   └─ fix: add ${key} to content.meta`);
 const versionFault = getContentVersionFault({ version: content.meta.version, file: contentPath });

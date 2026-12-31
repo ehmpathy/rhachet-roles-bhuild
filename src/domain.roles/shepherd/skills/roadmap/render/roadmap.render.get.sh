@@ -88,11 +88,11 @@ const getPageNamed = () => {
 // the page of the newest content version of the one route that has any
 const getPageNewest = () => {
   const { newest, routes } = getNewestContent({ repoRoot });
-  if (routes.length === 0) fail('no roadmap.content.vN.json found in any route appendix', 'write the first one; its shape is in howto.render-a-roadmap (role shepherd)');
+  if (routes.length === 0) fail('no roadmap.content.<version>.json found in any route appendix', 'write the first one; its shape is in howto.render-a-roadmap (role shepherd)');
   if (routes.length > 1) fail(`roadmap content found in ${routes.length} routes: ${routes.join(', ')}`, 'name the page: rhx roadmap.render.get --page <file.html>');
   const contentAt = path.relative(repoRoot, newest.file);
   const page = asPageOfContent({ content: newest });
-  if (!fs.existsSync(page)) fail(`the newest roadmap, v${newest.version}, is not drawn yet`, `rhx roadmap.render.set --content ${contentAt} --into ${path.relative(repoRoot, page)}`);
+  if (!fs.existsSync(page)) fail(`the newest roadmap, ${newest.version}, is not drawn yet`, `rhx roadmap.render.set --content ${contentAt} --into ${path.relative(repoRoot, page)}`);
   // the read and the parse are apart, so a read fault is never named as bad json
   const text = fs.readFileSync(newest.file, 'utf8');
   let content;

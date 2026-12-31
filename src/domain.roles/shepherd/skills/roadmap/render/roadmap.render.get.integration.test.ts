@@ -69,15 +69,16 @@ describe('roadmap.render.get.sh', () => {
       const dir = genRepoWithFiles({
         slug: 'case2',
         files: {
-          [`${APPENDIX}/roadmap.content.v1.json`]: '{ "meta": {} }',
-          [`${APPENDIX}/roadmap.v1.html`]: '<html></html>',
-          [`${APPENDIX}/roadmap.content.v2.json`]:
+          [`${APPENDIX}/roadmap.content.v2026.12.01.n001.json`]:
+            '{ "meta": {} }',
+          [`${APPENDIX}/roadmap.v2026.12.01.n001.html`]: '<html></html>',
+          [`${APPENDIX}/roadmap.content.v2026.12.02.n002.json`]:
             '{ "meta": { "asOf": "2026-12-03" } }',
-          [`${APPENDIX}/roadmap.v2.html`]: '<html></html>',
+          [`${APPENDIX}/roadmap.v2026.12.02.n002.html`]: '<html></html>',
         },
       });
       const url = pathToFileURL(
-        path.join(dir, `${APPENDIX}/roadmap.v2.html`),
+        path.join(dir, `${APPENDIX}/roadmap.v2026.12.02.n002.html`),
       ).href;
       return { dir, url };
     });
@@ -180,7 +181,7 @@ describe('roadmap.render.get.sh', () => {
       const result = useThen('the skill runs', () =>
         invokeSkillViaBash({
           skill: SKILL,
-          args: ['--page', `${APPENDIX}/roadmap.v1.html`],
+          args: ['--page', `${APPENDIX}/roadmap.v2026.12.01.n001.html`],
           cwd: scene.dir,
         }),
       );
@@ -204,8 +205,8 @@ describe('roadmap.render.get.sh', () => {
       {
         name: 'a repo with a roadmap in two routes',
         files: {
-          [`${APPENDIX}/roadmap.content.v1.json`]: '{}',
-          '.behavior/v2026_12_02.board-rentals/appendix/roadmap.content.v1.json':
+          [`${APPENDIX}/roadmap.content.v2026.12.01.n001.json`]: '{}',
+          '.behavior/v2026_12_02.board-rentals/appendix/roadmap.content.v2026.12.01.n001.json':
             '{}',
         },
         args: [],
@@ -213,16 +214,16 @@ describe('roadmap.render.get.sh', () => {
       {
         name: 'a newest version that is not drawn, beside an older page',
         files: {
-          [`${APPENDIX}/roadmap.v1.html`]: '<html></html>',
-          [`${APPENDIX}/roadmap.content.v2.json`]: '{}',
+          [`${APPENDIX}/roadmap.v2026.12.01.n001.html`]: '<html></html>',
+          [`${APPENDIX}/roadmap.content.v2026.12.02.n002.json`]: '{}',
         },
         args: ['--open'],
       },
       {
         name: 'content that is not json',
         files: {
-          [`${APPENDIX}/roadmap.content.v1.json`]: '{ meta: ',
-          [`${APPENDIX}/roadmap.v1.html`]: '<html></html>',
+          [`${APPENDIX}/roadmap.content.v2026.12.01.n001.json`]: '{ meta: ',
+          [`${APPENDIX}/roadmap.v2026.12.01.n001.html`]: '<html></html>',
         },
         args: [],
       },

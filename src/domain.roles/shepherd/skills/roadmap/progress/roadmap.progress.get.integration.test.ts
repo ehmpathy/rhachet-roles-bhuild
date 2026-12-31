@@ -105,7 +105,7 @@ describe('roadmap.progress.get.sh', () => {
         git: true,
       });
       const dirCharter = genTempDir({ slug: 'check-case4-charter', git: true });
-      const contentRel = `${ROUTE}/appendix/roadmap.content.v1.json`;
+      const contentRel = `${ROUTE}/appendix/roadmap.content.v2026.12.01.n001.json`;
       for (const dir of [dirNoCharter, dirCharter]) {
         fs.mkdirSync(path.join(dir, ROUTE, 'appendix'), { recursive: true });
         fs.writeFileSync(path.join(dir, contentRel), JSON.stringify(roadmap));
@@ -224,7 +224,7 @@ describe('roadmap.progress.get.sh', () => {
             [],
           ),
         };
-        const contentRel = `${ROUTE}/appendix/roadmap.content.v2.json`;
+        const contentRel = `${ROUTE}/appendix/roadmap.content.v2026.12.02.n002.json`;
         fs.writeFileSync(
           path.join(scene.dirCharter, contentRel),
           JSON.stringify(begun),
@@ -342,8 +342,8 @@ describe('roadmap.progress.get.sh', () => {
     const scene = useBeforeAll(async () => {
       const dir = genTempDir({ slug: 'check-case5-kinds', git: true });
       fs.mkdirSync(path.join(dir, ROUTE, 'appendix'), { recursive: true });
-      const posted = `${ROUTE}/appendix/roadmap.content.v2.json`;
-      const unposted = `${ROUTE}/appendix/roadmap.content.v1.json`;
+      const posted = `${ROUTE}/appendix/roadmap.content.v2026.12.02.n002.json`;
+      const unposted = `${ROUTE}/appendix/roadmap.content.v2026.12.01.n001.json`;
       fs.writeFileSync(
         path.join(dir, posted),
         JSON.stringify(asRoadmap({ asOf: NOW })),
@@ -430,7 +430,12 @@ describe('roadmap.progress.get.sh', () => {
       const put = (dir: string, route: string, text: string) => {
         fs.mkdirSync(path.join(dir, route, 'appendix'), { recursive: true });
         fs.writeFileSync(
-          path.join(dir, route, 'appendix', 'roadmap.content.v1.json'),
+          path.join(
+            dir,
+            route,
+            'appendix',
+            'roadmap.content.v2026.12.01.n001.json',
+          ),
           text,
         );
       };

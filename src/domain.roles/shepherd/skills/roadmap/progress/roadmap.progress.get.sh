@@ -9,7 +9,7 @@
 #
 # usage:
 #   rhx roadmap.progress.get                          # the newest content, of the one route with any
-#   rhx roadmap.progress.get --content <roadmap.content.vN.json>
+#   rhx roadmap.progress.get --content roadmap.content.<version>.json
 #   rhx roadmap.progress.get --now 2026-12-03   # pin now; default: this clock
 #   rhx roadmap.progress.get --as checkin             # one phone-ready check-in for the coordinator
 #   rhx roadmap.progress.get --when hook.onStop       # a one-line reminder; never blocks
@@ -102,7 +102,7 @@ const findContent = () => {
   return newest.file;
 };
 const contentPath = findContent();
-if (!fs.existsSync(contentPath)) fail(`content file not found: ${path.relative(repoRoot, contentPath)}`, 'pass --content <roadmap.content.vN.json>');
+if (!fs.existsSync(contentPath)) fail(`content file not found: ${path.relative(repoRoot, contentPath)}`, 'pass --content roadmap.content.<version>.json');
 // the read and the parse are apart, so a read fault is never named as bad json
 let contentText;
 try { contentText = fs.readFileSync(contentPath, 'utf8'); } catch (e) { fail(`content file unreadable: ${contentPath} (${e.code || e.message})`, 'check the file is a readable file'); }

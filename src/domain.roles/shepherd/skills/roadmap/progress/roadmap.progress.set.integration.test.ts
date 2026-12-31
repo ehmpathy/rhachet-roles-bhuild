@@ -2,10 +2,20 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
+import { asRoadmapTodayMasked } from '../../../../../.test/utils/asRoadmapTodayMasked';
+import { asRoadmapVersionToday } from '../../../../../.test/utils/asRoadmapVersionToday';
 import { genCrewTreeOnDisk } from '../../../../../.test/utils/genCrewTreeOnDisk';
 import { invokeSkillViaBash } from '../../../../../.test/utils/invokeSkillViaBash';
 
 const SKILL = path.join(__dirname, 'roadmap.progress.set.sh');
+
+/**
+ * .what = the content file of one iteration: the first is authored on 2026-12-01, each later one is posted today
+ */
+const asContentNamed = (iteration: number): string =>
+  `roadmap.content.${
+    iteration === 1 ? 'v2026.12.01.n001' : asRoadmapVersionToday({ iteration })
+  }.json`;
 
 /**
  * .note = a real pull reads trees over the network, through git and gh. cases 1 to 4 run
@@ -50,7 +60,7 @@ describe('roadmap.progress.set.sh', () => {
 
   given('[case3] a roadmap whose tasks declare no tree', () => {
     const CONTENT = '.behavior/v2026_12_01.feat-lesson-reminders/appendix';
-    const FILE = `${CONTENT}/roadmap.content.v1.json`;
+    const FILE = `${CONTENT}/roadmap.content.v2026.12.01.n001.json`;
 
     // no task names a tree, so the pull has no repo to read and stays offline
     const roadmap = {
@@ -102,9 +112,7 @@ describe('roadmap.progress.set.sh', () => {
         expect(result.exitCode).toEqual(0);
         expect(result.stdout).toContain('naught moved; no new version');
         expect(
-          fs.existsSync(
-            path.join(scene.dir, CONTENT, 'roadmap.content.v2.json'),
-          ),
+          fs.existsSync(path.join(scene.dir, CONTENT, asContentNamed(2))),
         ).toEqual(false);
       });
     });
@@ -124,7 +132,7 @@ describe('roadmap.progress.set.sh', () => {
       const tmp = genTempDir({ slug: 'pull-case7-tmp' });
       fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
       fs.writeFileSync(
-        path.join(dir, CONTENT, 'roadmap.content.v1.json'),
+        path.join(dir, CONTENT, 'roadmap.content.v2026.12.01.n001.json'),
         JSON.stringify({
           meta: {
             title: 'sandpine lesson reminders',
@@ -152,7 +160,7 @@ describe('roadmap.progress.set.sh', () => {
         env: { ...scene.crew.env, TMPDIR: scene.tmp },
       });
     const pathOfVersion = (version: number) =>
-      path.join(scene.dir, CONTENT, `roadmap.content.v${version}.json`);
+      path.join(scene.dir, CONTENT, asContentNamed(version));
 
     when('[t0] it runs in plan mode', () => {
       const result = useThen('the skill runs', () => runSet('plan'));
@@ -178,8 +186,8 @@ describe('roadmap.progress.set.sh', () => {
 
       then('it posts a new version, and says which', () => {
         expect(result).toMatchObject({ exitCode: 0, stderr: '' });
-        expect(result.stdout).toContain('roadmap.content.v2.json (1 moved)');
-        expect(result.stdout).toMatchSnapshot();
+        expect(result.stdout).toContain(`${asContentNamed(2)} (1 moved)`);
+        expect(asRoadmapTodayMasked(result.stdout)).toMatchSnapshot();
       });
 
       then('the new version has the read; the other task is untouched', () => {
@@ -214,7 +222,7 @@ describe('roadmap.progress.set.sh', () => {
       then('it posts no third version', () => {
         expect(result).toMatchObject({ exitCode: 0, stderr: '' });
         expect(result.stdout).toContain('naught moved; no new version');
-        expect(result.stdout).toMatchSnapshot();
+        expect(asRoadmapTodayMasked(result.stdout)).toMatchSnapshot();
         expect(fs.existsSync(pathOfVersion(3))).toEqual(false);
       });
     });
@@ -227,7 +235,10 @@ describe('roadmap.progress.set.sh', () => {
         invokeSkillViaBash({
           skill: SKILL,
           args: [
-            ...['--content', `${CONTENT}/roadmap.content.v1.json`],
+            ...[
+              '--content',
+              `${CONTENT}/roadmap.content.v2026.12.01.n001.json`,
+            ],
             ...['--mode', 'apply', '--clones', scene.crew.clones],
           ],
           cwd: scene.dir,
@@ -239,7 +250,7 @@ describe('roadmap.progress.set.sh', () => {
         expect(result.exitCode).toEqual(2);
         expect(result.stderr).toContain('next version already exists');
         expect(result.stderr).toContain('fix:');
-        expect(result.stderr).toMatchSnapshot();
+        expect(asRoadmapTodayMasked(result.stderr)).toMatchSnapshot();
         expect(fs.readFileSync(pathOfVersion(2), 'utf8')).toEqual(before.text);
       });
     });
@@ -258,7 +269,7 @@ describe('roadmap.progress.set.sh', () => {
         'the first read of the day is posted, so it never reads stale',
         () => {
           expect(result.first).toMatchObject({ exitCode: 0, stderr: '' });
-          expect(result.first.stdout).toMatchSnapshot();
+          expect(asRoadmapTodayMasked(result.first.stdout)).toMatchSnapshot();
           expect(getPosted(3).meta.asOf > '2026-12-01').toEqual(true);
           expect(getPosted(3).tasks).toEqual(getPosted(2).tasks);
         },
@@ -287,7 +298,7 @@ describe('roadmap.progress.set.sh', () => {
       const tmp = genTempDir({ slug: 'pull-case8-tmp' });
       fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
       fs.writeFileSync(
-        path.join(dir, CONTENT, 'roadmap.content.v1.json'),
+        path.join(dir, CONTENT, 'roadmap.content.v2026.12.01.n001.json'),
         JSON.stringify({
           meta: {
             title: 'sandpine lesson reminders',
@@ -314,7 +325,7 @@ describe('roadmap.progress.set.sh', () => {
         env: { ...scene.crew.env, TMPDIR: scene.tmp },
       });
     const pathOfVersion = (version: number) =>
-      path.join(scene.dir, CONTENT, `roadmap.content.v${version}.json`);
+      path.join(scene.dir, CONTENT, asContentNamed(version));
     const getRoutePosted = (version: number) =>
       JSON.parse(fs.readFileSync(pathOfVersion(version), 'utf8')).tasks[0]
         .progress.route;
@@ -327,7 +338,7 @@ describe('roadmap.progress.set.sh', () => {
         expect(result.stdout).toContain('(origin)');
         expect(result.stdout).toContain('(as pushed 2026-12-04)');
         expect(result.stdout).toContain('1 head fetched');
-        expect(result.stdout).toMatchSnapshot();
+        expect(asRoadmapTodayMasked(result.stdout)).toMatchSnapshot();
         expect(getRoutePosted(2)).toMatchObject({
           stone: '4.1.roadmap',
           passed: 1,
@@ -343,7 +354,7 @@ describe('roadmap.progress.set.sh', () => {
       then('it keeps the read, and fetches naught', () => {
         expect(result).toMatchObject({ exitCode: 0, stderr: '' });
         expect(result.stdout).toContain('0 heads fetched, 1 unmoved and kept');
-        expect(result.stdout).toMatchSnapshot();
+        expect(asRoadmapTodayMasked(result.stdout)).toMatchSnapshot();
         expect(fs.existsSync(pathOfVersion(3))).toEqual(false);
       });
     });
@@ -362,7 +373,10 @@ describe('roadmap.progress.set.sh', () => {
         expect(fs.existsSync(pathOfVersion(3))).toEqual(false);
         // the words after the comma are git's own, and name an object by its hash
         expect(
-          result.stdout.replace(/(unread on origin, ).*/, '$1{GIT_FAULT}'),
+          asRoadmapTodayMasked(result.stdout).replace(
+            /(unread on origin, ).*/,
+            '$1{GIT_FAULT}',
+          ),
         ).toMatchSnapshot();
       });
     });
@@ -375,7 +389,7 @@ describe('roadmap.progress.set.sh', () => {
 
       then('the part read was never kept, so the move is posted', () => {
         expect(result).toMatchObject({ exitCode: 0, stderr: '' });
-        expect(result.stdout).toMatchSnapshot();
+        expect(asRoadmapTodayMasked(result.stdout)).toMatchSnapshot();
         expect(getRoutePosted(3)).toMatchObject({
           stone: '5.1.execution',
           passed: 2,
@@ -387,7 +401,7 @@ describe('roadmap.progress.set.sh', () => {
 
   given('[case8] a crew whose route is bound, with no stone in it yet', () => {
     const CONTENT = '.behavior/v2026_12_01.feat-lesson-reminders/appendix';
-    const FILE = `${CONTENT}/roadmap.content.v1.json`;
+    const FILE = `${CONTENT}/roadmap.content.v2026.12.01.n001.json`;
 
     const scene = useBeforeAll(async () => {
       const dir = genTempDir({
@@ -438,7 +452,7 @@ describe('roadmap.progress.set.sh', () => {
 
   given('[case9] a task whose tree names its repo with no org', () => {
     const CONTENT = '.behavior/v2026_12_01.feat-lesson-reminders/appendix';
-    const FILE = `${CONTENT}/roadmap.content.v1.json`;
+    const FILE = `${CONTENT}/roadmap.content.v2026.12.01.n001.json`;
 
     const scene = useBeforeAll(async () => {
       const dir = genTempDir({ slug: 'pull-case10', git: true });
@@ -484,7 +498,7 @@ describe('roadmap.progress.set.sh', () => {
 
   given('[case5] a task whose tree is a real branch of a public repo', () => {
     const CONTENT = '.behavior/v2026_12_01.feat-lesson-reminders/appendix';
-    const FILE = `${CONTENT}/roadmap.content.v1.json`;
+    const FILE = `${CONTENT}/roadmap.content.v2026.12.01.n001.json`;
 
     // the real boundary: git ls-remote and the gh pr list, against this repo's own origin;
     // no local clone is offered, so the read goes to the git server
@@ -557,9 +571,7 @@ describe('roadmap.progress.set.sh', () => {
           );
           expect(result.stdout).toMatchSnapshot();
           expect(
-            fs.existsSync(
-              path.join(scene.dir, CONTENT, 'roadmap.content.v2.json'),
-            ),
+            fs.existsSync(path.join(scene.dir, CONTENT, asContentNamed(2))),
           ).toEqual(false);
         },
       );
@@ -603,7 +615,7 @@ describe('roadmap.progress.set.sh', () => {
       const keys = mk('pull-case5-keys');
       const two = mk('pull-case5-two');
       const plain = mk('pull-case5-plain');
-      const v = 'roadmap.content.v1.json';
+      const v = 'roadmap.content.v2026.12.01.n001.json';
       put(bad, '.behavior/v2026_12_01.a', v, '{ not json');
       put(keys, '.behavior/v2026_12_01.a', v, JSON.stringify({ meta: {} }));
       put(two, '.behavior/v2026_12_01.a', v, '{}');

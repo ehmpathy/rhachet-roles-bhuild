@@ -10,8 +10,8 @@
 #
 # usage:
 #   rhx roadmap.progress.set --from trees        # plan: print each task's stone
-#   rhx roadmap.progress.set --from trees --mode apply   # write vN+1 if a stone moved
-#   rhx roadmap.progress.set --content <roadmap.content.vN.json>
+#   rhx roadmap.progress.set --from trees --mode apply   # post it if a stone moved
+#   rhx roadmap.progress.set --content roadmap.content.<version>.json
 #   rhx roadmap.progress.set --clones ~/git      # where local clones live
 #
 # per task with a `tree: { repo, branch }`:
@@ -82,6 +82,7 @@ const fs = require('fs');
 const path = require('path');
 const [skillDir, repoRoot, contentArg, mode, clones] = process.argv.slice(2);
 const { asMetaPosted, isDayPostDue, isSeatLineFault, asSeatLineFault, getRepoHeads, getRepoPulls, getTreeRouteStatus, getTreeStatusLine, getTreePullStatus } = require(path.join(skillDir, 'roadmap.progress.set.js'));
+const { asContentName, getContentOfIteration, getNewestContent, getVersionOfFile } = require(path.join(skillDir, '../roadmap.content.js'));
 const asErrorLine = (e) => (String((e && e.stderr) || '').trim() || String((e && e.message) || e).trim()).split('\n')[0];
 (async () => {
 const fail = (msg, fix) => {
@@ -92,14 +93,14 @@ const fail = (msg, fix) => {
 // the content: given, or the newest roadmap content of the one route that has any
 const findContent = () => {
   if (contentArg) return path.isAbsolute(contentArg) ? contentArg : path.join(process.cwd(), contentArg);
-  const { newest, routes } = require(path.join(skillDir, '../roadmap.content.js')).getNewestContent({ repoRoot });
-  if (routes.length === 0) fail('no roadmap.content.vN.json found in any route appendix', 'write the first one; its shape is in howto.render-a-roadmap (role shepherd). or pass --content <file>');
+  const { newest, routes } = getNewestContent({ repoRoot });
+  if (routes.length === 0) fail('no roadmap.content.<version>.json found in any route appendix', 'write the first one; its shape is in howto.render-a-roadmap (role shepherd). or pass --content <file>');
   if (routes.length > 1) fail(`roadmap content found in ${routes.length} routes: ${routes.join(', ')}`, 'pass --content <file>');
   return newest.file;
 };
 const contentPath = findContent();
-if (!fs.existsSync(contentPath)) fail(`content file not found: ${path.relative(repoRoot, contentPath)}`, 'pass --content <roadmap.content.vN.json>');
-if (mode === 'apply' && !/\.v\d+\.json$/.test(contentPath)) fail(`apply needs a versioned content file, got: ${path.basename(contentPath)}`, 'pass --content <roadmap.content.vN.json>');
+if (!fs.existsSync(contentPath)) fail(`content file not found: ${path.relative(repoRoot, contentPath)}`, 'pass --content roadmap.content.<version>.json');
+if (mode === 'apply' && !getVersionOfFile({ file: contentPath })) fail(`apply needs a versioned content file, got: ${path.basename(contentPath)}`, 'pass --content roadmap.content.<version>.json');
 const contentText = String(fs.readFileSync(contentPath));
 let content;
 // roadmap.pulse prints these two as its own, and takes no --content, so neither fix may name that flag
@@ -208,16 +209,18 @@ const isDayDue = !moved.length && isDayPostDue({ meta: content.meta, results, to
 
 // apply: a new version when a route or a pull moved, or on the first whole read of a day
 if (mode === 'apply' && (moved.length || isDayDue)) {
-  const m = /\.v(\d+)\.json$/.exec(contentPath);
-  const next = contentPath.replace(/\.v\d+\.json$/, `.v${Number(m[1]) + 1}.json`);
-  if (fs.existsSync(next)) fail(`next version already exists: ${path.relative(repoRoot, next)}`, 'pass --content at the newest version');
+  // the next one is told by its iteration alone: it may carry the day of a read before this one
+  const iteration = getVersionOfFile({ file: contentPath }).iteration + 1;
+  const posted = getContentOfIteration({ dir: path.dirname(contentPath), iteration });
+  if (posted) fail(`next version already exists: ${path.relative(repoRoot, posted.file)}`, 'pass --content at the newest version');
   const tasks = content.tasks.reduce((acc, t) => {
     const r = results.find((x) => x.task === t);
     if (!r || !r.moved) return [...acc, t];
     return [...acc, { ...t, progress: { ...(t.progress || {}), route: r.route, pull: r.pull } }];
   }, []);
-  // its version carries the day of the read and the iteration of its file; the post is as of that day
-  const meta = asMetaPosted({ meta: content.meta, iteration: Number(m[1]) + 1, today });
+  // its version carries the day of the read, then its iteration, and names its file; the post is as of that day
+  const meta = asMetaPosted({ meta: content.meta, iteration, today });
+  const next = path.join(path.dirname(contentPath), asContentName({ version: meta.version }));
   // 'wx' makes the check and the write one step: a concurrent apply that lost the race refuses, and never clobbers
   try { fs.writeFileSync(next, `${JSON.stringify({ ...content, meta, tasks }, null, 2)}\n`, { flag: 'wx' }); } catch (e) {
     if (e && e.code === 'EEXIST') fail(`next version already exists: ${path.relative(repoRoot, next)}`, 'pass --content at the newest version');

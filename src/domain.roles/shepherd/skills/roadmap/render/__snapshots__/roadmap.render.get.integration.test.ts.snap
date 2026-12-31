@@ -30,10 +30,10 @@ exports[`roadmap.render.get.sh given: [case2] a route with two versions, each on
 "🦫 dam fine
 
 🏮 roadmap.render.get
-   ├─ content: .behavior/v2026_12_01.lesson-reminders/appendix/roadmap.content.v2.json
+   ├─ content: .behavior/v2026_12_01.lesson-reminders/appendix/roadmap.content.v2026.12.02.n002.json
    ├─ progress posted: 2026-12-03
-   ├─ page: .behavior/v2026_12_01.lesson-reminders/appendix/roadmap.v2.html
-   ├─ url: file://<repo>/.behavior/v2026_12_01.lesson-reminders/appendix/roadmap.v2.html
+   ├─ page: .behavior/v2026_12_01.lesson-reminders/appendix/roadmap.v2026.12.02.n002.html
+   ├─ url: file://<repo>/.behavior/v2026_12_01.lesson-reminders/appendix/roadmap.v2026.12.02.n002.html
    └─ to open it in your browser: add --open
 "
 `;
@@ -42,23 +42,23 @@ exports[`roadmap.render.get.sh given: [case2] a route with two versions, each on
 "🦫 dam fine
 
 🏮 roadmap.render.get
-   ├─ content: .behavior/v2026_12_01.lesson-reminders/appendix/roadmap.content.v2.json
+   ├─ content: .behavior/v2026_12_01.lesson-reminders/appendix/roadmap.content.v2026.12.02.n002.json
    ├─ progress posted: 2026-12-03
-   ├─ page: .behavior/v2026_12_01.lesson-reminders/appendix/roadmap.v2.html
-   ├─ url: file://<repo>/.behavior/v2026_12_01.lesson-reminders/appendix/roadmap.v2.html
+   ├─ page: .behavior/v2026_12_01.lesson-reminders/appendix/roadmap.v2026.12.02.n002.html
+   ├─ url: file://<repo>/.behavior/v2026_12_01.lesson-reminders/appendix/roadmap.v2026.12.02.n002.html
    └─ opened in your browser
 "
 `;
 
 exports[`roadmap.render.get.sh given: [case2] a route with two versions, each one drawn when: [t3] it is asked to open the page, on a seat with no screen then: it refuses with exit 2, and names the url to open by hand 1`] = `
 "✋ ConstraintError: this seat has no screen, so no browser can open
-   └─ fix: open it by hand: file://<repo>/.behavior/v2026_12_01.lesson-reminders/appendix/roadmap.v2.html
+   └─ fix: open it by hand: file://<repo>/.behavior/v2026_12_01.lesson-reminders/appendix/roadmap.v2026.12.02.n002.html
 "
 `;
 
 exports[`roadmap.render.get.sh given: [case2] a route with two versions, each one drawn when: [t4] the browser fails to open then: it exits 1, and names the url to open by hand 1`] = `
 "💥 MalfunctionError: xdg-open could not open the page: it exited 3
-   └─ open it by hand: file://<repo>/.behavior/v2026_12_01.lesson-reminders/appendix/roadmap.v2.html
+   └─ open it by hand: file://<repo>/.behavior/v2026_12_01.lesson-reminders/appendix/roadmap.v2026.12.02.n002.html
 "
 `;
 
@@ -66,14 +66,14 @@ exports[`roadmap.render.get.sh given: [case2] a route with two versions, each on
 "🦫 dam fine
 
 🏮 roadmap.render.get
-   ├─ page: .behavior/v2026_12_01.lesson-reminders/appendix/roadmap.v1.html
-   ├─ url: file://<repo>/.behavior/v2026_12_01.lesson-reminders/appendix/roadmap.v1.html
+   ├─ page: .behavior/v2026_12_01.lesson-reminders/appendix/roadmap.v2026.12.01.n001.html
+   ├─ url: file://<repo>/.behavior/v2026_12_01.lesson-reminders/appendix/roadmap.v2026.12.01.n001.html
    └─ to open it in your browser: add --open
 "
 `;
 
 exports[`roadmap.render.get.sh given: [case3] a call it cannot take when: [t0] a repo with no roadmap then: it refuses with exit 2, the fix named 1`] = `
-"✋ ConstraintError: no roadmap.content.vN.json found in any route appendix
+"✋ ConstraintError: no roadmap.content.<version>.json found in any route appendix
    └─ fix: write the first one; its shape is in howto.render-a-roadmap (role shepherd)
 "
 `;
@@ -85,14 +85,14 @@ exports[`roadmap.render.get.sh given: [case3] a call it cannot take when: [t1] a
 `;
 
 exports[`roadmap.render.get.sh given: [case3] a call it cannot take when: [t2] a newest version that is not drawn, beside an older page then: it refuses with exit 2, the fix named 1`] = `
-"✋ ConstraintError: the newest roadmap, v2, is not drawn yet
-   └─ fix: rhx roadmap.render.set --content .behavior/v2026_12_01.lesson-reminders/appendix/roadmap.content.v2.json --into .behavior/v2026_12_01.lesson-reminders/appendix/roadmap.v2.html
+"✋ ConstraintError: the newest roadmap, v2026.12.02.n002, is not drawn yet
+   └─ fix: rhx roadmap.render.set --content .behavior/v2026_12_01.lesson-reminders/appendix/roadmap.content.v2026.12.02.n002.json --into .behavior/v2026_12_01.lesson-reminders/appendix/roadmap.v2026.12.02.n002.html
 "
 `;
 
 exports[`roadmap.render.get.sh given: [case3] a call it cannot take when: [t3] content that is not json then: it refuses with exit 2, the fix named 1`] = `
 "✋ ConstraintError: content is not json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
-   └─ fix: repair .behavior/v2026_12_01.lesson-reminders/appendix/roadmap.content.v1.json
+   └─ fix: repair .behavior/v2026_12_01.lesson-reminders/appendix/roadmap.content.v2026.12.01.n001.json
 "
 `;
 

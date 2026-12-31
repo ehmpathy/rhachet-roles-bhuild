@@ -10,7 +10,7 @@ exports[`roadmap.render.set.sh given: [case1] the skill is asked for help when: 
         file:// with no server
 
 usage:
-  rhx roadmap.render.set --content roadmap.content.v8.json --into roadmap.v8.html
+  rhx roadmap.render.set --content roadmap.content.<version>.json --into roadmap.<version>.html
   rhx roadmap.render.set --help
   rhx roadmap.render.get --open    # then see the newest page in your browser
 
@@ -20,8 +20,8 @@ options:
               decisions, majors, minors, and tasks (slug, title, repo, size,
               waits, calls, steps), each wait a [task slug, build|prove, ...]
               meta.what says what the whole behavior brings, for the header;
-              meta.version is the day it was written, then its iteration, the
-              N of its roadmap.content.vN.json, e.g. v2026.12.01.n008;
+              meta.version is the day it was written, then its iteration, e.g.
+              v2026.12.01.n008; its file is roadmap.content.<version>.json;
               meta.roadmap is { name, source, tree: { repo, branch } }, the
               stone the roadmap lives in, linked from the header
   --into      the html page to write (required, within the repo); refuses
@@ -311,7 +311,7 @@ exports[`roadmap.render.set.sh given: [case8] input the skill must refuse, each 
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content file not found: nonesuch.json
-   └─ fix: pass --content <roadmap.content.vN.json>
+   └─ fix: pass --content roadmap.content.<version>.json
 ",
   "stdout": "",
 }
@@ -331,7 +331,7 @@ exports[`roadmap.render.set.sh given: [case8] input the skill must refuse, each 
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content is not json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
-   └─ fix: repair the content file, or pass a valid roadmap.content.vN.json
+   └─ fix: repair the content file, or pass a valid roadmap.content.<version>.json
 ",
   "stdout": "",
 }

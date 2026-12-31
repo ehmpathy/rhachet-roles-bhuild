@@ -65,7 +65,7 @@ exports[`roadmap.pulse.sh given: [case4] a roadmap whose tasks declare no tree, 
 "🦫 dam fine
 
 🏮 roadmap.pulse
-   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json (unchanged)
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2026.12.01.n001.json (unchanged)
    ├─ reads: 0 repos (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
    └─ alarms: 0 in all, 0 new
       └─ naught new: no act owed this pulse
@@ -75,7 +75,7 @@ exports[`roadmap.pulse.sh given: [case4] a roadmap whose tasks declare no tree, 
 exports[`roadmap.pulse.sh given: [case5] input the skill must refuse when: [t0] no roadmap content at all then: it refuses with exit 2, and the message is snapped 1`] = `
 {
   "exitCode": 2,
-  "stderr": "✋ ConstraintError: no roadmap.content.vN.json found in any route appendix
+  "stderr": "✋ ConstraintError: no roadmap.content.<version>.json found in any route appendix
    └─ fix: write the first one; its shape is in howto.render-a-roadmap (role shepherd)
 ",
   "stdout": "",
@@ -86,7 +86,7 @@ exports[`roadmap.pulse.sh given: [case5] input the skill must refuse when: [t1] 
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content is not json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
-   └─ fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v1.json; its shape is in howto.render-a-roadmap (role shepherd)
+   └─ fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v2026.12.01.n001.json; its shape is in howto.render-a-roadmap (role shepherd)
 ",
   "stdout": "",
 }
@@ -126,7 +126,7 @@ exports[`roadmap.pulse.sh given: [case5] input the skill must refuse when: [t5] 
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content lacks meta or tasks
-   └─ fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v1.json; its shape is in howto.render-a-roadmap (role shepherd)
+   └─ fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v2026.12.01.n001.json; its shape is in howto.render-a-roadmap (role shepherd)
 ",
   "stdout": "",
 }
@@ -136,7 +136,7 @@ exports[`roadmap.pulse.sh given: [case5] input the skill must refuse when: [t6] 
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content.meta.day0 is absent or no string
-   └─ fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v1.json; its shape is in howto.render-a-roadmap (role shepherd)
+   └─ fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v2026.12.01.n001.json; its shape is in howto.render-a-roadmap (role shepherd)
 ",
   "stdout": "",
 }
@@ -156,7 +156,7 @@ exports[`roadmap.pulse.sh given: [case6] a roadmap whose task began late, so a b
 "🦫 dam fine
 
 🏮 roadmap.pulse --all
-   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json (unchanged)
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2026.12.01.n001.json (unchanged)
    ├─ reads: 0 repos (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
    └─ alarms: 1 in all, 0 new
       └─ M1.1.1B start-late: no buffer left
@@ -168,7 +168,7 @@ exports[`roadmap.pulse.sh given: [case6] a roadmap whose task began late, so a b
 "🦫 tail slap
 
 🏮 roadmap.pulse
-   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json (unchanged)
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2026.12.01.n001.json (unchanged)
    ├─ reads: 0 repos (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
    └─ alarms: 1 in all, 1 new
       └─ M1.1.1B start-late: no buffer left
@@ -180,8 +180,8 @@ exports[`roadmap.pulse.sh given: [case7] a roadmap whose newest version has no p
 "🦫 dam fine
 
 🏮 roadmap.pulse
-   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json (unchanged)
-   ├─ rendered: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.v1.html
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2026.12.01.n001.json (unchanged)
+   ├─ rendered: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.v2026.12.01.n001.html
    ├─ brand: ✨ findserted the default: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json
    │  └─ to make it your own: rhx roadmap.brand.set --help. commit the file either way
    ├─ reads: 0 repos (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
@@ -194,8 +194,8 @@ exports[`roadmap.pulse.sh given: [case7] a roadmap whose newest version has no p
 "🦫 tail slap
 
 🏮 roadmap.pulse
-   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json (new, was v1)
-   ├─ rendered: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.v2.html
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v{TODAY}.n002.json (new, was v2026.12.01.n001)
+   ├─ rendered: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.v{TODAY}.n002.html
    ├─ brand: ✨ findserted the default: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json
    │  └─ to make it your own: rhx roadmap.brand.set --help. commit the file either way
    ├─ reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
@@ -209,7 +209,7 @@ exports[`roadmap.pulse.sh given: [case9] a late task whose page the render canno
 "🦫 tail slap
 
 🏮 roadmap.pulse
-   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json (unchanged)
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2026.12.01.n001.json (unchanged)
    ├─ 🟡 render refused: content lacks key: decisions
    │  └─ fix: add decisions to the content file; its shape is in howto.render-a-roadmap (role shepherd)
    ├─ reads: 0 repos (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
@@ -223,7 +223,7 @@ exports[`roadmap.pulse.sh given: [case10] a late task with a pull, and a github 
 "🦫 tail slap
 
 🏮 roadmap.pulse
-   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json (unchanged)
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2026.12.01.n001.json (unchanged)
    ├─ 🟡 M1.1.1B: read faulted, prior read kept
    │  └─ pull read refused, HTTP 502: 502 Bad Gateway
    ├─ 🟡 M1.1.1B: the reviews of pull #42 went unread, and the next pulse reads them
@@ -241,7 +241,7 @@ exports[`roadmap.pulse.sh given: [case10] a late task with a pull, and a github 
 "🦫 tail slap
 
 🏮 roadmap.pulse
-   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json (new, was v1)
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v{TODAY}.n002.json (new, was v2026.12.01.n001)
    ├─ reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
    └─ alarms: 3 in all, 2 new
       ├─ M1.1.1B review-owed: pull #42 at c0a57a1
@@ -256,7 +256,7 @@ exports[`roadmap.pulse.sh given: [case10] a late task with a pull, and a github 
 "🦫 dam fine
 
 🏮 roadmap.pulse
-   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json (unchanged)
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v{TODAY}.n002.json (unchanged)
    ├─ 🟡 M1.1.1B: read faulted, prior read kept
    │  └─ pull read refused, HTTP 502: 502 Bad Gateway
    ├─ 🟡 M1.1.1B: the reviews of pull #42 went unread, and the next pulse reads them
@@ -272,7 +272,7 @@ exports[`roadmap.pulse.sh given: [case11] a repo that lacks bhrain, so no seat l
 "🦫 tail slap
 
 🏮 roadmap.pulse
-   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json (new, was v1)
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v{TODAY}.n002.json (new, was v2026.12.01.n001)
    ├─ 🟡 M1.1.1B: its seat line went unread, so a stone that waits at its approval raises no alarm
    │  └─ this repo has no rhachet-roles-bhrain that renders one. fix: add its latest version to devDependencies, and install
    ├─ reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
@@ -286,7 +286,7 @@ exports[`roadmap.pulse.sh given: [case11] a repo that lacks bhrain, so no seat l
 "🦫 dam fine
 
 🏮 roadmap.pulse
-   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json (unchanged)
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v{TODAY}.n002.json (unchanged)
    ├─ 🟡 M1.1.1B: its seat line went unread, so a stone that waits at its approval raises no alarm
    │  └─ this repo has no rhachet-roles-bhrain that renders one. fix: add its latest version to devDependencies, and install
    ├─ reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
@@ -300,7 +300,7 @@ exports[`roadmap.pulse.sh given: [case11] a repo that lacks bhrain, so no seat l
 "🦫 dam fine
 
 🏮 roadmap.pulse
-   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v3.json (new, was v2)
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v{TODAY}.n003.json (new, was v{TODAY}.n002)
    ├─ 🟡 M1.1.1B: its seat line went unread, so a stone that waits at its approval raises no alarm
    │  └─ bhrain rendered a blank line for .behavior/v2026_12_01.feat-lesson-reminders. fix: ask its crew to run rhx route.drive there, and repair what it names
    ├─ reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
@@ -314,7 +314,7 @@ exports[`roadmap.pulse.sh given: [case12] a crew whose passage record is torn, b
 "🦫 tail slap
 
 🏮 roadmap.pulse
-   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json (new, was v1)
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v{TODAY}.n002.json (new, was v2026.12.01.n001)
    ├─ 🟡 M1.1.1B: read faulted, prior read kept; pull: #42 ready for review ✨ moved
    │  └─ beav/feat-lesson-reminders: its local tree went unread, line 2 of .behavior/v2026_12_01.feat-lesson-reminders/.route/passage.jsonl is torn. fix: ask its crew to repair it
    ├─ reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
@@ -332,7 +332,7 @@ exports[`roadmap.pulse.sh given: [case13] a crew whose local tree is not whole, 
 "🦫 tail slap
 
 🏮 roadmap.pulse
-   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json (new, was v1)
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v{TODAY}.n002.json (new, was v2026.12.01.n001)
    ├─ reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
    └─ alarms: 3 in all, 3 new
       ├─ M1.1.1B review-owed: pull #42 at c0a57a1
@@ -348,7 +348,7 @@ exports[`roadmap.pulse.sh given: [case13] a crew whose local tree is not whole, 
 "🦫 dam fine
 
 🏮 roadmap.pulse --all
-   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json (unchanged)
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v{TODAY}.n002.json (unchanged)
    ├─ 🟡 M1.1.1B: read faulted, prior read kept
    │  └─ beav/feat-lesson-reminders: its local tree went unread, {GIT_FAULT}
    ├─ reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept

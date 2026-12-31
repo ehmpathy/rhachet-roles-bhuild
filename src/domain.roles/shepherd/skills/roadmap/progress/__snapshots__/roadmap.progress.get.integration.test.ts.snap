@@ -10,7 +10,7 @@ exports[`roadmap.progress.get.sh given: [case1] the skill is asked for help when
 
 usage:
   rhx roadmap.progress.get                          # the newest content, of the one route with any
-  rhx roadmap.progress.get --content <roadmap.content.vN.json>
+  rhx roadmap.progress.get --content roadmap.content.<version>.json
   rhx roadmap.progress.get --now 2026-12-03   # pin now; default: this clock
   rhx roadmap.progress.get --as checkin             # one phone-ready check-in for the coordinator
   rhx roadmap.progress.get --when hook.onStop       # a one-line reminder; never blocks
@@ -47,7 +47,7 @@ exports[`roadmap.progress.get.sh given: [case2] an option the skill does not kno
 exports[`roadmap.progress.get.sh given: [case3] a late task in a route when: [t0] the route has no granted charter then: the chase names no address, and the fix to get one 1`] = `
 "🦫 tail slap
 
-🏮 roadmap.progress.get --content .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json
+🏮 roadmap.progress.get --content .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2026.12.01.n001.json
    ├─ now: day 5.0, sun dec 6
    ├─ posted: 2026-12-06
    ├─ live: day 9, thu dec 10 at best, at the end of M3.1.1B
@@ -66,7 +66,7 @@ exports[`roadmap.progress.get.sh given: [case3] a late task in a route when: [t0
 exports[`roadmap.progress.get.sh given: [case3] a late task in a route when: [t1] the route has a granted charter that names the coordinator then: the chase texts the coordinator, with no fix owed 1`] = `
 "🦫 tail slap
 
-🏮 roadmap.progress.get --content .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json
+🏮 roadmap.progress.get --content .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2026.12.01.n001.json
    ├─ now: day 5.0, sun dec 6
    ├─ posted: 2026-12-06
    ├─ live: day 9, thu dec 10 at best, at the end of M3.1.1B
@@ -105,7 +105,7 @@ exports[`roadmap.progress.get.sh given: [case3] a late task in a route when: [t4
   "stderr": "",
   "stdout": "🦫 dam fine
 
-🏮 roadmap.progress.get --content .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json
+🏮 roadmap.progress.get --content .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2026.12.01.n001.json
    ├─ now: day 0.0, tue dec 1
    ├─ posted: 2026-12-06
    ├─ live: day 8, wed dec 9, at the end of M3.1.1B
@@ -120,7 +120,7 @@ exports[`roadmap.progress.get.sh given: [case3] a late task in a route when: [t5
   "stderr": "",
   "stdout": "🦫 tail slap
 
-🏮 roadmap.progress.get --content .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json
+🏮 roadmap.progress.get --content .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2026.12.01.n001.json
    ├─ now: day 19.0, sun dec 20
    ├─ posted: 2026-12-06 (stale: post progress before you trust these flags)
    ├─ live: day 23, thu dec 24 at best, at the end of M3.1.1B
@@ -201,7 +201,7 @@ exports[`roadmap.progress.get.sh given: [case4] a content file the skill must re
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content is not json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
-   └─ fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v1.json; its shape is in howto.render-a-roadmap (role shepherd)
+   └─ fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v2026.12.01.n001.json; its shape is in howto.render-a-roadmap (role shepherd)
 ",
   "stdout": "",
 }
@@ -211,7 +211,7 @@ exports[`roadmap.progress.get.sh given: [case4] a content file the skill must re
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content lacks key: tasks
-   └─ fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v1.json; its shape is in howto.render-a-roadmap (role shepherd)
+   └─ fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v2026.12.01.n001.json; its shape is in howto.render-a-roadmap (role shepherd)
 ",
   "stdout": "",
 }
@@ -231,7 +231,7 @@ exports[`roadmap.progress.get.sh given: [case4] a content file the skill must re
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content.meta.day0 is absent or no string
-   └─ fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v1.json; its shape is in howto.render-a-roadmap (role shepherd)
+   └─ fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v2026.12.01.n001.json; its shape is in howto.render-a-roadmap (role shepherd)
 ",
   "stdout": "",
 }
@@ -250,7 +250,7 @@ exports[`roadmap.progress.get.sh given: [case4] a content file the skill must re
 exports[`roadmap.progress.get.sh given: [case5] a roadmap with one late task of each kind when: [t0] the whole check then: it says each part, and its output is snapped 1`] = `
 "🦫 tail slap
 
-🏮 roadmap.progress.get --content .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json
+🏮 roadmap.progress.get --content .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2026.12.02.n002.json
    ├─ now: day 2.0, thu dec 3
    ├─ posted: 2026-12-03
    ├─ live: day 5, sun dec 6 at best, at the end of M3.1.1B

@@ -110,7 +110,7 @@ if (!Number.isFinite(idleDays) || idleDays <= 0) fail(`--idle-days must be a pos
 const { getNewestContent, asPageOfContent } = require(path.join(skillDir, '../roadmap.content.js'));
 const findContent = () => {
   const { newest, routes } = getNewestContent({ repoRoot });
-  if (routes.length === 0) fail('no roadmap.content.vN.json found in any route appendix', 'write the first one; its shape is in howto.render-a-roadmap (role shepherd)');
+  if (routes.length === 0) fail('no roadmap.content.<version>.json found in any route appendix', 'write the first one; its shape is in howto.render-a-roadmap (role shepherd)');
   if (routes.length > 1) fail(`roadmap content found in ${routes.length} routes: ${routes.join(', ')}`, 'keep roadmap content in one route per repo');
   return newest;
 };
@@ -238,7 +238,7 @@ if (all !== 'true') {
 // the output
 const shown = all === 'true' ? alarms : fresh;
 const lines = [fresh.length ? '🦫 tail slap' : '🦫 dam fine', '', `🏮 roadmap.pulse${all === 'true' ? ' --all' : ''}`];
-lines.push(`   ├─ content: ${path.relative(repoRoot, after.file)}${after.version !== before.version ? ` (new, was v${before.version})` : ' (unchanged)'}`);
+lines.push(`   ├─ content: ${path.relative(repoRoot, after.file)}${after.version !== before.version ? ` (new, was ${before.version})` : ' (unchanged)'}`);
 if (rendered) lines.push(`   ├─ rendered: ${rendered}`);
 if (brandNew) lines.push(`   ├─ ${brandNew.head}`, `   │  └─ ${brandNew.child}`);
 // each fault: what went unread, then why on a child of its own

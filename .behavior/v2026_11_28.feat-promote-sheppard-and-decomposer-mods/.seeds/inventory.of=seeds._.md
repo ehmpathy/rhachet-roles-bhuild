@@ -91,5 +91,6 @@
 | `S87-the-dark-is-peat-and-no-line-crosses-a-word` | the dark color is peat (refines S80); no line crosses a word, and no stripe is covered for one | |
 | `S88-the-slant-moves-and-the-box-stays` | a box of the critical path keeps its width, and the slant moves clear of its words (refines S87) | |
 | `S89-a-photo-of-the-page-is-route-proof` | a screenshot of the default page sits in the route, for the reviewers of the pr and those to come | |
+| `S90-the-file-is-named-by-its-version` | a content file and its page are named by the whole version (refines S86) | F54 |
 
 a seed's `.landed` cites a brief or skill by the path it had then; S73 nested the dirs, and each file kept its name.

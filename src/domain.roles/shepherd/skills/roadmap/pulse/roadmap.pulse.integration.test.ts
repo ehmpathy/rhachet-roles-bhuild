@@ -2,17 +2,27 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
+import { asRoadmapTodayMasked } from '../../../../../.test/utils/asRoadmapTodayMasked';
+import { asRoadmapVersionToday } from '../../../../../.test/utils/asRoadmapVersionToday';
 import { genCrewTreeOnDisk } from '../../../../../.test/utils/genCrewTreeOnDisk';
 import { invokeSkillViaBash } from '../../../../../.test/utils/invokeSkillViaBash';
 
 const SKILL = path.join(__dirname, 'roadmap.pulse.sh');
 
 /**
- * .what = the output with each day count masked
- * .why = a day count reads the clock; the words are the contract
+ * .what = the version of one iteration: the first is authored on 2026-12-01, each later one is posted today
+ */
+const asVersion = (iteration: number): string =>
+  iteration === 1 ? 'v2026.12.01.n001' : asRoadmapVersionToday({ iteration });
+
+/**
+ * .what = the output with each day count masked, and the day of each version posted today
+ * .why = both read the clock; the words are the contract
  */
 const asDaysMasked = (stdout: string): string =>
-  stdout.replace(/\b\d+\.\d\b/g, 'N.N').replace(/\bday \d+/g, 'day N');
+  asRoadmapTodayMasked(stdout)
+    .replace(/\b\d+\.\d\b/g, 'N.N')
+    .replace(/\bday \d+/g, 'day N');
 
 /**
  * .note = a real pulse pulls trees over the network, through git and gh. this test runs
@@ -58,7 +68,7 @@ describe('roadmap.pulse.sh', () => {
     '[case4] a roadmap whose tasks declare no tree, and whose day 0 is far ahead',
     () => {
       const CONTENT = '.behavior/v2026_12_01.feat-lesson-reminders/appendix';
-      const FILE = `${CONTENT}/roadmap.content.v1.json`;
+      const FILE = `${CONTENT}/roadmap.content.v2026.12.01.n001.json`;
 
       // no tree to read, and a day 0 that is ahead of any clock, so no task runs behind
       const roadmap = {
@@ -84,7 +94,10 @@ describe('roadmap.pulse.sh', () => {
         fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
         fs.writeFileSync(path.join(dir, FILE), JSON.stringify(roadmap));
         // the page of v1 is present, so the pulse renders naught and stays offline
-        fs.writeFileSync(path.join(dir, CONTENT, 'roadmap.v1.html'), '<html/>');
+        fs.writeFileSync(
+          path.join(dir, CONTENT, 'roadmap.v2026.12.01.n001.html'),
+          '<html/>',
+        );
         // the pulse keeps its alarm keys in the os temp dir: point it at a dir of this test
         const tmp = genTempDir({ slug: 'pulse-case4-tmp' });
         return { dir, tmp };
@@ -110,7 +123,11 @@ describe('roadmap.pulse.sh', () => {
         then('it posts no new version of the content', () => {
           expect(
             fs.existsSync(
-              path.join(scene.dir, CONTENT, 'roadmap.content.v2.json'),
+              path.join(
+                scene.dir,
+                CONTENT,
+                `roadmap.content.${asVersion(2)}.json`,
+              ),
             ),
           ).toEqual(false);
         });
@@ -130,7 +147,7 @@ describe('roadmap.pulse.sh', () => {
       const two = mk('pulse-case5-two');
       const bare = mk('pulse-case5-bare');
       const undated = mk('pulse-case5-undated');
-      const v = 'roadmap.content.v1.json';
+      const v = 'roadmap.content.v2026.12.01.n001.json';
       put(bad, '.behavior/v2026_12_01.a', v, '{ not json');
       put(two, '.behavior/v2026_12_01.a', v, '{}');
       put(two, '.behavior/v2026_12_01.b', v, '{}');
@@ -204,11 +221,14 @@ describe('roadmap.pulse.sh', () => {
         const dir = genTempDir({ slug: 'pulse-case6', git: true });
         fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
         fs.writeFileSync(
-          path.join(dir, CONTENT, 'roadmap.content.v1.json'),
+          path.join(dir, CONTENT, 'roadmap.content.v2026.12.01.n001.json'),
           JSON.stringify(roadmap),
         );
         // the page of v1 is present, so the pulse renders naught and stays offline
-        fs.writeFileSync(path.join(dir, CONTENT, 'roadmap.v1.html'), '<html/>');
+        fs.writeFileSync(
+          path.join(dir, CONTENT, 'roadmap.v2026.12.01.n001.html'),
+          '<html/>',
+        );
         const tmp = genTempDir({ slug: 'pulse-case6-tmp' });
         return { dir, tmp };
       });
@@ -323,7 +343,7 @@ describe('roadmap.pulse.sh', () => {
       const dir = genTempDir({ slug: 'pulse-case7', git: true });
       fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
       fs.writeFileSync(
-        path.join(dir, CONTENT, 'roadmap.content.v1.json'),
+        path.join(dir, CONTENT, 'roadmap.content.v2026.12.01.n001.json'),
         JSON.stringify(roadmap),
       );
       const tmp = genTempDir({ slug: 'pulse-case7-tmp' });
@@ -357,10 +377,12 @@ describe('roadmap.pulse.sh', () => {
           expect(result.stderr).toEqual('');
           expect(result.exitCode).toEqual(0);
           expect(result.stdout).toContain(
-            `rendered: ${CONTENT}/roadmap.v1.html`,
+            `rendered: ${CONTENT}/roadmap.v2026.12.01.n001.html`,
           );
           expect(
-            fs.existsSync(path.join(scene.dir, CONTENT, 'roadmap.v1.html')),
+            fs.existsSync(
+              path.join(scene.dir, CONTENT, 'roadmap.v2026.12.01.n001.html'),
+            ),
           ).toEqual(true);
           expect(result.stdout).toMatchSnapshot();
         },
@@ -379,7 +401,7 @@ describe('roadmap.pulse.sh', () => {
         const tmp = genTempDir({ slug: 'pulse-case7-moved-tmp' });
         fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
         fs.writeFileSync(
-          path.join(dir, CONTENT, 'roadmap.content.v1.json'),
+          path.join(dir, CONTENT, 'roadmap.content.v2026.12.01.n001.json'),
           JSON.stringify({
             ...roadmap,
             tasks: [{ ...roadmap.tasks[0], tree: crew.tree }],
@@ -403,12 +425,16 @@ describe('roadmap.pulse.sh', () => {
       then('it posts the new version, and draws its page', () => {
         expect(result.stderr).toEqual('');
         expect(result.stdout).toContain(
-          'roadmap.content.v2.json (new, was v1)',
+          `roadmap.content.${asVersion(2)}.json (new, was v2026.12.01.n001)`,
         );
-        expect(result.stdout).toContain(`rendered: ${CONTENT}/roadmap.v2.html`);
-        expect(result.stdout).toMatchSnapshot();
+        expect(result.stdout).toContain(
+          `rendered: ${CONTENT}/roadmap.${asVersion(2)}.html`,
+        );
+        expect(asRoadmapTodayMasked(result.stdout)).toMatchSnapshot();
         expect(
-          fs.existsSync(path.join(moved.dir, CONTENT, 'roadmap.v2.html')),
+          fs.existsSync(
+            path.join(moved.dir, CONTENT, `roadmap.${asVersion(2)}.html`),
+          ),
         ).toEqual(true);
       });
     });
@@ -439,10 +465,13 @@ describe('roadmap.pulse.sh', () => {
         const dir = genTempDir({ slug: 'pulse-case8', git: true });
         fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
         fs.writeFileSync(
-          path.join(dir, CONTENT, 'roadmap.content.v1.json'),
+          path.join(dir, CONTENT, 'roadmap.content.v2026.12.01.n001.json'),
           JSON.stringify(roadmap),
         );
-        fs.writeFileSync(path.join(dir, CONTENT, 'roadmap.v1.html'), '<html/>');
+        fs.writeFileSync(
+          path.join(dir, CONTENT, 'roadmap.v2026.12.01.n001.html'),
+          '<html/>',
+        );
         const tmp = genTempDir({ slug: 'pulse-case8-tmp' });
         return { dir, tmp };
       });
@@ -502,7 +531,7 @@ describe('roadmap.pulse.sh', () => {
       const dir = genTempDir({ slug: 'pulse-case9', git: true });
       fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
       fs.writeFileSync(
-        path.join(dir, CONTENT, 'roadmap.content.v1.json'),
+        path.join(dir, CONTENT, 'roadmap.content.v2026.12.01.n001.json'),
         JSON.stringify(roadmap),
       );
       const tmp = genTempDir({ slug: 'pulse-case9-tmp' });
@@ -562,7 +591,7 @@ describe('roadmap.pulse.sh', () => {
       fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
       // day 0 long past, and a pull already posted: the task is late whatever github says
       fs.writeFileSync(
-        path.join(dir, CONTENT, 'roadmap.content.v1.json'),
+        path.join(dir, CONTENT, 'roadmap.content.v2026.12.01.n001.json'),
         JSON.stringify({
           meta: {
             title: 'sandpine lesson reminders',
@@ -584,8 +613,11 @@ describe('roadmap.pulse.sh', () => {
         }),
       );
       // each page is present, so no pulse here renders
-      for (const page of ['roadmap.v1.html', 'roadmap.v2.html'])
-        fs.writeFileSync(path.join(dir, CONTENT, page), '<html/>');
+      for (const iteration of [1, 2])
+        fs.writeFileSync(
+          path.join(dir, CONTENT, `roadmap.${asVersion(iteration)}.html`),
+          '<html/>',
+        );
       return { dir, crew, tmp };
     });
 
@@ -662,7 +694,7 @@ describe('roadmap.pulse.sh', () => {
         fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
         // a day 0 far ahead, so no task is late: only the pull and the seat line can speak
         fs.writeFileSync(
-          path.join(dir, CONTENT, 'roadmap.content.v1.json'),
+          path.join(dir, CONTENT, 'roadmap.content.v2026.12.01.n001.json'),
           JSON.stringify({
             meta: {
               title: 'sandpine lesson reminders',
@@ -683,9 +715,9 @@ describe('roadmap.pulse.sh', () => {
           }),
         );
         // each page is present, so no pulse here renders
-        for (const version of [1, 2, 3])
+        for (const iteration of [1, 2, 3])
           fs.writeFileSync(
-            path.join(dir, CONTENT, `roadmap.v${version}.html`),
+            path.join(dir, CONTENT, `roadmap.${asVersion(iteration)}.html`),
             '<html/>',
           );
         return { dir, crew, tmp };
@@ -706,7 +738,7 @@ describe('roadmap.pulse.sh', () => {
           expect(result).toMatchObject({ exitCode: 2, stderr: '' });
           expect(result.stdout).toContain('its seat line went unread');
           expect(result.stdout).toContain('M1.1.1B review-owed');
-          expect(result.stdout).toMatchSnapshot();
+          expect(asRoadmapTodayMasked(result.stdout)).toMatchSnapshot();
         });
       });
 
@@ -718,7 +750,7 @@ describe('roadmap.pulse.sh', () => {
           expect(result.stdout).toContain('its seat line went unread');
           expect(result.stdout).toContain('naught new in what could be read');
           expect(result.stdout).not.toContain('no act owed');
-          expect(result.stdout).toMatchSnapshot();
+          expect(asRoadmapTodayMasked(result.stdout)).toMatchSnapshot();
         });
       });
 
@@ -740,7 +772,7 @@ describe('roadmap.pulse.sh', () => {
           expect(result).toMatchObject({ exitCode: 0, stderr: '' });
           expect(result.stdout).toContain('bhrain rendered a blank line');
           expect(result.stdout).not.toContain('has no rhachet-roles-bhrain');
-          expect(result.stdout).toMatchSnapshot();
+          expect(asRoadmapTodayMasked(result.stdout)).toMatchSnapshot();
         });
       });
     },
@@ -763,7 +795,7 @@ describe('roadmap.pulse.sh', () => {
         fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
         const task = { size: [3, 1], waits: [], calls: [] };
         fs.writeFileSync(
-          path.join(dir, CONTENT, 'roadmap.content.v1.json'),
+          path.join(dir, CONTENT, 'roadmap.content.v2026.12.01.n001.json'),
           JSON.stringify({
             meta: {
               title: 'sandpine lesson reminders',
@@ -787,8 +819,11 @@ describe('roadmap.pulse.sh', () => {
           }),
         );
         // each page is present, so no pulse here renders
-        for (const page of ['roadmap.v1.html', 'roadmap.v2.html'])
-          fs.writeFileSync(path.join(dir, CONTENT, page), '<html/>');
+        for (const iteration of [1, 2])
+          fs.writeFileSync(
+            path.join(dir, CONTENT, `roadmap.${asVersion(iteration)}.html`),
+            '<html/>',
+          );
         return { dir, crew, tmp };
       });
 
@@ -817,7 +852,11 @@ describe('roadmap.pulse.sh', () => {
         then('it posts the pull, and no stone it could not be sure of', () => {
           const posted = JSON.parse(
             fs.readFileSync(
-              path.join(scene.dir, CONTENT, 'roadmap.content.v2.json'),
+              path.join(
+                scene.dir,
+                CONTENT,
+                `roadmap.content.${asVersion(2)}.json`,
+              ),
               'utf8',
             ),
           ).tasks[0].progress;
@@ -847,15 +886,15 @@ describe('roadmap.pulse.sh', () => {
         crew.setDreamGone();
         // each page is present, so no pulse here renders
         fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
-        for (const version of [1, 2, 3])
+        for (const iteration of [1, 2, 3])
           fs.writeFileSync(
-            path.join(dir, CONTENT, `roadmap.v${version}.html`),
+            path.join(dir, CONTENT, `roadmap.${asVersion(iteration)}.html`),
             '<html/>',
           );
         const tmp = genTempDir({ slug: 'pulse-case13-tmp' });
         const task = { size: [3, 1], waits: [], calls: [] };
         fs.writeFileSync(
-          path.join(dir, CONTENT, 'roadmap.content.v1.json'),
+          path.join(dir, CONTENT, 'roadmap.content.v2026.12.01.n001.json'),
           JSON.stringify({
             meta: {
               title: 'sandpine lesson reminders',
@@ -926,7 +965,11 @@ describe('roadmap.pulse.sh', () => {
         const getProgressPosted = (version: number) =>
           JSON.parse(
             fs.readFileSync(
-              path.join(scene.dir, CONTENT, `roadmap.content.v${version}.json`),
+              path.join(
+                scene.dir,
+                CONTENT,
+                `roadmap.content.${asVersion(version)}.json`,
+              ),
               'utf8',
             ),
           ).tasks[0].progress;

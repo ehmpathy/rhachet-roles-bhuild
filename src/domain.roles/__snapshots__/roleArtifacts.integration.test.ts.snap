@@ -1744,7 +1744,7 @@ seat/philosophy.the-shepherd-clears-the-way.md
 #
 # usage:
 #   rhx roadmap.progress.get                          # the newest content, of the one route with any
-#   rhx roadmap.progress.get --content <roadmap.content.vN.json>
+#   rhx roadmap.progress.get --content roadmap.content.<version>.json
 #   rhx roadmap.progress.get --now 2026-12-03   # pin now; default: this clock
 #   rhx roadmap.progress.get --as checkin             # one phone-ready check-in for the coordinator
 #   rhx roadmap.progress.get --when hook.onStop       # a one-line reminder; never blocks
@@ -1783,8 +1783,8 @@ seat/philosophy.the-shepherd-clears-the-way.md
 #
 # usage:
 #   rhx roadmap.progress.set --from trees        # plan: print each task's stone
-#   rhx roadmap.progress.set --from trees --mode apply   # write vN+1 if a stone moved
-#   rhx roadmap.progress.set --content <roadmap.content.vN.json>
+#   rhx roadmap.progress.set --from trees --mode apply   # post it if a stone moved
+#   rhx roadmap.progress.set --content roadmap.content.<version>.json
 #   rhx roadmap.progress.set --clones ~/git      # where local clones live
 #
 # per task with a \`tree: { repo, branch }\`:

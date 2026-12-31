@@ -7,7 +7,7 @@ each build and prove wait as a line, the critical path derived and checked again
 and the tasktree beside it, each task expandable to `.what`, `.why`, `.cost`, `.how`, waits, and steps.
 
 ```sh
-rhx roadmap.render.set --content <dir>/roadmap.content.v$N.json --into <dir>/roadmap.v$N.html
+rhx roadmap.render.set --content <dir>/roadmap.content.<version>.json --into <dir>/roadmap.<version>.html
 rhx roadmap.render.get --open                    # see the newest page in your browser
 rhx roadmap.render.get --output url | tail -1    # its url alone, to pipe into another tool
 ```
@@ -20,8 +20,9 @@ rhx roadmap.render.get --output url | tail -1    # its url alone, to pipe into a
 ## .when
 
 - a roadmap is written or changed, and a human reviews it
-- every change is a **new version**: copy `roadmap.content.v$N.json` to `roadmap.content.v$N+1.json`,
-  edit, render. the skill refuses to overwrite a page unless `--idem upsert`
+- every change is a **new version**, `v<year>.<month>.<day>.n<iteration>`: the day it is written, then an
+  iteration that runs on across days. copy `roadmap.content.v2026.12.01.n001.json` to
+  `roadmap.content.v2026.12.02.n002.json`, edit, render. the skill refuses to overwrite a page unless `--idem upsert`
 
 ## .the steps
 
@@ -50,7 +51,7 @@ wait's end; say so in its `note`.
   "meta": {
     "title": "roadmap, <the wish>",
     "what": "every surfer gets a text the day before a lesson",  // the header's one line: what the whole behavior brings, never a status
-    "version": "v2026.12.01.n008",                // the day this content was written, then its iteration: the N of its file, in three digits
+    "version": "v2026.12.01.n008",                // the day this content was written, then its iteration in three digits; its file and its page are named by it
     "built": "<iso date>",
     "status": "awaits approval",
     "roadmap": {                                  // the stone the roadmap lives in; the header links its repo, its tree, and the stone

@@ -185,7 +185,7 @@ parallel, as the decomposer teaches (define.entaskment · howto.decompose-into-a
 
 then boot the roadmap visual (howto.render-a-roadmap):
 
-- write `$route/appendix/roadmap.content.v1.json`
+- write `$route/appendix/roadmap.content.v<year>.<month>.<day>.n001.json`, dated today
 - render it: `rhx roadmap.render.set --content <content> --into <html>`
 - look at it before you arrive: `rhx roadmap.render.get --open`
 EOF

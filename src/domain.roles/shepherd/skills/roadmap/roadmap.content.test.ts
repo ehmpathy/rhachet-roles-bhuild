@@ -27,18 +27,18 @@ describe('roadmap.content.js', () => {
         file: `${APPENDIX}/${input.file}`,
       });
 
-    when('[t0] it carries the iteration of its file', () => {
+    when('[t0] it is the version its file is named by', () => {
       then('there is no fault', () => {
         expect(
           getFault({
             version: 'v2026.12.31.n002',
-            file: 'roadmap.content.v2.json',
+            file: 'roadmap.content.v2026.12.31.n002.json',
           }),
         ).toEqual(null);
       });
     });
 
-    when('[t1] its file has no iteration in its name', () => {
+    when('[t1] its file is named for no version', () => {
       then('there is none to disagree with, so no fault', () => {
         expect(
           getFault({ version: 'v2026.12.31.n002', file: 'roadmap.json' }),
@@ -46,21 +46,36 @@ describe('roadmap.content.js', () => {
       });
     });
 
-    when('[t2] it names another iteration than its file', () => {
-      then('the fix is its own day, with the iteration of the file', () => {
+    when('[t2] its file is named by another version', () => {
+      then('the fix is the version of the file, be it the day or the n', () => {
+        for (const version of ['v2026.12.31.n001', 'v2026.12.30.n002'])
+          expect(
+            getFault({
+              version,
+              file: 'roadmap.content.v2026.12.31.n002.json',
+            }),
+          ).toEqual({
+            msg: `content.meta.version ${version} is not the version its file is named by, roadmap.content.v2026.12.31.n002.json`,
+            fix: 'set it to v2026.12.31.n002',
+          });
+      });
+    });
+
+    when('[t3] its file is named by a version of another shape', () => {
+      then('the fix is to rename the file', () => {
         expect(
           getFault({
-            version: 'v2026.12.31.n001',
+            version: 'v2026.12.31.n002',
             file: 'roadmap.content.v2.json',
           }),
         ).toEqual({
-          msg: 'content.meta.version v2026.12.31.n001 names iteration 1, but its file is roadmap.content.v2.json',
-          fix: 'set it to v2026.12.31.n002',
+          msg: 'content.meta.version v2026.12.31.n002 is not the version its file is named by, roadmap.content.v2.json',
+          fix: 'rename the file to roadmap.content.v2026.12.31.n002.json',
         });
       });
     });
 
-    when('[t3] it has another shape', () => {
+    when('[t4] it has another shape', () => {
       then('each is refused, and the fix shows the shape', () => {
         for (const version of [
           'v8',
@@ -71,7 +86,10 @@ describe('roadmap.content.js', () => {
           null,
         ])
           expect(
-            getFault({ version, file: 'roadmap.content.v8.json' }),
+            getFault({
+              version,
+              file: 'roadmap.content.v2026.12.31.n008.json',
+            }),
           ).toEqual({
             msg: `content.meta.version ${version} is no v<year>.<month>.<day>.n<iteration>`,
             fix: 'write the day this content was written, then its iteration, e.g. v2026.12.01.n008',
