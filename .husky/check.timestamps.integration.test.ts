@@ -308,9 +308,12 @@ describe('check.timestamps', () => {
       then('the lock says what changed, why it halts, and the fix', () => {
         expect(result.stderr).toContain('✋ ConstraintError:');
         expect(result.stderr).toContain('fix:');
+        // snap from the lock's header on: an earlier hook may print a notice of what the box lacks.
         // the id found is the blob of the softened gate, so it moves with each upgrade of the gate
         expect(
-          result.stderr.replace(/found: [0-9a-f]{40}/, 'found: {BLOB}'),
+          result.stderr
+            .slice(result.stderr.indexOf('✋ ConstraintError:'))
+            .replace(/found: [0-9a-f]{40}/, 'found: {BLOB}'),
         ).toMatchSnapshot();
       });
 
