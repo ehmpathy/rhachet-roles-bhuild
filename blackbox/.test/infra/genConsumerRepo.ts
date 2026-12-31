@@ -5,7 +5,7 @@ import path from 'path';
 
 import { genTempDir } from 'test-fns';
 
-import { REPO_CLAUDE_SETTINGS_PATH } from './getRepoClaudeSettings';
+import { REPO_CLAUDE_SETTINGS_PATH } from './getAllRepoClaudeHooks';
 import { setFileInRepo } from './setFileInRepo';
 
 /**

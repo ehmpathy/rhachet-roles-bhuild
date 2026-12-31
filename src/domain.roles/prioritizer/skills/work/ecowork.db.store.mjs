@@ -14,7 +14,7 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync, writeFileSync, renameSync, unlinkSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { ConstraintError } from './ecowork.db.vocab.mjs';
-import { SCHEMA, VIEWS, INDEXES } from './ecowork.db.schema.mjs';
+import { SCHEMA, VIEWS, INDEXES, getToday } from './ecowork.db.schema.mjs';
 
 /////////////////////////////////////////////////////////////////////
 // 🔴 THE PLAINTEXT MIRROR — the db is DERIVED; the jsonl is the store
@@ -392,7 +392,7 @@ export const asStoreRekeyed = (stored) => {
   const priorities = held('priority');
   const goals = held('goal');
 
-  const now = new Date().toISOString();
+  const now = getToday();
   const uuidOfUri = new Map(goals.map((row) => [row.uri, row.uuid]));
   const known = new Set(goals.map((row) => row.uuid));
   let minted = 0;
@@ -585,7 +585,7 @@ export const setStoreFlagRetired = (dbPath) => {
   const rows = asStoreRows(flagged);
   if (!rows.length || !Object.keys(rows[0]).includes('sponsored')) return;
 
-  const now = new Date().toISOString();
+  const now = getToday();
   const why =
     'carried from the retired priority.sponsored flag on 2026-09-15. the flag ' +
     'recorded no author and no reason, so both are absent here rather than ' +
@@ -693,6 +693,33 @@ export const setStoreGoalRetired = (dbPath) => {
   writeFileSync(named, asCsvText(settled, columns));
 };
 
+/**
+ * .what = cut each stamp that carries a time of day to its day; returns how many
+ *
+ * .why  = a prior version wrote full iso datetimes, and the csv is truth, so
+ *         each open may meet them again (an old branch, a merge). a stamp that
+ *         is already a day does not match, so a rerun changes naught.
+ *
+ * .note = tables and columns come from the schema, so a column added later is
+ *         cut with no edit here. the two GLOBs ask that the WHOLE value be a
+ *         stamp, so a `what` that opens with a date and says more is untouched
+ */
+export const setStampsCutToDay = (db) => {
+  let cut = 0;
+  for (const table of getAllStoredTables(db))
+    for (const { name: column } of db.prepare(`PRAGMA table_info(${table})`).all())
+      cut += Number(
+        db
+          .prepare(
+            `UPDATE ${table} SET ${column} = substr(${column}, 1, 10)
+              WHERE ${column} GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9][T ][0-9][0-9]:[0-9][0-9]*'
+                AND ${column} NOT GLOB '*[^-0-9T:.Z+ ]*'`,
+          )
+          .run().changes,
+      );
+  return cut;
+};
+
 export const setDbRestored = (db, dbPath) => {
   // 🔴 the FILES first, before a single `existsSync`. the `spoken` test below
   //   reads an absent file as "the text has not spoken", so a csv still under
@@ -731,6 +758,7 @@ export const setDbRestored = (db, dbPath) => {
   const spoken = probed.some((s) => existsSync(s.path));
   const held = tables.some((t) => db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get().n > 0);
   if (!spoken) {
+    setStampsCutToDay(db); // before the dump, so the text never carries a clock time
     if (held) setStoreDumped(db, dbPath); // bootstrap the text from the db
     return;
   }
@@ -862,6 +890,7 @@ export const setDbRestored = (db, dbPath) => {
   const voiced = stored.filter(({ path }) => asSpoken(path));
   const silent = stored.filter(({ path }) => !asSpoken(path));
 
+  let cut = 0;
   db.exec('BEGIN');
   try {
     // ⚠️ `stored`, never `tables`. `tables` was probed BEFORE the reshape, so
@@ -907,6 +936,7 @@ export const setDbRestored = (db, dbPath) => {
     for (const { table } of voiced) db.prepare(`DELETE FROM ${table}`).run();
     for (const { table, rows } of voiced) setRowsRestored(table, rows);
     for (const { table, rows } of kept) setRowsRestored(table, rows);
+    cut = setStampsCutToDay(db);
     db.exec('COMMIT');
   } catch (error) {
     db.exec('ROLLBACK');
@@ -931,7 +961,10 @@ export const setDbRestored = (db, dbPath) => {
   //   store — and the next hand that deletes a peer csv finds no record of it
   //   in git at all. `setStoreDumped` writes only on a real difference, so
   //   this costs one comparison per table when there is no work to do
-  return minted + silent.length;
+  //
+  // 🔴 a stamp CUT to its day is the fourth: the text still holds the clock
+  //   time, and the commit gate refuses it until this dump writes the day
+  return minted + silent.length + cut;
 };
 
 /**

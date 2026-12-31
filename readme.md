@@ -225,7 +225,18 @@ the `shx(...)` pattern enables token retrieval from any cli tool that outputs a 
 
 ## 🍄 decomposer skills
 
-### review.behavior
+### decomposition.init
+
+init a behavior whose roadmap ships as tasks, each one benefit, one pull, and one release.
+
+```sh
+npx rhachet run --repo bhuild --role decomposer --skill decomposition.init \
+  --via shepherd --name my-large-behavior
+```
+
+### review.behavior (deprecated)
+
+use `decomposition.init`.
 
 review behavior for decomposition need, by measurement of context pressure and domain breadth.
 
@@ -234,7 +245,9 @@ npx rhachet run --repo bhuild --role decomposer --skill review.behavior \
   --of my-large-behavior
 ```
 
-### decompose.behavior
+### decompose.behavior (deprecated)
+
+use `decomposition.init`.
 
 decompose a behavior into focused sub-behaviors that fit within context window limits.
 

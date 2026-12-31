@@ -1,0 +1,150 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`roadmap.progress.set.sh given: [case1] the skill is asked for help when: [t0] --help runs then: the help names what, why, usage, and guarantee 1`] = `
+"#####################################################################
+.what = set the roadmap's progress from its source: read each task's tree
+        and pull, with no brain, and post what moved as a new roadmap content
+        version
+
+.why  = a shepherd reads each task at its source; the stone each route
+        is at sits in that route's own files, so the read is a tool,
+        never a hand read per tree
+
+usage:
+  roadmap.progress.set.sh --from trees        # plan: print each task's stone
+  roadmap.progress.set.sh --from trees --mode apply   # write vN+1 if a stone moved
+  roadmap.progress.set.sh --content <roadmap.content.vN.json>
+  roadmap.progress.set.sh --clones ~/git      # where local clones live
+
+per task with a \`tree: { repo, branch }\`:
+  - a local worktree or mirror of the branch, under <clones>/<org>/<repo>,
+    is read first (freshest); else the branch on origin, via a gh GET
+  - its bound route is found by the bind flag; its stones by *.stone;
+    the stone it is at is the first one passage.jsonl has not passed
+  - its seat line is bhrain's own route status line render, run on the
+    route dir (a local worktree, else a sparse shallow fetch of the
+    branch into the os temp dir): the exact line the crew's seat shows
+  - its pull is the open one on the branch, else the newest; its status
+    says whose move it is: ready for review · changes asked · approved ·
+    checks red · checks run · draft · merged · closed · no pull yet
+
+guarantee:
+  - --from trees is the default, and the only source so far
+  - reads trees only; writes naught outside this repo
+  - plan by default; apply writes a new content version, never overwrites one
+  - apply writes only when a route status changed
+  - exit 0 = read ok · exit 2 = bad input
+#####################################################################
+"
+`;
+
+exports[`roadmap.progress.set.sh given: [case3] a roadmap whose tasks declare no tree when: [t0] it runs in plan mode then: it exits 0 and says each task has no tree 1`] = `
+"🦫 chew on it
+
+🏮 roadmap.progress.set --mode plan --content .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json
+   ├─ M1.1.1B: no tree declared
+   └─ M1.1.2F: no tree declared
+
+🌱 reads: 0 repos (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
+"
+`;
+
+exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when: [t0] no roadmap content at all then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: no roadmap.content.vN.json found in any route appendix
+   fix: render one with rhx roadmap.render, or pass --content <file>
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when: [t1] a content file that is no json then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: content is not json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+   fix: pass --content <roadmap.content.vN.json>
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when: [t2] a content file that lacks a key then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: content lacks meta or tasks
+   fix: pass --content <roadmap.content.vN.json>
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when: [t3] roadmap content in two routes then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: roadmap content found in 2 routes
+   fix: pass --content <file>
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when: [t4] an absent content file then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: content file not found: nonesuch.json
+   fix: pass --content <roadmap.content.vN.json>
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when: [t5] apply on a file with no version then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: apply needs a versioned content file, got: roadmap.json
+   fix: pass --content <roadmap.content.vN.json>
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when: [t6] an unknown option then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: unknown option: --nonesuch
+   fix: roadmap.progress.set --help
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when: [t7] a bad mode then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: --mode must be plan or apply, got: nonesuch
+   fix: roadmap.progress.set --mode plan  (or --mode apply)
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when: [t8] a bad source then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: --from must be trees, got: nonesuch
+   fix: roadmap.progress.set --from trees
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when: [t9] a roadmap whose retired table wears its old title then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: the roadmap titles its retired table \`## retired ids\`, which is now \`## retired slugs\`
+   fix: retitle it "## retired slugs" in .behavior/v2026_12_01.a/4.1.roadmap.yield.md
+",
+  "stdout": "",
+}
+`;

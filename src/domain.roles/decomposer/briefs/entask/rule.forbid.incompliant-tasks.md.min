@@ -1,0 +1,5 @@
+# rule.forbid.incompliant-tasks
+every task is a patch, named `M$N.$M.$O[FB]` (`M2.1.1F`, `M1.2.1B`), and waits only on lower numbers. the milestone sets the order; F = watched on a screen, B = elsewhere.
+forbidden → instead: a slug outside `M$N.$M.$O[FB]` (`F001`, `T23`, `M2.1.1`) → patch number plus F or B · a second slug beside it → one label · a task at a major or minor → a task is a patch · a numbered apply, publish, or shipgate step → a step inside its task · a wait on an equal or higher number → reorder · a task in M0 → M0 carries the human's calls · a major or minor that names no behavioral accomplishment → name the condition a human checks · an order stated apart that disagrees with the tasktree → the milestone is the order · a recut that leaves an old slug cited → rename every reference · the word `ticket` → `task`
+test: does every slug match `^M[0-9]+\.[0-9]+\.[0-9]+[FB]$`, sit at a patch, and wait only down?
+blocker: any shape above; nitpick: a major or minor name.

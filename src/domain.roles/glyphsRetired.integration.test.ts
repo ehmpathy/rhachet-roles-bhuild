@@ -1,13 +1,17 @@
 /**
  * .what = clamps that no RETIRED role glyph survives anywhere in this package
  *
- * .why  = 🌿 was the prioritizer's artifact at its source repo, and 🕯️ was a
- *         draft of the supervisor's. both are retired: the roles wear 🔦 and ⛺.
+ * .why  = 🌿 was the prioritizer's artifact at its source repo; it is retired,
+ *         and the role wears 🔦.
+ *
+ *         .note = the shepherd wears 🏮, a red lantern hung through the night to
+ *         walk the crews home. it was never a retired glyph, so it carries one
+ *         answer (`.fulcrums/…F08-role-glyphs` of the shepherd promotion route).
  *
  *         🔴 the ban is TOTAL — the glyph goes, never merely the role that wore
  *         it. a decorative use is not exempt, and the reason is the whole point:
  *         **a retired artifact that survives as decoration is a retired artifact
- *         a reader still meets.** it carries the old identity wherever it
+ *         a reader still meets.** it carries the old slugentity wherever it
  *         renders, so a half-ban leaves the package with two answers to "what
  *         does 🌿 mean here?" — the `rule.forbid.ambiguous-labels` failure the
  *         cutover exists to close.
@@ -42,7 +46,6 @@ const GLYPHS_RETIRED: { glyph: string; was: string; now: string }[] = [
     was: 'the prioritizer, at sandpine-notebook',
     now: '🔦',
   },
-  { glyph: '🕯️', was: 'a draft of the supervisor, never at source', now: '⛺' },
 ];
 
 /**

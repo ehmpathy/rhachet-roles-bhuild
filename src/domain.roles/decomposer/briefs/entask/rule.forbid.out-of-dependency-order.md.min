@@ -1,0 +1,6 @@
+# rule.forbid.out-of-dependency-order
+no peer may depend on a higher-numbered peer, at any level: majors, minors of one major, patches of one minor.
+forbidden → instead: a major, minor, or patch that waits on a higher peer → swap them (a dispatched slug is never handed to a peer: the mover takes a fresh slug) · a wait added between concurrent peers so the numbers read as time → cut it · a number set by priority, size, or feel between dependent peers → the dependency sets it · a recut that leaves an old slug cited → rename every reference · a view that draws a dependent first → redraw from the waits, or fix the tasktree
+test, per pair of peers: "does the lower one depend on the higher one?" yes → renumber.
+blocker: any shape above.
+peer: `rule.require.dependency-order-at-every-level`

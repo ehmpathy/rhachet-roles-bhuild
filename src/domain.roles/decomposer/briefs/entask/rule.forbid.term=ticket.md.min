@@ -1,0 +1,6 @@
+# rule.forbid.term=ticket
+the unit of a tasktree is a `task`, never a `ticket`.
+👎 ticket, tickets, ticket id, ticketize → 👍 task, tasks, task slug (`M2.1.1F`), entask (`define.entaskment`)
+why: one word from the cut to the dispatch; the dispatcher already names the unit a task (`radio.task.push`, `radio.task.pull`, `radio.task.queue`), so a second word is a synonym a reader must check. `ticket` borrows an issue tracker's frame; the unit is a release a crew delivers, whatever channel carries it.
+scope: every artifact the decomposer writes (tasktree, guard self reviews, dispatch, brief). a verbatim seed `.said` keeps its words; a prior artifact is fixed on contact.
+blocker: `ticket` in a decomposer artifact.

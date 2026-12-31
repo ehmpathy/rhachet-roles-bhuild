@@ -110,6 +110,8 @@ reviews:
         - is this architecture choice based on evidence or habit?
         - what exceptions or counterexamples exist?
         - could a simpler approach work?
+        - is it an overfit: true only of the example it came from, not of the concept?
+        - is it an underfit or a shoehorn: a part of the concept left out, or a case let in that lacks its essence?
 
         surface all technical assumptions and question each one.
 

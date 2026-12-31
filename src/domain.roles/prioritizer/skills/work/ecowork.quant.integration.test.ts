@@ -1247,8 +1247,8 @@ describe('ecowork.db', () => {
             //   which holds only the flags that TAKE a value
             ['--sponsor-who', 'the sponsor name'],
             ['--sponsor-why', 'the sponsor reason'],
-            ['--sponsor-since', '2026-09-01T00:00:00.000Z'],
-            ['--sponsor-until', '2027-01-01T00:00:00.000Z'],
+            ['--sponsor-since', '2026-09-01'],
+            ['--sponsor-until', '2099-01-01'],
           ];
 
           // 🔴 the COVERAGE check — the probe table is graded against the parser,

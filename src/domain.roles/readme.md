@@ -18,7 +18,13 @@ used to maximize prioritized throughput within a resource bandwidth.
 
 ## 🍄 decomposer
 
-used to decompose large behaviors into focused, independent sub-behaviors.
+used to decompose whatever is too large to take on whole, and to entask the parts: its tasktree.
+
+---
+
+## 🏮 shepherd
+
+used to own a behavior's roadmap: watch over, guide, and protect its crews, never herd them.
 
 ---
 

@@ -45,6 +45,14 @@ describe('orgNamesAbsent', () => {
     'rhigh',
     'mhedic',
     'mhonie',
+    // the source repos, services, customer, and route of the shepherd + decomposer lift
+    'salespages',
+    'marketplace-web',
+    'svc-heartbeat',
+    'svc-quotes',
+    'svc-ads-online-search',
+    'rheuse',
+    'simon & son',
   ];
 
   // what `build:complete:dist` copies into `dist/` — every shipped kind
@@ -52,7 +60,9 @@ describe('orgNamesAbsent', () => {
     !/\.test\.[a-z]+$/.test(path) &&
     !path.includes('__snapshots__') &&
     !path.includes('/.test/') &&
-    /\.(md|md\.min|sh|mjs|jsonc|yml|stone|guard)$|\.guard\.[a-z]+$/.test(path);
+    /\.(md|md\.min|sh|mjs|jsonc|js|html|yml|stone|guard)$|\.guard\.[a-z]+$/.test(
+      path,
+    );
 
   const getAllFilesUnder = (dir: string): string[] =>
     readdirSync(dir).flatMap((name) => {

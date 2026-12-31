@@ -512,26 +512,13 @@ line 1.
 central claim of this brief was false, and **all 289 clamps stayed green**, because every one of
 them grades the file and none grades the road it travels.
 
-🟡 **the hook was right to exist and wrong here**, and the distinction is the durable part:
+✅ **the hook was right, and the writer was wrong.** a time of day in a tracked file is a privacy
+leak that ships to every clone, and no question asked of this data needs one: which day a priority
+was set, and which day a sponsorship opens or lapses, are answered by the day.
 
-| | a snapshot | a data store |
-|---|---|---|
-| what its timestamp is | test output | a domain value (`set_at`, iso-time) |
-| when it changes | **every run** | when a human sets a priority |
-| so a diff on it is | permadrift — noise | the signal you committed it for |
-
-the hook's reason is **permadrift**, and permadrift does not reach a store whose timestamps move
-only on a real edit. the exemption is repaired at `.eco/*`, by path.
-
-### 🔴 the exemption list was by EXTENSION — the same one-way drift, a third time
-
-`*.ts | *.sh` is a hand-written list. a **new file kind that legitimately carries a timestamp is
-refused in silence**, and the refusal names permadrift rather than the real cause. `.eco/` was the
-first such kind and will not be the last.
-
-⇒ that is `term=partial-audit` again, now in a **hook** rather than in a dump, a restore, or an
-audit. the shape does not care which layer it lands in: **a list written by hand is a second place
-a fact lives, and it only ever drifts toward omission.**
+⇒ so each stamp is a utc day (`getToday`), a prior version's clock is cut to its day on open
+(`setStampsCutToDay`), and the hook needs no exemption. `[case46]` runs the real hook over a fresh
+write; `[case62]` proves the cut.
 
 ### ✅ .a further axis was sought on the RESTORE side, and the clamps already held
 
@@ -1458,8 +1445,7 @@ set, so a new flag turns it red rather than un-probed (`term=partial-audit`).
   that never held it. `[t1]` grades the correspondence at the source, `[t2]` round-trips it
   stated-to-stored, and the two catch different shapes: the plant that tripped `[t2]` left `[t1]`
   green)
-- `.husky/check.timestamps.sh` — the hook that refused this store, and the `.eco/*` exemption with
-  the snapshot-versus-data-store reason written where the next reader hits it
+- `.husky/check.timestamps.sh` — the hook that refused a clock time here, with no exemption
 - 🔴 `.husky/check.eco.store.sh` — the enforcement twin of `[case53]`. it halts any commit whose
   `.eco/*.jsonl` is untracked or carries unstaged edits, and names the cost in rows. this repo has
   no CI, so it is the only clamp on this axis that fires without anyone who chose to run it

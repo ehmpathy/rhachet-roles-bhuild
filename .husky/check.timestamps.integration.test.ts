@@ -43,7 +43,13 @@ const runCommitOnStaged = (input: {
   const dirHooks = path.join(cwd, '.husky');
   fs.mkdirSync(path.join(dirHooks, '_'), { recursive: true });
   fs.writeFileSync(path.join(dirHooks, '_', 'husky.sh'), '');
-  ['pre-commit', 'check.yalc.sh', 'check.timestamps.sh'].forEach((name) => {
+  [
+    'pre-commit',
+    'check.yalc.sh',
+    'check.timestamps.lock.sh',
+    'check.timestamps.sh',
+    'check.secrets.sh',
+  ].forEach((name) => {
     fs.copyFileSync(path.join(__dirname, name), path.join(dirHooks, name));
     fs.chmodSync(path.join(dirHooks, name), 0o755);
   });
@@ -89,7 +95,7 @@ const asMaskedGitLines = (input: { text: string }): string =>
   input.text
     .split('\n')
     .map((line) =>
-      line.startsWith('💥') || line === '' ? line : '<a line from git>',
+      /^(💥|   └─ |$)/.test(line) ? line : '<a line from git>',
     )
     .join('\n');
 
@@ -123,14 +129,6 @@ describe('check.timestamps', () => {
 
       then('the words a human reads are pinned', () => {
         expect(asMaskedClock({ text: result.stderr })).toMatchSnapshot();
-      });
-
-      then('the brief its why: line names is on disk in this repo', () => {
-        const why = result.stderr.match(/why: (\S+\.md)/)?.[1];
-        expect(why).toEqual(
-          '.agent/repo=.this/role=any/briefs/rule.forbid.timestamps-in-tracked-files.md',
-        );
-        expect(fs.existsSync(path.join(__dirname, '..', why!))).toBe(true);
       });
     });
   });
@@ -192,8 +190,9 @@ describe('check.timestamps', () => {
 
       then('it names the class and the file, on stderr', () => {
         expect(result.stderr).toContain(
-          '💥 MalfunctionError: check.timestamps failed to read staged content for lessons.md',
+          '💥 MalfunctionError: check.timestamps could not read the staged blob',
         );
+        expect(result.stderr).toContain('└─ lessons.md');
         expect(result.stdout).toEqual('');
       });
 

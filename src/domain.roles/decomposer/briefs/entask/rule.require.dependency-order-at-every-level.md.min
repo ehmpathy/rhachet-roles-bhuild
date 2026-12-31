@@ -1,0 +1,8 @@
+# rule.require.dependency-order-at-every-level
+the tasktree's numbers are a dependency order at every level: majors among majors, minors among the minors of one major, patches among the patches of one minor. a dependent peer takes the higher number; concurrent peers take any order.
+a parent depends on a peer when any task under it waits on any task under that peer.
+so: a wait points only at a lower number · the tasktree read top to bottom is the time order · concurrent peers may ship at once · order comes only from a dependency, never priority or size · a view that draws a dependent before what it waits on is a defect.
+test, per pair of peers: "does the higher one depend on the lower one, or neither on the other?" yes → compliant · the lower depends on the higher → renumber; a dispatched slug never shifts onto a peer — the task that moves takes a fresh slug, the old one retired (`rule.require.freeze-a-task-slug-once-dispatched`).
+case: M2.1.1F ⟵ M1.1.1B so M2 depends on M1 ✅ · M1.1 and M1.2, neither waits ✅ any order · M2.2.1F ⟵ M2.1.1F ✅ · M2.1.2F ⟵ M2.1.1F ✅.
+blocker: a peer that depends on a higher-numbered peer · a wait added between concurrent peers to make the numbers read as time · a view that draws a dependent first.
+peer: `rule.forbid.out-of-dependency-order`

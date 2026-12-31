@@ -1,0 +1,10 @@
+# rule.forbid.bend-a-tool-to-a-stale-repo
+> **when infra work goes wrong in a repo (a deploy, an apply, a build, a runtime), check the repo's declapract upgrade first. a repo behind the standard is cured by its own standardization, never by a tool bent to fit it.**
+- a deploy, apply, build, or runtime fails → 🔴 the first read: is the repo on the latest practices? is its upgrade open, and what does it change?
+- a gap is filed against a shared tool → ask whether the repo, not the tool, is the stale side
+- a choice goes to the sponsor on an infra defect → name the repo's open upgrade in it, or say none is open
+
+cures, in order: (1) the repo is behind the standard (an old runtime, command name, or pin) → its declapract upgrade, often already open · (2) the tool is wrong for a repo on the standard → patch it in the task's own tree, and promote the patch upstream as one pull; never wait on the upstream merge · (3) only a gap that survives both goes to the sponsor.
+test: if this repo were on the latest standard, would the gap still be there? no → the repo's upgrade · yes → patch and promote the tool.
+blocker: an infra defect diagnosed with no read of the repo's standardization and open upgrade · a tool change dispatched for a gap the repo's own upgrade cures · a task that waits on an upstream merge where an in-tree patch serves.
+peer: `rule.forbid.order-a-wait-unread`

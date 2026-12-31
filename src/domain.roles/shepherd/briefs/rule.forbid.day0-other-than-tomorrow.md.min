@@ -1,0 +1,6 @@
+# rule.forbid.day0-other-than-tomorrow
+a roadmap's day 0 is never today, never past, never later than tomorrow: `meta.day0` = `meta.built` + 1 day.
+forbidden → instead: day 0 on the day the roadmap is built → the day after, since today is half spent · day 0 that floats with the review or approval → fixed within one version; a new version takes its own tomorrow · day 0 padded to next week → tomorrow · a roadmap whose prose names another day 0 than its view → one date in both
+test: is `day0` exactly one day after `built`? no → set it, and re-derive every day number and date in the roadmap.
+blocker: `roadmap.render` refuses it (exit 2, the fix named), unless a roadmap laid before this rule names why in `meta.day0Exempt` · a roadmap whose prose names a day 0 other than its view's.
+peer: `rule.require.day0-is-tomorrow`

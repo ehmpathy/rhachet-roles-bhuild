@@ -1,0 +1,8 @@
+# rule.require.directional-work-marked-and-undispatched
+a major drawn to show where the work goes next, but not built by this work, is marked `"directional": true`. directional work is not approved (still under review), never dispatched, never shepherded here; it is promoted later, cut into its own surbehavior and tasktree. dispatched work is the opposite: approved with the roadmap, shepherded to release.
+a whole major is directional, with every minor and task under it; a dispatched major is never half directional (split it first, `rule.forbid.overpacked-majors`). the view draws it as a faint ghost labelled `(directional, not dispatched)`; the last day and the critical path read dispatched work alone; the render refuses a dispatched task that waits on it, and a critical path or cutover that names it. the roadmap yield names it directional in its title.
+why mark it: the direction informs today's choices (why a seam is left open, where a term is reused) · unmarked, it reads as a promise: a supervisor dispatches it, a crew builds it, an unreviewed cut ships · dropped, the direction is lost and the next decomposer re-derives it.
+test: if a supervisor dispatched all the tasktree names, would it build work no human approved? yes → mark it directional.
+case: M6 (a schedule tuner) and M7 (an instructor's own payout account) anchored where the work goes after prepaid; the sponsor marked both directional; the critical path then ended at M4.1.2B, day 11.
+blocker: unapproved work with no mark · directional work dispatched or shepherded · a dispatched task that waits on directional work.
+peer: `rule.forbid.dispatch-of-directional-work` · `howto.render-a-roadmap` (role shepherd) · `rule.forbid.overpacked-majors`

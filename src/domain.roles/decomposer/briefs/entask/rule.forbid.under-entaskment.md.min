@@ -1,0 +1,7 @@
+# rule.forbid.under-entaskment
+no task that contains more than one repo, pull, release, or independent benefit; split it, joined by waits.
+forbidden → instead: a task in two repos → one per repo · two pulls in one repo (prep, then prod; a later flag or record flip) → one per pull · two benefits that release apart → one per benefit · a task across two milestones → one per milestone · a task at a major or minor, its releases as children → each release is a patch · a cross-repo feature as one task → several tasks; the minor names the feature
+test: "how many repos, pulls, and releases does this task contain?" more than one of any → split.
+why: a fused task ships as several pulls under one name, shows no wait for its order, and proves its benefit only at the last release.
+blocker: a task that releases in more than one repo · a task with more than one pull or release · a task with two benefits that release apart.
+peer: `rule.forbid.over-entaskment` · term: `define.entaskment`

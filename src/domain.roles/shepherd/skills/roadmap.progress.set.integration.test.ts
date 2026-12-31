@@ -1,0 +1,303 @@
+import * as fs from 'fs';
+import * as path from 'path';
+import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
+
+import { invokeSkillViaBash } from '../../../.test/utils/invokeSkillViaBash';
+
+const SKILL = path.join(__dirname, 'roadmap.progress.set.sh');
+
+/**
+ * .note = a real pull reads trees over the network, through git and gh. cases 1 to 4 run
+ *         offline: the help, the refusals that fire before any read, and a roadmap whose tasks
+ *         name no tree. [case5] reads the real origin through git and gh, so it needs the
+ *         network and a gh login, and it fails loud when it has neither. the pure parts are
+ *         clamped in roadmap.progress.set.test.ts
+ */
+describe('roadmap.progress.set.sh', () => {
+  given('[case1] the skill is asked for help', () => {
+    when('[t0] --help runs', () => {
+      const result = useThen('the skill runs', () =>
+        invokeSkillViaBash({ skill: SKILL, args: ['--help'] }),
+      );
+
+      then('it exits 0', () => {
+        expect(result.exitCode).toEqual(0);
+      });
+
+      then('the help names what, why, usage, and guarantee', () => {
+        for (const part of ['.what', '.why', 'usage:', 'guarantee:'])
+          expect(result.stdout).toContain(part);
+        expect(result.stdout).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case2] a mode the skill does not know', () => {
+    when('[t0] it runs with --mode nonesuch', () => {
+      const result = useThen('the skill runs', () =>
+        invokeSkillViaBash({ skill: SKILL, args: ['--mode', 'nonesuch'] }),
+      );
+
+      then('it refuses with exit 2 before any read', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.stderr).toContain('--mode must be plan or apply');
+      });
+    });
+  });
+
+  given('[case3] a roadmap whose tasks declare no tree', () => {
+    const CONTENT = '.behavior/v2026_12_01.feat-lesson-reminders/appendix';
+    const FILE = `${CONTENT}/roadmap.content.v1.json`;
+
+    // no task names a tree, so the pull has no repo to read and stays offline
+    const roadmap = {
+      meta: { title: 'sandpine lesson reminders', day0: '2026-12-01' },
+      tasks: [
+        { slug: 'M1.1.1B', title: 'reminder sends on schedule' },
+        { slug: 'M1.1.2F', title: 'lesson page shows the reminder opt-in' },
+      ],
+    };
+
+    const scene = useBeforeAll(async () => {
+      const dir = genTempDir({ slug: 'pull-case4', git: true });
+      fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
+      fs.writeFileSync(path.join(dir, FILE), JSON.stringify(roadmap));
+      // the skill keeps its read cache in the os temp dir: point it at a dir of this test
+      const tmp = genTempDir({ slug: 'pull-case4-tmp' });
+      return { dir, tmp };
+    });
+
+    when('[t0] it runs in plan mode', () => {
+      const result = useThen('the skill runs', () =>
+        invokeSkillViaBash({
+          skill: SKILL,
+          args: ['--content', FILE, '--mode', 'plan'],
+          cwd: scene.dir,
+          env: { TMPDIR: scene.tmp },
+        }),
+      );
+
+      then('it exits 0 and says each task has no tree', () => {
+        expect(result.exitCode).toEqual(0);
+        expect(result.stdout).toContain('M1.1.1B: no tree declared');
+        expect(result.stdout).toContain('M1.1.2F: no tree declared');
+        expect(result.stdout).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] it runs in apply mode, with naught moved', () => {
+      const result = useThen('the skill runs', () =>
+        invokeSkillViaBash({
+          skill: SKILL,
+          args: ['--content', FILE, '--mode', 'apply'],
+          cwd: scene.dir,
+          env: { TMPDIR: scene.tmp },
+        }),
+      );
+
+      then('it exits 0 and posts no new version', () => {
+        expect(result.exitCode).toEqual(0);
+        expect(result.stdout).toContain('naught moved; no new version');
+        expect(
+          fs.existsSync(
+            path.join(scene.dir, CONTENT, 'roadmap.content.v2.json'),
+          ),
+        ).toEqual(false);
+      });
+    });
+  });
+
+  given('[case5] a task whose tree is a real branch of a public repo', () => {
+    const CONTENT = '.behavior/v2026_12_01.feat-lesson-reminders/appendix';
+    const FILE = `${CONTENT}/roadmap.content.v1.json`;
+
+    // the real boundary: git ls-remote and the gh pr list, against this repo's own origin;
+    // no local clone is offered, so the read goes to the git server
+    const roadmap = {
+      meta: { title: 'sandpine lesson reminders', day0: '2026-12-01' },
+      tasks: [
+        {
+          slug: 'M1.1.1B',
+          title: 'reminder sends on schedule',
+          tree: { repo: 'ehmpathy/rhachet-roles-bhuild', branch: 'main' },
+        },
+      ],
+    };
+
+    const scene = useBeforeAll(async () => {
+      const dir = genTempDir({ slug: 'pull-case6', git: true });
+      fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
+      fs.writeFileSync(path.join(dir, FILE), JSON.stringify(roadmap));
+      const clones = genTempDir({ slug: 'pull-case6-clones' });
+      const tmp = genTempDir({ slug: 'pull-case6-tmp' });
+      // the git read is real; the pull list is a `gh` shim, so a github api outage never turns this case red
+      const bin = genTempDir({ slug: 'pull-case6-bin' });
+      fs.writeFileSync(
+        path.join(bin, 'gh'),
+        `#!/usr/bin/env bash\nif [[ "$1" == "pr" ]]; then echo '[]'; fi\nexit 0\n`,
+        { mode: 0o755 },
+      );
+      // the same roadmap, against a gh that is down: the outage case
+      const binDown = genTempDir({ slug: 'pull-case6-bindown' });
+      fs.writeFileSync(
+        path.join(binDown, 'gh'),
+        `#!/usr/bin/env bash\nif [[ "$1" == "pr" ]]; then echo 'HTTP 502: 502 Bad Gateway' >&2; exit 1; fi\nexit 0\n`,
+        { mode: 0o755 },
+      );
+      return { dir, clones, tmp, bin, binDown };
+    });
+
+    when('[t1] it runs while gh is down', () => {
+      const result = useThen('the skill runs', () =>
+        invokeSkillViaBash({
+          skill: SKILL,
+          args: [
+            '--content',
+            FILE,
+            '--mode',
+            'apply',
+            '--clones',
+            scene.clones,
+          ],
+          cwd: scene.dir,
+          env: {
+            TMPDIR: scene.tmp,
+            PATH: `${scene.binDown}:${process.env.PATH}`,
+          },
+        }),
+      );
+
+      then(
+        'it names the fault, keeps the prior read, and posts no version',
+        () => {
+          expect(result.exitCode).toEqual(0);
+          expect(result.stdout).toContain(
+            'read faulted, prior read kept (pull read refused (HTTP 502',
+          );
+          expect(result.stdout).toContain('naught moved; no new version');
+          expect(
+            fs.existsSync(
+              path.join(scene.dir, CONTENT, 'roadmap.content.v2.json'),
+            ),
+          ).toEqual(false);
+        },
+      );
+    });
+
+    when('[t0] it runs in plan mode against the real git server', () => {
+      const result = useThen('the skill runs', () =>
+        invokeSkillViaBash({
+          skill: SKILL,
+          args: ['--content', FILE, '--mode', 'plan', '--clones', scene.clones],
+          cwd: scene.dir,
+          env: {
+            TMPDIR: scene.tmp,
+            PATH: `${scene.bin}:${process.env.PATH}`,
+          },
+        }),
+      );
+
+      then('it exits 0, and the read did not fault', () => {
+        expect(result.exitCode).toEqual(0);
+        expect(result.stdout).toContain('M1.1.1B:');
+        expect(result.stdout).not.toContain('read faulted');
+      });
+
+      then('it read one repo from the git server, and posts the read', () => {
+        expect(result.stdout).toContain('reads: 1 repos');
+        expect(result.stdout).toContain('(origin)');
+      });
+    });
+  });
+
+  given('[case4] input the skill must refuse', () => {
+    const scene = useBeforeAll(async () => {
+      const mk = (slug: string) => genTempDir({ slug, git: true });
+      const put = (dir: string, route: string, name: string, text: string) => {
+        fs.mkdirSync(path.join(dir, route, 'appendix'), { recursive: true });
+        fs.writeFileSync(path.join(dir, route, 'appendix', name), text);
+      };
+      const none = mk('pull-case5-none');
+      const bad = mk('pull-case5-bad');
+      const keys = mk('pull-case5-keys');
+      const two = mk('pull-case5-two');
+      const plain = mk('pull-case5-plain');
+      const v = 'roadmap.content.v1.json';
+      put(bad, '.behavior/v2026_12_01.a', v, '{ not json');
+      put(keys, '.behavior/v2026_12_01.a', v, JSON.stringify({ meta: {} }));
+      put(two, '.behavior/v2026_12_01.a', v, '{}');
+      put(two, '.behavior/v2026_12_01.b', v, '{}');
+      put(
+        plain,
+        '.behavior/v2026_12_01.a',
+        'roadmap.json',
+        JSON.stringify({ meta: {}, tasks: [] }),
+      );
+      const retitled = mk('pull-case5-retitled');
+      put(
+        retitled,
+        '.behavior/v2026_12_01.a',
+        v,
+        JSON.stringify({ meta: {}, tasks: [] }),
+      );
+      fs.writeFileSync(
+        path.join(retitled, '.behavior/v2026_12_01.a/4.1.roadmap.yield.md'),
+        '# roadmap\n\n## retired ids\n\n| M1.0.2B | board rentals | M1.0.4B | x |\n',
+      );
+      const tmp = genTempDir({ slug: 'pull-case5-tmp' });
+      return { none, bad, keys, two, plain, retitled, tmp };
+    });
+
+    const REFUSALS: {
+      name: string;
+      dir: 'none' | 'bad' | 'keys' | 'two' | 'plain' | 'retitled';
+      args: string[];
+    }[] = [
+      { name: 'no roadmap content at all', dir: 'none', args: [] },
+      { name: 'a content file that is no json', dir: 'bad', args: [] },
+      { name: 'a content file that lacks a key', dir: 'keys', args: [] },
+      { name: 'roadmap content in two routes', dir: 'two', args: [] },
+      {
+        name: 'an absent content file',
+        dir: 'none',
+        args: ['--content', 'nonesuch.json'],
+      },
+      {
+        name: 'apply on a file with no version',
+        dir: 'plain',
+        args: [
+          '--content',
+          '.behavior/v2026_12_01.a/appendix/roadmap.json',
+          '--mode',
+          'apply',
+        ],
+      },
+      { name: 'an unknown option', dir: 'none', args: ['--nonesuch'] },
+      { name: 'a bad mode', dir: 'none', args: ['--mode', 'nonesuch'] },
+      { name: 'a bad source', dir: 'none', args: ['--from', 'nonesuch'] },
+      {
+        name: 'a roadmap whose retired table wears its old title',
+        dir: 'retitled',
+        args: [],
+      },
+    ];
+    REFUSALS.forEach((refusal, i) =>
+      when(`[t${i}] ${refusal.name}`, () => {
+        const result = useThen('the skill runs', () =>
+          invokeSkillViaBash({
+            skill: SKILL,
+            args: refusal.args,
+            cwd: scene[refusal.dir],
+            env: { TMPDIR: scene.tmp },
+          }),
+        );
+
+        then('it refuses with exit 2, and the message is snapped', () => {
+          expect(result.exitCode).toEqual(2);
+          expect(result.stderr).toContain('fix:');
+          expect(result).toMatchSnapshot();
+        });
+      }),
+    );
+  });
+});

@@ -1,0 +1,39 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`decomposition.init.sh given: [case1] the skill is asked for help when: [t0] --help runs then: it exits 0, and names what, why, usage, and guarantee 1`] = `
+".what = init a behavior as a decomposition: findsert its route via
+        init.behavior, then upgrade it for the way its tasks ship
+
+.why  = "make this a decomposition" should find its skill by the words
+        a human says. a decomposition's objective is its blueprint and
+        roadmap; --via names who ships each task:
+        - shepherd: other crews ship each task; this route's actor is
+                    the shepherd, and guides them via the coordinator
+                    see define.shepherd-behavior
+        - marathon: this route's own crew ships each task: it stacks a
+                    subbehavior per task and drives each, in series
+                    (behavior.upgrade.for.marathon, not yet paved)
+
+        shepherd drives many crews in parallel; marathon drives one crew
+        through many routes in series. when to pick which, and what each
+        costs: define.decomposition-via (role decomposer)
+
+usage:
+  decomposition.init --via shepherd --name <name>       # findsert the route, upgrade it
+  decomposition.init --via shepherd --name @branch      # the route of this branch
+  decomposition.init --via shepherd --name <name> --size mini --wish @stdin
+
+options:
+  --via     shepherd | marathon (required)
+  every other arg is proxied to init.behavior, unchanged (rhx init.behavior --help)
+
+guarantee:
+  - find: a route bound to this branch, or named --name, is upgraded as
+    it stands; init.behavior never runs on it, so no stone is added
+  - insert: else init.behavior creates the route, then it is upgraded
+  - --via shepherd: behavior.upgrade.for.shepherd (role shepherd) --mode apply
+  - --via marathon: refused until behavior.upgrade.for.marathon is paved
+  - idempotent: an upgraded route is left as it was
+  - exit 0 = done, 1 = malfunction, 2 = constraint
+"
+`;

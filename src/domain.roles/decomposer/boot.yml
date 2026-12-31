@@ -3,13 +3,49 @@
 #   clamp turns red the moment the boot outgrows it.
 #   measure: `npx rhachet roles cost --what src/domain.roles/decomposer/boot.yml`
 budget:
-  tokens: 500
+  tokens: 5800
 
 always:
   briefs:
-    say: []
+    # the entaskment forbids and the dependency order boot at say, from their `.md.min`:
+    # a cue that fires before a tasktree is written. a decomposer once cut 57 tasks for a
+    # wish with three benefits while no such cue was resident; the same wish recut to 13
+    say:
+      - briefs/entask/rule.require.dependency-order-at-every-level.md
+      - briefs/entask/rule.forbid.out-of-dependency-order.md
+      - briefs/entask/rule.forbid.over-entaskment.md
+      - briefs/entask/rule.forbid.under-entaskment.md
+      - briefs/entask/rule.forbid.incompliant-tasks.md
+      - briefs/entask/rule.forbid.unearned-tasks.md
+      - briefs/entask/rule.forbid.dispatch-titles-without-slugs.md
+      - briefs/entask/rule.forbid.reuse-a-dispatched-task-slug.md
+      - briefs/entask/rule.forbid.work-in-a-stale-repo-before-its-upgrade.md
+      - briefs/entask/rule.forbid.overpacked-majors.md
+      - briefs/entask/rule.forbid.endpoints-found-at-frontend-build.md
+      - briefs/entask/rule.require.every-task-earns-its-place.md
+      - briefs/entask/rule.require.screen-options-census-their-endpoints.md
+      - briefs/entask/rule.forbid.dispatch-of-directional-work.md
 
     ref:
+      # the seam with the shepherd, which roadmaps the tasktree
+      - briefs/define.decomposer-shepherd-intersection.md
+      # entaskment: how a wish is cut into tasks
+      - briefs/define.decomposition-via.md
+      - briefs/entask/define.entaskment.md
+      - briefs/entask/howto.decompose-into-a-tasktree.md
+      - briefs/entask/rule.require.directional-work-marked-and-undispatched.md
+      - briefs/entask/rule.require.max-concurrency.md
+      - briefs/entask/rule.forbid.build-wait-where-a-prove-wait-serves.md
+      - briefs/entask/howto.draw-screen-options-and-census-their-endpoints.md
+      - briefs/entask/rule.require.decompose-by-release-and-benefit.md
+      - briefs/entask/rule.require.task-slugs-by-milestone.md
+      - briefs/entask/rule.require.task-title-carries-its-slug.md
+      - briefs/entask/rule.require.freeze-a-task-slug-once-dispatched.md
+      - briefs/entask/rule.require.declapract-upgrade-before-work-in-a-stale-repo.md
+      - briefs/entask/rule.forbid.overpacked-majors.demo=sandpine-m3-grab-bag.md
+      - briefs/entask/rule.forbid.term=ticket.md
+      - briefs/entask/rule.forbid.tests-released-apart-from-their-mechanism.md
+
       # decompose rules
       - briefs/decompose/rule.require.contexts.bounded.md
       - briefs/decompose/rule.require.dependencies.directional.md
@@ -29,9 +65,13 @@ always:
       - briefs/define.decomposer-prioritizer-intersection.md
 
   skills:
-    # the tests and their fixture repos never ship, so they never boot; listed here so a
-    # `roles cost` on the src spec reads what a seat is handed
+    ref:
+      - skills/decomposition.init.sh
+    # the alias boots nowhere: it names no skill of its own, and the readme names it. the tests and
+    # their fixture repos never ship, so they never boot; listed here so a `roles cost` on the src
+    # spec reads what a seat is handed
     not:
+      - skills/init.decomposition.sh
       - skills/**/*.test.ts
       # a glob skips dot dirs, so the fixture repos' `.behavior/` needs its own segment
       - skills/.test/assets/example.repo/*/.behavior/*/*.md

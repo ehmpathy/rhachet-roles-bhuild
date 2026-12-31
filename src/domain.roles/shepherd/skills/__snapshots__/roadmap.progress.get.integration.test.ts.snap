@@ -1,0 +1,237 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`roadmap.progress.get.sh given: [case1] the skill is asked for help when: [t0] --help runs then: the help names what, why, usage, and guarantee 1`] = `
+"#####################################################################
+.what = get a roadmap's progress: each task that runs behind its laid
+        days, with the ask a shepherd sends its coordinator
+
+.why  = a shepherd chases what runs behind; the eye on a roadmap page
+        misses a stale post and a task with no buffer, so the check is
+        computed, never eyeballed
+
+usage:
+  roadmap.progress.get.sh                          # the latest roadmap content of the one route with one
+  roadmap.progress.get.sh --content <roadmap.content.vN.json>
+  roadmap.progress.get.sh --now 2026-12-03   # pin now; default: this clock
+  roadmap.progress.get.sh --as checkin             # one phone-ready check-in for the coordinator
+  roadmap.progress.get.sh --when hook.onStop       # a one-line reminder; never blocks
+
+flags, per task not yet released:
+  start-late      not begun, past the last day its code could begin and
+                  still release on time
+  shippable-late  past its code days, not yet shippable
+  release-late    past its end, not released
+
+and one, for the whole file:
+  stale           the progress post (meta.asOf) is a day or more old
+
+guarantee:
+  - reads only; writes naught, sends naught
+  - the schedule matches roadmap.template.html
+  - exit 0 = on time · exit 2 = a flag to chase, or a stale post, or bad
+    input · --when hook.onStop always exits 0
+  - --as checkin is text for a phone, so it exits 0 even with a flag:
+    read the text for what is behind, never the exit code
+#####################################################################
+"
+`;
+
+exports[`roadmap.progress.get.sh given: [case3] a late task in a route when: [t0] the route has no granted charter then: the chase names no address, and the fix to get one 1`] = `
+"🦫 tail slap
+
+🏮 roadmap.progress.get --content .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json
+   ├─ now: day 5.0, sun dec 6
+   ├─ posted: 2026-12-06
+   ├─ live: day 8, wed dec 9, at the end of M3.1.1B
+   ├─ behind: 1
+   │  └─ M1.1.2F start-late, no buffer: each day it slips moves the live day
+   │     ├─ laid: day 4, sat dec 5 to day 7, tue dec 8
+   │     └─ ask: M1.1.2F lesson page shows the reminder opt-in runs behind: not begun, 1.0d past the last day its code could begin and still release on time (day 4, sat dec 5); no buffer: each day it slips moves the live day. what blocks it, and when does it land?
+   │
+   └─ chase: one text per ask, to the coordinator
+      └─ ✋ no coordinator address: charter.granted.shepherd.md is absent from .behavior/v2026_12_01.feat-lesson-reminders/
+         └─ fix: ask the sponsor to grant the charter, from charter.outline (role shepherd)
+"
+`;
+
+exports[`roadmap.progress.get.sh given: [case3] a late task in a route when: [t1] the route has a granted charter that names the coordinator then: the chase texts the coordinator, with no fix owed 1`] = `
+"🦫 tail slap
+
+🏮 roadmap.progress.get --content .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json
+   ├─ now: day 5.0, sun dec 6
+   ├─ posted: 2026-12-06
+   ├─ live: day 8, wed dec 9, at the end of M3.1.1B
+   ├─ behind: 1
+   │  └─ M1.1.2F start-late, no buffer: each day it slips moves the live day
+   │     ├─ laid: day 4, sat dec 5 to day 7, tue dec 8
+   │     └─ ask: M1.1.2F lesson page shows the reminder opt-in runs behind: not begun, 1.0d past the last day its code could begin and still release on time (day 4, sat dec 5); no buffer: each day it slips moves the live day. what blocks it, and when does it land?
+   │
+   └─ chase: one text per ask, to the coordinator
+      └─ rhx phone.text set --into phone://grove=grove-sandpine-v20260901/tree=svc-lessons.beav.feat-lesson-reminders/clone=director --what '<ask>'
+"
+`;
+
+exports[`roadmap.progress.get.sh given: [case3] a late task in a route when: [t2] the check-in text, flagged then: its exit code and both streams are snapped 1`] = `
+{
+  "exitCode": 0,
+  "stderr": "",
+  "stdout": "shepherd check-in, day 5.0, sun dec 6: live day still day 8, wed dec 9. the critical path is at M1.1.2F, not yet begun. progress posted 2026-12-06. behind: M1.1.2F start-late (no buffer: each day it slips moves the live day). ask: any task status or blocker since my last check-in that I lack?
+",
+}
+`;
+
+exports[`roadmap.progress.get.sh given: [case3] a late task in a route when: [t3] the check-in text, on time then: its exit code and both streams are snapped 1`] = `
+{
+  "exitCode": 0,
+  "stderr": "",
+  "stdout": "shepherd check-in, day 0.0, tue dec 1: live day still day 8, wed dec 9. the critical path is at M1.1.2F, not yet begun. progress posted 2026-12-06. behind: none. ask: any task status or blocker since my last check-in that I lack?
+",
+}
+`;
+
+exports[`roadmap.progress.get.sh given: [case3] a late task in a route when: [t4] the on-time output then: its exit code and both streams are snapped 1`] = `
+{
+  "exitCode": 0,
+  "stderr": "",
+  "stdout": "🦫 dam fine
+
+🏮 roadmap.progress.get --content .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json
+   ├─ now: day 0.0, tue dec 1
+   ├─ posted: 2026-12-06
+   ├─ live: day 8, wed dec 9, at the end of M3.1.1B
+   └─ behind: none
+",
+}
+`;
+
+exports[`roadmap.progress.get.sh given: [case3] a late task in a route when: [t5] the stale-post output then: its exit code and both streams are snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "",
+  "stdout": "🦫 tail slap
+
+🏮 roadmap.progress.get --content .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json
+   ├─ now: day 19.0, sun dec 20
+   ├─ posted: 2026-12-06 (stale: post progress before you trust these flags)
+   ├─ live: day 8, wed dec 9, at the end of M3.1.1B
+   ├─ behind: 2
+   │  ├─ M1.1.2F start-late, no buffer: each day it slips moves the live day
+   │  │  ├─ laid: day 4, sat dec 5 to day 7, tue dec 8
+   │  │  └─ ask: M1.1.2F lesson page shows the reminder opt-in runs behind: not begun, 15.0d past the last day its code could begin and still release on time (day 4, sat dec 5); no buffer: each day it slips moves the live day. what blocks it, and when does it land?
+   │  └─ M3.1.1B start-late, no buffer: each day it slips moves the live day
+   │     ├─ laid: day 0, tue dec 1 to day 8, wed dec 9
+   │     └─ ask: M3.1.1B prod cutover runs behind: not begun, 13.0d past the last day its code could begin and still release on time (day 6, mon dec 7); no buffer: each day it slips moves the live day. what blocks it, and when does it land?
+   │
+   └─ chase: one text per ask, to the coordinator
+      └─ rhx phone.text set --into phone://grove=grove-sandpine-v20260901/tree=svc-lessons.beav.feat-lesson-reminders/clone=director --what '<ask>'
+",
+}
+`;
+
+exports[`roadmap.progress.get.sh given: [case3] a late task in a route when: [t6] the stop-hook reminder then: its exit code and both streams are snapped 1`] = `
+{
+  "exitCode": 0,
+  "stderr": "",
+  "stdout": "🏮 roadmap.progress.get: 1 behind: M1.1.2F start-late. chase each with the coordinator: rhx roadmap.progress.get
+",
+}
+`;
+
+exports[`roadmap.progress.get.sh given: [case3] a late task in a route when: [t7] a bad --as then: its exit code and both streams are snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: --as must be treestruct or checkin, got: nonesuch
+   fix: roadmap.progress.get --as treestruct  (or --as checkin)
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.progress.get.sh given: [case3] a late task in a route when: [t8] a bad --when then: its exit code and both streams are snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: --when must be hook.onStop, got: nonesuch
+   fix: roadmap.progress.get --when hook.onStop
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.progress.get.sh given: [case3] a late task in a route when: [t9] a bad --now then: its exit code and both streams are snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: --now is no date: nonesuch
+   fix: --now 2026-12-03
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.progress.get.sh given: [case3] a late task in a route when: [t11] the first unreleased critical task is begun then: the check-in names the days spent, and is snapped 1`] = `
+{
+  "exitCode": 0,
+  "stderr": "",
+  "stdout": "shepherd check-in, day 5.0, sun dec 6: live day still day 8, wed dec 9. the critical path is at M1.1.2F, 2.0d spent of its 3d. progress posted 2026-12-06. behind: none. ask: any task status or blocker since my last check-in that I lack?
+",
+}
+`;
+
+exports[`roadmap.progress.get.sh given: [case4] a content file the skill must refuse when: [t0] no roadmap content at all then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: no roadmap.content.v*.json found under .behavior/*/appendix/
+   fix: pass --content <file>
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.progress.get.sh given: [case4] a content file the skill must refuse when: [t1] a content file that is no json then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: content is not json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+   fix: pass --content <roadmap.content.vN.json>
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.progress.get.sh given: [case4] a content file the skill must refuse when: [t2] a content file that lacks a key then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: content lacks key: tasks
+   fix: pass --content <roadmap.content.vN.json>; see rhx roadmap.render --help
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.progress.get.sh given: [case4] a content file the skill must refuse when: [t3] roadmap content in two routes then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: roadmap content found in 2 routes: v2026_12_01.a, v2026_12_01.b
+   fix: pass --content <file>
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.progress.get.sh given: [case4] a content file the skill must refuse when: [t4] a roadmap whose meta lacks day0 then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: content.meta.day0 is absent or no string
+   fix: pass --content <roadmap.content.vN.json>; see rhx roadmap.render --help
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.progress.get.sh given: [case4] a content file the skill must refuse when: [t5] a cutover that names an absent task then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: meta.rollout.cutover names a task the roadmap lacks: M9.9.9B
+   fix: set meta.rollout.cutover to a task slug in content.tasks
+",
+  "stdout": "",
+}
+`;

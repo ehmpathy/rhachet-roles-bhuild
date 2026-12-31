@@ -1,0 +1,13 @@
+# rule.forbid.subbehavior-gates-parked-on-the-sponsor
+> **no gate of a subbehavior waits on the sponsor before the shipgate.** a vision, a blueprint, or any other gate is the shepherd's to review and approve, the pulse it arrives, by its fit with the surbehavior.
+
+forbidden → instead:
+- a crew's gate unread → the verdict this pulse: approved, or the exact drift and its fix
+- a gate sent up "for the sponsor's approval" → authorize it to the coordinator, who gets it typed: the approved surbehavior is the grant
+- an open question that halts a crew → flag it early with options and your pick; the crew drives on by the pick; it blocks at the shipgate alone
+- an approval with no read → read its scope, contracts, and waits against its task and seams
+- a gate that changes the wish's scope → the sponsor's
+- a stale push read as a parked gate → read the tree, or ask the coordinator, first
+
+test: does this cohere with the approved surbehavior? yes → approve · no → back to the crew with the fix · the surbehavior itself is wrong → amend it, and its own reviewers approve the change.
+blocker: a gate with no shepherd verdict past one pulse · a gate sent to the sponsor before the shipgate · a crew halted before its shipgate on a question your pick could carry.

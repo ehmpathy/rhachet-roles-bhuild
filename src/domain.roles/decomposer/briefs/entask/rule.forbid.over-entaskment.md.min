@@ -1,0 +1,9 @@
+# rule.forbid.over-entaskment
+no task whose release delivers no benefit; a part rides the task that needs it.
+forbidden → instead: one repo's benefit split by layer or step → one task, one pull · a foundations, infra, scaffold, or test-infra task → it rides the first benefit on it · a check, read, or probe as a task → it ships in the task it proves · an apply, publish, or swap as a task → a step inside its task, run by a clone or cicd · a fast follow numbered among the prerequisites → the last major · a part in two tasks → the first owns it · a wait no dependency or shared file proves → cut it (the numbers still follow each real dependency)
+a dependency is never over-entaskment: work the tasktree waits on is a task of the tasktree, even with its own issue.
+test: "at this task's release, who gains what?" naught → a part; ride it into the task that needs it.
+not a violation: a fine decomposition. a task may carry many parts; entaskment groups them, decomposition breaks them out.
+why: a part alone proves naught, costs a review, a rebase, a crew, and a ci run, and chains its benefit's parts into a serial wait.
+blocker: a task with no benefit at release · a benefit split by layer or step · a part in two tasks · a wait neither benefit needs.
+peer: `rule.forbid.under-entaskment` · term: `define.entaskment`

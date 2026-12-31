@@ -1,0 +1,66 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`behavior.upgrade.for.shepherd.sh given: [case1] the skill is asked for help when: [t0] --help runs then: it exits 0, and names what, why, usage, and guarantee 1`] = `
+".what = upgrade a behavior for the shepherd: its tasks ship by
+        other crews, in parallel, so the route sees the whole and
+        decomposes it for them
+
+        run by \`rhx decomposition.init --via shepherd\` (role decomposer)
+        see define.decomposition-via · define.shepherd-behavior
+
+.why  = the brain learns its seat from the stones it reads. a plain
+        route tells it to build, so it builds. this tells three stones
+        what a shepherded route owes instead:
+        - vision:    the big picture across every repo, prepared to
+                     decompose into concurrent shippables
+        - blueprint: how every contract connects, and how each solves
+                     the problem within itself and between its peers
+        - roadmap:   declare the entaskments, and boot the roadmap visual
+        and the roadmap guard gains the approved? judge, so a sponsor
+        approves the roadmap before any task is sprouted; each guard on
+        a smaller brain drives on opus, since a gate here reads every
+        crew's seams (rule.require.shepherd-routes-drive-on-opus). every
+        other stone stays as the route wrote it
+
+usage:
+  behavior.upgrade.for.shepherd.sh                                       # plan, on the bound route
+  behavior.upgrade.for.shepherd.sh --mode apply                          # apply, on the bound route
+  behavior.upgrade.for.shepherd.sh --route .behavior/v2026_11_20.x --mode apply
+
+options:
+  --route   route dir (default: the route bound to this branch)
+  --mode    plan | apply (default: plan)
+
+guarantee:
+  - writes only the shepherd block at the end of the vision, blueprint,
+    and roadmap stones; the approved? judge on the roadmap guard; and
+    the brain line of a guard on a brain smaller than opus. never
+    deletes a stone, never edits any other line it did not write
+  - converge: a marked block whose text differs from this version is
+    replaced; a marked block on any other stone, or a marked self-review
+    on the roadmap guard, from a prior version, is removed
+  - idempotent: a second run finds naught to do
+  - plan by default; apply writes each file and reads it back
+  - exit 0 = done, 1 = malfunction, 2 = constraint
+
+note:
+  - \`rhx route.guard.upgrade\` rewrites a guard from its template; rerun
+    this skill after an upgrade
+"
+`;
+
+exports[`behavior.upgrade.for.shepherd.sh given: [case3] a plain route, and a stone a prior version marked when: [t0] it runs in plan mode then: it lists each change, and writes naught 1`] = `
+"🦫 oh, behave!
+
+🏮 behavior.upgrade.for.shepherd --mode plan
+   ├─ route: .behavior/v2026_12_01.feat-lesson-reminders
+   ├─ changes
+   │  ├─ 1.vision.stone: = the shepherd block for vision
+   │  ├─ 3.3.1.blueprint.product.stone: = the shepherd block for blueprint
+   │  ├─ 4.1.roadmap.stone: = the shepherd block for roadmap
+   │  ├─ 2.1.criteria.blackbox.stone: - the shepherd block; only vision, blueprint, and roadmap carry one
+   │  ├─ 4.1.roadmap.guard: = drives on opus
+   │  └─ 4.1.roadmap.guard: + the approved? judge, so a sponsor approves the roadmap
+   └─ plan only; rerun with --mode apply to write it
+"
+`;

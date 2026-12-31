@@ -1,0 +1,137 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`roadmap.pulse.sh given: [case2] the skill is asked for help when: [t0] --help runs then: the help names what, why, usage, and guarantee 1`] = `
+"#####################################################################
+.what = one shepherd pulse, with no brain: roadmap.progress.set, a
+        render if aught moved, then roadmap.progress.get plus the route
+        and pull reads, to alarm only on what newly owes the shepherd an act
+
+.why  = a shepherd that reads every task each pulse to find what needs
+        it pays a full read for a quiet fleet; the pulse reads at the
+        git server, keeps every unmoved head, and wakes the brain only
+        on a new alarm
+
+usage:
+  roadmap.pulse.sh                  # set, render, get, alarm
+  roadmap.pulse.sh --all            # print every alarm, not only new ones
+  roadmap.pulse.sh --idle-days 3    # days with no push that read idle (default 2)
+  roadmap.pulse.sh --clones ~/git   # where local clones live
+
+alarms, per task not yet released; each is one noun and its status, in the
+order of the least buffer left, then off the live day path:
+
+  the shepherd's own move
+    approval-owed     a stone of its route (vision, blueprint, any) waits at
+                      its approved? judge: the shepherd's to approve
+                      (rule.forbid.subbehavior-gates-parked-on-the-sponsor)
+    review-owed       its pull is ready for review: a first pass is owed
+    feedback-unread   its pull has a review item from a reviewer, newer than the
+                      last pulse read (bots and the logins in env
+                      SHEPHERD_CREW_LOGINS, a comma list, are skipped)
+    merge-unread      its pull merged and it is not yet released: read the last
+                      head and its review threads
+
+  a task that is stuck
+    route-blocked     its route or seat line says blocked
+    route-idle        on origin, no push for --idle-days; with no buffer left,
+                      by noon of the day after its last push
+    checks-red        its pull has a red check
+    slugs-retired     its route still cites a slug the roadmap retired
+    upstream-stalled  a task other tasks wait on is blocked, mid-rebase, red,
+                      or idle: it alarms again each day it stands
+    merge-premature   it is ready for review before a task it builds on merged
+
+  a phase that slipped, as roadmap.progress.get flags it
+    start-late · shippable-late · release-late
+
+guarantee:
+  - reads trees at the git server: one ls-remote and one pull list per
+    repo; a head unmoved since the last pulse is never fetched again
+  - posts a new version only when a route or pull moved; renders the newest
+    version whenever its page is absent; overwrites naught
+  - a failed render or a kept read is named (🟡) and silences no alarm
+  - needs \`rhx\` on the PATH, for the render
+  - sends naught: each alarm names the act, the shepherd sends it
+  - the alarm keys of each pulse are kept in the os temp dir, so an
+    unchanged alarm alarms once; a stall or a slip alarms again each
+    day it stands; --all keeps none
+  - exit 0 = no new alarm · exit 2 = a new alarm, or bad input ·
+    exit 1 = a read malfunction
+#####################################################################
+"
+`;
+
+exports[`roadmap.pulse.sh given: [case4] a roadmap whose tasks declare no tree, and whose day 0 is far ahead when: [t0] one pulse runs then: it exits 0, and no act is owed 1`] = `
+"🦫 dam fine
+
+🏮 roadmap.pulse
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json (unchanged)
+   ├─ reads: 0 repos (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
+   ├─ naught moved; no new version
+   ├─ alarms: 0 in all, 0 new
+   └─ naught new: no act owed this pulse
+"
+`;
+
+exports[`roadmap.pulse.sh given: [case5] input the skill must refuse when: [t0] no roadmap content at all then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: no roadmap.content.vN.json found in any route appendix
+   fix: render one with rhx roadmap.render
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.pulse.sh given: [case5] input the skill must refuse when: [t1] a content file that is no json then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: content is not json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+   fix: pass --content <roadmap.content.vN.json>
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.pulse.sh given: [case5] input the skill must refuse when: [t2] roadmap content in two routes then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: roadmap content found in 2 routes
+   fix: keep roadmap content in one route per repo
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.pulse.sh given: [case5] input the skill must refuse when: [t3] an unknown option then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: unknown option: --nonesuch
+   fix: roadmap.pulse --help
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.pulse.sh given: [case5] input the skill must refuse when: [t4] a bad idle window then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: --idle-days must be a positive number, got: 0
+   fix: --idle-days 2
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.pulse.sh given: [case6] a roadmap whose task began late, so a behind alarm fires when: [t0] a pulse runs twice, then once with --all then: the alarm reason and the act it prescribes are snapped 1`] = `
+"🦫 tail slap
+
+🏮 roadmap.pulse
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json (unchanged)
+   ├─ reads: 0 repos (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
+   ├─ naught moved; no new version
+   ├─ alarms: 1 in all, 1 new
+   └─ M1.1.1B start-late: no buffer left
+      └─ act: chase with the ask roadmap.progress.get prints
+"
+`;

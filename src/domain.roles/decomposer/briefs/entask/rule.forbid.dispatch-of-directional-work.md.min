@@ -1,0 +1,6 @@
+# rule.forbid.dispatch-of-directional-work
+never dispatch, and never leave unmarked, a major drawn only to show where the work goes next. it is marked `"directional": true`, not approved, and waits to be cut into its own surbehavior.
+forbidden → instead: unapproved work with no mark → mark its whole major · a crew sprouted for a directional task → none; it is promoted later, in its own tasktree · a dispatched task that waits on directional work → cut the wait, or approve and dispatch the work · a major half dispatched, half directional → split it first (`rule.forbid.overpacked-majors`)
+test: if a supervisor dispatched all the tasktree names, would it build work no human approved? yes → mark it.
+blocker: unapproved work with no mark · directional work dispatched or shepherded · a dispatched task that waits on it (the render refuses it).
+peer: `rule.require.directional-work-marked-and-undispatched`

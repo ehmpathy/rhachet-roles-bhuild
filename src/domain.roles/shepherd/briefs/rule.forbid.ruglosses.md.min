@@ -1,0 +1,8 @@
+# rule.forbid.ruglosses
+> **never lose a review lesson on its way across the pulls: not on its own pull, and not in the blueprint.**
+a rugloss is a review lesson (scope, acceptance, a seam, a wait, an invariant, a shared name) lost at either leg:
+- **leg 1, pull → blueprint and roadmap**: left in its pull thread
+- **leg 2, blueprint → each task it touches**: written down, never carried. tell an open task's crew through the coordinator; amend the section of a task not begun
+test: with every pull closed, would the blueprint say what the reviewers taught, and does each task it touches know it? no to either → absorb it, and carry it.
+blocker: either leg lost past one pulse · a review item older than one pulse with no disposition · a pulse that skips the pull read · a crew's enbriefed lesson copied, not cited.
+require: `rule.require.absorb-each-review-lesson-into-the-blueprint` · leg 2 for a law: `rule.require.carry-each-review-law-to-every-task`

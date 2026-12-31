@@ -1,0 +1,8 @@
+# rule.require.freeze-a-task-slug-once-dispatched
+once a task is dispatched, its slug is a public contract: it names that task forever, and no other. a recut may retire it, never reassign it.
+why: a dispatched slug lands in an issue title, a radio record, a branch, a pull title, a commit, an eco entry, a coordinator's notes (the coordinator is a seat, not a role), and the sponsor's memory; none follow a recut.
+how: dispatched = frozen, the moment the slug leaves the roadmap (a seed, issue, branch, pull, or text to the coordinator) · new work takes a fresh slug, never a retired one (the next unused patch number in its minor, or a new minor; read the route before you mint) · a dispatched task that must move takes a fresh slug at its new place, its old slug retired · list each retired slug in the roadmap's retired-slugs table (old slug, what it named, new slug or `cut`, the seed) · sweep the records that name it in the same change (`rule.require.sweep-old-slugs-on-a-recut`, role shepherd). an undispatched slug is draft: a recut may renumber it.
+test: has this slug ever left the roadmap? if so, does it still name the same task?
+case: a dispatched M1.0.2B stayed put when an upgrade had to enter M1.0 early; the upgrade took the next unused M1.0.3B.
+blocker: a dispatched slug reassigned · a dispatched task renumbered with no retired-slugs entry. nitpick: a fresh slug minted with no check that it never named a task.
+peer: `rule.forbid.reuse-a-dispatched-task-slug` · `rule.require.task-title-carries-its-slug` · `rule.require.dependency-order-at-every-level`

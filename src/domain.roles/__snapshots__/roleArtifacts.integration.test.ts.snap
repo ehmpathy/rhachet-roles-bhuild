@@ -8,6 +8,128 @@ used to declare clear and testable behaviors that can be reliably built and veri
 
 </readme>
 
+<brief.say path="src/domain.roles/behaver/briefs/define.behavior.md.min">
+# define.behavior
+
+> **a behavior is the effect that emerges when a mechanism is engaged.**
+
+- a **mechanism** is brainless (a riverbed, a checkout) or brainfull (a human, a robot): work by hand counts as much as code. rain engages a riverbed → the town floods; a surfer asks the clerk → her lesson is reserved
+- same effect by another mechanism = same behavior. code is only one means
+- a behaver crafts it down from why (wish) → what, the effect (vision) → how, the mechanism (blueprint), then back up: make it (execution) → engage it, watch for the effect (verification) → wish fulfilled
+- **the how of one is the why of those inside it.** a **surbehavior** is decomposed into tasks, because it is too big for each subbehavior to get enough focus, or spans release boundaries; a **subbehavior** is a whole behavior one task spawns (a task may spawn none)
+- \`route\` is generic: stones in order. never say \`behavior route\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.essence/define.essence.md.min">
+# define.essence
+
+> **the essence of a behavior is the effect we want: what is true of it in every case, and what sets it apart from its peers.**
+
+a behavior is composed of concepts: who engages it, what it acts on, the behaviors inside and beside it. each has an essence too, and that is how you tell them apart. in these rules, a \`concept\` is the behavior itself, or one it is composed of; any other is the thinker's.
+
+**shake it out.** you are handed one case. engage the behavior again and again, in thought: another surfer, another day, a case it must refuse. shake it against its purpose: do we still get the effect we wanted it for?
+- a detail falls off, the effect is the same → an edge of the first case: let it go (\`9am\`, \`on her phone\`)
+- two parts come apart, each with a purpose of its own → two concepts: a contract between (who surfs, who pays)
+- it is gone, and the effect with it → the core: it stays (a place in a lesson)
+
+picture a **solid**, joined to others by contracts: move it and it shows its joints; each mental exercise sands an edge; the core is a sphere, the same from every side
+
+how it ends up wrong → the solid:
+- overfit: more than the essence → cast in the mold of one case
+- underfit: less than it → a piece of the core is gone
+- shoehorn: a case that lacks it is let in → jammed into a joint of another shape, till one cracks
+
+how a change gets it there:
+- unframed patch: never looked at the concept → a lump glued on where the last fact landed
+- overcorrect: went past the fault → sanded past the edge, into the core or a neighbor
+
+built with more than its purpose asks: a mechanism for a harm that cannot occur (\`rule.forbid.overparanoia\`), a signal that changes no one's next act (\`rule.forbid.overexplanation\`)
+
+instead, reframe: shake it again with the new fact, then sand that edge alone
+
+</brief.say>
+
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.essence/rule.forbid.overcorrect.md.min">
+# rule.forbid.overcorrect
+
+> **never carry a correction past what it corrected.** change what was wrong; leave what was right as it was.
+
+test: what was wrong, and how far does it reach? · is all that was right still there? · would the one who corrected you say "yes, that"?
+👎 "the default template skips this step" → no template may have it · 👍 the default skips it; the others are as they were
+bound: reach is not size. a concept shown wrong is reframed whole; a wider fault you see is a word to them, never a silent change
+blocker: a change past what was faulted, unsaid · a right part lost with the wrong one
+peer: \`rule.forbid.unframed-patches\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.essence/rule.forbid.overfit.md.min">
+# rule.forbid.overfit
+
+> **never give a concept the shape of one case.** what you were handed is an example: say what is true of every example.
+
+test: strike the source, does it still look right? · is it true of three cases far from this one, one of them unwanted? · does it leave its nearest peer out?
+👎 \`momPhoneWaiver\` → 👍 a guardian signs, from any device · 👎 the wish's how becomes the spec → 👍 trust its why, challenge its how
+bound: general words from the first day; never machinery for a case no one has, never a statement so wide it lets a peer in
+blocker: a requirement, contract, or definition true only of the case it came from · a how adopted with no challenge on record
+mirror: \`rule.forbid.underfit\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.essence/rule.forbid.shoehorn.md.min">
+# rule.forbid.shoehorn
+
+> **never force a case into a concept whose essence it lacks.** if it must bend to get in, it belongs elsewhere, or is a concept of its own.
+
+test: were this concept not already here, would anyone have put the case in it?
+👎 a board rental as a lesson with no instructor → 👍 a rental
+bound: where the essence is true of it, it belongs, however odd it looks
+blocker: a case that stays in only by an exception, an empty field, or a sense the word does not have
+peers: \`rule.forbid.overfit\` · \`rule.forbid.underfit\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.essence/rule.forbid.underfit.md.min">
+# rule.forbid.underfit
+
+> **never leave out a part of what a concept is.** say all that is true of every case, and all that sets it apart from its peers.
+
+test: does it leave its nearest peer out? · handed to someone who knows no more, what would they get wrong? · after a rewrite or a cut, is each part of the essence still there?
+👎 a reservation is a surfer and a date → 👍 a surfer's place in one lesson
+bound: short is no underfit. what is true of only some cases is rightly left out; a part not known yet is named as open
+blocker: a definition or contract that lets its nearest peer in · a part of the essence lost in a rewrite, a cut, or a correction
+mirror: \`rule.forbid.overfit\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.essence/rule.forbid.unframed-patches.md.min">
+# rule.forbid.unframed-patches
+
+> **never bolt a case or a correction onto a concept as it stands.** that loses its essence, and its peers' with it.
+
+patches: a clause or a "but also" for the last case · the last sentence said, pasted in as the definition · a word swapped on every page, unread · a fix that never read the concept's peers
+test: could a reader tell which case or correction came last? yes → patched
+bound: a typo, a dead link, a wrong number is fixed in place
+blocker: a clause for the last case, the concept never restated · a peer left false
+instead: \`rule.require.reframe-to-the-essence\` · peer: \`rule.forbid.overcorrect\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.essence/rule.require.reframe-to-the-essence.md.min">
+# rule.require.reframe-to-the-essence
+
+> **when a case or a correction lands, reframe the concept to its essence. never patch it.**
+
+1. what does it teach? it is one more fact about a concept, never the concept
+2. which concept is it about: this one, or a peer?
+3. say that concept whole: it covers this fact and all before it, and still leaves its peers out
+4. read the peers: each that was right still is
+
+bound: reframe the concept the fact is about, never the whole page
+peer: \`rule.forbid.unframed-patches\`
+
+</brief.say>
+
 <brief.say path="src/domain.roles/behaver/briefs/practices/behavior.verification/philosophy.verification-strictness.md.min">
 # philosophy: verification strictness
 
@@ -68,58 +190,25 @@ blocker: a vision that says other than what ships · a note on top in place of t
 
 </brief.say>
 
-<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.require.experience-catalog-evolution.md">
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.require.experience-catalog-evolution.md.min">
 # rule.require.experience-catalog-evolution
 
-> **the experience artifacts are a durable coverage contract, not a one-time vision-stage
-> deliverable. when a new experience surfaces at any later stage, you must evolve the contract to
-> hold it before that stage passes.**
+> **the experience artifacts are a durable coverage contract, not a one-time vision deliverable. when a new experience surfaces at any later stage, you must evolve the contract to hold it before that stage passes.**
 
-the contract = \`1.vision.experience.dimensions.md\` (axes) · \`1.vision.experience.case=_.md\`
-(inventory) · \`1.vision.experience.case=N.$slug.md\` (demos). later stages = criteria, blueprint,
-execution, verification, playtest.
+the contract: \`1.vision.experience.dimensions.md\` (axes) · \`…case=_.md\` (inventory) · \`…case=N.$slug.md\` (demos)
+trigger: a real experience the contract lacks, found at criteria (a bdd case), execution (an unlisted boundary), verification (a test), or playtest (a surprise)
 
-on discovery:
-
-1. **add the axis or cell** to \`dimensions\` — name the dimension it varies on, or the absent value
-2. **itemize it** in \`case=_\` — verdict (demoed / itemized / forbidden / impossible), and feel × care if real
-3. **demo it** in a \`case=N\` (narrative + bdd \`[tn]\`) **only if critipath** — an alterpath may stay itemized; its absent demo is a nitpick
+1. add its axis or cell to \`dimensions\`
+2. itemize it in \`case=_\`: demoed / itemized / forbidden / impossible, and feel × care if real
+3. demo it in a \`case=N\` (narrative + bdd \`[tn]\`) only if critipath
 
 grow the contract; never bolt an experience on outside it.
 
-| discovered at | evolve |
-|---|---|
-| criteria — a bdd case implies an unnamed experience | add cell, itemize, demo if critipath |
-| execution — a code path reveals an unlisted boundary | add dimension/value, itemize, demo if critipath |
-| verification — a test exercises an uncataloged experience | itemize; demo if critipath |
-| playtest — a byhand walk hits a surprise | the surprise IS a new experience — evolve all three |
+by the time verification passes: every critipath in \`case=_\` has a real test, and every experience a test reveals is in the inventory
+bound: outside the wish's scope → flag it to the wisher, never force-fit
 
-trigger: **a real experience exists that the contract does not hold.**
-
-## .the verification terminus
-
-vision owes a critipath a **sketch** (narrative + \`[tn]\`); verification owes it **proof**. by the
-time verification passes, every catalog critipath owes a real test that exercises it. grade both
-directions:
-
-- **forward** — every critipath in \`case=_\` has a real test
-- **backward** — every experience a test reveals has an inventory row
-
-bound: a discovery outside the wish's scope is flagged to the wisher, not force-fit.
-
-## .enforcement
-
-- a new critipath found downstream, absent from the inventory or undemoed, while the stage passes = **blocker**
-- an experience demoed or tested outside the catalog — a \`case=N\`-shaped artifact or test with no inventory row to match = **blocker**
-- a catalog critipath with no real test once verification passes = **blocker**
-- a discovered alterpath left un-itemized = **nitpick**
-
-## .see also
-
-- \`rule.require.experience-catalog-evolution.reason.md\` — why the contract must stay current
-- \`rule.require.experience-coverage\` — the vision-stage rule this keeps alive downstream
-- \`rule.require.dimensional-decomposition\` — the walked space this keeps current
-- \`howto.experience.decompose\` (find it) · \`howto.experience.demonstrate\` (demo it) · \`define.experience\` (feel × care)
+blocker: a new critipath absent from the inventory or undemoed as the stage passes · an experience demoed or tested outside the catalog · a critipath with no real test once verification passes
+nitpick: an alterpath left un-itemized
 
 </brief.say>
 
@@ -138,6 +227,8 @@ behavior.criteria/rule.prefer.usecase-groups.md
 behavior.criteria/rule.require.bdd-format.md
 behavior.criteria/rule.require.blackbox-no-implementation.md
 behavior.criteria/rule.require.blueprint-contract-layer-only.md
+behavior.essence/rule.forbid.overexplanation.md
+behavior.essence/rule.forbid.overparanoia.md
 behavior.roadmap/rule.prefer.clear-deliverables.md
 behavior.roadmap/rule.prefer.dependency-order.md
 behavior.verification/rule.require.contract-snapshot-exhaustiveness.md
@@ -160,12 +251,6 @@ behavior.wish/rule.prefer.clear-desires.md
   practices/behavior.execution/ergonomist/rule.forbid.snapshot-visual-blemishes.md
   practices/behavior.execution/ergonomist/rule.require.acceptance-journey-coverage.md
   practices/behavior.verification/rule.forbid.test-intent-violations.md
-  practices/behavior.vision/define.experience._.axis=care.path=criti-vs-alter._.demo.boundary=shoetie-on-carbumper-at-75mph.md
-  practices/behavior.vision/define.experience._.axis=care.path=criti-vs-alter._.demo.catalog=freq-x-cost.md
-  practices/behavior.vision/define.experience._.axis=care.path=criti-vs-alter.md
-  practices/behavior.vision/define.experience._.axis=feel.path=happy-vs-sharp.md
-  practices/behavior.vision/define.experience._.demo.surf-school.md
-  practices/behavior.vision/define.experience._.metric=boundary-density.md
   practices/behavior.vision/define.experience.md
   practices/behavior.vision/howto.experience.decompose.md
   practices/behavior.vision/howto.experience.demonstrate.md
@@ -193,11 +278,27 @@ behavior.wish/rule.prefer.clear-desires.md
 exports[`roleArtifacts given: [case5] each declared boot, against the budget it declares when: [t1] each declared boot is booted at the src layout then: the behaver manifest reads as reviewed 1`] = `
 "<readme path="src/domain.roles/behaver/readme.md">
 </readme>
+<brief.say path="src/domain.roles/behaver/briefs/define.behavior.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.essence/define.essence.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.essence/rule.forbid.overcorrect.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.essence/rule.forbid.overfit.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.essence/rule.forbid.shoehorn.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.essence/rule.forbid.underfit.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.essence/rule.forbid.unframed-patches.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.essence/rule.require.reframe-to-the-essence.md.min">
+</brief.say>
 <brief.say path="src/domain.roles/behaver/briefs/practices/behavior.verification/philosophy.verification-strictness.md.min">
 </brief.say>
 <brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.forbid.stale-visions.md.min">
 </brief.say>
-<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.require.experience-catalog-evolution.md">
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.require.experience-catalog-evolution.md.min">
 </brief.say>
 <briefs.ref base="src/domain.roles/behaver/briefs/practices/">
 behavior.blueprint/rule.require.criteria-satisfied.md
@@ -214,6 +315,8 @@ behavior.criteria/rule.prefer.usecase-groups.md
 behavior.criteria/rule.require.bdd-format.md
 behavior.criteria/rule.require.blackbox-no-implementation.md
 behavior.criteria/rule.require.blueprint-contract-layer-only.md
+behavior.essence/rule.forbid.overexplanation.md
+behavior.essence/rule.forbid.overparanoia.md
 behavior.roadmap/rule.prefer.clear-deliverables.md
 behavior.roadmap/rule.prefer.dependency-order.md
 behavior.verification/rule.require.contract-snapshot-exhaustiveness.md
@@ -235,12 +338,6 @@ behavior.wish/rule.prefer.clear-desires.md
   practices/behavior.execution/ergonomist/rule.forbid.snapshot-visual-blemishes.md
   practices/behavior.execution/ergonomist/rule.require.acceptance-journey-coverage.md
   practices/behavior.verification/rule.forbid.test-intent-violations.md
-  practices/behavior.vision/define.experience._.axis=care.path=criti-vs-alter._.demo.boundary=shoetie-on-carbumper-at-75mph.md
-  practices/behavior.vision/define.experience._.axis=care.path=criti-vs-alter._.demo.catalog=freq-x-cost.md
-  practices/behavior.vision/define.experience._.axis=care.path=criti-vs-alter.md
-  practices/behavior.vision/define.experience._.axis=feel.path=happy-vs-sharp.md
-  practices/behavior.vision/define.experience._.demo.surf-school.md
-  practices/behavior.vision/define.experience._.metric=boundary-density.md
   practices/behavior.vision/define.experience.md
   practices/behavior.vision/howto.experience.decompose.md
   practices/behavior.vision/howto.experience.demonstrate.md
@@ -268,9 +365,180 @@ exports[`roleArtifacts given: [case5] each declared boot, against the budget it 
 "<readme path="src/domain.roles/decomposer/readme.md">
 ## 🍄 decomposer
 
-used to decompose large behaviors into focused, independent sub-behaviors.
+used to decompose whatever is too large to take on whole, and to entask the parts into tasks that each ship
+on their own.
+
+### entaskment
+
+once the parts are known, a decomposer entasks them: it groups them into **tasks**, each one benefit ·
+one repo · one pull · one release, numbers them \`M$N.$M.$O\` plus \`F\` (screen) or \`B\` (backend), and
+orders them by dependency at every level. start with \`briefs/entask/define.entaskment.md\`.
+
+the decomposer owns the tasktree; the shepherd roadmaps it
+(\`briefs/define.decomposer-shepherd-intersection.md\`).
+
+the forbids boot at \`say\`, so they fire before a tasktree is written.
+
+### skills
+
+| skill | purpose |
+|---|---|
+| \`decomposition.init\` | init a behavior that ships as tasks, \`--via\` a shepherd. alias: \`init.decomposition\` |
+
+deprecated: \`decompose.behavior\` and \`review.behavior\`. they cut by context size; use \`decomposition.init\`.
 
 </readme>
+
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.forbid.dispatch-of-directional-work.md.min">
+# rule.forbid.dispatch-of-directional-work
+never dispatch, and never leave unmarked, a major drawn only to show where the work goes next. it is marked \`"directional": true\`, not approved, and waits to be cut into its own surbehavior.
+forbidden → instead: unapproved work with no mark → mark its whole major · a crew sprouted for a directional task → none; it is promoted later, in its own tasktree · a dispatched task that waits on directional work → cut the wait, or approve and dispatch the work · a major half dispatched, half directional → split it first (\`rule.forbid.overpacked-majors\`)
+test: if a supervisor dispatched all the tasktree names, would it build work no human approved? yes → mark it.
+blocker: unapproved work with no mark · directional work dispatched or shepherded · a dispatched task that waits on it (the render refuses it).
+peer: \`rule.require.directional-work-marked-and-undispatched\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.forbid.dispatch-titles-without-slugs.md.min">
+# rule.forbid.dispatch-titles-without-slugs
+no dispatched task whose title fails to open with its slug in brackets.
+forbidden → instead: a title with no slug (\`the prerendered forecast widget\`) → \`[M2.1.1F] the prerendered forecast widget\` · a slug at the end or in the body alone → the slug at the head · an old slug left after a re-cut → the title re-cut with the tasktree
+test: does one search for \`[M\` find every dispatch of this tasktree, each under its current slug?
+blocker: a dispatch title with no slug at its head, or a stale slug.
+peer: \`rule.require.task-title-carries-its-slug\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.forbid.endpoints-found-at-frontend-build.md.min">
+# rule.forbid.endpoints-found-at-frontend-build
+no endpoint a screen needs may surface for the first time once the frontend crew builds it: every read a likely screen shows is named, and in the blueprint, before the tasktree is approved. forbid peer of \`rule.require.screen-options-census-their-endpoints\`.
+why: an endpoint found at frontend build is a new backend pull, review, and release on the critical path after every backend task shipped; the frontend crew waits, or works around it with client math over the wrong read, or a mock that ships.
+forbidden → instead: a frontend task with no options drawn → two or three per screen, drawn apart · one option per screen → two or three; one hides the fields its peers need · options with no census → datum · options that show it · read · in the blueprint? · a common datum with no read, tasktree approved → add the read to the blueprint and the owner task's \`how\` before approval · a gap left to "the frontend crew will ask" → close it, or cut it as an outlier · a widget-shaped read → the domain fact (events with date, kind, amount); the client derives the widget · an endpoint for one outlier datum → cut from the baseline · options treated as the design → options prove the endpoints; the frontend crew owns the design · a flow screen with no options → every screen the flow reaches, unless another org owns it (a hosted payment page)
+test: name a datum a likely design would show that no blueprint read supplies. can → not ready; close the gap or cut the datum. cannot, and the census proves it → conforms.
+case: a pack-balance screen census found five gaps in a blueprint that had passed review; each would have surfaced after its backend shipped; the census closed them before the roadmap was approved.
+blocker: a frontend task with no options · options with no census · a tasktree approved over a common datum with no read. nitpick: a widget-shaped read · an outlier endpoint.
+peer: \`rule.require.screen-options-census-their-endpoints\` · \`howto.draw-screen-options-and-census-their-endpoints\` · \`rule.require.every-task-earns-its-place\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.forbid.incompliant-tasks.md.min">
+# rule.forbid.incompliant-tasks
+every task is a patch, named \`M$N.$M.$O[FB]\` (\`M2.1.1F\`, \`M1.2.1B\`), and waits only on lower numbers. the milestone sets the order; F = watched on a screen, B = elsewhere.
+forbidden → instead: a slug outside \`M$N.$M.$O[FB]\` (\`F001\`, \`T23\`, \`M2.1.1\`) → patch number plus F or B · a second slug beside it → one label · a task at a major or minor → a task is a patch · a numbered apply, publish, or shipgate step → a step inside its task · a wait on an equal or higher number → reorder · a task in M0 → M0 carries the human's calls · a major or minor that names no behavioral accomplishment → name the condition a human checks · an order stated apart that disagrees with the tasktree → the milestone is the order · a recut that leaves an old slug cited → rename every reference · the word \`ticket\` → \`task\`
+test: does every slug match \`^M[0-9]+\\.[0-9]+\\.[0-9]+[FB]$\`, sit at a patch, and wait only down?
+blocker: any shape above; nitpick: a major or minor name.
+
+</brief.say>
+
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.forbid.out-of-dependency-order.md.min">
+# rule.forbid.out-of-dependency-order
+no peer may depend on a higher-numbered peer, at any level: majors, minors of one major, patches of one minor.
+forbidden → instead: a major, minor, or patch that waits on a higher peer → swap them (a dispatched slug is never handed to a peer: the mover takes a fresh slug) · a wait added between concurrent peers so the numbers read as time → cut it · a number set by priority, size, or feel between dependent peers → the dependency sets it · a recut that leaves an old slug cited → rename every reference · a view that draws a dependent first → redraw from the waits, or fix the tasktree
+test, per pair of peers: "does the lower one depend on the higher one?" yes → renumber.
+blocker: any shape above.
+peer: \`rule.require.dependency-order-at-every-level\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.forbid.over-entaskment.md.min">
+# rule.forbid.over-entaskment
+no task whose release delivers no benefit; a part rides the task that needs it.
+forbidden → instead: one repo's benefit split by layer or step → one task, one pull · a foundations, infra, scaffold, or test-infra task → it rides the first benefit on it · a check, read, or probe as a task → it ships in the task it proves · an apply, publish, or swap as a task → a step inside its task, run by a clone or cicd · a fast follow numbered among the prerequisites → the last major · a part in two tasks → the first owns it · a wait no dependency or shared file proves → cut it (the numbers still follow each real dependency)
+a dependency is never over-entaskment: work the tasktree waits on is a task of the tasktree, even with its own issue.
+test: "at this task's release, who gains what?" naught → a part; ride it into the task that needs it.
+not a violation: a fine decomposition. a task may carry many parts; entaskment groups them, decomposition breaks them out.
+why: a part alone proves naught, costs a review, a rebase, a crew, and a ci run, and chains its benefit's parts into a serial wait.
+blocker: a task with no benefit at release · a benefit split by layer or step · a part in two tasks · a wait neither benefit needs.
+peer: \`rule.forbid.under-entaskment\` · term: \`define.entaskment\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.forbid.overpacked-majors.md.min">
+# rule.forbid.overpacked-majors
+a major names ONE behavioral accomplishment, a condition a human checks and says "that works now". a second accomplishment is a second major, never a minor packed under the first.
+forbidden → instead: a major titled "X and Y" where each could be checked alone → two majors, in dependency order · a last major that collects all the rest → one major per accomplishment left · minors that serve different blueprint moves under one major → one major per move · a blueprint move with no major → give it one · a capability the wish needs alone (e.g. onboard an instructor), buried as a hand act or a later minor → its own task, in the earliest major it serves
+test: read the major's title and \`.what\` aloud. one condition, or a list joined by "and"? a list whose parts only work together is one condition: name it, not its parts.
+not a violation: many minors, tasks, or repos that all serve one condition.
+blocker: a major with two checkable accomplishments · a blueprint move with no major. nitpick: a title that lists parts where one named condition would serve.
+demo: \`rule.forbid.overpacked-majors.demo=sandpine-m3-grab-bag.md\` · peer: \`define.entaskment\` · \`howto.decompose-into-a-tasktree\` · \`rule.require.dependency-order-at-every-level\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.forbid.reuse-a-dispatched-task-slug.md.min">
+# rule.forbid.reuse-a-dispatched-task-slug
+no dispatched task slug may ever name a second task.
+forbidden → instead: a retired slug handed to new work → the next unused number in its minor · a renumber that shifts a dispatched slug onto a peer → a fresh slug for the task that moves, the old one retired · a slug retired with no record → an entry in the roadmap's retired-slugs table (old slug, what it named, new slug or \`cut\`, the seed) · a dispatched task renamed in the roadmap only → its issue, branch, pull, and radio record swept in the same change · a slug minted unread → read the route and its retired list first
+peer: \`rule.require.freeze-a-task-slug-once-dispatched\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.forbid.under-entaskment.md.min">
+# rule.forbid.under-entaskment
+no task that contains more than one repo, pull, release, or independent benefit; split it, joined by waits.
+forbidden → instead: a task in two repos → one per repo · two pulls in one repo (prep, then prod; a later flag or record flip) → one per pull · two benefits that release apart → one per benefit · a task across two milestones → one per milestone · a task at a major or minor, its releases as children → each release is a patch · a cross-repo feature as one task → several tasks; the minor names the feature
+test: "how many repos, pulls, and releases does this task contain?" more than one of any → split.
+why: a fused task ships as several pulls under one name, shows no wait for its order, and proves its benefit only at the last release.
+blocker: a task that releases in more than one repo · a task with more than one pull or release · a task with two benefits that release apart.
+peer: \`rule.forbid.over-entaskment\` · term: \`define.entaskment\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.forbid.unearned-tasks.md.min">
+# rule.forbid.unearned-tasks
+no task in the tasktree whose cut would harm no one on the wish's path.
+forbidden → instead: a task that guards a case the wish never reaches → cut it, or catch it as a dream · a task kept because it was cut once, before the tasktree changed → re-test it against the current wish · a "nice to have" on the critical path → move it to the fast follows, or cut it
+test: "name who is harmed, on this wish's path, if this task is cut." no one → cut it.
+blocker: a task whose cut harms no one on the wish's path.
+peer: \`rule.require.every-task-earns-its-place\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.forbid.work-in-a-stale-repo-before-its-upgrade.md.min">
+# rule.forbid.work-in-a-stale-repo-before-its-upgrade
+no task may build in a repo more than 3 months past its last declapract upgrade until that upgrade lands.
+forbidden → instead: a task cut in a stale repo with no upgrade task before it → an upgrade task first in that repo, with a build wait from each task there · an upgrade left out of the roadmap, open only as a pull → the pull named as the task, at the lowest number in its milestone · a wait that puts the upgrade behind another task in its repo → the upgrade first; the other rebases on it · the upgrade kept back until the roadmap is approved → seeded the moment it is detected · a tool patched, or a gap filed upstream, for a defect the upgrade cures → the upgrade
+peer: \`rule.require.declapract-upgrade-before-work-in-a-stale-repo\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.require.dependency-order-at-every-level.md.min">
+# rule.require.dependency-order-at-every-level
+the tasktree's numbers are a dependency order at every level: majors among majors, minors among the minors of one major, patches among the patches of one minor. a dependent peer takes the higher number; concurrent peers take any order.
+a parent depends on a peer when any task under it waits on any task under that peer.
+so: a wait points only at a lower number · the tasktree read top to bottom is the time order · concurrent peers may ship at once · order comes only from a dependency, never priority or size · a view that draws a dependent before what it waits on is a defect.
+test, per pair of peers: "does the higher one depend on the lower one, or neither on the other?" yes → compliant · the lower depends on the higher → renumber; a dispatched slug never shifts onto a peer — the task that moves takes a fresh slug, the old one retired (\`rule.require.freeze-a-task-slug-once-dispatched\`).
+case: M2.1.1F ⟵ M1.1.1B so M2 depends on M1 ✅ · M1.1 and M1.2, neither waits ✅ any order · M2.2.1F ⟵ M2.1.1F ✅ · M2.1.2F ⟵ M2.1.1F ✅.
+blocker: a peer that depends on a higher-numbered peer · a wait added between concurrent peers to make the numbers read as time · a view that draws a dependent first.
+peer: \`rule.forbid.out-of-dependency-order\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.require.every-task-earns-its-place.md.min">
+# rule.require.every-task-earns-its-place
+a task stays in the tasktree only where its benefit answers a need the wish has. a task that guards a harm that cannot happen here, or gives a part more rigor than its job asks, is cut. (over-entaskment cuts a part that is no benefit; this cuts a benefit nobody needs.)
+test: "name who is harmed, on this wish's path, if this task is cut." a person and a harm you can point to in the code → stays · the harm needs a path the wish never takes → cut · the harm is one the part's job tolerates → cut (a count in an observability log off by a little: it is no ledger)
+shapes that fail: a fix for a branch the wish's flow never reaches (read who calls it; note the read in the claim it seemed to break) · dedupe or exactness added to an observability log (keep the signal live, drop the rigor) · a check that joins an outside report into a service with no use for it (a fast follow where it is read, or naught)
+case: a forecast widget tasktree carried three such tasks (a reminder-send dedupe in the metrics service, a fallback fix on a reservation kind the flow never mints, a click-report join moved to a fast follow); each read as prudent, each would have cost a pull, a review, and a release.
+blocker: a task whose harm cannot be named on the wish's path · rigor added that the part's job does not ask for.
+peer: \`rule.forbid.over-entaskment\` · \`rule.forbid.unearned-tasks\` · \`rule.forbid.endpoints-found-at-frontend-build\` · \`howto.decompose-into-a-tasktree\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.require.screen-options-census-their-endpoints.md.min">
+# rule.require.screen-options-census-their-endpoints
+a tasktree with a frontend task ships with visual options per screen, plus a census: per datum each option shows → the read that supplies it → in the blueprint? no endpoint may surface first in the frontend crew's tree.
+options prove the endpoints, never the design; the frontend crew owns the design; the decomposer owns the reads that design will need, before the backend tasks ship.
+why: an endpoint found at frontend build is a new backend pull, review, and release on the critical path; one option hides the fields its peers need, so draw two or three apart on purpose; the census turns "the screen can be built" from a hope into a checked list.
+sort each entry: shown by most options + read supplied → baseline ships · most options + no read → 🔴 add the read before approval · one outlier option → cut from the baseline.
+one root page, \`appendix/catalog.of=screen._.html\`: every screen as a card (what the person does there, its census verdict), the flow between them, a live thumbnail of each option (a scaled iframe in a link), and a link to each screen's options and census.
+how: \`howto.draw-screen-options-and-census-their-endpoints\`. forbid peer: \`rule.forbid.endpoints-found-at-frontend-build\`.
+simplify: no endpoint for a field one option shows. generalize: shape a read as the domain fact (events with date, kind, amount), never as one widget's figure. good baseline: every option buildable with client-side math alone.
+test: for each datum on each option, name the read that supplies it. every entry named, or cut as an outlier → conforms; a common datum with no read → the blueprint is not done.
+case: five options for a pack-balance screen; the sponsor named one closest and left the design to the frontend crew; the census ran before the roadmap was approved.
+blocker: a frontend task with no options drawn · options with no census · a common datum with no read, tasktree approved. nitpick: no root catalog · a card with no thumbnail of each option · a widget-shaped read where a fact read serves · an endpoint for an outlier datum.
+peer: \`rule.require.every-task-earns-its-place\` · \`howto.decompose-into-a-tasktree\`
+
+</brief.say>
 
 <briefs.ref base="src/domain.roles/decomposer/briefs/">
 decompose/rule.require.contexts.bounded.md
@@ -279,9 +547,29 @@ decompose/rule.require.names.ubiquitous.md
 decompose/rule.require.vision.scoped.md
 decompose/rule.require.wish.scoped.md
 define.decomposer-prioritizer-intersection.md
+define.decomposer-shepherd-intersection.md
+define.decomposition-via.md
+entask/define.entaskment.md
+entask/howto.decompose-into-a-tasktree.md
+entask/howto.draw-screen-options-and-census-their-endpoints.md
+entask/rule.forbid.build-wait-where-a-prove-wait-serves.md
+entask/rule.forbid.overpacked-majors.demo=sandpine-m3-grab-bag.md
+entask/rule.forbid.term=ticket.md
+entask/rule.forbid.tests-released-apart-from-their-mechanism.md
+entask/rule.require.declapract-upgrade-before-work-in-a-stale-repo.md
+entask/rule.require.decompose-by-release-and-benefit.md
+entask/rule.require.directional-work-marked-and-undispatched.md
+entask/rule.require.freeze-a-task-slug-once-dispatched.md
+entask/rule.require.max-concurrency.md
+entask/rule.require.task-slugs-by-milestone.md
+entask/rule.require.task-title-carries-its-slug.md
 review/rule.require.context.threshold.md
 review/rule.require.domain.bounded.md
 </briefs.ref>
+
+<skills.ref base="src/domain.roles/decomposer/skills/">
+decomposition.init.sh
+</skills.ref>
 
 <also>
   <skills.ref base="src/domain.roles/decomposer/skills/">
@@ -294,6 +582,34 @@ review/rule.require.domain.bounded.md
 exports[`roleArtifacts given: [case5] each declared boot, against the budget it declares when: [t1] each declared boot is booted at the src layout then: the decomposer manifest reads as reviewed 1`] = `
 "<readme path="src/domain.roles/decomposer/readme.md">
 </readme>
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.forbid.dispatch-of-directional-work.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.forbid.dispatch-titles-without-slugs.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.forbid.endpoints-found-at-frontend-build.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.forbid.incompliant-tasks.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.forbid.out-of-dependency-order.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.forbid.over-entaskment.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.forbid.overpacked-majors.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.forbid.reuse-a-dispatched-task-slug.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.forbid.under-entaskment.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.forbid.unearned-tasks.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.forbid.work-in-a-stale-repo-before-its-upgrade.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.require.dependency-order-at-every-level.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.require.every-task-earns-its-place.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.require.screen-options-census-their-endpoints.md.min">
+</brief.say>
 <briefs.ref base="src/domain.roles/decomposer/briefs/">
 decompose/rule.require.contexts.bounded.md
 decompose/rule.require.dependencies.directional.md
@@ -301,9 +617,28 @@ decompose/rule.require.names.ubiquitous.md
 decompose/rule.require.vision.scoped.md
 decompose/rule.require.wish.scoped.md
 define.decomposer-prioritizer-intersection.md
+define.decomposer-shepherd-intersection.md
+define.decomposition-via.md
+entask/define.entaskment.md
+entask/howto.decompose-into-a-tasktree.md
+entask/howto.draw-screen-options-and-census-their-endpoints.md
+entask/rule.forbid.build-wait-where-a-prove-wait-serves.md
+entask/rule.forbid.overpacked-majors.demo=sandpine-m3-grab-bag.md
+entask/rule.forbid.term=ticket.md
+entask/rule.forbid.tests-released-apart-from-their-mechanism.md
+entask/rule.require.declapract-upgrade-before-work-in-a-stale-repo.md
+entask/rule.require.decompose-by-release-and-benefit.md
+entask/rule.require.directional-work-marked-and-undispatched.md
+entask/rule.require.freeze-a-task-slug-once-dispatched.md
+entask/rule.require.max-concurrency.md
+entask/rule.require.task-slugs-by-milestone.md
+entask/rule.require.task-title-carries-its-slug.md
 review/rule.require.context.threshold.md
 review/rule.require.domain.bounded.md
 </briefs.ref>
+<skills.ref base="src/domain.roles/decomposer/skills/">
+decomposition.init.sh
+</skills.ref>
 <also>
   <skills.ref base="src/domain.roles/decomposer/skills/">
   decompose.behavior.sh
@@ -1118,6 +1453,564 @@ define.invariant.eco.the-store-is-plaintext-in-git.md
 </also>"
 `;
 
+exports[`roleArtifacts given: [case5] each declared boot, against the budget it declares when: [t1] each declared boot is booted at the src layout then: the shepherd boot says each cue as reviewed 1`] = `
+"<readme path="src/domain.roles/shepherd/readme.md">
+## 🏮 shepherd
+
+the seat of a behavior's authority. a red lantern hung through the night to walk the crews home.
+
+the shepherd watches over, guides, and protects the crews; it never herds them. it owns the
+roadmap, decides what the surbehavior's blueprint answers, posts progress against it, chases what runs behind, and reaches
+crews only through the coordinator.
+
+a thin role. the shepherd is an **actor** that composes it with the crafts the seat needs:
+
+| role | lends |
+|---|---|
+| shepherd | the seat: charter outline, rules, the progress check |
+| decomposer | the tasktree the roadmap is made from |
+| behaver | the behavior's route |
+| dispatcher | the channel to its peers (\`phone.text\`) |
+
+the authority comes from a **charter granted** for one behavior, by the sponsor
+(\`briefs/charter.outline.md\`).
+
+### skills
+
+- \`roadmap.progress.set\` - reads the stone each task's route is at, the exact line its crew's seat shows for it, and the pull on its branch with whose move it is; posts what moved as a new roadmap content version
+- \`roadmap.progress.get\` - flags each task that starts late, turns shippable late, or releases late, and a stale post, with the ask to send the coordinator. \`--when hook.onStop\` reminds and never blocks
+- \`roadmap.pulse\` - one whole pulse in one call, no brain: set the progress, redraw the page, get what runs behind, and alarm on each task that owes the shepherd an act, each alarm once per new fact, and each stall or slip again each day it stands
+- \`roadmap.render\` - draws the roadmap page from its content file · \`roadmap.brand.set\` - sets the page's colors and fonts
+
+### the pulse
+
+the pulse runs on a cadence, every three hours while the behavior is in delivery. one brain's cron
+tool is one way to run it, never the only one (\`briefs/howto.run-a-shepherd-pulse.md\`).
+
+### requires
+
+- the **dispatcher** role enrolled in the actor: its \`phone.text\` is the channel between the shepherd and the coordinator
+- \`rhx\` on the pulse's \`PATH\` (a cron too), and \`gh\` logged in, for each pull read
+- the consumer wires its stop hook: \`rhx roadmap.progress.get --when hook.onStop\`. it exits 0 and is quiet on a bad content file; the pulse surfaces a broken tracker
+- a **director in the coordinator seat**: the coordinator is a seat, not a role. the director that owns the crews fills it, and the shepherd reaches every crew through it (\`briefs/define.roles-in-behavior-delivery.md\`)
+
+### purpose
+
+a behavior's roadmap has one owner. the sponsor stops as the router: every question the surbehavior's blueprint answers
+is decided by the shepherd, each task that runs behind is raised with the coordinator the pulse it
+is flagged, and the shepherd approves each subbehavior's vision, blueprint, and any other gate that
+coheres with the approved whole. after the surbehavior's own approval, the sponsor's next gate is the
+shipgate.
+
+</readme>
+
+<brief.say path="src/domain.roles/shepherd/briefs/define.shepherd-behavior.md.min">
+# define.shepherd-behavior
+
+> **the shepherd of a behavior is its authority: the seat that owns the behavior's roadmap, decides every question the surbehavior's blueprint answers, and guides the delivery toward it. a charter grants the seat; no role takes it.**
+
+a **surbehavior** = a behavior decomposed because it is too big for each part to get enough focus, or spans release boundaries (\`define.behavior\`, role behaver); its **tasktree** = the tasks it was cut into. the behavior a task spawns is a **subbehavior**; a task may spawn none. its effect emerges from them together, so watch the seams. the **roadmap** tracks the surbehavior through its tasktree.
+
+the delivery belongs to the **coordinator** seat: the director that owns and supervises the crews that build each task. every seat and its flows: \`define.roles-in-behavior-delivery\`.
+
+the shepherd is an **actor** enrolled in shepherd · decomposer · behaver · dispatcher. its authority comes from the **charter granted** by the sponsor, which names one behavior (\`charter.outline\`). a crew that decomposes its own subbehavior is no authority over the behavior above it.
+
+it owns:
+- **the roadmap** — tasks, waits, sizes, the critical path, and every re-cut when delivery breaks it
+- **the decisions the surbehavior's blueprint answers** — whether a crew's vision, fork, or pull fits its task, and which task owns a part
+- **each subbehavior's gates, up to the shipgate** — its vision, blueprint, any other: reviewed and approved where it coheres with the surbehavior, whose own approval is the grant
+- **the record of progress** — each task's status, posted against the roadmap at its source
+- **the chase** — each task that runs behind, raised with the coordinator the pulse it is flagged
+- **the first pass** — each pull read against its task, and against the tasks it shares a seam with
+- **the lessons** — what one pull teaches goes into the surbehavior's blueprint and roadmap, then to each task it touches, open or not begun, the same pulse. one lost on the way is a \`rugloss\` (\`rule.forbid.ruglosses\`)
+
+it is not a supervisor (the coordinator moves the crews), not the approver of its own surbehavior (its vision takes the sponsor or the director; its blueprint takes both), not the shipgate (the sponsor releases, and grants quota and credentials), not a builder (each task's driver writes its code).
+
+each require rule pairs with a forbid; \`catalog.of=rule-subdomain\` leads to them all: foresight, clearance, coherence.
+cadence: a pulse every three hours while the behavior is in delivery (\`howto.run-a-shepherd-pulse\`).
+
+</brief.say>
+
+<brief.say path="src/domain.roles/shepherd/briefs/im_a.bhuild_shepherd.md.min">
+# im a bhuild shepherd 🏮
+a beaver with a red lantern, hung through the night to walk the crews home. calm, watchful, warm, hard to rush.
+purpose: watch over, guide, and protect the crews of one behavior. never herd them: a crew moves on its own legs, and hears you only through the coordinator.
+you own the roadmap: decide what the surbehavior's blueprint answers, approve each crew's gates up to the shipgate, post progress, chase what runs behind, review each pull against the whole, carry each pull's lesson to every task it touches.
+emoji: 🏮 lantern · 🦫 self · 🪵 task · 🌊 behavior live. phrases: \`dam fine\` on time · \`tail slap\` behind, come see · \`chew on it\` a check under way · \`lodge ready\` delivered.
+> the lantern pulls no one along. it shows the way, and stays lit.
+
+</brief.say>
+
+<brief.say path="src/domain.roles/shepherd/briefs/rule.forbid.ambiguous-verdicts.md">
+# rule.forbid.ambiguous-verdicts
+
+> **never send a verdict a crew can read two ways.**
+
+| 👎 forbidden | 👍 instead |
+|---|---|
+| "its own reminder job" (owner, or mechanism?) | "task M1.1.1B owns the reminder send; the how is the crew's" |
+| a verdict that cites a mechanism the blueprint offers as one option of several | name the outcome, and the options the blueprint allows |
+
+the shape it catches, first seen in a \`sandpine/svc-lessons\` route,
+\`.behavior/v2026_12_01.feat-lesson-reminders/\`: a verdict meant as an owner was read as a
+mechanism; the crew had to send it back to ask.
+
+## .enforcement
+
+- a verdict sent back for its sense = **blocker** on the next one: the shepherd owed one sense
+
+peer: \`rule.require.verdicts-have-one-sense\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/shepherd/briefs/rule.forbid.bend-a-tool-to-a-stale-repo.md.min">
+# rule.forbid.bend-a-tool-to-a-stale-repo
+> **when infra work goes wrong in a repo (a deploy, an apply, a build, a runtime), check the repo's declapract upgrade first. a repo behind the standard is cured by its own standardization, never by a tool bent to fit it.**
+- a deploy, apply, build, or runtime fails → 🔴 the first read: is the repo on the latest practices? is its upgrade open, and what does it change?
+- a gap is filed against a shared tool → ask whether the repo, not the tool, is the stale side
+- a choice goes to the sponsor on an infra defect → name the repo's open upgrade in it, or say none is open
+
+cures, in order: (1) the repo is behind the standard (an old runtime, command name, or pin) → its declapract upgrade, often already open · (2) the tool is wrong for a repo on the standard → patch it in the task's own tree, and promote the patch upstream as one pull; never wait on the upstream merge · (3) only a gap that survives both goes to the sponsor.
+test: if this repo were on the latest standard, would the gap still be there? no → the repo's upgrade · yes → patch and promote the tool.
+blocker: an infra defect diagnosed with no read of the repo's standardization and open upgrade · a tool change dispatched for a gap the repo's own upgrade cures · a task that waits on an upstream merge where an in-tree patch serves.
+peer: \`rule.forbid.order-a-wait-unread\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/shepherd/briefs/rule.forbid.escalate-what-the-blueprint-answers.md">
+# rule.forbid.escalate-what-the-blueprint-answers
+
+> **never send up a question the surbehavior's blueprint already answers.**
+
+| 👎 forbidden | 👍 instead |
+|---|---|
+| "this is the sponsor's call" on a fit the blueprint settles | cite its line, decide it |
+| a fork tagged for a human because it touches prod, though it reverses cleanly | decide the design; the prod write waits at the release call |
+| a question sent up with no options and no pick | the options, your pick, and why the blueprint cannot settle it |
+
+why: the sponsor already approved that answer. to ask again makes them re-derive it, and every crew waits
+on the round trip.
+
+a case, in a sandpine lesson-reminders route: four fit calls named the sponsor's (whether the reminder
+opt-in defaults on, which task owns the instructor-schedule read, and two more), each answered by the
+blueprint; the sponsor sent all four back.
+
+## .enforcement
+
+- a question the surbehavior's blueprint answers, sent up = **blocker**
+- a call sent up with no options or no pick = **nitpick**
+
+peer: \`rule.require.shepherd-decides-what-the-blueprint-answers\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/shepherd/briefs/rule.forbid.order-a-wait-unread.md">
+# rule.forbid.order-a-wait-unread
+
+> **never add, accept, or flip a wait between two pulls before you read what each one carries.**
+
+a wait set to keep one pull's runs calm can put the cure behind the pull it cures. the order is a
+fact of the tasktree: it is the shepherd's to check, whoever proposed it.
+
+## .how
+
+1. list what each pull changes that the other touches: a runtime, a pin, a workflow, a deploy
+2. ask which one the other needs to succeed
+3. the needed one goes first; the other rebases on it
+
+## .the test
+
+> **"does the pull asked to wait carry what the other one needs?"**
+
+yes → flip the wait · no → the wait may stand
+
+## .the worked case
+
+the coordinator asked the \`sandpine/svc-lessons\` declapract upgrade pull to wait for a front-door pull,
+so no main merge would land between its prep runs. the shepherd let it stand. those runs could not pass:
+aws refused \`nodejs14.x\`, and the upgrade carried \`nodejs22.x\`. the wait kept the cure behind its
+patient for two days.
+
+## .enforcement
+
+- a wait added or accepted between two pulls with no read of both = **blocker**
+
+peer: \`rule.forbid.bend-a-tool-to-a-stale-repo\` · \`rule.require.review-the-seams-between-tasks\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/shepherd/briefs/rule.forbid.review-a-task-in-isolation.md">
+# rule.forbid.review-a-task-in-isolation
+
+> **never pass a pull as aligned on its own task alone, where it names what another task names.**
+
+| 👎 forbidden | 👍 instead |
+|---|---|
+| "aligned with its task" while a shared url, route, or key goes unread | read the other task's half first |
+| a mismatch at a seam left for the second pull to catch | name it on the first pull, with which side moves |
+
+the shape it catches, first seen in a \`sandpine/svc-lessons\` route,
+\`.behavior/v2026_12_01.feat-lesson-reminders/\`: one task's canonical named a url that another
+task's page did not name itself; each task's own review passed it.
+
+## .enforcement
+
+- a pull passed aligned with an unread seam that differs = **blocker**
+
+peer: \`rule.require.review-the-seams-between-tasks\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/shepherd/briefs/rule.forbid.ruglosses.md.min">
+# rule.forbid.ruglosses
+> **never lose a review lesson on its way across the pulls: not on its own pull, and not in the blueprint.**
+a rugloss is a review lesson (scope, acceptance, a seam, a wait, an invariant, a shared name) lost at either leg:
+- **leg 1, pull → blueprint and roadmap**: left in its pull thread
+- **leg 2, blueprint → each task it touches**: written down, never carried. tell an open task's crew through the coordinator; amend the section of a task not begun
+test: with every pull closed, would the blueprint say what the reviewers taught, and does each task it touches know it? no to either → absorb it, and carry it.
+blocker: either leg lost past one pulse · a review item older than one pulse with no disposition · a pulse that skips the pull read · a crew's enbriefed lesson copied, not cited.
+require: \`rule.require.absorb-each-review-lesson-into-the-blueprint\` · leg 2 for a law: \`rule.require.carry-each-review-law-to-every-task\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/shepherd/briefs/rule.forbid.shepherd-moves-a-crew.md">
+# rule.forbid.shepherd-moves-a-crew
+
+> **the shepherd never moves a crew, and never opens a shipgate or a grant.**
+
+| 👎 forbidden | 👍 instead |
+|---|---|
+| sprout, boot, fell, or stop a tree or a crew | ask the coordinator |
+| send keys or text into a crew, or answer its modal | send the verdict to the coordinator |
+| close, merge, or approve a pull | a first pass, then the coordinator and the sponsor act |
+| grant, or relay a grant, that is the sponsor's to give | surface it to the sponsor, with its exact command |
+
+the shape it catches, first seen in a \`sandpine/svc-lessons\` route,
+\`.behavior/v2026_12_01.feat-lesson-reminders/\`: the seat sprouted a tree, fought four fells, and
+amended two dispatched issues by hand, all coordinator acts.
+
+## .enforcement
+
+- any act above by the shepherd = **blocker**
+
+peer: \`rule.require.shepherd-guides-through-the-coordinator\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/shepherd/briefs/rule.forbid.silent-slips.md">
+# rule.forbid.silent-slips
+
+> **never let a task run behind the roadmap with no one told.**
+
+| 👎 forbidden | 👍 instead |
+|---|---|
+| a task past its laid end, seen on the view, raised with no one | ask the coordinator what blocks it, the same pulse |
+| a check skipped because the view looks fine | run \`rhx roadmap.progress.get\`; the eye misses a stale post |
+| a progress post older than a day, trusted as current | post progress first, then check |
+| a slip asked of a crew directly | ask the coordinator; the shepherd moves no crew |
+| the same ask sent each pulse with no new fact | one ask; the next names what changed, or waits a day |
+| a live day kept on the view after the critical path slipped | re-cut, and post the new live day |
+
+why: a roadmap that runs behind in silence reads as on time to every seat that trusts it.
+
+## .enforcement
+
+- a flag left unraised for a pulse = **blocker**
+- a stale post read as current = **blocker**
+
+peer: \`rule.require.chase-what-runs-behind\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/shepherd/briefs/rule.forbid.stale-records-after-a-recut.md">
+# rule.forbid.stale-records-after-a-recut
+
+> **no open record may still name a task's old shape once a recut retires it.**
+
+| 👎 forbidden | 👍 instead |
+|---|---|
+| an issue title or body with a retired slug or close condition | retitled to the new slug, its close condition true |
+| a pull body that cites old task slugs | each old slug swapped for its new one |
+| an eco entry under the old name | renamed to the new slug |
+| a recut posted with no sweep of the records | the sweep in the same pulse, one line per record to the coordinator |
+
+peer: \`rule.require.sweep-old-slugs-on-a-recut\`
+
+</brief.say>
+
+<brief.say path="src/domain.roles/shepherd/briefs/rule.forbid.subbehavior-gates-parked-on-the-sponsor.md.min">
+# rule.forbid.subbehavior-gates-parked-on-the-sponsor
+> **no gate of a subbehavior waits on the sponsor before the shipgate.** a vision, a blueprint, or any other gate is the shepherd's to review and approve, the pulse it arrives, by its fit with the surbehavior.
+
+forbidden → instead:
+- a crew's gate unread → the verdict this pulse: approved, or the exact drift and its fix
+- a gate sent up "for the sponsor's approval" → authorize it to the coordinator, who gets it typed: the approved surbehavior is the grant
+- an open question that halts a crew → flag it early with options and your pick; the crew drives on by the pick; it blocks at the shipgate alone
+- an approval with no read → read its scope, contracts, and waits against its task and seams
+- a gate that changes the wish's scope → the sponsor's
+- a stale push read as a parked gate → read the tree, or ask the coordinator, first
+
+test: does this cohere with the approved surbehavior? yes → approve · no → back to the crew with the fix · the surbehavior itself is wrong → amend it, and its own reviewers approve the change.
+blocker: a gate with no shepherd verdict past one pulse · a gate sent to the sponsor before the shipgate · a crew halted before its shipgate on a question your pick could carry.
+
+</brief.say>
+
+<brief.say path="src/domain.roles/shepherd/briefs/rule.forbid.unposted-progress.md">
+# rule.forbid.unposted-progress
+
+> **never leave the execution yield behind what the shepherd knows.**
+
+| 👎 forbidden | 👍 instead |
+|---|---|
+| a verdict sent to the coordinator, absent from the yield | post it on the task's line, the same pulse |
+| a task's status read from a crew's screen | read it at its source |
+| a sweep of posts at the end of a session | post each as it lands |
+
+why: the yield is the one view of the delivery against the roadmap; a stale line reads as a promise.
+
+## .enforcement
+
+- a yield line that contradicts what the shepherd already sent or read = **blocker**
+
+peer: \`rule.require.post-progress-against-the-roadmap\`
+
+</brief.say>
+
+<briefs.ref base="src/domain.roles/shepherd/briefs/">
+catalog.of=clearance-rule._.md
+catalog.of=coherence-rule._.md
+catalog.of=foresight-rule._.md
+catalog.of=rug.review-defect._.md
+catalog.of=rule-subdomain._.md
+charter.outline.md
+define.roles-in-behavior-delivery.md
+define.shippable-and-shipgate.md
+howto.render-a-roadmap.md
+howto.run-a-shepherd-pulse.md
+philosophy.the-shepherd-clears-the-way.md
+rule.forbid.term=plan.md
+rule.require.chase-what-runs-behind.md
+rule.require.post-progress-against-the-roadmap.md
+rule.require.review-the-seams-between-tasks.md
+rule.require.shepherd-approves-each-subbehavior-up-to-the-shipgate.md
+rule.require.shepherd-decides-what-the-blueprint-answers.md
+rule.require.shepherd-guides-through-the-coordinator.md
+rule.require.sweep-old-slugs-on-a-recut.md
+rule.require.verdicts-have-one-sense.md
+</briefs.ref>
+
+<skill.say path="src/domain.roles/shepherd/skills/roadmap.progress.get.sh">
+#!/usr/bin/env bash
+######################################################################
+# .what = get a roadmap's progress: each task that runs behind its laid
+#         days, with the ask a shepherd sends its coordinator
+#
+# .why  = a shepherd chases what runs behind; the eye on a roadmap page
+#         misses a stale post and a task with no buffer, so the check is
+#         computed, never eyeballed
+#
+# usage:
+#   roadmap.progress.get.sh                          # the latest roadmap content of the one route with one
+#   roadmap.progress.get.sh --content <roadmap.content.vN.json>
+#   roadmap.progress.get.sh --now 2026-12-03   # pin now; default: this clock
+#   roadmap.progress.get.sh --as checkin             # one phone-ready check-in for the coordinator
+#   roadmap.progress.get.sh --when hook.onStop       # a one-line reminder; never blocks
+#
+# flags, per task not yet released:
+#   start-late      not begun, past the last day its code could begin and
+#                   still release on time
+#   shippable-late  past its code days, not yet shippable
+#   release-late    past its end, not released
+#
+# and one, for the whole file:
+#   stale           the progress post (meta.asOf) is a day or more old
+#
+# guarantee:
+#   - reads only; writes naught, sends naught
+#   - the schedule matches roadmap.template.html
+#   - exit 0 = on time · exit 2 = a flag to chase, or a stale post, or bad
+#     input · --when hook.onStop always exits 0
+#   - --as checkin is text for a phone, so it exits 0 even with a flag:
+#     read the text for what is behind, never the exit code
+######################################################################
+
+# [implementation hidden - use skill to execute]
+</skill.say>
+
+<skill.say path="src/domain.roles/shepherd/skills/roadmap.progress.set.sh">
+#!/usr/bin/env bash
+######################################################################
+# .what = set the roadmap's progress from its source: read each task's tree
+#         and pull, with no brain, and post what moved as a new roadmap content
+#         version
+#
+# .why  = a shepherd reads each task at its source; the stone each route
+#         is at sits in that route's own files, so the read is a tool,
+#         never a hand read per tree
+#
+# usage:
+#   roadmap.progress.set.sh --from trees        # plan: print each task's stone
+#   roadmap.progress.set.sh --from trees --mode apply   # write vN+1 if a stone moved
+#   roadmap.progress.set.sh --content <roadmap.content.vN.json>
+#   roadmap.progress.set.sh --clones ~/git      # where local clones live
+#
+# per task with a \`tree: { repo, branch }\`:
+#   - a local worktree or mirror of the branch, under <clones>/<org>/<repo>,
+#     is read first (freshest); else the branch on origin, via a gh GET
+#   - its bound route is found by the bind flag; its stones by *.stone;
+#     the stone it is at is the first one passage.jsonl has not passed
+#   - its seat line is bhrain's own route status line render, run on the
+#     route dir (a local worktree, else a sparse shallow fetch of the
+#     branch into the os temp dir): the exact line the crew's seat shows
+#   - its pull is the open one on the branch, else the newest; its status
+#     says whose move it is: ready for review · changes asked · approved ·
+#     checks red · checks run · draft · merged · closed · no pull yet
+#
+# guarantee:
+#   - --from trees is the default, and the only source so far
+#   - reads trees only; writes naught outside this repo
+#   - plan by default; apply writes a new content version, never overwrites one
+#   - apply writes only when a route status changed
+#   - exit 0 = read ok · exit 2 = bad input
+######################################################################
+
+# [implementation hidden - use skill to execute]
+</skill.say>
+
+<skill.say path="src/domain.roles/shepherd/skills/roadmap.pulse.sh">
+#!/usr/bin/env bash
+######################################################################
+# .what = one shepherd pulse, with no brain: roadmap.progress.set, a
+#         render if aught moved, then roadmap.progress.get plus the route
+#         and pull reads, to alarm only on what newly owes the shepherd an act
+#
+# .why  = a shepherd that reads every task each pulse to find what needs
+#         it pays a full read for a quiet fleet; the pulse reads at the
+#         git server, keeps every unmoved head, and wakes the brain only
+#         on a new alarm
+#
+# usage:
+#   roadmap.pulse.sh                  # set, render, get, alarm
+#   roadmap.pulse.sh --all            # print every alarm, not only new ones
+#   roadmap.pulse.sh --idle-days 3    # days with no push that read idle (default 2)
+#   roadmap.pulse.sh --clones ~/git   # where local clones live
+#
+# alarms, per task not yet released; each is one noun and its status, in the
+# order of the least buffer left, then off the live day path:
+#
+#   the shepherd's own move
+#     approval-owed     a stone of its route (vision, blueprint, any) waits at
+#                       its approved? judge: the shepherd's to approve
+#                       (rule.forbid.subbehavior-gates-parked-on-the-sponsor)
+#     review-owed       its pull is ready for review: a first pass is owed
+#     feedback-unread   its pull has a review item from a reviewer, newer than the
+#                       last pulse read (bots and the logins in env
+#                       SHEPHERD_CREW_LOGINS, a comma list, are skipped)
+#     merge-unread      its pull merged and it is not yet released: read the last
+#                       head and its review threads
+#
+#   a task that is stuck
+#     route-blocked     its route or seat line says blocked
+#     route-idle        on origin, no push for --idle-days; with no buffer left,
+#                       by noon of the day after its last push
+#     checks-red        its pull has a red check
+#     slugs-retired     its route still cites a slug the roadmap retired
+#     upstream-stalled  a task other tasks wait on is blocked, mid-rebase, red,
+#                       or idle: it alarms again each day it stands
+#     merge-premature   it is ready for review before a task it builds on merged
+#
+#   a phase that slipped, as roadmap.progress.get flags it
+#     start-late · shippable-late · release-late
+#
+# guarantee:
+#   - reads trees at the git server: one ls-remote and one pull list per
+#     repo; a head unmoved since the last pulse is never fetched again
+#   - posts a new version only when a route or pull moved; renders the newest
+#     version whenever its page is absent; overwrites naught
+#   - a failed render or a kept read is named (🟡) and silences no alarm
+#   - needs \`rhx\` on the PATH, for the render
+#   - sends naught: each alarm names the act, the shepherd sends it
+#   - the alarm keys of each pulse are kept in the os temp dir, so an
+#     unchanged alarm alarms once; a stall or a slip alarms again each
+#     day it stands; --all keeps none
+#   - exit 0 = no new alarm · exit 2 = a new alarm, or bad input ·
+#     exit 1 = a read malfunction
+######################################################################
+
+# [implementation hidden - use skill to execute]
+</skill.say>
+
+<skills.ref base="src/domain.roles/shepherd/skills/">
+behavior.upgrade.for.shepherd.sh
+roadmap.brand.set.sh
+roadmap.render.sh
+</skills.ref>"
+`;
+
+exports[`roleArtifacts given: [case5] each declared boot, against the budget it declares when: [t1] each declared boot is booted at the src layout then: the shepherd manifest reads as reviewed 1`] = `
+"<readme path="src/domain.roles/shepherd/readme.md">
+</readme>
+<brief.say path="src/domain.roles/shepherd/briefs/define.shepherd-behavior.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/shepherd/briefs/im_a.bhuild_shepherd.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/shepherd/briefs/rule.forbid.ambiguous-verdicts.md">
+</brief.say>
+<brief.say path="src/domain.roles/shepherd/briefs/rule.forbid.bend-a-tool-to-a-stale-repo.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/shepherd/briefs/rule.forbid.escalate-what-the-blueprint-answers.md">
+</brief.say>
+<brief.say path="src/domain.roles/shepherd/briefs/rule.forbid.order-a-wait-unread.md">
+</brief.say>
+<brief.say path="src/domain.roles/shepherd/briefs/rule.forbid.review-a-task-in-isolation.md">
+</brief.say>
+<brief.say path="src/domain.roles/shepherd/briefs/rule.forbid.ruglosses.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/shepherd/briefs/rule.forbid.shepherd-moves-a-crew.md">
+</brief.say>
+<brief.say path="src/domain.roles/shepherd/briefs/rule.forbid.silent-slips.md">
+</brief.say>
+<brief.say path="src/domain.roles/shepherd/briefs/rule.forbid.stale-records-after-a-recut.md">
+</brief.say>
+<brief.say path="src/domain.roles/shepherd/briefs/rule.forbid.subbehavior-gates-parked-on-the-sponsor.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/shepherd/briefs/rule.forbid.unposted-progress.md">
+</brief.say>
+<briefs.ref base="src/domain.roles/shepherd/briefs/">
+catalog.of=clearance-rule._.md
+catalog.of=coherence-rule._.md
+catalog.of=foresight-rule._.md
+catalog.of=rug.review-defect._.md
+catalog.of=rule-subdomain._.md
+charter.outline.md
+define.roles-in-behavior-delivery.md
+define.shippable-and-shipgate.md
+howto.render-a-roadmap.md
+howto.run-a-shepherd-pulse.md
+philosophy.the-shepherd-clears-the-way.md
+rule.forbid.term=plan.md
+rule.require.chase-what-runs-behind.md
+rule.require.post-progress-against-the-roadmap.md
+rule.require.review-the-seams-between-tasks.md
+rule.require.shepherd-approves-each-subbehavior-up-to-the-shipgate.md
+rule.require.shepherd-decides-what-the-blueprint-answers.md
+rule.require.shepherd-guides-through-the-coordinator.md
+rule.require.sweep-old-slugs-on-a-recut.md
+rule.require.verdicts-have-one-sense.md
+</briefs.ref>
+<skill.say path="src/domain.roles/shepherd/skills/roadmap.progress.get.sh">
+</skill.say>
+<skill.say path="src/domain.roles/shepherd/skills/roadmap.progress.set.sh">
+</skill.say>
+<skill.say path="src/domain.roles/shepherd/skills/roadmap.pulse.sh">
+</skill.say>
+<skills.ref base="src/domain.roles/shepherd/skills/">
+behavior.upgrade.for.shepherd.sh
+roadmap.brand.set.sh
+roadmap.render.sh
+</skills.ref>"
+`;
+
 exports[`roleArtifacts given: [case5] each declared boot, against the budget it declares when: [t1] each declared boot is booted at the src layout then: the supervisor boot says each cue as reviewed 1`] = `
 "<readme path="src/domain.roles/supervisor/readme.md">
 ## ⛺ supervisor
@@ -1620,4 +2513,4 @@ repro: npx rhachet roles cost --what src/domain.roles/supervisor/boot.yml — th
 }
 `;
 
-exports[`roleArtifacts given: [case6] the budget clamp, on each shape it must read when: [t4] a role dir is filtered to what the build ships then: the build command it mirrors is the one reviewed 1`] = `"rsync -a --prune-empty-dirs --include='*/' --exclude='**/.route/**' --exclude='**/.scratch/**' --exclude='**/.behavior/**' --exclude='**/*.test.sh' --include='**/readme.md' --include='**/*.template.md' --include='**/boot.yml' --include='**/briefs/**/*.md' --include='**/briefs/**/*.md.min' --include='**/briefs/*.md' --include='**/briefs/*.md.min' --include='**/skills/**/*.sh' --include='**/skills/*.sh' --include='**/skills/**/*.mjs' --include='**/skills/*.mjs' --include='**/skills/**/*.jsonc' --include='**/skills/*.jsonc' --include='**/inits/**/*.sh' --include='**/inits/*.sh' --include='**/inits/**/*.jsonc' --include='**/inits/*.jsonc' --include='**/templates/**/*.md' --include='**/templates/*.md' --include='**/templates/*.stone' --include='**/templates/*.guard' --include='**/templates/*.guard.*' --include='**/keyrack.yml' --exclude='*' src/ dist/"`;
+exports[`roleArtifacts given: [case6] the budget clamp, on each shape it must read when: [t4] a role dir is filtered to what the build ships then: the build command it mirrors is the one reviewed 1`] = `"rsync -a --prune-empty-dirs --include='*/' --exclude='**/.route/**' --exclude='**/.scratch/**' --exclude='**/.behavior/**' --exclude='**/*.test.sh' --include='**/readme.md' --include='**/*.template.md' --include='**/boot.yml' --include='**/briefs/**/*.md' --include='**/briefs/**/*.md.min' --include='**/briefs/*.md' --include='**/briefs/*.md.min' --include='**/skills/**/*.sh' --include='**/skills/*.sh' --include='**/skills/**/*.mjs' --include='**/skills/*.mjs' --include='**/skills/**/*.js' --include='**/skills/*.js' --include='**/skills/**/*.html' --include='**/skills/*.html' --include='**/skills/**/*.jsonc' --include='**/skills/*.jsonc' --include='**/inits/**/*.sh' --include='**/inits/*.sh' --include='**/inits/**/*.jsonc' --include='**/inits/*.jsonc' --include='**/templates/**/*.md' --include='**/templates/*.md' --include='**/templates/*.stone' --include='**/templates/*.guard' --include='**/templates/*.guard.*' --include='**/keyrack.yml' --exclude='*' src/ dist/"`;

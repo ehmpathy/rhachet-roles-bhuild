@@ -1,0 +1,7 @@
+# rule.forbid.overpacked-majors
+a major names ONE behavioral accomplishment, a condition a human checks and says "that works now". a second accomplishment is a second major, never a minor packed under the first.
+forbidden → instead: a major titled "X and Y" where each could be checked alone → two majors, in dependency order · a last major that collects all the rest → one major per accomplishment left · minors that serve different blueprint moves under one major → one major per move · a blueprint move with no major → give it one · a capability the wish needs alone (e.g. onboard an instructor), buried as a hand act or a later minor → its own task, in the earliest major it serves
+test: read the major's title and `.what` aloud. one condition, or a list joined by "and"? a list whose parts only work together is one condition: name it, not its parts.
+not a violation: many minors, tasks, or repos that all serve one condition.
+blocker: a major with two checkable accomplishments · a blueprint move with no major. nitpick: a title that lists parts where one named condition would serve.
+demo: `rule.forbid.overpacked-majors.demo=sandpine-m3-grab-bag.md` · peer: `define.entaskment` · `howto.decompose-into-a-tasktree` · `rule.require.dependency-order-at-every-level`

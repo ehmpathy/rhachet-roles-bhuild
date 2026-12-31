@@ -1,0 +1,18 @@
+# rule.require.experience-catalog-evolution
+
+> **the experience artifacts are a durable coverage contract, not a one-time vision deliverable. when a new experience surfaces at any later stage, you must evolve the contract to hold it before that stage passes.**
+
+the contract: `1.vision.experience.dimensions.md` (axes) · `…case=_.md` (inventory) · `…case=N.$slug.md` (demos)
+trigger: a real experience the contract lacks, found at criteria (a bdd case), execution (an unlisted boundary), verification (a test), or playtest (a surprise)
+
+1. add its axis or cell to `dimensions`
+2. itemize it in `case=_`: demoed / itemized / forbidden / impossible, and feel × care if real
+3. demo it in a `case=N` (narrative + bdd `[tn]`) only if critipath
+
+grow the contract; never bolt an experience on outside it.
+
+by the time verification passes: every critipath in `case=_` has a real test, and every experience a test reveals is in the inventory
+bound: outside the wish's scope → flag it to the wisher, never force-fit
+
+blocker: a new critipath absent from the inventory or undemoed as the stage passes · an experience demoed or tested outside the catalog · a critipath with no real test once verification passes
+nitpick: an alterpath left un-itemized

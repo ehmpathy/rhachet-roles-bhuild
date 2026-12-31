@@ -1,0 +1,7 @@
+# rule.require.task-slugs-by-milestone
+a task's slug is its patch number plus its surface: `M$N.$M.$O` then `F` or `B`. `M1.1.1B` (major 1, minor 1, patch 1, backend) · `M2.1.1F` · `M2.1.2F`. shape `^M[0-9]+\.[0-9]+\.[0-9]+[FB]$`; one label per task, no second slug beside it.
+milestone: numbers are a dependency order at every level (a dependent peer takes the higher number; concurrent peers any order; `rule.require.dependency-order-at-every-level`) · the major and minor are the milestones the task serves (`define.entaskment`), the patch its place in the minor · a recut that moves a task renames it, and every reference with it, in the same change.
+surface: F = benefit watched on a user's screen (an app, a website, a ui library) · B = anywhere else (a service, infra, the edge, ci, data). test: where does a user or operator watch this benefit work? on a screen → F, else B. a frontend benefit that needs a bucket is still F.
+why: one label carries both facts a reader routes by, when it ships and which side it lands on, with no lookup table; two slugs for one task make every reader translate between them.
+blocker: a slug outside `M$N.$M.$O[FB]` · a second slug (`F001`, `B002`, `T23`). nitpick: a frontend benefit under B, or a backend benefit under F.
+peer: `rule.forbid.incompliant-tasks` · `define.entaskment` · `howto.decompose-into-a-tasktree`

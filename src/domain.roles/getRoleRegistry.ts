@@ -5,6 +5,7 @@ import { ROLE_DECOMPOSER } from './decomposer/getDecomposerRole';
 import { ROLE_DISPATCHER } from './dispatcher/getDispatcherRole';
 import { ROLE_DREAMER } from './dreamer/getDreamerRole';
 import { ROLE_PRIORITIZER } from './prioritizer/getPrioritizerRole';
+import { ROLE_SHEPHERD } from './shepherd/getShepherdRole';
 import { ROLE_SUPERVISOR } from './supervisor/getSupervisorRole';
 
 /**
@@ -23,6 +24,7 @@ export const getRoleRegistry = (): RoleRegistry =>
       ROLE_DISPATCHER,
       ROLE_DREAMER,
       ROLE_PRIORITIZER,
+      ROLE_SHEPHERD,
       ROLE_SUPERVISOR,
     ],
   });

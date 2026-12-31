@@ -1,0 +1,475 @@
+import * as fs from 'fs';
+import * as path from 'path';
+import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
+
+import { invokeSkillViaBash } from '../../../.test/utils/invokeSkillViaBash';
+
+const SKILL = path.join(__dirname, 'roadmap.pulse.sh');
+
+/**
+ * .note = a real pulse pulls trees over the network, through git and gh. this test runs
+ *         only offline paths: the help, the refusals that fire before any read, and a roadmap
+ *         whose tasks name no tree, so no repo is read. each alarm has its own case in
+ *         roadmap.pulse.alarm.test.ts
+ */
+describe('roadmap.pulse.sh', () => {
+  given('[case2] the skill is asked for help', () => {
+    when('[t0] --help runs', () => {
+      const result = useThen('the skill runs', () =>
+        invokeSkillViaBash({ skill: SKILL, args: ['--help'] }),
+      );
+
+      then('it exits 0', () => {
+        expect(result.exitCode).toEqual(0);
+      });
+
+      then('the help names what, why, usage, and guarantee', () => {
+        for (const part of ['.what', '.why', 'usage:', 'guarantee:'])
+          expect(result.stdout).toContain(part);
+        expect(result.stdout).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case3] an idle window that is no positive number', () => {
+    when('[t0] it runs with --idle-days 0', () => {
+      const result = useThen('the skill runs', () =>
+        invokeSkillViaBash({ skill: SKILL, args: ['--idle-days', '0'] }),
+      );
+
+      then('it refuses with exit 2 before any read', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.stderr).toContain(
+          '--idle-days must be a positive number',
+        );
+      });
+    });
+  });
+
+  given(
+    '[case4] a roadmap whose tasks declare no tree, and whose day 0 is far ahead',
+    () => {
+      const CONTENT = '.behavior/v2026_12_01.feat-lesson-reminders/appendix';
+      const FILE = `${CONTENT}/roadmap.content.v1.json`;
+
+      // no tree to read, and a day 0 that is ahead of any clock, so no task runs behind
+      const roadmap = {
+        meta: {
+          title: 'sandpine lesson reminders',
+          day0: '2099-01-01',
+          rollout: { cutover: 'M1.1.1B' },
+          critPath: ['M1.1.1B'],
+        },
+        tasks: [
+          {
+            slug: 'M1.1.1B',
+            title: 'reminder sends on schedule',
+            size: [3, 1],
+            waits: [],
+            calls: [],
+          },
+        ],
+      };
+
+      const scene = useBeforeAll(async () => {
+        const dir = genTempDir({ slug: 'pulse-case4', git: true });
+        fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
+        fs.writeFileSync(path.join(dir, FILE), JSON.stringify(roadmap));
+        // the page of v1 is present, so the pulse renders naught and stays offline
+        fs.writeFileSync(path.join(dir, CONTENT, 'roadmap.v1.html'), '<html/>');
+        // the pulse keeps its alarm keys in the os temp dir: point it at a dir of this test
+        const tmp = genTempDir({ slug: 'pulse-case4-tmp' });
+        return { dir, tmp };
+      });
+
+      when('[t0] one pulse runs', () => {
+        const result = useThen('the skill runs', () =>
+          invokeSkillViaBash({
+            skill: SKILL,
+            args: [],
+            cwd: scene.dir,
+            env: { TMPDIR: scene.tmp },
+          }),
+        );
+
+        then('it exits 0, and no act is owed', () => {
+          expect(result.exitCode).toEqual(0);
+          expect(result.stdout).toContain('alarms: 0 in all, 0 new');
+          expect(result.stdout).toContain('naught new: no act owed this pulse');
+          expect(result.stdout).toMatchSnapshot();
+        });
+
+        then('it posts no new version of the content', () => {
+          expect(
+            fs.existsSync(
+              path.join(scene.dir, CONTENT, 'roadmap.content.v2.json'),
+            ),
+          ).toEqual(false);
+        });
+      });
+    },
+  );
+
+  given('[case5] input the skill must refuse', () => {
+    const scene = useBeforeAll(async () => {
+      const mk = (slug: string) => genTempDir({ slug, git: true });
+      const put = (dir: string, route: string, name: string, text: string) => {
+        fs.mkdirSync(path.join(dir, route, 'appendix'), { recursive: true });
+        fs.writeFileSync(path.join(dir, route, 'appendix', name), text);
+      };
+      const none = mk('pulse-case5-none');
+      const bad = mk('pulse-case5-bad');
+      const two = mk('pulse-case5-two');
+      const v = 'roadmap.content.v1.json';
+      put(bad, '.behavior/v2026_12_01.a', v, '{ not json');
+      put(two, '.behavior/v2026_12_01.a', v, '{}');
+      put(two, '.behavior/v2026_12_01.b', v, '{}');
+      const tmp = genTempDir({ slug: 'pulse-case5-tmp' });
+      return { none, bad, two, tmp };
+    });
+
+    const REFUSALS: {
+      name: string;
+      dir: 'none' | 'bad' | 'two';
+      args: string[];
+    }[] = [
+      { name: 'no roadmap content at all', dir: 'none', args: [] },
+      { name: 'a content file that is no json', dir: 'bad', args: [] },
+      { name: 'roadmap content in two routes', dir: 'two', args: [] },
+      { name: 'an unknown option', dir: 'none', args: ['--nonesuch'] },
+      { name: 'a bad idle window', dir: 'none', args: ['--idle-days', '0'] },
+    ];
+    REFUSALS.forEach((refusal, i) =>
+      when(`[t${i}] ${refusal.name}`, () => {
+        const result = useThen('the skill runs', () =>
+          invokeSkillViaBash({
+            skill: SKILL,
+            args: refusal.args,
+            cwd: scene[refusal.dir],
+            env: { TMPDIR: scene.tmp },
+          }),
+        );
+
+        then('it refuses with exit 2, and the message is snapped', () => {
+          expect(result.exitCode).toEqual(2);
+          expect(result.stderr).toContain('fix:');
+          expect(result).toMatchSnapshot();
+        });
+      }),
+    );
+  });
+
+  given(
+    '[case6] a roadmap whose task began late, so a behind alarm fires',
+    () => {
+      const CONTENT = '.behavior/v2026_12_01.feat-lesson-reminders/appendix';
+      // day 0 long past, and no progress: the check flags each task, and the pulse alarms
+      const roadmap = {
+        meta: {
+          title: 'sandpine lesson reminders',
+          day0: '2020-01-01',
+          rollout: { cutover: 'M1.1.1B' },
+          critPath: ['M1.1.1B'],
+        },
+        tasks: [
+          {
+            slug: 'M1.1.1B',
+            title: 'reminder sends on schedule',
+            size: [3, 1],
+            waits: [],
+            calls: [],
+          },
+        ],
+      };
+      const scene = useBeforeAll(async () => {
+        const dir = genTempDir({ slug: 'pulse-case6', git: true });
+        fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
+        fs.writeFileSync(
+          path.join(dir, CONTENT, 'roadmap.content.v1.json'),
+          JSON.stringify(roadmap),
+        );
+        // the page of v1 is present, so the pulse renders naught and stays offline
+        fs.writeFileSync(path.join(dir, CONTENT, 'roadmap.v1.html'), '<html/>');
+        const tmp = genTempDir({ slug: 'pulse-case6-tmp' });
+        return { dir, tmp };
+      });
+
+      when('[t0] a pulse runs twice, then once with --all', () => {
+        const first = useThen('the first pulse runs', () =>
+          invokeSkillViaBash({
+            skill: SKILL,
+            args: [],
+            cwd: scene.dir,
+            env: { TMPDIR: scene.tmp },
+          }),
+        );
+        const second = useThen('the second pulse runs', () =>
+          invokeSkillViaBash({
+            skill: SKILL,
+            args: [],
+            cwd: scene.dir,
+            env: { TMPDIR: scene.tmp },
+          }),
+        );
+        const all = useThen('the --all pulse runs', () =>
+          invokeSkillViaBash({
+            skill: SKILL,
+            args: ['--all'],
+            cwd: scene.dir,
+            env: { TMPDIR: scene.tmp },
+          }),
+        );
+
+        then(
+          'the first pulse tail slaps with exit 2, and names the act',
+          () => {
+            expect(first.exitCode).toEqual(2);
+            expect(first.stdout).toContain('tail slap');
+            expect(first.stdout).toContain('M1.1.1B start-late');
+            expect(first.stdout).toContain('act:');
+          },
+        );
+
+        then('the alarm reason and the act it prescribes are snapped', () => {
+          // the day counts read the clock, so each is masked: the words are the contract
+          const masked = first.stdout
+            .replace(/\b\d+\.\d\b/g, 'N.N')
+            .replace(/\bday \d+/g, 'day N');
+          expect(masked).toMatchSnapshot();
+        });
+
+        then('the second pulse alarms naught new, so exits 0', () => {
+          expect(second.exitCode).toEqual(0);
+          expect(second.stdout).toContain('naught new: no act owed this pulse');
+        });
+
+        then('--all names the alarm again, marked as no longer new', () => {
+          expect(all.exitCode).toEqual(0);
+          expect(all.stdout).toContain('M1.1.1B start-late');
+          expect(all.stdout).not.toContain('✨ new');
+        });
+      });
+    },
+  );
+
+  given('[case7] a roadmap whose newest version has no page yet', () => {
+    const CONTENT = '.behavior/v2026_12_01.feat-lesson-reminders/appendix';
+    // whole enough for the real render skill to draw
+    const roadmap = {
+      meta: {
+        title: 'sandpine lesson reminders',
+        version: 'v1',
+        built: '2098-12-31',
+        status: 'draft',
+        roadmap: {
+          name: '4.1.roadmap.yield.md',
+          href: 'https://github.com/sandpine/svc-lessons',
+          source:
+            '.behavior/v2026_12_01.feat-lesson-reminders/4.1.roadmap.yield.md',
+        },
+        rollout: {
+          kind: 'one release per task',
+          note: 'the reminders go live.',
+          cutover: 'M1.1.1B',
+        },
+        day0: '2099-01-01',
+        critPath: ['M1.1.1B'],
+      },
+      decisions: [],
+      majors: [
+        {
+          slug: 'M1',
+          title: 'reminders',
+          what: 'a surfer is reminded of a lesson',
+        },
+      ],
+      minors: [{ slug: 'M1.1', what: 'swell forecasts' }],
+      tasks: [
+        {
+          slug: 'M1.1.1B',
+          title: 'reminder sends on schedule',
+          repo: 'sandpine/svc-lessons',
+          size: [3, 1],
+          waits: [],
+          calls: [],
+          steps: ['😶 write the sender'],
+          benefit: 'a surfer is reminded',
+          why: 'a lesson is not missed',
+          how: ['send the reminder'],
+        },
+      ],
+    };
+    const scene = useBeforeAll(async () => {
+      const dir = genTempDir({ slug: 'pulse-case7', git: true });
+      fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, CONTENT, 'roadmap.content.v1.json'),
+        JSON.stringify(roadmap),
+      );
+      const tmp = genTempDir({ slug: 'pulse-case7-tmp' });
+      // a temp repo links no role, so `rhx roadmap.render` is a shim onto the real render skill
+      const bin = genTempDir({ slug: 'pulse-case7-bin' });
+      const render = path.join(__dirname, 'roadmap.render.sh');
+      fs.writeFileSync(
+        path.join(bin, 'rhx'),
+        `#!/usr/bin/env bash\nshift\nexec bash '${render}' "$@"\n`,
+        { mode: 0o755 },
+      );
+      return { dir, tmp, bin };
+    });
+
+    when('[t0] a pulse runs, though no version moved', () => {
+      const result = useThen('the skill runs', () =>
+        invokeSkillViaBash({
+          skill: SKILL,
+          args: [],
+          cwd: scene.dir,
+          env: {
+            TMPDIR: scene.tmp,
+            PATH: `${scene.bin}:${process.env.PATH}`,
+          },
+        }),
+      );
+
+      then(
+        'it renders the page of the newest version, so a failed render is retried',
+        () => {
+          expect(result.stderr).toEqual('');
+          expect(result.exitCode).toEqual(0);
+          expect(result.stdout).toContain(
+            `rendered: ${CONTENT}/roadmap.v1.html`,
+          );
+          expect(
+            fs.existsSync(path.join(scene.dir, CONTENT, 'roadmap.v1.html')),
+          ).toEqual(true);
+        },
+      );
+    });
+  });
+
+  given(
+    '[case8] a late task, and a human who looks with --all before the first pulse',
+    () => {
+      const CONTENT = '.behavior/v2026_12_01.feat-lesson-reminders/appendix';
+      const roadmap = {
+        meta: {
+          title: 'sandpine lesson reminders',
+          day0: '2020-01-01',
+          rollout: { cutover: 'M1.1.1B' },
+          critPath: ['M1.1.1B'],
+        },
+        tasks: [
+          {
+            slug: 'M1.1.1B',
+            title: 'reminder sends on schedule',
+            size: [3, 1],
+            waits: [],
+            calls: [],
+          },
+        ],
+      };
+      const scene = useBeforeAll(async () => {
+        const dir = genTempDir({ slug: 'pulse-case8', git: true });
+        fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
+        fs.writeFileSync(
+          path.join(dir, CONTENT, 'roadmap.content.v1.json'),
+          JSON.stringify(roadmap),
+        );
+        fs.writeFileSync(path.join(dir, CONTENT, 'roadmap.v1.html'), '<html/>');
+        const tmp = genTempDir({ slug: 'pulse-case8-tmp' });
+        return { dir, tmp };
+      });
+
+      when('[t0] --all runs, then the first scheduled pulse', () => {
+        const look = useThen('the --all look runs', () =>
+          invokeSkillViaBash({
+            skill: SKILL,
+            args: ['--all'],
+            cwd: scene.dir,
+            env: { TMPDIR: scene.tmp },
+          }),
+        );
+        const tick = useThen('the first pulse runs after it', () =>
+          invokeSkillViaBash({
+            skill: SKILL,
+            args: [],
+            cwd: scene.dir,
+            env: { TMPDIR: scene.tmp },
+          }),
+        );
+
+        then(
+          'the look marks no alarm as seen, so the tick still alarms',
+          () => {
+            expect(look.stdout).toContain('M1.1.1B start-late');
+            expect(tick.exitCode).toEqual(2);
+            expect(tick.stdout).toContain('tail slap');
+            expect(tick.stdout).toContain('M1.1.1B start-late');
+          },
+        );
+      });
+    },
+  );
+
+  given('[case9] a late task whose page the render cannot draw', () => {
+    const CONTENT = '.behavior/v2026_12_01.feat-lesson-reminders/appendix';
+    // whole enough for the check and the alarms, never for the render: it lacks decisions, majors, and minors
+    const roadmap = {
+      meta: {
+        title: 'sandpine lesson reminders',
+        day0: '2020-01-01',
+        rollout: { cutover: 'M1.1.1B' },
+        critPath: ['M1.1.1B'],
+      },
+      tasks: [
+        {
+          slug: 'M1.1.1B',
+          title: 'reminder sends on schedule',
+          size: [3, 1],
+          waits: [],
+          calls: [],
+        },
+      ],
+    };
+    const scene = useBeforeAll(async () => {
+      const dir = genTempDir({ slug: 'pulse-case9', git: true });
+      fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, CONTENT, 'roadmap.content.v1.json'),
+        JSON.stringify(roadmap),
+      );
+      const tmp = genTempDir({ slug: 'pulse-case9-tmp' });
+      const bin = genTempDir({ slug: 'pulse-case9-bin' });
+      const render = path.join(__dirname, 'roadmap.render.sh');
+      fs.writeFileSync(
+        path.join(bin, 'rhx'),
+        `#!/usr/bin/env bash\nshift\nexec bash '${render}' "$@"\n`,
+        { mode: 0o755 },
+      );
+      return { dir, tmp, bin };
+    });
+
+    when('[t0] a pulse runs', () => {
+      const result = useThen('the skill runs', () =>
+        invokeSkillViaBash({
+          skill: SKILL,
+          args: [],
+          cwd: scene.dir,
+          env: {
+            TMPDIR: scene.tmp,
+            PATH: `${scene.bin}:${process.env.PATH}`,
+          },
+        }),
+      );
+
+      then(
+        'the refusal is named in the output, and the alarm still fires',
+        () => {
+          expect(result.exitCode).toEqual(2);
+          expect(result.stdout).toContain('🟡 render: refused');
+          expect(result.stdout).toContain('M1.1.1B start-late');
+        },
+      );
+    });
+  });
+});
