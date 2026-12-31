@@ -1,4 +1,5 @@
-import { given, then, when } from 'test-fns';
+import { ConstraintError } from 'helpful-errors';
+import { getError, given, then, when } from 'test-fns';
 
 import { execSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -48,6 +49,7 @@ describe('getShipVerdict', () => {
       then('it refuses and names the cascade', async () => {
         const verdict = await getShipVerdict({
           mechanism: 'dispatched?',
+          readQueue: () => false,
           ...scene,
         });
         expect(verdict.passed).toEqual(false);
@@ -67,6 +69,7 @@ describe('getShipVerdict', () => {
       then('it passes', async () => {
         const verdict = await getShipVerdict({
           mechanism: 'dispatched?',
+          readQueue: () => false,
           ...scene,
           readTask: () => 'found',
         });
@@ -78,6 +81,7 @@ describe('getShipVerdict', () => {
       then('it says not found, or not visible to the login', async () => {
         const verdict = await getShipVerdict({
           mechanism: 'dispatched?',
+          readQueue: () => false,
           ...scene,
           readTask: () => 'absent',
         });
@@ -90,6 +94,7 @@ describe('getShipVerdict', () => {
       then('it names the fault apart from a 404', async () => {
         const verdict = await getShipVerdict({
           mechanism: 'dispatched?',
+          readQueue: () => false,
           ...scene,
           readTask: () => 'fault',
         });
@@ -111,6 +116,7 @@ describe('getShipVerdict', () => {
       then('it refuses', async () => {
         const verdict = await getShipVerdict({
           mechanism: 'dispatched?',
+          readQueue: () => false,
           ...scene,
         });
         expect(verdict.passed).toEqual(false);
@@ -126,6 +132,7 @@ describe('getShipVerdict', () => {
       then('it throws a refusal that names the upgrade', async () => {
         const error = await getShipVerdict({
           mechanism: 'dispatched?',
+          readQueue: () => false,
           ...scene,
         }).catch((caught) => caught as Error);
         expect(String((error as Error).message)).toContain(
@@ -143,10 +150,67 @@ describe('getShipVerdict', () => {
       then('it refuses', async () => {
         const verdict = await getShipVerdict({
           mechanism: 'fellable?',
+          readQueue: () => false,
           ...scene,
         });
         expect(verdict.passed).toEqual(false);
         expect(verdict.reason).toContain('uncommitted');
+      });
+    });
+  });
+
+  given('[case2b] a cascade whose task is a task of another repo', () => {
+    const scene = genRepo({ withBhrain: true });
+    writeFileSync(
+      join(scene.route, '.cascades', 'CL001-reminder-twice.md'),
+      cascade({ repo: 'sandpine/svc-lessons', task: 'sandpine/other#4' }),
+    );
+
+    when('[t0] dispatched? judges it, though the task reads as found', () => {
+      then('it refuses and names the repo the head names', async () => {
+        const verdict = await getShipVerdict({
+          mechanism: 'dispatched?',
+          readQueue: () => false,
+          ...scene,
+          readTask: () => 'found',
+        });
+        expect(verdict.passed).toEqual(false);
+        expect(verdict.reason).toContain('sandpine/svc-lessons');
+      });
+    });
+  });
+
+  given('[case2c] a sent cascade and a task that waits in the radio', () => {
+    const scene = genRepo({ withBhrain: true });
+    writeFileSync(
+      join(scene.route, '.cascades', 'CL001-reminder-twice.md'),
+      cascade({ repo: 'sandpine/svc-lessons', task: 'sandpine/svc-lessons#4' }),
+    );
+
+    when('[t0] the queue has a task', () => {
+      then('dispatched? refuses', async () => {
+        const verdict = await getShipVerdict({
+          mechanism: 'dispatched?',
+          readQueue: () => true,
+          ...scene,
+          readTask: () => 'found',
+        });
+        expect(verdict.passed).toEqual(false);
+        expect(verdict.reason).toContain('radio queue');
+      });
+    });
+
+    when('[t1] the queue cannot be read', () => {
+      then('it fails closed, with the fix, and does not pass', async () => {
+        const error = await getError(
+          getShipVerdict({
+            mechanism: 'dispatched?',
+            ...scene,
+            readTask: () => 'found',
+          }),
+        );
+        expect(error).toBeInstanceOf(ConstraintError);
+        expect((error as Error).message).toContain('could not be read');
       });
     });
   });
@@ -166,10 +230,29 @@ describe('getShipVerdict', () => {
       then('it refuses and names the unpushed commit', async () => {
         const verdict = await getShipVerdict({
           mechanism: 'fellable?',
+          readQueue: () => false,
           ...scene,
         });
         expect(verdict.passed).toEqual(false);
         expect(verdict.reason).toContain('unpushed');
+      });
+    });
+  });
+
+  given('[case5c] a branch that was never pushed', () => {
+    const scene = genRepo({ withBhrain: false });
+    writeFileSync(join(scene.repo, 'a.txt'), 'x');
+    execSync('git add a.txt && git commit -q -m first', { cwd: scene.repo });
+
+    when('[t0] fellable? judges it', () => {
+      then('it refuses, since the branch has no upstream', async () => {
+        const verdict = await getShipVerdict({
+          mechanism: 'fellable?',
+          readQueue: () => false,
+          ...scene,
+        });
+        expect(verdict.passed).toEqual(false);
+        expect(verdict.reason).toContain('no upstream');
       });
     });
   });
@@ -241,6 +324,7 @@ describe('getShipVerdict', () => {
         then('dispatched? names both problems', async () => {
           const verdict = await getShipVerdict({
             mechanism: 'dispatched?',
+            readQueue: () => false,
             ...scene,
             readTask: () => 'found',
           });

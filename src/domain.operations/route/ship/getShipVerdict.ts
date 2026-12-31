@@ -38,7 +38,12 @@ const isRadioQueueNotEmpty = (input: { repo: string }): boolean => {
     args: ['radio.task.queue', 'get'],
     cwd: input.repo,
   });
-  return queue.ok && queue.out !== '' && !/naught/.test(queue.out);
+  if (!queue.ok)
+    throw new ConstraintError('the radio queue could not be read', {
+      fix: 'run `rhx radio.task.queue get` and fix what it says, then run the judge again',
+      detail: queue.err,
+    });
+  return queue.out !== '' && !/naught/.test(queue.out);
 };
 
 const getPullOfBranch = (input: { repo: string }) => {
@@ -94,7 +99,7 @@ const judgeFlagged = async (input: {
   const pull = (input.readPull ?? getPullOfBranch)({ repo: input.repo });
   const section = pull.body.split(/^## calls to check\s*$/m)[1] ?? '';
   const named = section.split(/^## /m)[0]!;
-  const absent = owed.filter((id) => !named.includes(id));
+  const absent = owed.filter((id) => !new RegExp(`\\b${id}\\b`).test(named));
   if (!absent.length)
     return {
       passed: true,
@@ -149,7 +154,7 @@ const judgeFlagged = async (input: {
     lines: [
       '',
       ...asWrappedLines({
-        text: 'the description is written with the section in place. check each call, then set it:',
+        text: 'the description is written with the section in place. it replaces the whole body, so run this judge again just before the set, then check each call and set it:',
         indent: '   ',
       }),
       `rhx git.pull.description.set --which ${pull.number} --mode apply --from ${relOut}`,
@@ -232,13 +237,12 @@ const judgeDispatched = async (input: {
   route: string;
   repo: string;
   readTask?: (input: { task: string; repo: string }) => TaskRead;
+  readQueue?: (input: { repo: string }) => boolean;
 }): Promise<ShipVerdict> => {
   const readTask = input.readTask ?? readTaskViaGh;
-  const login = run({
-    cmd: 'gh',
-    args: ['api', 'user', '--jq', '.login'],
-    cwd: input.repo,
-  }).out;
+  const getLogin = (): string =>
+    run({ cmd: 'gh', args: ['api', 'user', '--jq', '.login'], cwd: input.repo })
+      .out;
   const readers = getBhrainReaders({ repo: input.repo });
   const cascades = await readers.getAllCascades({ route: input.route });
   const problems: string[] = [];
@@ -251,9 +255,14 @@ const judgeDispatched = async (input: {
     if (!cascade.repo) problems.push(`${cascade.name}: no repo in its head`);
     if (cascade.task !== null && !/^dropped\b/i.test(task)) {
       const read = readTask({ task, repo: input.repo });
+      // a task in another repo than the cascade names is no send of this cascade
+      if (cascade.repo && !task.startsWith(`${cascade.repo}#`))
+        problems.push(
+          `${cascade.name}: ${task} is not a task of ${cascade.repo}, the repo its head names`,
+        );
       if (read === 'absent')
         problems.push(
-          `${cascade.name}: ${task} not found, or not visible to ${login || 'this login'}`,
+          `${cascade.name}: ${task} not found, or not visible to ${getLogin() || 'this login'}`,
         );
       if (read === 'fault')
         problems.push(
@@ -264,7 +273,7 @@ const judgeDispatched = async (input: {
   problems.push(
     ...getProblemsOfAnswersAboutCascades({ route: input.route, readers }),
   );
-  if (isRadioQueueNotEmpty({ repo: input.repo }))
+  if ((input.readQueue ?? isRadioQueueNotEmpty)({ repo: input.repo }))
     problems.push('a push waits in the radio queue');
   if (!problems.length)
     return {
@@ -349,16 +358,22 @@ const getProblemsOfAnswersAboutCascades = (input: {
   return problems.filter((p, i, all) => all.indexOf(p) === i);
 };
 
-const judgeFellable = (input: { repo: string }): ShipVerdict => {
+const judgeFellable = (input: {
+  route: string;
+  repo: string;
+  readQueue?: (input: { repo: string }) => boolean;
+}): ShipVerdict => {
   const status = run({
     cmd: 'git',
     args: ['status', '--porcelain'],
     cwd: input.repo,
   });
+  // only the own `.route/` of this route is passed over; any other dirt counts
+  const routeOwn = `${input.route.replace(`${input.repo}/`, '')}/.route/`;
   const dirty = status.out
     .split('\n')
     .filter(Boolean)
-    .filter((line) => !/\.route\//.test(line));
+    .filter((line) => !line.slice(3).startsWith(routeOwn));
   const unpushed = run({
     cmd: 'git',
     args: ['log', '@{u}..HEAD', '--oneline'],
@@ -367,7 +382,8 @@ const judgeFellable = (input: { repo: string }): ShipVerdict => {
   const problems = [
     ...(dirty.length ? [`${dirty.length} path(s) uncommitted`] : []),
     ...(unpushed.ok && unpushed.out ? ['a commit is unpushed'] : []),
-    ...(isRadioQueueNotEmpty({ repo: input.repo })
+    ...(!unpushed.ok ? ['the branch has no upstream; push it'] : []),
+    ...((input.readQueue ?? isRadioQueueNotEmpty)({ repo: input.repo })
       ? ['a task waits in the radio queue']
       : []),
   ];
@@ -390,9 +406,13 @@ export const getShipVerdict = async (input: {
   repo: string;
   readTask?: (input: { task: string; repo: string }) => TaskRead;
   readPull?: (input: { repo: string }) => { number: number; body: string };
+  readQueue?: (input: { repo: string }) => boolean;
 }): Promise<ShipVerdict> => {
   if (input.mechanism === 'flagged?') return judgeFlagged(input);
   if (input.mechanism === 'pull-approved?') return judgeApproved(input);
   if (input.mechanism === 'dispatched?') return judgeDispatched(input);
-  return judgeFellable(input);
+  if (input.mechanism === 'fellable?') return judgeFellable(input);
+  throw new ConstraintError('no judge of that mechanism', {
+    mechanism: input.mechanism,
+  });
 };
