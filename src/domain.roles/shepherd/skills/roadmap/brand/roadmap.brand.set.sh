@@ -17,7 +17,8 @@
 # colors, each #rrggbb:
 #   --colors.header    the band behind the title
 #   --colors.ink       text, edges, the course below the band. pick a dark one
-#   --colors.alert     the critical path, lateness, the crew's move
+#   --colors.critipath the critical path
+#   --colors.alert     lateness, a blocker, the crew's move
 #   --colors.screen    a screen task
 #   --colors.backend   a backend task
 #   --colors.quiet     the seat line, the end of a sunday

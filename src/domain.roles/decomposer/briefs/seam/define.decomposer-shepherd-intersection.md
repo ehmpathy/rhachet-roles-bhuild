@@ -34,7 +34,7 @@ never by who sits in the seat.
 a roadmap is only as good as the tasktree under it. three traits decide it:
 
 - **each wait is true**: a dep in the code proves it. a false one makes a chain, and the live day moves out (`rule.require.max-concurrency`)
-- **each size is honest**: clone days to build, then release days (`rule.require.decompose-by-release-and-benefit`)
+- **each size is honest**: clone days to build, then ship days (`rule.require.decompose-by-release-and-benefit`)
 - **each task releases alone**: so its progress can be read, and its lateness is its own
 
 ## .how each is measured: one delivery, two causes

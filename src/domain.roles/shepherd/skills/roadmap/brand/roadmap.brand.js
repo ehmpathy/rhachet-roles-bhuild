@@ -21,6 +21,7 @@ const BRAND_DEFAULT = {
   colors: {
     header: '#E9DAC6',
     ink: '#523A34',
+    critipath: '#2F5233',
     alert: '#A9572F',
     screen: '#F0D9B8',
     backend: '#E8E6E1',

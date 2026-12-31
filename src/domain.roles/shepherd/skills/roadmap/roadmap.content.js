@@ -38,4 +38,30 @@ const getNewestContent = ({ repoRoot }) => {
 const asPageOfContent = ({ content }) =>
   path.join(path.dirname(content.file), `roadmap.v${content.version}.html`);
 
-module.exports = { getNewestContent, asPageOfContent };
+/**
+ * .what = the version a content file declares: the day it was written, then its iteration
+ * .why = the day says how fresh a page is, and the iteration orders two pages of one day. the iteration is
+ *        the N of its file, roadmap.content.vN.json, so a version leads a reader straight to its file
+ */
+const asContentVersion = ({ day, iteration }) =>
+  `v${day.split('-').join('.')}.n${String(iteration).padStart(3, '0')}`;
+
+/** .what = the fault in the version a content file declares, with its fix; null where there is none */
+const getContentVersionFault = ({ version, file }) => {
+  const name = path.basename(file);
+  const iterationOfFile = /\.v(\d+)\.json$/.exec(name)?.[1] ?? null;
+  const parts = /^v(\d{4}\.(?:0[1-9]|1[0-2])\.(?:0[1-9]|[12]\d|3[01]))\.n(\d{3,})$/.exec(String(version));
+  if (!parts)
+    return {
+      msg: `content.meta.version ${version} is no v<year>.<month>.<day>.n<iteration>`,
+      fix: `write the day this content was written, then its iteration, e.g. ${asContentVersion({ day: '2026-12-01', iteration: iterationOfFile ?? 1 })}`,
+    };
+  // a file with no iteration in its name has none to disagree with
+  if (iterationOfFile === null || Number(parts[2]) === Number(iterationOfFile)) return null;
+  return {
+    msg: `content.meta.version ${version} names iteration ${Number(parts[2])}, but its file is ${name}`,
+    fix: `set it to ${asContentVersion({ day: parts[1], iteration: iterationOfFile })}`,
+  };
+};
+
+module.exports = { getNewestContent, asPageOfContent, asContentVersion, getContentVersionFault };

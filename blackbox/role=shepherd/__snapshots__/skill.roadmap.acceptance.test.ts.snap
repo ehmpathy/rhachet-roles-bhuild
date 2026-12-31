@@ -10,6 +10,7 @@ exports[`roadmap skills acceptance (as consumer) given: [case1] a consumer with 
    ├─ colors
    │  ├─ header: #E9DAC6 (default)
    │  ├─ ink: #2B4916 ✨ was #523A34 (default)
+   │  ├─ critipath: #2F5233 (default)
    │  ├─ alert: #A9572F (default)
    │  ├─ screen: #F0D9B8 (default)
    │  ├─ backend: #E8E6E1 (default)

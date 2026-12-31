@@ -19,6 +19,8 @@
 #               decisions, majors, minors, and tasks (slug, title, repo, size,
 #               waits, calls, steps), each wait a [task slug, build|prove, ...]
 #               meta.what says what the whole behavior brings, for the header;
+#               meta.version is the day it was written, then its iteration, the
+#               N of its roadmap.content.vN.json, e.g. v2026.12.01.n008;
 #               meta.roadmap is { name, source, tree: { repo, branch } }, the
 #               stone the roadmap lives in, linked from the header
 #   --into      the html page to write (required, within the repo); refuses
@@ -137,6 +139,7 @@ const path = require('path');
 const [skillDir, contentPath, into, idem, repoRoot] = process.argv.slice(2);
 const template = path.join(skillDir, '../roadmap.template.html');
 const { BRAND_AT, BRAND_DEFAULT, getBrandOfRepo, setBrandOfRepo, asBrandHtml, asLogoUri } = require(path.join(skillDir, '../brand/roadmap.brand.js'));
+const { getContentVersionFault } = require(path.join(skillDir, '../roadmap.content.js'));
 const { getOldKeyFault, getTaskStatus, getWaitFault } = require(path.join(skillDir, '../progress/roadmap.progress.get.js'));
 const fail = (msg) => { process.stderr.write(`✋ ConstraintError: ${msg}\n`); process.exit(2); };
 // a throw not named above reaches a human with a class, never as a raw stack
@@ -148,6 +151,8 @@ let content;
 try { content = JSON.parse(contentText); } catch (e) { fail(`content is not json: ${e.message}\n   └─ fix: repair the content file, or pass a valid roadmap.content.vN.json`); }
 for (const key of ['meta', 'decisions', 'majors', 'minors', 'tasks']) if (!(key in content)) fail(`content lacks key: ${key}\n   └─ fix: add ${key} to the content file; its shape is in howto.render-a-roadmap (role shepherd)`);
 for (const key of ['title', 'version', 'roadmap', 'rollout', 'day0', 'critPath']) if (!(key in content.meta)) fail(`content.meta lacks key: ${key}\n   └─ fix: add ${key} to content.meta`);
+const versionFault = getContentVersionFault({ version: content.meta.version, file: contentPath });
+if (versionFault) fail(`${versionFault.msg}\n   └─ fix: ${versionFault.fix}`);
 // the header says what the whole behavior brings, and links the stone the roadmap lives in
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
 if (!isText(content.meta.what)) fail('content.meta.what must say what the whole behavior brings, as one line of text\n   └─ fix: add it, e.g. "every surfer gets a text the day before a lesson"; never a status');
@@ -201,8 +206,8 @@ const cutover = content.meta.rollout.cutover;
 for (const slug of [...content.meta.critPath, ...(cutover === null ? [] : [cutover])]) if (isDirectional(slug)) fail(`${slug} is directional work, so the critical path and the cutover cannot name it\n   └─ fix: name dispatched work alone; the last day and the critical path read dispatched work only`);
 if (cutover !== null && !seen.has(cutover)) fail(`meta.rollout.cutover ${cutover} is no declared task\n   └─ fix: set meta.rollout.cutover to a task slug in content.tasks, or null for a sliced rollout`);
 for (const task of content.tasks) {
-  // size: [code days, release days], whole numbers
-  if (!Array.isArray(task.size) || task.size.length !== 2 || !task.size.every((n) => Number.isInteger(n) && n >= 0)) fail(`${task.slug}.size must be [code days, release days], whole numbers\n   └─ fix: set size to two whole numbers, e.g. [2, 1]`);
+  // size: [code days, ship days], whole numbers
+  if (!Array.isArray(task.size) || task.size.length !== 2 || !task.size.every((n) => Number.isInteger(n) && n >= 0)) fail(`${task.slug}.size must be [code days, ship days], whole numbers\n   └─ fix: set size to two whole numbers, e.g. [2, 1]`);
   // tree: the worktree a crew works the task in; null while no crew works it. its repo is the task's repo, bare or as <org>/<repo>
   if (task.tree == null) continue;
   if (typeof task.tree.repo !== 'string' || typeof task.tree.branch !== 'string' || !task.tree.branch) fail(`${task.slug}.tree must be null, or { repo, branch }\n   └─ fix: name both the repo and the branch, or set tree to null until a crew works the task`);

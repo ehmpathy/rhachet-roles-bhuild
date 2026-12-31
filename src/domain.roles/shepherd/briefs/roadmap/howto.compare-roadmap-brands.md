@@ -35,13 +35,13 @@ rhx roadmap.brand.set --help     # the call below each option takes it; commit t
 ## .find colors
 
 1. **start from a palette that is already whole**: the org's own site, a logo, an editor theme, a photo of
-   a place. seven colors that never met look like it
-2. fill the seven roles in this order: `header` and `screen` set the mood, `ink` and `alert` must be read,
-   `backend`, `quiet`, and `paper` step back
-3. check the two that must be read:
+   a place. eight colors that never met look like it
+2. fill the eight roles in this order: `header` and `screen` set the mood, `ink`, `critipath`, and `alert`
+   must be read, `backend`, `quiet`, and `paper` step back
+3. check the three that must be read:
    - `ink` is text on every other color: a contrast of 7 to 1 against `header` and `paper`
-   - `alert` is text and edges: 4.5 to 1 against `paper`, and told from `ink` at a glance, since the
-     two differ in sense
+   - `critipath` and `alert` are text and edges: 4.5 to 1 against `paper`. tell each from `ink`, and from
+     the other, at a glance: a path is no trouble, so give `alert` alone the warm, loud one
 4. 🟡 a color looks different as a thin edge than as a wide band, so judge it on the page, never as a swatch
 
 ## .compare them well
@@ -50,7 +50,8 @@ rhx roadmap.brand.set --help     # the call below each option takes it; commit t
   once, and no one can say which one they liked
 - **four to nine at once.** fewer hides the range; more, and the first is forgotten
 - **give each a name**, so the sponsor can say "dune" rather than a hex code
-- **the first card is the brand as it is now**, so each option is judged against it
+- **the first card is the brand as it is now**, so each option is judged against it. the rest sit two a line on
+  a wide screen: name the two that lead first, and they land side by side
 - **take the words of the reply as the next search.** "i like its font, less so its colors" is two answers:
   keep the first, and draw options for the second alone
 - **let it sit.** draw the winner on a real roadmap with `rhx roadmap.render.set`, and look again later;

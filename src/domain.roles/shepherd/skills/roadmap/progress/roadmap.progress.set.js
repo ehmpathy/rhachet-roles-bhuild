@@ -10,6 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { asContentVersion } = require(path.join(__dirname, '../roadmap.content.js'));
 
 // the bind flag a branch leaves in its bound route: `/` in the branch reads as `.`
 const asBindFlagName = (branch) => `.bind.${branch.split('/').join('.')}.flag`;
@@ -370,14 +371,11 @@ const getTreePullStatus = ({ repoPulls, branch }) => {
 };
 
 /**
- * .what = the meta of a posted content version: its version label, and the day its progress reads true
+ * .what = the meta of a posted content version: its own version, and the day its progress reads true
  * .why = a pull reads every tree on the day it runs, so the post it writes is as of that day; a meta
  *        that kept the prior asOf reads stale to roadmap.progress.get the moment it is written
  */
-const asMetaPosted = ({ meta, version, today }) => {
-  const label = String(meta.version || '').replace(/v\d+$/, `v${version}`) || `v${version}`;
-  return { ...meta, version: label, asOf: today };
-};
+const asMetaPosted = ({ meta, iteration, today }) => ({ ...meta, version: asContentVersion({ day: today, iteration }), asOf: today });
 
 /**
  * .what = whether a read with no move still owes a post: the first whole read of a new day

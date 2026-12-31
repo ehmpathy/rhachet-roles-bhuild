@@ -47,7 +47,7 @@ describe('roadmap.brand.set.sh', () => {
 
       then('it names every color and font, and the logo', () => {
         expect(result.run.exitCode).toEqual(0);
-        for (const key of ['header', 'ink', 'alert', 'screen', 'backend'])
+        for (const key of ['ink', 'critipath', 'alert', 'screen', 'backend'])
           expect(result.run.stdout).toContain(`--colors.${key}`);
         for (const key of ['head', 'body', 'mono', 'href'])
           expect(result.run.stdout).toContain(`--fonts.${key}`);

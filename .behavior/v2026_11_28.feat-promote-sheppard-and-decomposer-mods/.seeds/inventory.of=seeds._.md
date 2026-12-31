@@ -84,5 +84,9 @@
 | `S80-the-default-look-is-dune-with-winky-sans` | the default colors are dune and the default title font Winky Sans (replaces the blue look of S75) | F38, F47 |
 | `S81-brand-options-are-a-tool` | `roadmap.brand.get options` draws options side by side; a brief says how to find them | F50 |
 | `S82-a-pull-shares-one-line-with-its-repo` | two lines per label; the repo with no org, then the pull, each status with a glyph | F51 |
+| `S83-a-late-start-moves-its-brick` | a late start moves its brick, and an outline stays where it was due; no line of late chips | F53 |
+| `S84-the-critical-path-is-deep-kelp` | the critical path is deep kelp; a smooth slant, a plain live day, a gap between stacked boxes | F52 |
+| `S85-a-size-is-code-days-and-ship-days` | a size is code days, then ship days | |
+| `S86-a-content-version-is-its-day-and-iteration` | a content version is `v<year>.<month>.<day>.n<iteration>`; on a dark box the critical path chip is light | F54 |
 
 a seed's `.landed` cites a brief or skill by the path it had then; S73 nested the dirs, and each file kept its name.

@@ -20,6 +20,8 @@ options:
               decisions, majors, minors, and tasks (slug, title, repo, size,
               waits, calls, steps), each wait a [task slug, build|prove, ...]
               meta.what says what the whole behavior brings, for the header;
+              meta.version is the day it was written, then its iteration, the
+              N of its roadmap.content.vN.json, e.g. v2026.12.01.n008;
               meta.roadmap is { name, source, tree: { repo, branch } }, the
               stone the roadmap lives in, linked from the header
   --into      the html page to write (required, within the repo); refuses
@@ -66,7 +68,7 @@ exports[`roadmap.render.set.sh given: [case2] a sandpine roadmap in a repo when:
   "meta": {
     "title": "sandpine lesson reminders",
     "what": "every surfer gets a text the day before a lesson",
-    "version": "v1",
+    "version": "v2026.12.01.n001",
     "built": "2026-12-01",
     "status": "draft",
     "roadmap": {
@@ -459,7 +461,7 @@ exports[`roadmap.render.set.sh given: [case8] input the skill must refuse, each 
 exports[`roadmap.render.set.sh given: [case8] input the skill must refuse, each by its own message when: [t17] a size that is not two whole numbers then: it refuses with exit 2, and the message is snapped 1`] = `
 {
   "exitCode": 2,
-  "stderr": "✋ ConstraintError: M1.0.1B.size must be [code days, release days], whole numbers
+  "stderr": "✋ ConstraintError: M1.0.1B.size must be [code days, ship days], whole numbers
    └─ fix: set size to two whole numbers, e.g. [2, 1]
 ",
   "stdout": "",
@@ -566,11 +568,22 @@ exports[`roadmap.render.set.sh given: [case8] input the skill must refuse, each 
 }
 `;
 
+exports[`roadmap.render.set.sh given: [case8] input the skill must refuse, each by its own message when: [t28] a version of another shape then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: content.meta.version lessons v8 is no v<year>.<month>.<day>.n<iteration>
+   └─ fix: write the day this content was written, then its iteration, e.g. v2026.12.01.n001
+",
+  "stdout": "",
+}
+`;
+
 exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own brand when: [t0] it declares none then: the first render writes the default as its file, and says so 1`] = `
 "{
   "colors": {
     "header": "#E9DAC6",
     "ink": "#523A34",
+    "critipath": "#2F5233",
     "alert": "#A9572F",
     "screen": "#F0D9B8",
     "backend": "#E8E6E1",
@@ -591,13 +604,13 @@ exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own b
 exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own brand when: [t0] it declares none then: the page wears the whole default 1`] = `
 "
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Winky+Sans:wght@500;600;700&amp;family=Nunito+Sans:wght@400;600;700&amp;family=Fira+Code:wght@400;600&amp;display=swap">
-<style>:root { --header: #E9DAC6; --ink: #523A34; --alert: #A9572F; --screen: #F0D9B8; --backend: #E8E6E1; --quiet: #7D6A66; --paper: #FCF9F6; --head: "Winky Sans", var(--system); --body: "Nunito Sans", var(--system); --mono: "Fira Code", var(--system-mono); }"
+<style>:root { --header: #E9DAC6; --ink: #523A34; --critipath: #2F5233; --alert: #A9572F; --screen: #F0D9B8; --backend: #E8E6E1; --quiet: #7D6A66; --paper: #FCF9F6; --head: "Winky Sans", var(--system); --body: "Nunito Sans", var(--system); --mono: "Fira Code", var(--system-mono); }"
 `;
 
 exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own brand when: [t1] it declares every color, every font, and a logo then: the page wears them, each font with a system fallback 1`] = `
 "
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans&amp;family=Quicksand&amp;family=IBM+Plex+Mono&amp;display=swap">
-<style>:root { --header: #FCE166; --ink: #2B4916; --alert: #C6704F; --screen: #FCE166; --backend: #DDE4D5; --quiet: #697A5D; --paper: #FCFBF7; --head: "Josefin Sans", var(--system); --body: "Quicksand", var(--system); --mono: "IBM Plex Mono", var(--system-mono); }"
+<style>:root { --header: #FCE166; --ink: #2B4916; --critipath: #C6704F; --alert: #C6704F; --screen: #FCE166; --backend: #DDE4D5; --quiet: #697A5D; --paper: #FCFBF7; --head: "Josefin Sans", var(--system); --body: "Quicksand", var(--system); --mono: "IBM Plex Mono", var(--system-mono); }"
 `;
 
 exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own brand when: [t3] a brand that is not json then: it refuses with exit 2, the fix named, and no page 1`] = `
@@ -620,7 +633,7 @@ exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own b
 
 exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own brand when: [t6] a color named by its hue then: it refuses with exit 2, the fix named, and no page 1`] = `
 "✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json: colors has an unknown key: blue
-   └─ fix: use one of header, ink, alert, screen, backend, quiet, paper, or drop it
+   └─ fix: use one of header, ink, critipath, alert, screen, backend, quiet, paper, or drop it
 "
 `;
 

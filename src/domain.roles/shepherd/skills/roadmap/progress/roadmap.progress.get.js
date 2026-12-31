@@ -293,7 +293,7 @@ const getContentFault = ({ content, at = 'the content file' }) => {
   const oldKeyFault = getOldKeyFault({ content });
   if (oldKeyFault) return oldKeyFault;
   for (const task of content.tasks) {
-    if (!task || !Array.isArray(task.waits) || !Array.isArray(task.size)) return { msg: `${task && task.slug} lacks waits or size`, fix: 'give each task waits: [] and size: [code days, release days]' };
+    if (!task || !Array.isArray(task.waits) || !Array.isArray(task.size)) return { msg: `${task && task.slug} lacks waits or size`, fix: 'give each task waits: [] and size: [code days, ship days]' };
   }
   if (content.meta.rollout.cutover !== null && !content.tasks.some((t) => t.slug === content.meta.rollout.cutover)) return { msg: `meta.rollout.cutover names a task the roadmap lacks: ${content.meta.rollout.cutover}`, fix: 'set meta.rollout.cutover to a task slug in content.tasks' };
   return null;

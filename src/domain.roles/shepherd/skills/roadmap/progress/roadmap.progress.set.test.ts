@@ -402,19 +402,19 @@ describe('roadmap.progress.set.js', () => {
 
   given('[case5] a new version of the content to post', () => {
     when('[t0] its meta is written', () => {
-      then('its asOf is the day of the read, its label the new version', () => {
+      then('its asOf and its version are of the day of the read', () => {
         expect(
           progressSet.asMetaPosted({
             meta: {
-              version: 'lessons v39',
+              version: 'v2026.12.03.n039',
               asOf: '2026-12-03',
               built: '2026-12-03',
             },
-            version: 40,
+            iteration: 40,
             today: '2026-12-04',
           }),
         ).toEqual({
-          version: 'lessons v40',
+          version: 'v2026.12.04.n040',
           asOf: '2026-12-04',
           built: '2026-12-03',
         });

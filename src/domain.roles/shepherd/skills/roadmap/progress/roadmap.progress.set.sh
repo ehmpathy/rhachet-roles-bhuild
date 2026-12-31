@@ -216,8 +216,8 @@ if (mode === 'apply' && (moved.length || isDayDue)) {
     if (!r || !r.moved) return [...acc, t];
     return [...acc, { ...t, progress: { ...(t.progress || {}), route: r.route, pull: r.pull } }];
   }, []);
-  // the version in the page header follows the file's version; the post is as of the day of the read
-  const meta = asMetaPosted({ meta: content.meta, version: Number(m[1]) + 1, today });
+  // its version carries the day of the read and the iteration of its file; the post is as of that day
+  const meta = asMetaPosted({ meta: content.meta, iteration: Number(m[1]) + 1, today });
   // 'wx' makes the check and the write one step: a concurrent apply that lost the race refuses, and never clobbers
   try { fs.writeFileSync(next, `${JSON.stringify({ ...content, meta, tasks }, null, 2)}\n`, { flag: 'wx' }); } catch (e) {
     if (e && e.code === 'EEXIST') fail(`next version already exists: ${path.relative(repoRoot, next)}`, 'pass --content at the newest version');

@@ -40,6 +40,7 @@ exports[`roadmap.brand.get.sh given: [case1] a repo with no brand when: [t1] it 
    ├─ colors
    │  ├─ header: #E9DAC6 (default)
    │  ├─ ink: #523A34 (default)
+   │  ├─ critipath: #2F5233 (default)
    │  ├─ alert: #A9572F (default)
    │  ├─ screen: #F0D9B8 (default)
    │  ├─ backend: #E8E6E1 (default)
@@ -64,6 +65,7 @@ exports[`roadmap.brand.get.sh given: [case2] a repo that declares a brand when: 
    ├─ colors
    │  ├─ header: #E9DAC6 (default)
    │  ├─ ink: #2B4916
+   │  ├─ critipath: #2F5233 (default)
    │  ├─ alert: #A9572F (default)
    │  ├─ screen: #F0D9B8 (default)
    │  ├─ backend: #E8E6E1 (default)

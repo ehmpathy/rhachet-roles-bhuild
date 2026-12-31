@@ -2,7 +2,7 @@
 
 ## .what
 
-draw a roadmap as one html page: a gantt of every task (code hatched, release solid),
+draw a roadmap as one html page: a gantt of every task (days to code hatched, days to ship solid),
 each build and prove wait as a line, the critical path derived and checked against the roadmap's,
 and the tasktree beside it, each task expandable to `.what`, `.why`, `.cost`, `.how`, waits, and steps.
 
@@ -50,7 +50,7 @@ wait's end; say so in its `note`.
   "meta": {
     "title": "roadmap, <the wish>",
     "what": "every surfer gets a text the day before a lesson",  // the header's one line: what the whole behavior brings, never a status
-    "version": "bricks v8",
+    "version": "v2026.12.01.n008",                // the day this content was written, then its iteration: the N of its file, in three digits
     "built": "<iso date>",
     "status": "awaits approval",
     "roadmap": {                                  // the stone the roadmap lives in; the header links its repo, its tree, and the stone
@@ -68,7 +68,7 @@ wait's end; say so in its `note`.
   "tasks": [{
     "slug": "M1.1.1B",              // F: a user sees it on a screen; B: behind the scenes
     "title": "...", "repo": "...",
-    "size": [4, 1],                 // [code days, release days], the roadmap's own
+    "size": [4, 1],                 // [code days, ship days], the roadmap's own
     "benefit": "...", "why": "...",
     "note": "...",                  // optional: one line a reader of the task needs, e.g. its lag past a wait
     "laid": { "start": "<iso date>", "end": "<iso date>" },  // optional: the first day of work and its end; the skill refuses dates its own schedule does not derive
@@ -82,7 +82,7 @@ wait's end; say so in its `note`.
 the schedule each page derives, from `size` and `waits` alone:
 
 - start = the latest end of its build waits, else day 0; never before its `addedAt` or `relaidAt`, if set
-- its release starts at the later of its code's end and the latest end of its prove waits
+- its days to ship start at the later of its code's end and the latest end of its prove waits
 - the critical path walks back from `rollout.cutover`, along whichever wait set each task's dates.
   a sliced rollout sets `cutover: null`; its path walks back from the last dispatched release
 - the 🏁 live day is the cutover's end (sliced: the last dispatched release); the chart spans to the last
@@ -133,8 +133,13 @@ once delivery starts, post progress so the page draws it over the laid days:
   commits only at its gates (vision, blueprint, done), so an origin line can lag its tree by days;
   the push day says how far. no line → the stone in words. beside a tag (released, late), the
   tag takes the upper line and the seat line sits below it, so the two never run into one line
-- a task not begun is tagged **start late** once now passes the last day its code could begin and still
-  release on time; a dotted box in the alert color marks it
+- a **late start** moves the brick whole, to the day it began; a dotted outline stays where it was due, with
+  chevrons between the two, and the tag opens `started Nd late`. so a brick always shows where its work
+  is, and its end is the soonest day it can now end
+- a task not begun is late once now passes the last day its code could begin and still ship on time.
+  its brick then rides the today line, one day later each day, tagged `not started, Nd late`
+- 🟡 a late brick moves alone: each task that waits on it stays at its laid days, and so does the live day.
+  a wait that now runs backward is the sign to re-lay the roadmap
 - the **today line** reads the viewer's clock, so the page tracks the day it is opened; `?now=<iso>`
   pins it. the footer names that day, beside the version of the content and of the template. progress is only as fresh as `asOf`, which the header names
 - post progress from the execution yield, as a new content version, each time a task's status moves
@@ -145,8 +150,6 @@ counts only days it existed. without it, a task with no wait is laid at day 0, a
 always knew it. a task re-laid in delivery carries `relaidAt` the same way. `roadmap.progress.get` lays the roadmap the
 same way, so the page and the check agree on every buffer.
 
-- a task that **starts after its brick** draws a dotted line in the alert color from where its brick starts
-  to where its box begins, and its tag opens `started Nd late`
 - a task's **pull line** shows how far its pull has reached: `🌴 pull #N, approved`, then
   `🌊 pull #N, released into main`, then `⛵ pull #N, released into prod` once the task is released; a
   released task's tag opens with ⛵
@@ -163,9 +166,8 @@ same way, so the page and the check agree on every buffer.
 - **★ critical path**: one brick per task, as wide as its days, up to the 🏁 live day, a brick too. a
   task under way is hatched for the days spent, up to a slanted edge, and white for the days left
   (`day 1.7 of 4`); ✋ marks one that is blocked, ⛵ one that is released. where the page derives another path than `critPath` names, a 🟡 says so
-- **⏰ late**: one chip per task that runs late, with its days over; drawn once progress is posted
 
-each brick and chip opens its task in the tasktree below.
+each brick opens its task in the tasktree below. what runs late shows on the chart, beside its brick.
 
 ## .the legend — one swatch per mark, drawn with the chart's own marks
 
@@ -183,7 +185,8 @@ brand owns the palette:
 | color role | sense |
 |---|---|
 | the ink color | on time, released, or the sponsor's move (a pull ready for review) |
-| the alert color | the critical path, lateness that still runs, or the crew's move (changes asked, a check red) |
+| the critipath color | the critical path, and it alone: a path is no trouble |
+| the alert color | lateness that still runs, a blocker, or the crew's move (changes asked, a check red) |
 | a screen task (`F`) | a task a user sees on a screen |
 | a backend task (`B`) | a task behind the scenes; the seat line, a quote from the crew, shares its quiet tone |
 | the neutral color | no one's move yet (merged, approved, a check out, a draft) |
@@ -192,19 +195,18 @@ the **boxes**, in legend order:
 
 | mark | sense |
 |---|---|
-| brick, screen or backend fill | one task: its code hatched, then its release |
-| ★ edge in the alert color | on the critical path |
+| brick, screen or backend fill | one task: its days to code hatched, then its days to ship |
+| ★ edge in the critipath color | on the critical path |
 | white bar, dotted line | done code that waits on a prove wait |
 | solid line to a dot | a build wait: it stops the code |
-| dashed line to a dot | a prove wait: it stops only the release |
-| line in the alert color | a wait on the critical path |
+| dashed line to a dot | a prove wait: it stops only the ship |
+| line in the critipath color | a wait on the critical path |
 | faint rule in the backend tone | the end of a sunday |
 | brick with a slanted edge, above the chart | a task of the critical path under way: its days spent, then its days left |
 | faint box in the ink color, a dot below | time spent so far; the dot where it became shippable |
 | dashed, alert color, past the brick | time spent past its laid end, while it runs |
 | solid, ink color, past the brick, a dot | released, its day and any days late in the tag |
-| dotted box, alert color | start late |
-| dotted line, alert color, brick to box | started late |
+| dotted outline, chevrons, then the brick | a late start: where it was due, then where it began, or today |
 | vertical line, ink color | today |
 
 the **statuses**, in legend order:
@@ -246,7 +248,8 @@ commit the file, changed or not, so every shepherd of the repo draws in the same
   "colors": {
     "header": "#FCE166",   // the band behind the title
     "ink": "#2B4916",      // text, edges, the course below the band. it is read on every other color, so pick a dark one
-    "alert": "#C6704F",    // the critical path, lateness, the crew's move
+    "critipath": "#C6704F", // the critical path
+    "alert": "#C6704F",    // lateness, a blocker, the crew's move
     "screen": "#FCE166",   // a screen task
     "backend": "#DDE4D5",  // a backend task
     "quiet": "#697A5D",    // the seat line, the end of a sunday
@@ -267,7 +270,7 @@ commit the file, changed or not, so every shepherd of the repo draws in the same
 - `href` serves the fonts, so a new font owes its stylesheet. with no network, a font the reader lacks
   falls back to the system one, so the page always reads
 - the logo is an svg, png, webp, or jpg, drawn 84px square and inlined, so the page carries it
-- every tint is derived from the seven colors, so a brand never names one
+- every tint is derived from the eight colors, so a brand never names one
 - the file is read at each render, so the next pulse redraws in the new brand; a page already
   rendered takes it with `--idem upsert`
 - an unknown key or a malformed value exits 2 and names the fix

@@ -18,7 +18,8 @@ usage:
 colors, each #rrggbb:
   --colors.header    the band behind the title
   --colors.ink       text, edges, the course below the band. pick a dark one
-  --colors.alert     the critical path, lateness, the crew's move
+  --colors.critipath the critical path
+  --colors.alert     lateness, a blocker, the crew's move
   --colors.screen    a screen task
   --colors.backend   a backend task
   --colors.quiet     the seat line, the end of a sunday
@@ -63,6 +64,7 @@ exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t2] a c
    ├─ colors
    │  ├─ header: #E9DAC6 (default)
    │  ├─ ink: #2B4916 ✨ was #523A34 (default)
+   │  ├─ critipath: #2F5233 (default)
    │  ├─ alert: #A9572F (default)
    │  ├─ screen: #F0D9B8 (default)
    │  ├─ backend: #E8E6E1 (default)
@@ -83,6 +85,7 @@ exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t3] a f
   "colors": {
     "header": "#E9DAC6",
     "ink": "#523A34",
+    "critipath": "#2F5233",
     "alert": "#A9572F",
     "screen": "#F0D9B8",
     "backend": "#E8E6E1",
@@ -108,6 +111,7 @@ exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t3] a f
    ├─ colors
    │  ├─ header: #E9DAC6 (default)
    │  ├─ ink: #523A34 (default)
+   │  ├─ critipath: #2F5233 (default)
    │  ├─ alert: #A9572F (default)
    │  ├─ screen: #F0D9B8 (default)
    │  ├─ backend: #E8E6E1 (default)
@@ -131,6 +135,7 @@ exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t4] a f
    ├─ colors
    │  ├─ header: #E9DAC6 (default)
    │  ├─ ink: #523A34 (default)
+   │  ├─ critipath: #2F5233 (default)
    │  ├─ alert: #A9572F (default)
    │  ├─ screen: #F0D9B8 (default)
    │  ├─ backend: #E8E6E1 (default)
@@ -155,6 +160,7 @@ exports[`roadmap.brand.set.sh given: [case2] a repo that declares a brand when: 
    ├─ colors
    │  ├─ header: #E9DAC6 (default)
    │  ├─ ink: #123456
+   │  ├─ critipath: #2F5233 (default)
    │  ├─ alert: #C6704F
    │  ├─ screen: #F0D9B8 (default)
    │  ├─ backend: #E8E6E1 (default)
@@ -179,7 +185,7 @@ exports[`roadmap.brand.set.sh given: [case3] a call it cannot take when: [t0] a 
 
 exports[`roadmap.brand.set.sh given: [case3] a call it cannot take when: [t1] an unknown color then: it refuses with exit 2, the fix named, the file as it was 1`] = `
 "✋ ConstraintError: colors has an unknown key: blue
-   └─ fix: use one of header, ink, alert, screen, backend, quiet, paper, or drop it
+   └─ fix: use one of header, ink, critipath, alert, screen, backend, quiet, paper, or drop it
 "
 `;
 

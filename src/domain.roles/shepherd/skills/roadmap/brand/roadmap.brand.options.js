@@ -153,8 +153,20 @@ const esc = (text) =>
     .replace(/</g, '&lt;')
     .replace(/"/g, '&quot;');
 
-/** .what = a sample of the roadmap page: its header, its critical path, its tasktree, each mark in the page's own classes */
-const asSampleHtml = ({ logo }) => {
+/**
+ * .what = a sample of the chart: two tasks of the critical path, the wait between them, and a task begun late
+ * .note = its pattern is named per option, since a pattern takes its color from where it sits, never from where it is used
+ */
+const asChartSampleHtml = ({ at }) => {
+  const brick = (x, y, width, code, face, edge) =>
+    `<rect x="${x}" y="${y + 4}" width="${width}" height="32" rx="7" fill="${edge}"/><rect x="${x}" y="${y}" width="${width}" height="32" rx="7" fill="${face}"/><rect x="${x + 2}" y="${y}" width="${code - 2}" height="32" fill="url(#work-${at})"/><line x1="${x + code}" x2="${x + code}" y1="${y}" y2="${y + 32}" stroke="${edge}" stroke-width="1.5"/><rect x="${x}" y="${y}" width="${width}" height="32" rx="7" fill="none" stroke="${edge}" stroke-width="3"/>`;
+  return `<svg viewBox="0 0 620 150" width="620" height="150" style="max-width:100%;height:auto" aria-hidden="true"><defs><pattern id="work-${at}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="8" fill="var(--ink)" fill-opacity=".16"/></pattern></defs><rect width="620" height="150" rx="10" fill="#fff"/>
+<path d="M178,30 H192 V76 H200" fill="none" stroke="var(--critipath)" stroke-width="3"/>${brick(20, 14, 158, 78, 'var(--backend)', 'var(--critipath)')}${brick(202, 60, 238, 158, 'var(--screen)', 'var(--critipath)')}<circle cx="202" cy="76" r="5" fill="var(--critipath)" stroke="#fff" stroke-width="2"/>
+<rect x="20" y="106" width="158" height="32" rx="7" fill="none" stroke="var(--quiet)" stroke-width="2" stroke-dasharray=".5 5" stroke-linecap="round"/><path d="M90,117 l5,5 l-5,5 M103,117 l5,5 l-5,5 M116,117 l5,5 l-5,5" fill="none" stroke="var(--alert)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>${brick(202, 106, 158, 78, 'var(--screen)', 'var(--ink)')}<text x="374" y="127" font-size="14" font-weight="700" fill="var(--alert)">started 3.0d late</text></svg>`;
+};
+
+/** .what = a sample of the roadmap page: its header, its critical path, its chart, its tasktree, each mark in the page's own classes */
+const asSampleHtml = ({ logo, at }) => {
   const task = (cls, slug, title, call) =>
     `<details class="lvl-task ${cls}"><summary><span class="caret"></span><div><div class="title"><span class="slug">${slug}</span>${title}</div><div class="calls">${call}</div></div></summary></details>`;
   const leg = (cls, days, slug, text) =>
@@ -162,8 +174,8 @@ const asSampleHtml = ({ logo }) => {
   return `<header><div class="wrap"><img class="logo" src="${logo}" alt=""><div><h1>sandpine lesson reminders</h1><p class="lede">every surfer gets a text the day before a lesson</p><p class="stamp"><span class="where"><a>sandpine/svc-lessons</a> › <a>feat/lesson-reminders</a></span><span class="which">v2 · in delivery</span></p></div></div></header>
 <div class="course"></div>
 <div class="wrap"><h2>the roadmap</h2>
-<div class="keys"><div class="line"><span class="name">★ critical path</span>${leg('full', 2, 'M1.1.1B', '⛵ 2d')}${leg('part', 4, 'M1.1.2F', 'day 1.8 of 4')}${leg('', 2, 'M3.1.1B', '2d')}<span class="end">🏁 live day 8, tue jan 5</span></div>
-<div class="line"><span class="name">⏰ late</span><a class="late"><code>M1.2.1F</code> +1.2d</a></div></div>
+<div class="keys"><div class="line"><span class="name">★ critical path</span>${leg('full', 2, 'M1.1.1B', '⛵ 2d')}${leg('part', 4, 'M1.1.2F', 'day 1.8 of 4')}${leg('', 2, 'M3.1.1B', '2d')}<span class="end">🏁 live day 8, tue jan 5</span></div></div>
+${asChartSampleHtml({ at })}
 <div class="inv"><details class="lvl-major" open><summary><span class="caret"></span><div><div class="title"><span class="slug">M1</span>reminders</div><div class="sub">a surfer is reminded of a lesson</div></div></summary>
 <div class="kids"><details class="lvl-minor" open><summary><span class="caret"></span><div><div class="title"><span class="slug">M1.1</span>a surfer opts in</div></div></summary>
 <div class="kids">${task('F crit', 'M1.1.2F', 'reminder opt-in', '<span class="call">a user sees it</span><span class="call crit">★ critical path</span>')}${task('B', 'M1.1.3B', 'a reply frees a slot', '<span class="call">behind the scenes</span>')}</div></details></div></details></div></div>`;
@@ -189,13 +201,13 @@ const asOptionsHtml = ({ template, brand, options, repoRoot }) => {
     (acc, href) => `${acc}<link rel="stylesheet" href="${esc(href)}">\n`,
     '',
   );
-  const samples = each.reduce((acc, one) => {
+  const samples = each.reduce((acc, one, at) => {
     const fonts = BRAND_FONTS.reduce(
       (names, key) => [...names, one.brand.fonts[key]],
       [],
     ).join('|');
     const logo = asLogoUri({ brand: one.brand, repoRoot });
-    return `${acc}<section class="option" data-fonts="${esc(fonts)}" style="${esc(asBrandCss({ brand: one.brand }))}"><div class="ask"><b>${esc(one.name)}</b><code>${esc(one.call)}</code><span class="unserved"></span></div>${asSampleHtml({ logo })}</section>\n`;
+    return `${acc}<section class="option" data-fonts="${esc(fonts)}" style="${esc(asBrandCss({ brand: one.brand }))}"><div class="ask"><b>${esc(one.name)}</b><code>${esc(one.call)}</code><span class="unserved"></span></div>${asSampleHtml({ logo, at })}</section>\n`;
   }, '');
   return `<!doctype html>
 <html lang="en">
@@ -204,8 +216,10 @@ const asOptionsHtml = ({ template, brand, options, repoRoot }) => {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>roadmap brand options</title>
 ${links}<style>${css.replace(':root {', ':root, .option {')}
-  body { background: #fff; }
-  .option { background: var(--paper); color: var(--text); font: 500 17px/1.5 var(--body); border-bottom: 40px solid #fff; }
+  /* two options a line, so a pair is judged side by side; the brand as it is now takes the first line whole, so it never splits a pair */
+  body { background: #fff; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 640px), 1fr)); gap: 0 32px; }
+  .option:first-child { grid-column: 1 / -1; }
+  .option { min-width: 0;background: var(--paper); color: var(--text); font: 500 17px/1.5 var(--body); border-bottom: 40px solid #fff; }
   .option .ask { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; background: #fff; color: #222; font: 500 15px/1.5 system-ui, sans-serif; border: 10px solid #fff; }
   .option .ask b { font-size: 20px; }
   .option .ask code { font-family: ui-monospace, monospace; font-size: 13px; color: #555; user-select: all; }

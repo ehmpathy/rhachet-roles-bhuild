@@ -23,11 +23,11 @@ runs prod applies on release. the human's one step per task is its shipgate, mar
 (`define.shippable-and-shipgate`, role shepherd).
 `M0` carries decision releases, never tasks.
 
-**size each task in the tasktree**: its code days, and its release days after the code lands. the
+**size each task in the tasktree**: its code days, and its ship days after the code lands. the
 tasktree owns the size; the roadmap draws it, never predicts it.
 
 **a code size is clone time, never human time.** size each task by what a clone needs, not what
-a person would. release days (review, applies, the shipgate) do not shrink with clone speed,
+a person would. ship days (review, applies, the shipgate) do not shrink with clone speed,
 so they keep their own count.
 
 **the tasktree carries no dates.** the shepherd's roadmap lays each task on the calendar, from the sizes

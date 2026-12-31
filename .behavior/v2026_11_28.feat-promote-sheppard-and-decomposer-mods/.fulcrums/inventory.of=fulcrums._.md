@@ -55,6 +55,9 @@
 | `F49-the-template-version-is-the-package-version` | the footer names the template by the version of the package that ships it | clean | two-way | the footer ruled by the wisher (S79); which version best-guessed | 88% |
 | `F50-options-are-a-comma-list-or-a-name-and-its-keys` | `roadmap.brand.get options` takes a comma list per key, or `--option '<name>: <key>=<value>'`, and draws one page git ignores | clean until released | two-way | the verb and its brief ruled by the wisher (S81); the shape best-guessed | 85% |
 | `F51-one-glyph-for-a-pull-still-with-its-crew` | 🐢 marks a draft, a check that runs or is red, and changes asked; the alert color tells the last two apart | clean | two-way | a common glyph from nature asked by the wisher (S82); one, and 🐢, best-guessed | 85% |
+| `F52-the-critical-path-has-its-own-color` | `colors.critipath` marks the critical path; `alert` marks trouble alone | clean until released | two-way before release | deep kelp ruled by the wisher (S84); its own key best-guessed | 92% |
+| `F53-a-late-brick-moves-alone` | a late start moves its own brick; the tasks that wait on it, and the live day, stay as laid | clean | two-way | the move ruled by the wisher (S83); that it moves alone best-guessed | 75% |
+| `F54-the-iteration-is-the-n-of-its-file` | the iteration of a content version is the N of its file, and never starts over; the files keep their names | clean | two-way before release | the shape ruled by the wisher (S86); which number best-guessed | 80% |
 
 still the wisher's, since no evidence here can answer them, and each a clean change later: F33 (the noon limit), F38 (the brand's keys), F44 (`render` or `raster`), F45 (`law` or `precedent`).
 

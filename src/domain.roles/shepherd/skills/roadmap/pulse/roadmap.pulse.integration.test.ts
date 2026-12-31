@@ -275,7 +275,7 @@ describe('roadmap.pulse.sh', () => {
       meta: {
         title: 'sandpine lesson reminders',
         what: 'every surfer gets a text the day before a lesson',
-        version: 'v1',
+        version: 'v2026.12.01.n001',
         built: '2098-12-31',
         status: 'draft',
         roadmap: {

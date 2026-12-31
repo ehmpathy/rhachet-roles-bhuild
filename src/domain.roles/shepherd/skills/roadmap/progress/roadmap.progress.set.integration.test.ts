@@ -128,7 +128,7 @@ describe('roadmap.progress.set.sh', () => {
         JSON.stringify({
           meta: {
             title: 'sandpine lesson reminders',
-            version: 'v1',
+            version: 'v2026.12.01.n001',
             day0: '2026-12-01',
           },
           tasks: [
@@ -184,8 +184,10 @@ describe('roadmap.progress.set.sh', () => {
 
       then('the new version has the read; the other task is untouched', () => {
         const posted = JSON.parse(fs.readFileSync(pathOfVersion(2), 'utf8'));
-        expect(posted.meta.version).toEqual('v2');
         expect(posted.meta.asOf).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(posted.meta.version).toEqual(
+          `v${posted.meta.asOf.split('-').join('.')}.n002`,
+        );
         expect(posted.tasks[0].progress.route).toMatchObject({
           stone: '4.1.roadmap',
           passed: 1,
@@ -289,7 +291,7 @@ describe('roadmap.progress.set.sh', () => {
         JSON.stringify({
           meta: {
             title: 'sandpine lesson reminders',
-            version: 'v1',
+            version: 'v2026.12.01.n001',
             day0: '2026-12-01',
           },
           tasks: [

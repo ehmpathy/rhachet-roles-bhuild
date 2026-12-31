@@ -14,7 +14,7 @@
   - a benefit that needs several repos is **several tasks**, each with its own benefit at its own release, joined by waits
   - an apply, a publish, a dns move are steps inside the task they release, run by a clone (prep)
     or cicd (prod), never by the human. the human's step is the shipgate (`👇`)
-- **size** = the task's code days, and its release days after the code lands. the tasktree
+- **size** = the task's code days, and its ship days after the code lands. the tasktree
   carries it; the roadmap computes the critical path from it
 - **a dependency is a fact read from the consumer, never inherited.** before a task waits on another repo's release, read the consumer: is the dependency in its `package.json`, its terraform, its imports? a vendored copy, or no reference at all, means no wait — the cure lands in the consumer's own task, and the upstream lift is a fast follow
 

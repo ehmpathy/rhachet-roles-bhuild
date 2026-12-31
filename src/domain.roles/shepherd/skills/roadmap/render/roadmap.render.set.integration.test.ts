@@ -14,7 +14,7 @@ const asRoadmap = (input: { built?: string; day0?: string }) => ({
   meta: {
     title: 'sandpine lesson reminders',
     what: 'every surfer gets a text the day before a lesson',
-    version: 'v1',
+    version: 'v2026.12.01.n001',
     built: input.built ?? '2026-12-01',
     status: 'draft',
     roadmap: {
@@ -762,6 +762,11 @@ describe('roadmap.render.set.sh', () => {
           meta: { ...p.meta, roadmap: { ...p.meta.roadmap, tree: undefined } },
         }),
       },
+      {
+        name: 'a version of another shape',
+        args: ARGS,
+        roadmap: (p) => ({ ...p, meta: { ...p.meta, version: 'lessons v8' } }),
+      },
     ];
 
     REFUSALS.forEach((refusal, i) =>
@@ -934,6 +939,7 @@ describe('roadmap.render.set.sh', () => {
             colors: {
               header: '#FCE166',
               ink: '#2B4916',
+              critipath: '#C6704F',
               alert: '#C6704F',
               screen: '#FCE166',
               backend: '#DDE4D5',
