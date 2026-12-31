@@ -20,10 +20,22 @@ export const asShipVerdictOutput = (input: {
     input.verdict.passed ? '🦫 all square' : '🦫 not yet...',
     '',
     `🌲 route.ship.judge --mechanism ${input.mechanism}`,
-    `passed: ${input.verdict.passed}`,
-    `reason: ${input.verdict.reason}`,
-    ...input.verdict.lines,
+    `   ├─ passed: ${input.verdict.passed}`,
+    `   ${input.verdict.lines.length ? '├' : '└'}─ reason: ${input.verdict.reason}`,
+    ...asTreeLines({ lines: input.verdict.lines }),
   ].join('\n');
+
+/**
+ * .what = nests the lines under the reason, in the tree the verdict is printed in
+ */
+const asTreeLines = (input: { lines: string[] }): string[] => {
+  if (!input.lines.length) return [];
+  const nested: string[] = ['   │'];
+  for (const line of input.lines)
+    nested.push(line ? `   │  ${line.trimStart()}` : '   │');
+  nested.push('   └─');
+  return nested;
+};
 
 /**
  * .what = wraps a sentence at the line width, so no line overflows a terminal

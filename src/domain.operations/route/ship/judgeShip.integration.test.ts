@@ -247,6 +247,32 @@ describe('judgeShip', () => {
         for (const line of out.split('\n'))
           expect(line.length).toBeLessThanOrEqual(LINE_WIDTH_MAX);
       });
+
+      then('the refusal with a command, and the pass, are snapped', () => {
+        expect(
+          asShipVerdictOutput({
+            mechanism: 'flagged?',
+            verdict: {
+              passed: false,
+              reason: 'the pull does not name: F012',
+              lines: [
+                '',
+                'rhx git.pull.description.set --which 891 --mode apply --from .route/6.preship.description.md',
+              ],
+            },
+          }),
+        ).toMatchSnapshot();
+        expect(
+          asShipVerdictOutput({
+            mechanism: 'fellable?',
+            verdict: {
+              passed: true,
+              reason: 'the tree is committed and pushed',
+              lines: [],
+            },
+          }),
+        ).toMatchSnapshot();
+      });
     });
   });
 });
