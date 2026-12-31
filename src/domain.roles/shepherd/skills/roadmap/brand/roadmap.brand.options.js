@@ -170,7 +170,7 @@ const asSampleHtml = ({ logo, at }) => {
   const task = (cls, slug, title, call) =>
     `<details class="lvl-task ${cls}"><summary><span class="caret"></span><div><div class="title"><span class="slug">${slug}</span>${title}</div><div class="calls">${call}</div></div></summary></details>`;
   const leg = (cls, days, slug, text) =>
-    `<a class="leg ${cls}" style="--days:${days};--share:45%;--fit:215px"><code>${slug}</code><span>${text}</span></a><span class="arrow">→</span>`;
+    `<a class="leg ${cls}" style="--days:${days};--slant:clamp(79px, 45%, calc(100% - 102px))"><code>${slug}</code><span>${text}</span></a><span class="arrow">→</span>`;
   return `<header><div class="wrap"><img class="logo" src="${logo}" alt=""><div><h1>sandpine lesson reminders</h1><p class="lede">every surfer gets a text the day before a lesson</p><p class="stamp"><span class="where"><a>sandpine/svc-lessons</a> › <a>feat/lesson-reminders</a></span><span class="which">v2 · in delivery</span></p></div></div></header>
 <div class="course"></div>
 <div class="wrap"><h2>the roadmap</h2>

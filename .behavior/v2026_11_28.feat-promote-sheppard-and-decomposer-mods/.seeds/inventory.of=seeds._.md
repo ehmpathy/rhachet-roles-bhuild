@@ -89,5 +89,7 @@
 | `S85-a-size-is-code-days-and-ship-days` | a size is code days, then ship days | |
 | `S86-a-content-version-is-its-day-and-iteration` | a content version is `v<year>.<month>.<day>.n<iteration>`; on a dark box the critical path chip keeps its fill, with an outline; words on the path color are sand | F54 |
 | `S87-the-dark-is-peat-and-no-line-crosses-a-word` | the dark color is peat (refines S80); no line crosses a word, and no stripe is covered for one | |
+| `S88-the-slant-moves-and-the-box-stays` | a box of the critical path keeps its width, and the slant moves clear of its words (refines S87) | |
+| `S89-a-photo-of-the-page-is-route-proof` | a screenshot of the default page sits in the route, for the reviewers of the pr and those to come | |
 
 a seed's `.landed` cites a brief or skill by the path it had then; S73 nested the dirs, and each file kept its name.

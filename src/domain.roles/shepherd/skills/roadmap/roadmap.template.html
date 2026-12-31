@@ -64,12 +64,9 @@
   /* a task under way: the days spent are hatched, up to a slanted edge; the days left are white.
      each stop ramps over a pixel: a browser never smooths a hard stop, so a slant with one shows its stairs */
   .keys .leg.part { background:
-    linear-gradient(110deg, transparent calc(var(--share) - 1.6px), var(--critipath) calc(var(--share) - .6px), var(--critipath) calc(var(--share) + .6px), #fff calc(var(--share) + 1.6px)),
+    linear-gradient(110deg, transparent calc(var(--slant) - 1.6px), var(--critipath) calc(var(--slant) - .6px), var(--critipath) calc(var(--slant) + .6px), #fff calc(var(--slant) + 1.6px)),
     repeating-linear-gradient(110deg, transparent 0, var(--ink-wash) 1px, var(--ink-wash) 3px, transparent 4px, transparent 9px), var(--screen); }
-  /* its slant falls clear of its words: the brick widens past its days where it must (asLegFit) */
-  .keys .leg.part { min-width: max(calc(var(--days) * 44px), var(--fit, 0px)); }
-  .keys .leg.part.after { justify-content: flex-end; }
-  .keys .leg.part.before { justify-content: flex-start; }
+  .keys .leg.part { gap: 22px; } /* room for the slant between its two words (asLegSlant) */
   .keys code { font-size: 14px; font-weight: 600; }
   .keys .end { font-weight: 700; color: var(--ink); background: #fff; border: 2px solid var(--critipath); box-shadow: 0 3px 0 var(--critipath); }
   .keys .wrong { font-weight: 700; color: var(--alert); border: 2px dashed var(--alert); background: var(--alert-wash); }
@@ -615,16 +612,12 @@
     return `<span class="where">${where.join(' › ')}</span><span class="which">${esc(which.join(' · '))}</span>`;
   };
 
-  // the narrowest brick whose slant, at its share, crosses no word: between its two words, or before or after both
-  const asLegFit = ({ slug, text, share }) => {
-    const EDGE = 28, GAP = 14; // px: a word to the slant plus the brick's own edge; the gap between the two words
-    const slugW = slug.length * 8.4, textW = text.length * 7.5, bothW = slugW + GAP + textW;
-    const fits = [
-      { side: 'between', width: Math.max((slugW + EDGE) / share, (textW + EDGE) / (1 - share)) },
-      { side: 'after', width: (bothW + EDGE) / (1 - share) },
-      { side: 'before', width: (bothW + EDGE) / share },
-    ];
-    return fits.sort((a, b) => a.width - b.width)[0];
+  // where the slant of a brick falls: at its spent share, or as near to it as the gap between its two words allows.
+  // the brick stays as wide as its days; its words say the exact share
+  const asLegSlant = ({ slug, text, share }) => {
+    const EDGE = 20; // px: the brick's own edge, plus a word to the slant
+    const along = (px) => Math.round(px * 0.94 + 4.5); // px across the brick → px along its 110deg gradient
+    return `clamp(${along(slug.length * 8.4 + EDGE)}px, ${Math.round(share * 100)}%, calc(100% - ${along(text.length * 7 + EDGE)}px))`;
   };
 
   // the keys: the critical path, a brick per task, to the live day. what runs late shows on the chart
@@ -639,9 +632,9 @@
       const blocker = isReleased ? null : asBlocker((getTask(slug).progress || {}).route);
       const text = isReleased ? `⛵ ${days}d` : `${blocker ? '✋ ' : ''}${spent > 0 ? `day ${spent.toFixed(1)} of ${l.end - l.start}` : `${days}d`}`;
       const says = `${getTask(slug).title}${isReleased ? ': released' : spent > 0 ? `: ${spent.toFixed(1)} of its ${l.end - l.start} days spent` : ''}${blocker ? `, blocked on ${blocker}` : ''}`;
-      const fit = share > 0 && share < 1 ? asLegFit({ slug, text, share }) : null;
-      const fill = share >= 1 ? ' full' : fit ? ` part ${fit.side}` : '';
-      legs.push(`<a class="leg${fill}" href="#${asAnchor(slug)}" title="${esc(says)}" style="--days:${days};--share:${Math.round(share * 100)}%${fit ? `;--fit:${Math.round(fit.width)}px` : ''}"><code>${slug}</code><span>${text}</span></a><span class="arrow" aria-hidden="true">→</span>`);
+      const isPart = share > 0 && share < 1;
+      const fill = share >= 1 ? ' full' : isPart ? ' part' : '';
+      legs.push(`<a class="leg${fill}" href="#${asAnchor(slug)}" title="${esc(says)}" style="--days:${days}${isPart ? `;--slant:${asLegSlant({ slug, text, share })}` : ''}"><code>${slug}</code><span>${text}</span></a><span class="arrow" aria-hidden="true">→</span>`);
     }
     const live = `<span class="end" title="${esc(`${META.rollout.kind || 'rollout'}: ${META.rollout.note || ''}`)}">🏁 live ${asDayLabel(LIVE_DAY)}</span>`;
     const wrong = CRIT_MATCH ? '' : `<span class="wrong">🟡 the roadmap names ${esc(CRIT_PATH_ROADMAP.join(' → '))}: one of the two is wrong</span>`;

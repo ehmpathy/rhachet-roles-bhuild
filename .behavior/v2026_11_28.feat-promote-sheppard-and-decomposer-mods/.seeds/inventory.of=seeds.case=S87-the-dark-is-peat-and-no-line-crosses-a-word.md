@@ -12,11 +12,11 @@
 
 - the dark color is peat, `#453A2E`, and the quiet one follows it, `#736A5D`
 - no line of the page runs through a word: a wait passes under a note, and the slant of a brick falls beside its words
-- a slant and its stripes are never covered to make room for a word; the brick widens instead
+- a slant and its stripes are never covered to make room for a word; the slant moves instead (S88)
 
 ## .landed
 
 | where | what |
 |---|---|
 | `roadmap/brand/roadmap.brand.js` | the default `ink` and `quiet` |
-| `roadmap/roadmap.template.html` | `asLegFit` sizes a brick of the critical path; each note has a wider clear edge |
+| `roadmap/roadmap.template.html` | each note has a wider clear edge |
