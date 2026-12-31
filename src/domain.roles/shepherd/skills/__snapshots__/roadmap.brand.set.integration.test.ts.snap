@@ -7,10 +7,10 @@ exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t0] --h
         you: every key checked, the rest of the file kept
 
 usage:
-  roadmap.brand.set                                # show the brand as it is now
-  roadmap.brand.set --colors.ink '#1B4965'         # plan: show what would change
-  roadmap.brand.set --colors.ink '#1B4965' --mode apply
-  roadmap.brand.set --mode apply \\
+  rhx roadmap.brand.set                                # show the brand as it is now
+  rhx roadmap.brand.set --colors.ink '#1B4965'         # plan: show what would change
+  rhx roadmap.brand.set --colors.ink '#1B4965' --mode apply
+  rhx roadmap.brand.set --mode apply \\
     --fonts.head 'Pacifico' --fonts.body 'Nunito Sans' --fonts.mono 'Fira Code' \\
     --fonts.href 'https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito+Sans&family=Fira+Code&display=swap'
 
@@ -111,54 +111,54 @@ exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t3] a f
    │  ├─ body: system (default)
    │  ├─ mono: system mono (default)
    │  └─ href: https://fonts.googleapis.com/css2?family=Pacifico ✨ was none (default)
-   └─ wrote it. commit the file, then redraw a page with roadmap.render --idem upsert
+   └─ wrote it. commit the file, then redraw a page with rhx roadmap.render --idem upsert
 "
 `;
 
 exports[`roadmap.brand.set.sh given: [case3] a call it cannot take when: [t0] a color that is not #rrggbb then: it refuses with exit 2, the fix named, the file as it was 1`] = `
 "✋ ConstraintError: colors.ink is not a color: "navy"
-   fix: write it as #rrggbb, e.g. #1B4965
+   └─ fix: write it as #rrggbb, e.g. #1B4965
 "
 `;
 
 exports[`roadmap.brand.set.sh given: [case3] a call it cannot take when: [t1] an unknown color then: it refuses with exit 2, the fix named, the file as it was 1`] = `
 "✋ ConstraintError: colors has an unknown key: blue
-   fix: use one of ink, alert, screen, backend, quiet, paper, or drop it
+   └─ fix: use one of ink, alert, screen, backend, quiet, paper, or drop it
 "
 `;
 
 exports[`roadmap.brand.set.sh given: [case3] a call it cannot take when: [t2] a stylesheet with no https then: it refuses with exit 2, the fix named, the file as it was 1`] = `
 "✋ ConstraintError: fonts.href is not an https stylesheet: "http://sandpine.example/fonts.css"
-   fix: link the stylesheet that serves the fonts, e.g. https://fonts.googleapis.com/css2?family=Nunito+Sans
+   └─ fix: link the stylesheet that serves the fonts, e.g. https://fonts.googleapis.com/css2?family=Nunito+Sans
 "
 `;
 
 exports[`roadmap.brand.set.sh given: [case3] a call it cannot take when: [t3] a file that is not json then: it refuses with exit 2, the fix named, the file as it was 1`] = `
-"✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json is not json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
-   fix: repair it, or remove it to use the defaults
+"✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json: not json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+   └─ fix: repair it, or remove it to use the defaults
 "
 `;
 
 exports[`roadmap.brand.set.sh given: [case3] a call it cannot take when: [t4] apply with no key then: it refuses with exit 2, the fix named, the file as it was 1`] = `
 "✋ ConstraintError: --mode apply with no color or font to set
-   fix: name one, e.g. roadmap.brand.set --colors.ink '#1B4965' --mode apply
+   └─ fix: name one, e.g. rhx roadmap.brand.set --colors.ink '#1B4965' --mode apply
 "
 `;
 
 exports[`roadmap.brand.set.sh given: [case3] a call it cannot take when: [t5] a key with no value then: it refuses with exit 2, the fix named, the file as it was 1`] = `
 "✋ ConstraintError: --colors.ink lacks its value
-   fix: roadmap.brand.set --help
+   └─ fix: rhx roadmap.brand.set --help
 "
 `;
 
 exports[`roadmap.brand.set.sh given: [case3] a call it cannot take when: [t6] an unknown mode then: it refuses with exit 2, the fix named, the file as it was 1`] = `
 "✋ ConstraintError: --mode must be plan or apply, got: now
-   fix: roadmap.brand.set --mode plan  (or --mode apply)
+   └─ fix: rhx roadmap.brand.set --mode plan  (or --mode apply)
 "
 `;
 
 exports[`roadmap.brand.set.sh given: [case3] a call it cannot take when: [t7] an unknown option then: it refuses with exit 2, the fix named, the file as it was 1`] = `
 "✋ ConstraintError: unknown option: --color
-   fix: roadmap.brand.set --help
+   └─ fix: rhx roadmap.brand.set --help
 "
 `;

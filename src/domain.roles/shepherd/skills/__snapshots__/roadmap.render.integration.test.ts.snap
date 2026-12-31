@@ -10,8 +10,8 @@ exports[`roadmap.render.sh given: [case1] the skill is asked for help when: [t0]
         file:// with no server
 
 usage:
-  roadmap.render.sh --content roadmap.content.v8.json --into roadmap.v8.html
-  roadmap.render.sh --help
+  rhx roadmap.render --content roadmap.content.v8.json --into roadmap.v8.html
+  rhx roadmap.render --help
 
 options:
   --content   the json content file (required, within the repo); it carries
@@ -67,37 +67,37 @@ exports[`roadmap.render.sh given: [case2b] a sandpine roadmap, rendered by relat
 
 exports[`roadmap.render.sh given: [case3] a roadmap with a wait that names a later task when: [t0] it is rendered then: it refuses with exit 2, with the task and the wait in view 1`] = `
 "✋ ConstraintError: M1.0.2F waits on M1.0.1B, which is no earlier task
-   fix: order the tasks so each follows every task it waits on; a wait points only at a lower number
+   └─ fix: order the tasks so each follows every task it waits on; a wait points only at a lower number
 "
 `;
 
 exports[`roadmap.render.sh given: [case4] a roadmap with a wait that names an absent task when: [t0] it is rendered then: it refuses with exit 2, with the absent task in view 1`] = `
 "✋ ConstraintError: M1.0.1B waits on M9.9.9B, which is no earlier task
-   fix: order the tasks so each follows every task it waits on; a wait points only at a lower number
+   └─ fix: order the tasks so each follows every task it waits on; a wait points only at a lower number
 "
 `;
 
 exports[`roadmap.render.sh given: [case6] a roadmap that has no tasks key when: [t0] it is rendered then: it refuses with exit 2, with the absent key in view 1`] = `
 "✋ ConstraintError: content lacks key: tasks
-   fix: add tasks to the content file; its shape is in howto.render-a-roadmap (role shepherd)
+   └─ fix: add tasks to the content file; its shape is in howto.render-a-roadmap (role shepherd)
 "
 `;
 
 exports[`roadmap.render.sh given: [case7] a content file in another repo when: [t0] it is rendered from the repo that owns the page then: it refuses with exit 2, and says where to copy the content 1`] = `
 "✋ ConstraintError: path must be within the repo: <content>
-   fix: copy the content into this repo's route appendix, then render from there
+   └─ fix: copy the content into this repo's route appendix, then render from there
 "
 `;
 
 exports[`roadmap.render.sh given: [case7] a content file in another repo when: [t1] the page, not the content, is outside the repo then: it refuses with exit 2, and its fix is about the page 1`] = `
 "✋ ConstraintError: path must be within the repo: <elsewhere>/page.html
-   fix: pass --into a page beside the content, in this repo's route appendix
+   └─ fix: pass --into a page beside the content, in this repo's route appendix
 "
 `;
 
 exports[`roadmap.render.sh given: [case7] a content file in another repo when: [t2] the page is in a directory that does not exist then: it refuses with exit 2, and names the directory 1`] = `
 "✋ ConstraintError: directory not found: absent
-   fix: make the directory first, or pass --into a page beside the content
+   └─ fix: make the directory first, or pass --into a page beside the content
 "
 `;
 
@@ -105,7 +105,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: unknown option: --nonesuch
-   fix: roadmap.render --help
+   └─ fix: rhx roadmap.render --help
 ",
   "stdout": "",
 }
@@ -115,7 +115,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: --content and --into are both required
-   fix: roadmap.render --content <x.json> --into <y.html>
+   └─ fix: rhx roadmap.render --content <x.json> --into <y.html>
 ",
   "stdout": "",
 }
@@ -125,7 +125,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content file not found: nonesuch.json
-   fix: pass --content <roadmap.content.vN.json>
+   └─ fix: pass --content <roadmap.content.vN.json>
 ",
   "stdout": "",
 }
@@ -135,7 +135,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: --idem must be findsert or upsert, got: nonesuch
-   fix: roadmap.render --idem findsert  (or --idem upsert)
+   └─ fix: rhx roadmap.render --idem findsert  (or --idem upsert)
 ",
   "stdout": "",
 }
@@ -145,7 +145,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content is not json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
-   fix: repair the content file, or pass a valid roadmap.content.vN.json
+   └─ fix: repair the content file, or pass a valid roadmap.content.vN.json
 ",
   "stdout": "",
 }
@@ -155,7 +155,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content.meta lacks key: title
-   fix: add title to content.meta
+   └─ fix: add title to content.meta
 ",
   "stdout": "",
 }
@@ -165,7 +165,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: M1.0.2F waits on M1.0.1B with kind nonesuch
-   fix: use build or prove as the kind of each wait
+   └─ fix: use build or prove as the kind of each wait
 ",
   "stdout": "",
 }
@@ -175,7 +175,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: M1.0.1B calls M9.9, which is no declared decision
-   fix: declare M9.9 in content.decisions, or drop the call
+   └─ fix: declare M9.9 in content.decisions, or drop the call
 ",
   "stdout": "",
 }
@@ -185,8 +185,8 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: meta.day0 2027-01-01 is not the day after meta.built 2026-12-01
-   fix: set meta.day0 to 2026-12-02 (rule.require.day0-is-tomorrow)
-   or, for a roadmap whose day 0 was laid before that rule: set meta.day0Exempt to why
+   ├─ fix: set meta.day0 to 2026-12-02 (rule.require.day0-is-tomorrow)
+   └─ or, for a roadmap whose day 0 was laid before that rule: set meta.day0Exempt to why
 ",
   "stdout": "",
 }
@@ -196,7 +196,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: M1.0.1B progress marks must run started <= shippable <= released, each after the one before
-   fix: order the progress dates, or null a mark not yet reached
+   └─ fix: order the progress dates, or null a mark not yet reached
 ",
   "stdout": "",
 }
@@ -206,7 +206,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: M1.0.1B started 2000-01-01, before day 0 (2026-12-02)
-   fix: set progress.started to day 0 or later
+   └─ fix: set progress.started to day 0 or later
 ",
   "stdout": "",
 }
@@ -216,7 +216,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: M1.0.1B is dispatched work but waits on M2.0.1B, which is directional work
-   fix: drop the wait, or promote the directional major first (rule.require.directional-work-marked-and-undispatched)
+   └─ fix: drop the wait, or promote the directional major first (rule.require.directional-work-marked-and-undispatched)
 ",
   "stdout": "",
 }
@@ -226,7 +226,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: M1.0.1B is directional work, so the critical path and the cutover cannot name it
-   fix: name dispatched work alone; the last day and the critical path read dispatched work only
+   └─ fix: name dispatched work alone; the last day and the critical path read dispatched work only
 ",
   "stdout": "",
 }
@@ -236,7 +236,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: M1.1.2F is directional work, so the critical path and the cutover cannot name it
-   fix: name dispatched work alone; the last day and the critical path read dispatched work only
+   └─ fix: name dispatched work alone; the last day and the critical path read dispatched work only
 ",
   "stdout": "",
 }
@@ -246,7 +246,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: M1.0.1B lacks waits
-   fix: add waits: [] to the task
+   └─ fix: add waits: [] to the task
 ",
   "stdout": "",
 }
@@ -256,7 +256,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: meta.rollout.cutover M9.9.9B is no declared task
-   fix: set meta.rollout.cutover to a task slug in content.tasks, or null for a sliced rollout
+   └─ fix: set meta.rollout.cutover to a task slug in content.tasks, or null for a sliced rollout
 ",
   "stdout": "",
 }
@@ -266,7 +266,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content.meta.day0Exempt must name why, as a non-empty string
-   fix: name why day 0 was laid before the rule, or drop day0Exempt
+   └─ fix: name why day 0 was laid before the rule, or drop day0Exempt
 ",
   "stdout": "",
 }
@@ -276,7 +276,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: M1.0.1B.size must be [code days, release days], whole numbers
-   fix: set size to two whole numbers, e.g. [2, 1]
+   └─ fix: set size to two whole numbers, e.g. [2, 1]
 ",
   "stdout": "",
 }
@@ -286,7 +286,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: M1.0.1B.tree.repo sandpine/svc-rentals differs from its repo sandpine/svc-lessons
-   fix: name the repo of the task, bare or as <org>/<repo>
+   └─ fix: name the repo of the task, bare or as <org>/<repo>
 ",
   "stdout": "",
 }
@@ -296,7 +296,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: M1.0.1B.laid is {"start":"2026-12-02","end":"2026-12-09"}, but its size and waits derive {"start":"2026-12-02","end":"2026-12-05"}
-   fix: set laid to that, or drop it
+   └─ fix: set laid to that, or drop it
 ",
   "stdout": "",
 }
@@ -306,7 +306,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content.meta.asOf soon is no yyyy-mm-dd date
-   fix: write it as yyyy-mm-dd, e.g. 2026-12-03
+   └─ fix: write it as yyyy-mm-dd, e.g. 2026-12-03
 ",
   "stdout": "",
 }
@@ -316,7 +316,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: M1.0.1B posts progress, but content.meta.asOf is absent
-   fix: set content.meta.asOf to the date the progress was posted
+   └─ fix: set content.meta.asOf to the date the progress was posted
 ",
   "stdout": "",
 }
@@ -326,7 +326,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: M1.0.1B progress date soon is no yyyy-mm-dd date
-   fix: write it as yyyy-mm-dd, or null a mark not yet reached
+   └─ fix: write it as yyyy-mm-dd, or null a mark not yet reached
 ",
   "stdout": "",
 }
@@ -336,7 +336,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: M1.0.1B.tree must be null, or { repo, branch }
-   fix: name both the repo and the branch, or set tree to null until a crew works the task
+   └─ fix: name both the repo and the branch, or set tree to null until a crew works the task
 ",
   "stdout": "",
 }
@@ -346,7 +346,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: meta.day0 soon is no yyyy-mm-dd date
-   fix: write it as yyyy-mm-dd, e.g. 2026-12-03
+   └─ fix: write it as yyyy-mm-dd, e.g. 2026-12-03
 ",
   "stdout": "",
 }
@@ -360,85 +360,85 @@ exports[`roadmap.render.sh given: [case10] a repo that may declare its own brand
 `;
 
 exports[`roadmap.render.sh given: [case10] a repo that may declare its own brand when: [t3] a brand that is not json then: it refuses with exit 2, the fix named, and no page 1`] = `
-"✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json is not json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
-   fix: repair it, or remove it to use the defaults
+"✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json: not json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+   └─ fix: repair it, or remove it to use the defaults
 "
 `;
 
 exports[`roadmap.render.sh given: [case10] a repo that may declare its own brand when: [t4] a brand that is a list then: it refuses with exit 2, the fix named, and no page 1`] = `
-"✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json the brand must be an object
-   fix: use the keys colors, fonts
+"✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json: the brand must be an object
+   └─ fix: use the keys colors, fonts
 "
 `;
 
 exports[`roadmap.render.sh given: [case10] a repo that may declare its own brand when: [t5] an unknown key then: it refuses with exit 2, the fix named, and no page 1`] = `
-"✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json the brand has an unknown key: color
-   fix: use one of colors, fonts, or drop it
+"✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json: the brand has an unknown key: color
+   └─ fix: use one of colors, fonts, or drop it
 "
 `;
 
 exports[`roadmap.render.sh given: [case10] a repo that may declare its own brand when: [t6] a color named by its hue then: it refuses with exit 2, the fix named, and no page 1`] = `
-"✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json colors has an unknown key: blue
-   fix: use one of ink, alert, screen, backend, quiet, paper, or drop it
+"✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json: colors has an unknown key: blue
+   └─ fix: use one of ink, alert, screen, backend, quiet, paper, or drop it
 "
 `;
 
 exports[`roadmap.render.sh given: [case10] a repo that may declare its own brand when: [t7] a color that is not #rrggbb then: it refuses with exit 2, the fix named, and no page 1`] = `
-"✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json colors.ink is not a color: "red;} </style>"
-   fix: write it as #rrggbb, e.g. #1B4965
+"✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json: colors.ink is not a color: "red;} </style>"
+   └─ fix: write it as #rrggbb, e.g. #1B4965
 "
 `;
 
 exports[`roadmap.render.sh given: [case10] a repo that may declare its own brand when: [t8] a font that is a whole stack then: it refuses with exit 2, the fix named, and no page 1`] = `
-"✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json fonts.head is not a font family name: "Pacifico, cursive"
-   fix: name one family, with no quotes or commas, e.g. Nunito Sans
+"✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json: fonts.head is not a font family name: "Pacifico, cursive"
+   └─ fix: name one family, with no quotes or commas, e.g. Nunito Sans
 "
 `;
 
 exports[`roadmap.render.sh given: [case10] a repo that may declare its own brand when: [t9] a stylesheet with no https then: it refuses with exit 2, the fix named, and no page 1`] = `
-"✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json fonts.href is not an https stylesheet: "http://sandpine.example/fonts.css"
-   fix: link the stylesheet that serves the fonts, e.g. https://fonts.googleapis.com/css2?family=Nunito+Sans
+"✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json: fonts.href is not an https stylesheet: "http://sandpine.example/fonts.css"
+   └─ fix: link the stylesheet that serves the fonts, e.g. https://fonts.googleapis.com/css2?family=Nunito+Sans
 "
 `;
 
 exports[`roadmap.render.sh given: [case11] content written for an older template when: [t0] a task keyed by id then: it refuses with exit 2, and names the new key 1`] = `
 "✋ ConstraintError: content.tasks M1.0.1B names id, which is now slug
-   fix: rename id to slug across the content file
+   └─ fix: rename id to slug across the content file
 "
 `;
 
 exports[`roadmap.render.sh given: [case11] content written for an older template when: [t1] a decision with its status under the old name then: it refuses with exit 2, and names the new key 1`] = `
 "✋ ConstraintError: content.decisions M0.1 names state, which is now status
-   fix: rename state to status across the content file
+   └─ fix: rename state to status across the content file
 "
 `;
 
 exports[`roadmap.render.sh given: [case11] content written for an older template when: [t2] a progress mark under the old name then: it refuses with exit 2, and names the new key 1`] = `
 "✋ ConstraintError: content.tasks M1.0.1B progress names codeDone, which is now shippable
-   fix: rename codeDone to shippable across the content file
+   └─ fix: rename codeDone to shippable across the content file
 "
 `;
 
 exports[`roadmap.render.sh given: [case11] content written for an older template when: [t3] a task that types its own status then: it refuses with exit 2, and names the new key 1`] = `
 "✋ ConstraintError: content.tasks M1.0.1B types its status, which is now computed from its progress
-   fix: drop status from each task; words of its own go in note
+   └─ fix: drop status from each task; words of its own go in note
 "
 `;
 
 exports[`roadmap.render.sh given: [case11] content written for an older template when: [t4] a task marked done then: it refuses with exit 2, and names the new key 1`] = `
 "✋ ConstraintError: content.tasks M1.0.1B names done, which is now progress.released
-   fix: drop done from each task, and set progress.released to the day it released
+   └─ fix: drop done from each task, and set progress.released to the day it released
 "
 `;
 
 exports[`roadmap.render.sh given: [case11] content written for an older template when: [t5] laid dates under the old name then: it refuses with exit 2, and names the new key 1`] = `
 "✋ ConstraintError: content.tasks M1.0.1B names planned, which is now laid
-   fix: rename planned to laid across the content file
+   └─ fix: rename planned to laid across the content file
 "
 `;
 
 exports[`roadmap.render.sh given: [case11] content written for an older template when: [t6] a pull with its status under the old name then: it refuses with exit 2, and names the new key 1`] = `
 "✋ ConstraintError: content.tasks M1.0.1B progress.pull names verdict, which is now status
-   fix: rename verdict to status across the content file
+   └─ fix: rename verdict to status across the content file
 "
 `;

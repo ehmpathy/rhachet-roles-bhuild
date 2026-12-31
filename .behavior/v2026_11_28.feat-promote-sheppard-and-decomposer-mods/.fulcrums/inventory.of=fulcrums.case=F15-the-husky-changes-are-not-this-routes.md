@@ -20,3 +20,28 @@
 - **cure**: the prioritizer writes a day in place of a clock time, and cuts what a prior version
   wrote on open. the hook, its lock, and the test's claim are untouched. `[case62]` clamps the cut;
   ci is the first run of both
+
+## what the ride costs, which the verdict above never named
+
+the 5.3 review (i001 r012 blocker.1, r011 nitpick.10) found a loss this entry had left out:
+
+- **two lines of the halt are gone**: `fix: cut it to a datestamp (YYYY-MM-DD), or mask the time`, and
+  the `why:` line with the path of the brief. a blocked committer now reads "remove them, zero
+  exceptions", and no word says a plain date passes
+- **one case is gone with them**: `the brief its why: line names is on disk in this repo`. the gate
+  prints no such path now, so the case has no subject here
+
+the call on it:
+
+- **fork**: take the older gate back, take a newer one, or ride with this one and ask upstream
+- **taken**: ride, and ask upstream. `check.timestamps.lock.sh` pins the gate by its blob id and halts
+  each commit after a hand edit, so the words are the practice's to change
+- **found upstream**: the gate on the practice's main prints a `fix:` line again ("remove them, or mask
+  each one"). it still names no date, so that ask is sent: `ehmpathy/declapract-typescript-ehmpathy#1104`
+- **why not the newer gate here**: it halts on more forms, with open reports of false halts on a
+  lockfile hash (#951, #1001). that is an upgrade with its own proof, not a line of this pr
+- **rework**: clean. a practice upgrade rewrites the gate and its lock at once
+- **revoke**: two-way
+- **confidence**: 80%. the wisher's word was that the files stay in; it named neither these lines nor
+  this case
+- **verdict**: open; the wisher is asked by name

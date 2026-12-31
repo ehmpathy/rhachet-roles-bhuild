@@ -59,16 +59,16 @@ exports[`decomposition.init acceptance (as consumer) given: [case1] a branch wit
 🏮 behavior.upgrade.for.shepherd --mode apply
    ├─ route: .behavior/v{DATE}.lesson-reminders
    ├─ changes
-   │  ├─ 1.vision.stone: = the shepherd block for vision
-   │  ├─ 3.3.1.blueprint.product.stone: = the shepherd block for blueprint
-   │  ├─ 4.1.roadmap.stone: = the shepherd block for roadmap
-   │  ├─ 4.1.roadmap.guard: = drives on opus
-   │  ├─ 5.1.execution.phase0_to_phaseN.guard: = drives on opus
-   │  ├─ 5.2.evaluation.guard: = drives on opus
-   │  ├─ 5.3.verification.guard: = drives on opus
-   │  ├─ 5.5.playtest.guard: = drives on opus
-   │  ├─ 6.preship.guard: = drives on opus
-   │  ├─ 7.3.release.guard: = drives on opus
+   │  ├─ 1.vision.stone: + the shepherd block for vision
+   │  ├─ 3.3.1.blueprint.product.stone: + the shepherd block for blueprint
+   │  ├─ 4.1.roadmap.stone: + the shepherd block for roadmap
+   │  ├─ 4.1.roadmap.guard: ~ drives on opus
+   │  ├─ 5.1.execution.phase0_to_phaseN.guard: ~ drives on opus
+   │  ├─ 5.2.evaluation.guard: ~ drives on opus
+   │  ├─ 5.3.verification.guard: ~ drives on opus
+   │  ├─ 5.5.playtest.guard: ~ drives on opus
+   │  ├─ 6.preship.guard: ~ drives on opus
+   │  ├─ 7.3.release.guard: ~ drives on opus
    │  └─ 4.1.roadmap.guard: + the approved? judge, so a sponsor approves the roadmap
    └─ shepherded: this route sees the whole and decomposes it for other crews
       ├─ a sponsor approves the roadmap: rhx route.stone.set --stone 4.1.roadmap --as approved
@@ -80,7 +80,6 @@ exports[`decomposition.init acceptance (as consumer) given: [case1] a branch wit
 "🪨 run solid skill repo=bhuild/role=decomposer/skill=decomposition.init
 
 🍄 found prior route .behavior/v{DATE}.lesson-reminders; init.behavior skipped, so no stone is added
-
 
 🪨 run solid skill repo=bhuild/role=shepherd/skill=behavior.upgrade.for.shepherd
 

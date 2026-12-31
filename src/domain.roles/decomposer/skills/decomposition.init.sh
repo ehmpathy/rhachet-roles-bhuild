@@ -18,9 +18,9 @@
 #         costs: define.decomposition-via (role decomposer)
 #
 # usage:
-#   decomposition.init --via shepherd --name <name>       # findsert the route, upgrade it
-#   decomposition.init --via shepherd --name @branch      # the route of this branch
-#   decomposition.init --via shepherd --name <name> --size mini --wish @stdin
+#   rhx decomposition.init --via shepherd --name <name>       # findsert the route, upgrade it
+#   rhx decomposition.init --via shepherd --name @branch      # the route of this branch
+#   rhx decomposition.init --via shepherd --name <name> --size mini --wish @stdin
 #
 # options:
 #   --via     shepherd | marathon (required)
@@ -32,6 +32,8 @@
 #   - insert: else init.behavior creates the route, then it is upgraded
 #   - --via shepherd: behavior.upgrade.for.shepherd (role shepherd) --mode apply
 #   - --via marathon: refused until behavior.upgrade.for.marathon is paved
+#   - refused before any route is made: --size nano, which has no roadmap
+#     stone; and a --name other than the route this branch is bound to
 #   - idempotent: an upgraded route is left as it was
 #   - exit 0 = done, 1 = malfunction, 2 = constraint
 ######################################################################
@@ -50,6 +52,7 @@ done
 VIA=""
 DIR="."
 NAME=""
+SIZE=""
 ARGS=()
 IN=( "$@" )
 for (( i = 0; i < ${#IN[@]}; i++ )); do
@@ -59,6 +62,7 @@ for (( i = 0; i < ${#IN[@]}; i++ )); do
   case "${IN[$i]}" in --skill|-s|--repo|--role) i=$((i + 1)); continue ;; esac
   if [[ "${IN[$i]}" == "--dir" ]]; then DIR="${IN[$((i + 1))]:-.}"; fi
   if [[ "${IN[$i]}" == "--name" ]]; then NAME="${IN[$((i + 1))]:-}"; fi
+  if [[ "${IN[$i]}" == "--size" ]]; then SIZE="${IN[$((i + 1))]:-}"; fi
   ARGS+=( "${IN[$i]}" )
 done
 
@@ -67,7 +71,7 @@ if [[ "$VIA" != "shepherd" && "$VIA" != "marathon" ]]; then
   echo "✋ ConstraintError: --via must be shepherd or marathon, got '${VIA}'" >&2
   echo "   ├─ shepherd: many crews ship the tasks in parallel; this actor guides them" >&2
   echo "   ├─ marathon: this crew stacks a subbehavior per task and drives each in series (not yet paved)" >&2
-  echo "   └─ fix: decomposition.init --via shepherd --name <name>" >&2
+  echo "   └─ fix: rhx decomposition.init --via shepherd --name <name>" >&2
   exit 2
 fi
 
@@ -75,6 +79,13 @@ fi
 if [[ "$VIA" == "marathon" ]]; then
   echo "✋ ConstraintError: --via marathon needs behavior.upgrade.for.marathon, which is not yet paved" >&2
   echo "   └─ fix: use --via shepherd, or pave behavior.upgrade.for.marathon (role=shepherd skills)" >&2
+  exit 2
+fi
+
+# refuse --size nano before any route is made: it has no roadmap stone for the upgrade to write
+if [[ "$SIZE" == "nano" ]]; then
+  echo "✋ ConstraintError: --size nano has no roadmap stone, and a decomposition's objective is its roadmap" >&2
+  echo "   └─ fix: use --size mini or larger, or omit it for the default" >&2
   exit 2
 fi
 
@@ -103,13 +114,21 @@ cd "$DIR"
 BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 shopt -s nullglob dotglob
 FOUND=( .behavior/*/.route/".bind.${BRANCH//\//.}.flag" )
+# refuse a name that is not the bound route's: to upgrade the bound one would answer another ask
+if [[ ${#FOUND[@]} -gt 0 && -n "$NAME" && "$NAME" != "@branch" ]]; then
+  BOUND="$(basename "$(dirname "$(dirname "${FOUND[0]}")")")"
+  if [[ "${BOUND#v*.}" != "$NAME" ]]; then
+    echo "✋ ConstraintError: branch $BRANCH is bound to $BOUND, not to a route named $NAME" >&2
+    echo "   └─ fix: pass --name @branch to upgrade the bound one, or make $NAME on a branch of its own" >&2
+    exit 2
+  fi
+fi
 if [[ -n "$NAME" && "$NAME" != "@branch" ]]; then FOUND+=( .behavior/v*."$NAME"/.route ); fi
 shopt -u nullglob dotglob
 if [[ ${#FOUND[@]} -gt 0 ]]; then
   ROUTE="$(dirname "$(dirname "${FOUND[0]}")")"
   if [[ "${FOUND[0]}" == */.route ]]; then ROUTE="$(dirname "${FOUND[0]}")"; fi
   echo "🍄 found prior route $ROUTE; init.behavior skipped, so no stone is added"
-  echo ""
   upgradeRoute "$ROUTE"
   exit 0
 fi

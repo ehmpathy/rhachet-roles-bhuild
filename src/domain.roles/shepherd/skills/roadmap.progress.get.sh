@@ -8,11 +8,11 @@
 #         computed, never eyeballed
 #
 # usage:
-#   roadmap.progress.get.sh                          # the latest roadmap content of the one route with one
-#   roadmap.progress.get.sh --content <roadmap.content.vN.json>
-#   roadmap.progress.get.sh --now 2026-12-03   # pin now; default: this clock
-#   roadmap.progress.get.sh --as checkin             # one phone-ready check-in for the coordinator
-#   roadmap.progress.get.sh --when hook.onStop       # a one-line reminder; never blocks
+#   rhx roadmap.progress.get                          # the latest roadmap content of the one route with one
+#   rhx roadmap.progress.get --content <roadmap.content.vN.json>
+#   rhx roadmap.progress.get --now 2026-12-03   # pin now; default: this clock
+#   rhx roadmap.progress.get --as checkin             # one phone-ready check-in for the coordinator
+#   rhx roadmap.progress.get --when hook.onStop       # a one-line reminder; never blocks
 #
 # flags, per task not yet released:
 #   start-late      not begun, past the last day its code could begin and
@@ -41,23 +41,32 @@ AS="treestruct"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --skill|--role|--repo) shift 2 ;;
-    --content) CONTENT="$2"; shift 2 ;;
-    --now) NOW="$2"; shift 2 ;;
-    --when) WHEN="$2"; shift 2 ;;
-    --as) AS="$2"; shift 2 ;;
+    --content|--now|--when|--as)
+      if [[ $# -lt 2 ]]; then
+        echo "✋ ConstraintError: $1 lacks its value" >&2
+        echo "   └─ fix: rhx roadmap.progress.get --help" >&2
+        exit 2
+      fi
+      case "$1" in
+        --content) CONTENT="$2" ;;
+        --now) NOW="$2" ;;
+        --when) WHEN="$2" ;;
+        --as) AS="$2" ;;
+      esac
+      shift 2 ;;
     --help|-h) awk 'NR > 2 && /^#####/ { exit } NR > 2 { sub(/^# ?/, ""); print }' "$0"; exit 0 ;;
-    *) echo "✋ ConstraintError: unknown option: $1" >&2; echo "   fix: roadmap.progress.get --help" >&2; exit 2 ;;
+    *) echo "✋ ConstraintError: unknown option: $1" >&2; echo "   └─ fix: rhx roadmap.progress.get --help" >&2; exit 2 ;;
   esac
 done
 
 if [[ "$AS" != "treestruct" && "$AS" != "checkin" ]]; then
   echo "✋ ConstraintError: --as must be treestruct or checkin, got: $AS" >&2
-  echo "   fix: roadmap.progress.get --as treestruct  (or --as checkin)" >&2
+  echo "   └─ fix: rhx roadmap.progress.get --as treestruct  (or --as checkin)" >&2
   exit 2
 fi
 if [[ -n "$WHEN" && "$WHEN" != "hook.onStop" ]]; then
   echo "✋ ConstraintError: --when must be hook.onStop, got: $WHEN" >&2
-  echo "   fix: roadmap.progress.get --when hook.onStop" >&2
+  echo "   └─ fix: rhx roadmap.progress.get --when hook.onStop" >&2
   exit 2
 fi
 
@@ -72,7 +81,7 @@ const { getProgressFlags, asDayOfIso, getContentFault, asNowDay, isTaskBegun } =
 const hook = when === 'hook.onStop';
 const fail = (msg, fix) => {
   if (hook) process.exit(0);
-  process.stderr.write(`✋ ConstraintError: ${msg}\n${fix ? `   fix: ${fix}\n` : ''}`);
+  process.stderr.write(`✋ ConstraintError: ${msg}\n${fix ? `   └─ fix: ${fix}\n` : ''}`);
   process.exit(2);
 };
 // a throw not named above reaches a human with a class, never as a raw stack; the stop hook never blocks
@@ -140,7 +149,7 @@ const asInboundText = (file) => {
     process.exit(1);
   }
   try { return { from: JSON.parse(raw).from, at: fs.statSync(file).mtimeMs }; } catch (e) {
-    process.stderr.write(`💥 MalfunctionError: phone text is not json: ${file}: ${e.message}\n   fix: inspect or remove the file, then rerun\n`);
+    process.stderr.write(`💥 MalfunctionError: phone text is not json: ${file}: ${e.message}\n   └─ fix: inspect or remove the file, then rerun\n`);
     process.exit(1);
   }
 };

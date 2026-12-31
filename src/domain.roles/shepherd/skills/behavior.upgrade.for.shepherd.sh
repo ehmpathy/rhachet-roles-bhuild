@@ -22,9 +22,9 @@
 #         other stone stays as the route wrote it
 #
 # usage:
-#   behavior.upgrade.for.shepherd.sh                                       # plan, on the bound route
-#   behavior.upgrade.for.shepherd.sh --mode apply                          # apply, on the bound route
-#   behavior.upgrade.for.shepherd.sh --route .behavior/v2026_11_20.x --mode apply
+#   rhx behavior.upgrade.for.shepherd                                       # plan, on the bound route
+#   rhx behavior.upgrade.for.shepherd --mode apply                          # apply, on the bound route
+#   rhx behavior.upgrade.for.shepherd --route .behavior/v2026_11_20.x --mode apply
 #
 # options:
 #   --route   route dir (default: the route bound to this branch)
@@ -60,8 +60,14 @@ ROUTE=""
 MODE="plan"
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --route) ROUTE="${2:-}"; shift 2 ;;
-    --mode) MODE="${2:-}"; shift 2 ;;
+    --route|--mode)
+      if [[ $# -lt 2 ]]; then
+        echo "✋ ConstraintError: $1 lacks its value" >&2
+        echo "   └─ fix: use one of --route <dir>, --mode plan|apply, --help" >&2
+        exit 2
+      fi
+      if [[ "$1" == "--route" ]]; then ROUTE="$2"; else MODE="$2"; fi
+      shift 2 ;;
     --help|-h|help)
       awk 'NR > 2 && /^#####/ { exit } NR > 2 { sub(/^# ?/, ""); print }' "$0"
       exit 0
@@ -79,7 +85,7 @@ done
 # reject an unknown mode
 if [[ "$MODE" != "plan" && "$MODE" != "apply" ]]; then
   echo "✋ ConstraintError: --mode must be plan or apply, got '$MODE'" >&2
-  echo "   └─ fix: behavior.upgrade.for.shepherd --mode plan  (or --mode apply)" >&2
+  echo "   └─ fix: rhx behavior.upgrade.for.shepherd --mode plan  (or --mode apply)" >&2
   exit 2
 fi
 
@@ -273,9 +279,13 @@ for i in "${!CHANGES[@]}"; do
   BRANCH_GLYPH="├─"
   if [[ $i -eq $(( ${#CHANGES[@]} - 1 )) ]]; then BRANCH_GLYPH="└─"; fi
   case "$ACTION" in
-    set) echo "   │  $BRANCH_GLYPH $(basename "$FILE"): = the shepherd block for $KIND" ;;
+    set)
+      # + adds a block the stone lacks; ~ replaces one a prior version wrote
+      SIGN="+"
+      if grep -q -- "<!-- $MARKER -->" "$FILE"; then SIGN="~"; fi
+      echo "   │  $BRANCH_GLYPH $(basename "$FILE"): $SIGN the shepherd block for $KIND" ;;
     strip) echo "   │  $BRANCH_GLYPH $(basename "$FILE"): - the shepherd block; only vision, blueprint, and roadmap carry one" ;;
-    brain) echo "   │  $BRANCH_GLYPH $(basename "$FILE"): = drives on opus" ;;
+    brain) echo "   │  $BRANCH_GLYPH $(basename "$FILE"): ~ drives on opus" ;;
     judge) echo "   │  $BRANCH_GLYPH $(basename "$FILE"): + the approved? judge, so a sponsor approves the roadmap" ;;
     unreview) echo "   │  $BRANCH_GLYPH $(basename "$FILE"): - the shepherd self-reviews of a prior version" ;;
   esac

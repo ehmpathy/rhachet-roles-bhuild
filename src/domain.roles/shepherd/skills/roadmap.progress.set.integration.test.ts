@@ -302,6 +302,7 @@ describe('roadmap.progress.set.sh', () => {
             'read faulted, prior read kept (pull read refused (HTTP 502',
           );
           expect(result.stdout).toContain('naught moved; no new version');
+          expect(result.stdout).toMatchSnapshot();
           expect(
             fs.existsSync(
               path.join(scene.dir, CONTENT, 'roadmap.content.v2.json'),
@@ -331,7 +332,7 @@ describe('roadmap.progress.set.sh', () => {
       });
 
       then('it read one repo from the git server, and posts the read', () => {
-        expect(result.stdout).toContain('reads: 1 repos');
+        expect(result.stdout).toContain('reads: 1 repo (');
         expect(result.stdout).toContain('(origin)');
       });
     });
@@ -407,6 +408,7 @@ describe('roadmap.progress.set.sh', () => {
         dir: 'retitled',
         args: [],
       },
+      { name: 'a flag with no value', dir: 'none', args: ['--clones'] },
     ];
     REFUSALS.forEach((refusal, i) =>
       when(`[t${i}] ${refusal.name}`, () => {

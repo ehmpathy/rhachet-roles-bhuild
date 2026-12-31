@@ -1,0 +1,42 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`roadmap.pulse.alarm.js given: [case13] a fleet that raises every kind of alarm at once when: [t0] each alarm is raised then: the words of each are snapped, as the pulse prints them 1`] = `
+"M1.1.1B approval-owed: 1.vision, as pushed 2026-12-05
+└─ act: read the stone against the surbehavior; approve it through the coordinator, or name the drift and its fix
+
+M1.1.2B route-blocked: blocked: needs a grant
+└─ act: read the block; cure it from the surbehavior, or chase its owner through the coordinator
+
+M1.1.3F review-owed: pull #42 at c0a57a1
+└─ act: first-pass the pull against its task and seams; then it is the sponsor's
+
+M1.1.4B merge-unread: pull #31 at 5a51f6c
+└─ act: read its last head and its review threads; absorb what touches the blueprint, and carry it to each task it touches; post the merge on its line
+
+M1.2.1B route-idle: no push since 2026-12-01; 4d of buffer left
+└─ act: ask the coordinator: is the crew at work, and will it push its tree?
+
+M1.2.2B checks-red: pull #8 checks red (1 of 16)
+└─ act: chase the crew through the coordinator
+
+M1.2.3F slugs-retired: T21 → M2.1.1F, T99 → unmapped
+└─ act: first add T99 to the roadmap's retired slugs table, from the old cut; then the crew swaps each (rule.require.sweep-old-slugs-on-a-recut)
+
+M1.1.2B upstream-stalled: blocked: needs a grant; it blocks M1.1.3F; no buffer left
+└─ act: text the coordinator this pulse: M1.1.2B stalls and blocks M1.1.3F; name what unblocks it and ask that the sponsor be pestered for it; again each day it stands (rule.require.chase-a-stalled-upstream-task-each-pulse)
+
+M1.1.3F merge-premature: pull #42 is ready for review, but it builds on M1.1.2B, not yet merged
+└─ act: tell the coordinator: M1.1.3F cannot merge before M1.1.2B; the sponsor's queue reads M1.1.2B first, and M1.1.3F rebases onto it after
+
+M1.2.1B release-late: 4d of buffer left
+└─ act: chase with the ask roadmap.progress.get prints
+
+M1.2.2B shippable-late: off the live day path
+└─ act: chase with the ask roadmap.progress.get prints
+
+M1.2.3F start-late: no buffer left
+└─ act: chase with the ask roadmap.progress.get prints
+
+M1.1.3F feedback-unread: pull #42: 1 item from surf-reviewer, newest 2026-12-04
+└─ act: read each item since the last pulse and the crew answer on its thread; converge with the crew, or contrast it with the defect named; absorb what touches the blueprint into it and the roadmap at once, then carry it to each task it touches; lost on either leg, it is a rugloss (rule.forbid.ruglosses)"
+`;

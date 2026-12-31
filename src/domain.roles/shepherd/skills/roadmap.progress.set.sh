@@ -9,10 +9,10 @@
 #         never a hand read per tree
 #
 # usage:
-#   roadmap.progress.set.sh --from trees        # plan: print each task's stone
-#   roadmap.progress.set.sh --from trees --mode apply   # write vN+1 if a stone moved
-#   roadmap.progress.set.sh --content <roadmap.content.vN.json>
-#   roadmap.progress.set.sh --clones ~/git      # where local clones live
+#   rhx roadmap.progress.set --from trees        # plan: print each task's stone
+#   rhx roadmap.progress.set --from trees --mode apply   # write vN+1 if a stone moved
+#   rhx roadmap.progress.set --content <roadmap.content.vN.json>
+#   rhx roadmap.progress.set --clones ~/git      # where local clones live
 #
 # per task with a `tree: { repo, branch }`:
 #   - a local worktree or mirror of the branch, under <clones>/<org>/<repo>,
@@ -43,23 +43,32 @@ CLONES="$HOME/git"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --skill|--role|--repo) shift 2 ;;
-    --content) CONTENT="$2"; shift 2 ;;
-    --from) FROM="$2"; shift 2 ;;
-    --mode) MODE="$2"; shift 2 ;;
-    --clones) CLONES="$2"; shift 2 ;;
+    --content|--from|--mode|--clones)
+      if [[ $# -lt 2 ]]; then
+        echo "✋ ConstraintError: $1 lacks its value" >&2
+        echo "   └─ fix: rhx roadmap.progress.set --help" >&2
+        exit 2
+      fi
+      case "$1" in
+        --content) CONTENT="$2" ;;
+        --from) FROM="$2" ;;
+        --mode) MODE="$2" ;;
+        --clones) CLONES="$2" ;;
+      esac
+      shift 2 ;;
     --help|-h) awk 'NR > 2 && /^#####/ { exit } NR > 2 { sub(/^# ?/, ""); print }' "$0"; exit 0 ;;
-    *) echo "✋ ConstraintError: unknown option: $1" >&2; echo "   fix: roadmap.progress.set --help" >&2; exit 2 ;;
+    *) echo "✋ ConstraintError: unknown option: $1" >&2; echo "   └─ fix: rhx roadmap.progress.set --help" >&2; exit 2 ;;
   esac
 done
 
 if [[ "$FROM" != "trees" ]]; then
   echo "✋ ConstraintError: --from must be trees, got: $FROM" >&2
-  echo "   fix: roadmap.progress.set --from trees" >&2
+  echo "   └─ fix: rhx roadmap.progress.set --from trees" >&2
   exit 2
 fi
 if [[ "$MODE" != "plan" &&"$MODE" != "apply" ]]; then
   echo "✋ ConstraintError: --mode must be plan or apply, got: $MODE" >&2
-  echo "   fix: roadmap.progress.set --mode plan  (or --mode apply)" >&2
+  echo "   └─ fix: rhx roadmap.progress.set --mode plan  (or --mode apply)" >&2
   exit 2
 fi
 
@@ -74,7 +83,7 @@ const { asMetaPosted, getRepoHeads, getRepoPulls, getTreeRouteStatus, getTreeSta
 const asErrorLine = (e) => (String((e && e.stderr) || '').trim() || String((e && e.message) || e).trim()).split('\n')[0];
 (async () => {
 const fail = (msg, fix) => {
-  process.stderr.write(`✋ ConstraintError: ${msg}\n${fix ? `   fix: ${fix}\n` : ''}`);
+  process.stderr.write(`✋ ConstraintError: ${msg}\n${fix ? `   └─ fix: ${fix}\n` : ''}`);
   process.exit(2);
 };
 
@@ -173,7 +182,7 @@ for (const task of content.tasks) {
 }
 
 // the output
-const lines = ['🦫 chew on it', '', `🏮 roadmap.progress.set --mode ${mode} --content ${path.relative(repoRoot, contentPath)}`];
+const lines = [mode === 'apply' && !results.some((r) => r.fault) ? '🦫 dam fine' : '🦫 chew on it', '', `🏮 roadmap.progress.set --mode ${mode} --content ${path.relative(repoRoot, contentPath)}`];
 results.forEach((r, i) => {
   const last = i === results.length - 1;
   const head = `   ${last ? '└─' : '├─'} ${r.task.slug}`;
@@ -192,7 +201,7 @@ const cacheTmp = `${cacheFile}.${process.pid}.tmp`;
 fs.writeFileSync(cacheTmp, JSON.stringify(cacheNext));
 fs.renameSync(cacheTmp, cacheFile);
 const unmoved = results.filter((r) => r.unmoved).length;
-lines.push('', `🌱 reads: ${repos.length} repos (one ls-remote and one pull list each); ${fetched} heads fetched, ${unmoved} unmoved and kept`);
+lines.push('', `🌱 reads: ${repos.length} ${repos.length === 1 ? 'repo' : 'repos'} (one ls-remote and one pull list each); ${fetched} heads fetched, ${unmoved} unmoved and kept`);
 
 // apply: a new version, only when a route status moved
 if (mode === 'apply' && moved.length) {

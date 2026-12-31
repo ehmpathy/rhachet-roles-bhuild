@@ -15,3 +15,4 @@ export {
   REPO_CLAUDE_SETTINGS_PATH,
 } from './getAllRepoClaudeHooks';
 export { setFileInRepo } from './setFileInRepo';
+export { setShepherdLinked } from './setShepherdLinked';

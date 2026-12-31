@@ -11,8 +11,10 @@ const ROUTE = '.behavior/v2026_12_01.feat-lesson-reminders';
  * .what = a crew's tree, on disk: a clone on its branch, a route one stone in, and an open pull
  * .why = a roadmap moves only when a tree it names moves, so a test of that move needs a tree;
  *        this one is read with real git and no network
- * .note = `gh` is a shim that answers the pull list alone, and git reads github.com from the
- *         clones dir, so no call leaves this host
+ * .note = `gh` is a shim that answers the pull list and the pull's review comments, and git reads
+ *         github.com from the clones dir, so no call leaves this host
+ * .note = `setGithub` moves what github says next: down answers every call with a 502, and
+ *         comments are what a reviewer left on the pull; a pulse reads both between two runs
  */
 export const genCrewTreeOnDisk = (input: {
   slug: string;
@@ -21,6 +23,7 @@ export const genCrewTreeOnDisk = (input: {
   clones: string;
   bin: string;
   env: Record<string, string>;
+  setGithub: (input: { down: boolean; comments: object[] }) => void;
 } => {
   const clones = genTempDir({ slug: `${input.slug}-clones` });
   const clone = path.join(clones, REPO);
@@ -65,13 +68,36 @@ export const genCrewTreeOnDisk = (input: {
       },
     ]),
   );
+  const down = path.join(bin, 'down');
+  const comments = path.join(bin, 'comments.jsonl');
+  fs.writeFileSync(comments, '');
   fs.writeFileSync(
     path.join(bin, 'gh'),
-    `#!/usr/bin/env bash\nif [[ "$1" == "pr" ]]; then cat '${pulls}'; fi\nexit 0\n`,
+    [
+      '#!/usr/bin/env bash',
+      `if [[ -f '${down}' ]]; then echo 'HTTP 502: 502 Bad Gateway' >&2; exit 1; fi`,
+      `if [[ "$1" == "pr" ]]; then cat '${pulls}'; fi`,
+      // gh api --method GET repos/<org>/<repo>/pulls/<n>/comments
+      `if [[ "$1" == "api" && "$4" == */pulls/*/comments ]]; then cat '${comments}'; fi`,
+      'exit 0',
+      '',
+    ].join('\n'),
     { mode: 0o755 },
   );
+  const setGithub = (next: { down: boolean; comments: object[] }): void => {
+    fs.rmSync(down, { force: true });
+    if (next.down) fs.writeFileSync(down, '');
+    fs.writeFileSync(
+      comments,
+      next.comments.reduce<string>(
+        (acc, comment) => `${acc}${JSON.stringify(comment)}\n`,
+        '',
+      ),
+    );
+  };
 
   return {
+    setGithub,
     tree: { repo: REPO, branch: BRANCH },
     clones,
     bin,

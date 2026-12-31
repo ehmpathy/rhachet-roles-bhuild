@@ -8,10 +8,17 @@ import { invokeSkillViaBash } from '../../../.test/utils/invokeSkillViaBash';
 const SKILL = path.join(__dirname, 'roadmap.pulse.sh');
 
 /**
+ * .what = the output with each day count masked
+ * .why = a day count reads the clock; the words are the contract
+ */
+const asDaysMasked = (stdout: string): string =>
+  stdout.replace(/\b\d+\.\d\b/g, 'N.N').replace(/\bday \d+/g, 'day N');
+
+/**
  * .note = a real pulse pulls trees over the network, through git and gh. this test runs
- *         only offline paths: the help, the refusals that fire before any read, and a roadmap
- *         whose tasks name no tree, so no repo is read. each alarm has its own case in
- *         roadmap.pulse.alarm.test.ts
+ *         only offline paths: the help, the refusals that fire before any read, a roadmap
+ *         whose tasks name no tree, and a crew's tree on this disk with a `gh` shim. each
+ *         alarm has its own case in roadmap.pulse.alarm.test.ts
  */
 describe('roadmap.pulse.sh', () => {
   given('[case2] the skill is asked for help', () => {
@@ -145,6 +152,7 @@ describe('roadmap.pulse.sh', () => {
       { name: 'a bad idle window', dir: 'none', args: ['--idle-days', '0'] },
       { name: 'a content file with no tasks', dir: 'bare', args: [] },
       { name: 'a content file with no day 0', dir: 'undated', args: [] },
+      { name: 'a flag with no value', dir: 'none', args: ['--idle-days'] },
     ];
     REFUSALS.forEach((refusal, i) =>
       when(`[t${i}] ${refusal.name}`, () => {
@@ -242,11 +250,7 @@ describe('roadmap.pulse.sh', () => {
         );
 
         then('the alarm reason and the act it prescribes are snapped', () => {
-          // the day counts read the clock, so each is masked: the words are the contract
-          const masked = first.stdout
-            .replace(/\b\d+\.\d\b/g, 'N.N')
-            .replace(/\bday \d+/g, 'day N');
-          expect(masked).toMatchSnapshot();
+          expect(asDaysMasked(first.stdout)).toMatchSnapshot();
         });
 
         then('the second pulse alarms naught new, so exits 0', () => {
@@ -258,6 +262,7 @@ describe('roadmap.pulse.sh', () => {
           expect(all.exitCode).toEqual(0);
           expect(all.stdout).toContain('M1.1.1B start-late');
           expect(all.stdout).not.toContain('✨ new');
+          expect(asDaysMasked(all.stdout)).toMatchSnapshot();
         });
       });
     },
@@ -458,7 +463,7 @@ describe('roadmap.pulse.sh', () => {
         then(
           'the look marks no alarm as seen, so the tick still alarms',
           () => {
-            expect(look.stdout).toContain('M1.1.1B start-late');
+            expect(look.stdout).toContain('M1.1.1B start-late ✨ new');
             expect(tick.exitCode).toEqual(2);
             expect(tick.stdout).toContain('tail slap');
             expect(tick.stdout).toContain('M1.1.1B start-late');
@@ -525,8 +530,119 @@ describe('roadmap.pulse.sh', () => {
           expect(result.exitCode).toEqual(2);
           expect(result.stdout).toContain('🟡 render: refused');
           expect(result.stdout).toContain('M1.1.1B start-late');
+          expect(asDaysMasked(result.stdout)).toMatchSnapshot();
         },
       );
+    });
+  });
+
+  given('[case10] a late task with a pull, and a github that goes down', () => {
+    const CONTENT = '.behavior/v2026_12_01.feat-lesson-reminders/appendix';
+    const COMMENT = {
+      id: 7,
+      user: { login: 'surf-reviewer' },
+      created_at: '2026-12-05',
+      body: 'name the board in the reminder',
+    };
+
+    const scene = useBeforeAll(async () => {
+      // the seat line is bhrain's own render, read from this repo's node_modules
+      const dir = genTempDir({
+        slug: 'pulse-case10',
+        git: true,
+        symlink: [{ at: 'node_modules', to: 'node_modules' }],
+      });
+      const crew = genCrewTreeOnDisk({ slug: 'pulse-case10' });
+      const tmp = genTempDir({ slug: 'pulse-case10-tmp' });
+      fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
+      // day 0 long past, and a pull already posted: the task is late whatever github says
+      fs.writeFileSync(
+        path.join(dir, CONTENT, 'roadmap.content.v1.json'),
+        JSON.stringify({
+          meta: {
+            title: 'sandpine lesson reminders',
+            day0: '2020-01-01',
+            rollout: { cutover: 'M1.1.1B' },
+            critPath: ['M1.1.1B'],
+          },
+          tasks: [
+            {
+              slug: 'M1.1.1B',
+              title: 'reminder sends on schedule',
+              size: [3, 1],
+              waits: [],
+              calls: [],
+              tree: crew.tree,
+              progress: { pull: { number: 42, status: 'ready for review' } },
+            },
+          ],
+        }),
+      );
+      // each page is present, so no pulse here renders
+      for (const page of ['roadmap.v1.html', 'roadmap.v2.html'])
+        fs.writeFileSync(path.join(dir, CONTENT, page), '<html/>');
+      return { dir, crew, tmp };
+    });
+
+    const runPulse = (github: { down: boolean; comments: object[] }) => {
+      scene.crew.setGithub(github);
+      return invokeSkillViaBash({
+        skill: SKILL,
+        args: ['--clones', scene.crew.clones],
+        cwd: scene.dir,
+        env: { ...scene.crew.env, TMPDIR: scene.tmp },
+      });
+    };
+
+    when('[t0] the first pulse runs while github is down', () => {
+      const result = useThen('the skill runs', () =>
+        runPulse({ down: true, comments: [] }),
+      );
+
+      then('the late task still alarms, and each unread is named', () => {
+        expect(result).toMatchObject({ exitCode: 2, stderr: '' });
+        expect(result.stdout).toContain('M1.1.1B release-late');
+        expect(result.stdout).toContain('read faulted, prior read kept');
+        expect(result.stdout).toContain('the reviews of pull #42 went unread');
+        expect(asDaysMasked(result.stdout)).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] github is back, with a review comment', () => {
+      const result = useThen('the skill runs', () =>
+        runPulse({ down: false, comments: [COMMENT] }),
+      );
+
+      then('it alarms feedback-unread', () => {
+        expect(result).toMatchObject({ exitCode: 2, stderr: '' });
+        expect(result.stdout).toContain('M1.1.1B feedback-unread');
+        expect(result.stdout).toContain('from surf-reviewer');
+        expect(asDaysMasked(result.stdout)).toMatchSnapshot();
+      });
+    });
+
+    when('[t2] github is down again', () => {
+      const result = useThen('the skill runs', () =>
+        runPulse({ down: true, comments: [] }),
+      );
+
+      then('it claims naught of what it could not read', () => {
+        expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+        expect(result.stdout).toContain('naught new in what could be read');
+        expect(result.stdout).not.toContain('no act owed');
+        expect(asDaysMasked(result.stdout)).toMatchSnapshot();
+      });
+    });
+
+    when('[t3] github is back, with the same comment', () => {
+      const result = useThen('the skill runs', () =>
+        runPulse({ down: false, comments: [COMMENT] }),
+      );
+
+      then('the comment it already raised does not alarm twice', () => {
+        expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+        expect(result.stdout).toContain('naught new: no act owed this pulse');
+      });
     });
   });
 });

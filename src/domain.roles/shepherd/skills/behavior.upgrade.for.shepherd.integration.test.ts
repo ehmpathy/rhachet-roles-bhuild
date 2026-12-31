@@ -120,6 +120,12 @@ describe('behavior.upgrade.for.shepherd.sh', () => {
         at: 'unbound',
         says: 'unknown arg --parade',
       },
+      {
+        name: 'a flag has no value',
+        args: ['--route'],
+        at: 'unbound',
+        says: '--route lacks its value',
+      },
     ];
 
     REFUSALS.forEach((thisCase, i) =>
@@ -253,6 +259,45 @@ describe('behavior.upgrade.for.shepherd.sh', () => {
         expect(result.stdout).toMatchSnapshot();
         expect(read(scene.dir, '1.vision.stone')).toEqual(before.vision);
         expect(read(scene.dir, '4.1.roadmap.guard')).toEqual(before.guard);
+      });
+    });
+  });
+
+  given('[case5] a stone whose block a prior version wrote', () => {
+    const scene = useBeforeAll(async () => ({
+      dir: genRoute({
+        slug: 'upgrade-shepherd-case5',
+        stones: {
+          '1.vision.stone': `a vision\n\n${MARKER}\n## shepherded\nold block\n`,
+          '4.1.roadmap.stone': 'a roadmap\n',
+        },
+      }),
+    }));
+
+    when('[t0] it runs in apply mode', () => {
+      const result = useThen('the skill runs', () =>
+        invokeSkillViaBash({
+          skill: SKILL,
+          args: ['--route', ROUTE, '--mode', 'apply'],
+          cwd: scene.dir,
+        }),
+      );
+
+      then('it marks the replaced block ~, and the new one +', () => {
+        expect(result.exitCode).toEqual(0);
+        expect(result.stdout).toContain(
+          '1.vision.stone: ~ the shepherd block for vision',
+        );
+        expect(result.stdout).toContain(
+          '4.1.roadmap.stone: + the shepherd block for roadmap',
+        );
+        expect(result.stdout).toMatchSnapshot();
+      });
+
+      then('the old block is gone, and one new block stands', () => {
+        const text = read(scene.dir, '1.vision.stone');
+        expect(text).not.toContain('old block');
+        expect(text.split(MARKER)).toHaveLength(2);
       });
     });
   });

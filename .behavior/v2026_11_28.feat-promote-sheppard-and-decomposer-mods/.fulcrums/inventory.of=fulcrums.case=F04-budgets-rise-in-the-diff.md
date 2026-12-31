@@ -11,4 +11,7 @@
   this repo's `howto.keep-a-boot-under-budget` names a raise in the diff as a sanctioned lever and
   forbids only a cue cut
 - **where**: `src/domain.roles/decomposer/boot.yml`, `src/domain.roles/shepherd/boot.yml`
-- **verdict**: answered by the repo's own boot howto; the wisher may still veto in review
+- **the numbers**: decomposer 500 → 5800; shepherd 7000, its first. the wisher ruled on the behaver
+  alone, up to 5k (S55), so no word of theirs covers the decomposer's
+- **verdict**: answered by the repo's own boot howto, never by the wisher. open; the wisher is asked
+  by name (5.3 review, i001 r012 nitpick.2)

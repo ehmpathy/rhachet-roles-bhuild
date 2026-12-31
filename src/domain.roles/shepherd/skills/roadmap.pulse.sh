@@ -10,10 +10,10 @@
 #         on a new alarm
 #
 # usage:
-#   roadmap.pulse.sh                  # set, render, get, alarm
-#   roadmap.pulse.sh --all            # print every alarm, not only new ones
-#   roadmap.pulse.sh --idle-days 3    # days with no push that read idle (default 2)
-#   roadmap.pulse.sh --clones ~/git   # where local clones live
+#   rhx roadmap.pulse                  # set, render, get, alarm
+#   rhx roadmap.pulse --all            # print every alarm, not only new ones
+#   rhx roadmap.pulse --idle-days 3    # days with no push that read idle (default 2)
+#   rhx roadmap.pulse --clones ~/git   # where local clones live
 #
 # alarms, per task not yet released; each is one noun and its status, in the
 # order of the least buffer left, then off the live day path:
@@ -47,7 +47,8 @@
 #     repo; a head unmoved since the last pulse is never fetched again
 #   - posts a new version only when a route or pull moved; renders the newest
 #     version whenever its page is absent; overwrites naught
-#   - a failed render or a kept read is named (🟡) and silences no alarm
+#   - a failed render, a kept read, or an unread review is named (🟡) and
+#     silences no other alarm, so a github outage never quiets a late task
 #   - needs `rhx` on the PATH, for the render
 #   - sends naught: each alarm names the act, the shepherd sends it
 #   - the alarm keys of each pulse are kept in the os temp dir, so an
@@ -65,11 +66,17 @@ IDLE_DAYS="2"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --skill|--role|--repo) shift 2 ;;
-    --clones) CLONES="$2"; shift 2 ;;
-    --idle-days) IDLE_DAYS="$2"; shift 2 ;;
+    --clones|--idle-days)
+      if [[ $# -lt 2 ]]; then
+        echo "✋ ConstraintError: $1 lacks its value" >&2
+        echo "   └─ fix: rhx roadmap.pulse --help" >&2
+        exit 2
+      fi
+      if [[ "$1" == "--clones" ]]; then CLONES="$2"; else IDLE_DAYS="$2"; fi
+      shift 2 ;;
     --all) ALL="true"; shift ;;
     --help|-h) awk 'NR > 2 && /^#####/ { exit } NR > 2 { sub(/^# ?/, ""); print }' "$0"; exit 0 ;;
-    *) echo "✋ ConstraintError: unknown option: $1" >&2; echo "   fix: roadmap.pulse --help" >&2; exit 2 ;;
+    *) echo "✋ ConstraintError: unknown option: $1" >&2; echo "   └─ fix: rhx roadmap.pulse --help" >&2; exit 2 ;;
   esac
 done
 
@@ -84,7 +91,7 @@ const { spawnSync } = require('child_process');
 const [skillDir, repoRoot, clones, all, idleDaysArg] = process.argv.slice(2);
 const { getPulseAlarms, asAlarmsRanked, asRetiredSlugMap, asNewAlarms, asReviewFeedback, getReviewFeedbackAlarms } = require(path.join(skillDir, 'roadmap.pulse.alarm.js'));
 const fail = (msg, fix) => {
-  process.stderr.write(`✋ ConstraintError: ${msg}\n${fix ? `   fix: ${fix}\n` : ''}`);
+  process.stderr.write(`✋ ConstraintError: ${msg}\n${fix ? `   └─ fix: ${fix}\n` : ''}`);
   process.exit(2);
 };
 const asMalfunction = (msg) => {
@@ -123,7 +130,8 @@ if (pull.status !== 0) {
   process.stderr.write(String(pull.stderr) || String(pull.stdout));
   process.exit(pull.status === 2 ? 2 : 1);
 }
-const pullSummary = String(pull.stdout).split('\n').filter((l) => /^(🌱|🌊)/.test(l));
+// whether a version was posted is said once, on the content line
+const pullSummary = String(pull.stdout).split('\n').filter((l) => /^🌱/.test(l));
 // a read the pull kept from its prior record is named in the output, never read as a quiet fleet
 const pullFaults = String(pull.stdout).split('\n').filter((l) => /read faulted/.test(l)).reduce((acc, l) => [...acc, l.replace(/^\s*[├└]─ /, '')], []);
 const after = getNewestContent();
@@ -165,25 +173,31 @@ try { ({ flags, bufferLeft } = getProgressFlags({ content, nowDay })); } catch (
 const roadmapPath = path.join(path.dirname(path.dirname(after.file)), '4.1.roadmap.yield.md');
 const retiredMap = fs.existsSync(roadmapPath) ? asRetiredSlugMap({ roadmapText: String(fs.readFileSync(roadmapPath)) }) : {};
 // the review feedback on each task's pull: its review comments, reviews, and pull comments
-// (rule.require.absorb-each-review-lesson-into-the-blueprint); a read that fails is a malfunction, never a silent zero
+// (rule.require.absorb-each-review-lesson-into-the-blueprint); a read that fails is named, never a silent
+// zero, and costs no other alarm: a github outage leaves the late tasks late
 const crewLogins = String(process.env.SHEPHERD_CREW_LOGINS || '').split(',').reduce((acc, s) => (s.trim() ? [...acc, s.trim()] : acc), []);
 const ghPages = (route) => {
   const res = spawnSync('gh', ['api', '--method', 'GET', route, '--paginate', '--jq', '.[] | @json'], { cwd: repoRoot, maxBuffer: 64 * 1024 * 1024 });
-  if (res.error || res.status !== 0) asMalfunction(`the review read failed: ${route}: ${String((res.error && res.error.message) || res.stderr).split('\n')[0]}`);
-  return String(res.stdout).split('\n').filter((l) => l.trim()).reduce((acc, l) => [...acc, JSON.parse(l)], []);
+  if (res.error || res.status !== 0) return { fault: String((res.error && res.error.message) || res.stderr).trim().split('\n')[0] || `gh exited ${res.status}`, items: [] };
+  return { fault: null, items: String(res.stdout).split('\n').filter((l) => l.trim()).reduce((acc, l) => [...acc, JSON.parse(l)], []) };
 };
-const feedbackByTask = content.tasks.reduce((acc, task) => {
+const { feedbackByTask, reviewFaults } = content.tasks.reduce((acc, task) => {
   const repo = (task.tree || {}).repo;
   const pull = (task.progress || {}).pull || {};
   if (!repo || !pull.number || pull.status === 'closed' || (task.progress || {}).released) return acc;
+  const comments = ghPages(`repos/${repo}/pulls/${pull.number}/comments`);
+  const reviews = ghPages(`repos/${repo}/pulls/${pull.number}/reviews`);
+  const words = ghPages(`repos/${repo}/issues/${pull.number}/comments`);
+  const fault = comments.fault || reviews.fault || words.fault;
+  if (fault) return { ...acc, reviewFaults: [...acc.reviewFaults, { slug: task.slug, number: pull.number, why: fault }] };
   const items = [
-    ...ghPages(`repos/${repo}/pulls/${pull.number}/comments`).reduce((a, c) => [...a, { exid: `c${c.id}`, user: c.user && c.user.login, at: c.created_at, body: c.body }], []),
+    ...comments.items.reduce((a, c) => [...a, { exid: `c${c.id}`, user: c.user && c.user.login, at: c.created_at, body: c.body }], []),
     // the github field that names a review's verdict is its external name
-    ...ghPages(`repos/${repo}/pulls/${pull.number}/reviews`).reduce((a, r) => [...a, { exid: `r${r.id}`, user: r.user && r.user.login, at: r.submitted_at, body: r.body, verdict: r.state }], []),
-    ...ghPages(`repos/${repo}/issues/${pull.number}/comments`).reduce((a, c) => [...a, { exid: `i${c.id}`, user: c.user && c.user.login, at: c.created_at, body: c.body }], []),
+    ...reviews.items.reduce((a, r) => [...a, { exid: `r${r.id}`, user: r.user && r.user.login, at: r.submitted_at, body: r.body, verdict: r.state }], []),
+    ...words.items.reduce((a, c) => [...a, { exid: `i${c.id}`, user: c.user && c.user.login, at: c.created_at, body: c.body }], []),
   ];
-  return { ...acc, [task.slug]: asReviewFeedback({ items, crewLogins }) };
-}, {});
+  return { ...acc, feedbackByTask: { ...acc.feedbackByTask, [task.slug]: asReviewFeedback({ items, crewLogins }) } };
+}, { feedbackByTask: {}, reviewFaults: [] });
 const alarms = asAlarmsRanked({ alarms: [...getPulseAlarms({ content, nowDay, flags, idleDays, retiredMap, bufferLeft }), ...getReviewFeedbackAlarms({ content, feedbackByTask })], bufferLeft });
 
 // 4. dedupe: only a key unseen last pulse is new
@@ -197,12 +211,14 @@ if (fs.existsSync(keysFile)) {
   if (!Array.isArray(priorKeys)) priorKeys = [];
 }
 const fresh = asNewAlarms({ alarms, priorKeys });
+// a task whose reviews went unread keeps its feedback keys, so old feedback never alarms twice over an outage
+const keysKept = priorKeys.filter((key) => reviewFaults.some((f) => String(key).startsWith(`${f.slug}:feedback-unread:`)));
 // --all is a read: it keeps no keys, so a human's look between two ticks never marks an alarm as seen
 if (all !== 'true') {
   fs.mkdirSync(path.dirname(keysFile), { recursive: true });
   // written to a file of its own, then renamed in: a concurrent pulse never reads half a file
   const keysTmp = `${keysFile}.${process.pid}.tmp`;
-  fs.writeFileSync(keysTmp, JSON.stringify(alarms.reduce((acc, a) => [...acc, a.key], [])));
+  fs.writeFileSync(keysTmp, JSON.stringify(alarms.reduce((acc, a) => [...acc, a.key], keysKept)));
   fs.renameSync(keysTmp, keysFile);
 }
 
@@ -213,9 +229,10 @@ lines.push(`   ├─ content: ${path.relative(repoRoot, after.file)}${after.ver
 if (rendered) lines.push(`   ├─ rendered: ${rendered}`);
 if (renderFault) lines.push(`   ├─ 🟡 render: ${renderFault}`);
 pullFaults.forEach((l) => lines.push(`   ├─ 🟡 ${l}`));
-pullSummary.forEach((l) => lines.push(`   ├─ ${l.replace(/^(🌱|🌊) /, '')}`));
+reviewFaults.forEach((f) => lines.push(`   ├─ 🟡 ${f.slug}: the reviews of pull #${f.number} went unread, and the next pulse reads them (${f.why})`));
+pullSummary.forEach((l) => lines.push(`   ├─ ${l.replace(/^🌱 /, '')}`));
 lines.push(`   ├─ alarms: ${alarms.length} in all, ${fresh.length} new`);
-if (!shown.length) lines.push(`   └─ ${all === 'true' ? 'none' : 'naught new: no act owed this pulse'}`);
+if (!shown.length) lines.push(`   └─ ${all === 'true' ? 'none' : pullFaults.length || reviewFaults.length ? 'naught new in what could be read' : 'naught new: no act owed this pulse'}`);
 shown.forEach((a, i) => {
   const last = i === shown.length - 1;
   lines.push(`   ${last ? '└─' : '├─'} ${a.slug} ${a.kind}${all === 'true' && fresh.includes(a) ? ' ✨ new' : ''}: ${a.why}`);

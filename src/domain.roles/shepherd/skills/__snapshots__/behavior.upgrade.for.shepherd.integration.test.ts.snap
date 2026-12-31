@@ -23,9 +23,9 @@ exports[`behavior.upgrade.for.shepherd.sh given: [case1] the skill is asked for 
         other stone stays as the route wrote it
 
 usage:
-  behavior.upgrade.for.shepherd.sh                                       # plan, on the bound route
-  behavior.upgrade.for.shepherd.sh --mode apply                          # apply, on the bound route
-  behavior.upgrade.for.shepherd.sh --route .behavior/v2026_11_20.x --mode apply
+  rhx behavior.upgrade.for.shepherd                                       # plan, on the bound route
+  rhx behavior.upgrade.for.shepherd --mode apply                          # apply, on the bound route
+  rhx behavior.upgrade.for.shepherd --route .behavior/v2026_11_20.x --mode apply
 
 options:
   --route   route dir (default: the route bound to this branch)
@@ -63,7 +63,7 @@ exports[`behavior.upgrade.for.shepherd.sh given: [case2] input the skill must re
 
 exports[`behavior.upgrade.for.shepherd.sh given: [case2] input the skill must refuse when: [t2] the mode is unknown then: it refuses with exit 2, says why, and names the fix 1`] = `
 "✋ ConstraintError: --mode must be plan or apply, got 'now'
-   └─ fix: behavior.upgrade.for.shepherd --mode plan  (or --mode apply)
+   └─ fix: rhx behavior.upgrade.for.shepherd --mode plan  (or --mode apply)
 "
 `;
 
@@ -91,11 +91,11 @@ exports[`behavior.upgrade.for.shepherd.sh given: [case3] a plain route, and a st
 🏮 behavior.upgrade.for.shepherd --mode plan
    ├─ route: .behavior/v2026_12_01.feat-lesson-reminders
    ├─ changes
-   │  ├─ 1.vision.stone: = the shepherd block for vision
-   │  ├─ 3.3.1.blueprint.product.stone: = the shepherd block for blueprint
-   │  ├─ 4.1.roadmap.stone: = the shepherd block for roadmap
+   │  ├─ 1.vision.stone: + the shepherd block for vision
+   │  ├─ 3.3.1.blueprint.product.stone: + the shepherd block for blueprint
+   │  ├─ 4.1.roadmap.stone: + the shepherd block for roadmap
    │  ├─ 2.1.criteria.blackbox.stone: - the shepherd block; only vision, blueprint, and roadmap carry one
-   │  ├─ 4.1.roadmap.guard: = drives on opus
+   │  ├─ 4.1.roadmap.guard: ~ drives on opus
    │  └─ 4.1.roadmap.guard: + the approved? judge, so a sponsor approves the roadmap
    └─ plan only; rerun with --mode apply to write it
 "
@@ -107,11 +107,11 @@ exports[`behavior.upgrade.for.shepherd.sh given: [case3] a plain route, and a st
 🏮 behavior.upgrade.for.shepherd --mode apply
    ├─ route: .behavior/v2026_12_01.feat-lesson-reminders
    ├─ changes
-   │  ├─ 1.vision.stone: = the shepherd block for vision
-   │  ├─ 3.3.1.blueprint.product.stone: = the shepherd block for blueprint
-   │  ├─ 4.1.roadmap.stone: = the shepherd block for roadmap
+   │  ├─ 1.vision.stone: + the shepherd block for vision
+   │  ├─ 3.3.1.blueprint.product.stone: + the shepherd block for blueprint
+   │  ├─ 4.1.roadmap.stone: + the shepherd block for roadmap
    │  ├─ 2.1.criteria.blackbox.stone: - the shepherd block; only vision, blueprint, and roadmap carry one
-   │  ├─ 4.1.roadmap.guard: = drives on opus
+   │  ├─ 4.1.roadmap.guard: ~ drives on opus
    │  └─ 4.1.roadmap.guard: + the approved? judge, so a sponsor approves the roadmap
    └─ shepherded: this route sees the whole and decomposes it for other crews
       ├─ a sponsor approves the roadmap: rhx route.stone.set --stone 4.1.roadmap --as approved

@@ -88,14 +88,14 @@ const getBrandOfRepo = ({ repoRoot }) => {
   try {
     text = fs.readFileSync(file, 'utf8');
   } catch (error) {
-    const msg = `is unreadable (${error.code || error.message})`;
+    const msg = `unreadable (${error.code || error.message})`;
     return { brand: null, defect: { msg, fix: 'check it is a readable file' } };
   }
   let brand;
   try {
     brand = JSON.parse(text);
   } catch (error) {
-    const msg = `is not json: ${error.message}`;
+    const msg = `not json: ${error.message}`;
     const fix = 'repair it, or remove it to use the defaults';
     return { brand: null, defect: { msg, fix } };
   }

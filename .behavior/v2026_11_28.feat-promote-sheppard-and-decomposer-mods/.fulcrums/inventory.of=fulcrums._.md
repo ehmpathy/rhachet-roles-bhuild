@@ -7,7 +7,7 @@
 | `F01-role-slug-is-shepherd` | the role slug is `shepherd`, in its philosophic sense: it guides and protects crews, never herds | clean | two-way | ruled by the wisher (S8) | settled |
 | `F02-seat-words-coordinator-and-sponsor` | `coordinator` stays (typically a director); `commander` → `sponsor` | clean | two-way | ruled by the wisher (S1) | settled |
 | `F03-skills-ride-with-the-laws` | the three skills ship with the briefs, behind integration tests | clean | two-way | ruled by the wisher (S4) | settled |
-| `F04-budgets-rise-in-the-diff` | the decomposer budget rises to its measured cost; the shepherd declares its own | clean | two-way | answered by `howto.keep-a-boot-under-budget` | 90% |
+| `F04-budgets-rise-in-the-diff` | the decomposer budget rises to its measured cost, 500 → 5800; the shepherd declares its own, 7000 | clean | two-way | answered by `howto.keep-a-boot-under-budget`; open to the wisher, asked by name | 90% |
 | `F05-domain-cases-recast-in-sandpine` | each source worked case is recast in the surf-school demo, or cut | clean | two-way | best-guessed | 85% |
 | `F06-dispatcher-lends-the-channel` | bhuild's dispatcher replaces the source's collaborator role as the shepherd's channel | clean | two-way | best-guessed | 85% |
 | `F07-pulse-names-a-cadence-not-a-tool` | the pulse brief names a three-hour cadence; one brain's cron tool is one way to run it | clean | two-way | best-guessed | 80% |
@@ -18,7 +18,7 @@
 | `F12-lift-the-union-of-the-forks` | the pr lifts every rule any of the three trees carries; shared files diffed, the superset lifted | clean | two-way | ruled by the wisher (S4) | settled |
 | `F13-coordinator-and-visualizer-ride-along` | the coordinator is a seat the director plays, declared in the shepherd's laws, no role dir; the visualizer goes to ehmpathy | clean | two-way | visualizer ruled (S10); coordinator recast after the director's gate question | 90% |
 | `F14-skill-node-bodies-stay-as-the-source-wrote-them` | the four skills' inline node bodies are promoted as tested; the split into modules is a dream | clean | two-way | disputed (5.1 peer r3, decode friction) | 70% |
-| `F15-the-husky-changes-are-not-this-routes` | the staged `.husky` files ride this pr as staged, and the prioritizer writes days so its data passes the strict gate | clean | two-way | ruled by the wisher (S17, S19) | settled |
+| `F15-the-husky-changes-are-not-this-routes` | the staged `.husky` files ride this pr as staged, and the prioritizer writes days so its data passes the strict gate; the adopted gate drops the halt's `fix:` and `why:` lines and the case on them | clean | two-way | the ride ruled by the wisher (S17, S19); the dropped lines open, asked by name | 80% |
 | `F16-the-skill-test-helper-mirrors-spawn-options` | `cwd` and `env` of the test helper stay optional, as `spawnSync`'s own are | clean | two-way | disputed (5.1 peer r7) | 75% |
 | `F17-the-pulse-runs-its-children-at-the-repo-root` | the pulse's child skills run at the git root, the user's root | clean | two-way | disputed (5.1 peer r1) | 80% |
 | `F18-the-moved-render-of-the-pull-is-proved-by-its-cases` | the render of a moved tree is proved on a crew's tree on disk, not by unit cases alone | clean | two-way | settled for the peer reviewers (5.1 r8, r10) | settled |

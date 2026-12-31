@@ -19,9 +19,9 @@ exports[`decomposition.init.sh given: [case1] the skill is asked for help when: 
         costs: define.decomposition-via (role decomposer)
 
 usage:
-  decomposition.init --via shepherd --name <name>       # findsert the route, upgrade it
-  decomposition.init --via shepherd --name @branch      # the route of this branch
-  decomposition.init --via shepherd --name <name> --size mini --wish @stdin
+  rhx decomposition.init --via shepherd --name <name>       # findsert the route, upgrade it
+  rhx decomposition.init --via shepherd --name @branch      # the route of this branch
+  rhx decomposition.init --via shepherd --name <name> --size mini --wish @stdin
 
 options:
   --via     shepherd | marathon (required)
@@ -33,6 +33,8 @@ guarantee:
   - insert: else init.behavior creates the route, then it is upgraded
   - --via shepherd: behavior.upgrade.for.shepherd (role shepherd) --mode apply
   - --via marathon: refused until behavior.upgrade.for.marathon is paved
+  - refused before any route is made: --size nano, which has no roadmap
+    stone; and a --name other than the route this branch is bound to
   - idempotent: an upgraded route is left as it was
   - exit 0 = done, 1 = malfunction, 2 = constraint
 "
@@ -42,7 +44,7 @@ exports[`decomposition.init.sh given: [case2] no --via, or an unknown one when: 
 "✋ ConstraintError: --via must be shepherd or marathon, got ''
    ├─ shepherd: many crews ship the tasks in parallel; this actor guides them
    ├─ marathon: this crew stacks a subbehavior per task and drives each in series (not yet paved)
-   └─ fix: decomposition.init --via shepherd --name <name>
+   └─ fix: rhx decomposition.init --via shepherd --name <name>
 "
 `;
 
@@ -50,7 +52,7 @@ exports[`decomposition.init.sh given: [case2] no --via, or an unknown one when: 
 "✋ ConstraintError: --via must be shepherd or marathon, got 'parade'
    ├─ shepherd: many crews ship the tasks in parallel; this actor guides them
    ├─ marathon: this crew stacks a subbehavior per task and drives each in series (not yet paved)
-   └─ fix: decomposition.init --via shepherd --name <name>
+   └─ fix: rhx decomposition.init --via shepherd --name <name>
 "
 `;
 

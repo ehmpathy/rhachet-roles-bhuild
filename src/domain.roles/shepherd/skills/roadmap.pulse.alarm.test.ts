@@ -597,6 +597,95 @@ describe('roadmap.pulse.alarm.js', () => {
     });
   });
 
+  given('[case13] a fleet that raises every kind of alarm at once', () => {
+    const KINDS = [
+      ...['approval-owed', 'review-owed', 'feedback-unread', 'merge-unread'],
+      ...['route-blocked', 'route-idle', 'checks-red', 'slugs-retired'],
+      ...['upstream-stalled', 'merge-premature'],
+      ...['start-late', 'shippable-late', 'release-late'],
+    ];
+    const asTask = (
+      slug: string,
+      progress: object,
+      waits: string[][] = [],
+    ) => ({
+      slug,
+      waits,
+      progress: { route: {}, pull: {}, ...progress },
+    });
+    const TASKS = [
+      asTask('M1.1.1B', {
+        route: {
+          stone: '1.vision',
+          line: '🗿 1.vision, judge, approved? 👋',
+          pushedAt: '2026-12-05',
+        },
+      }),
+      asTask('M1.1.2B', {
+        route: { status: 'blocked: needs a grant' },
+      }),
+      asTask(
+        'M1.1.3F',
+        { pull: { number: 42, status: 'ready for review', head: 'c0a57a1' } },
+        [['M1.1.2B', 'build']],
+      ),
+      asTask('M1.1.4B', {
+        pull: { number: 31, status: 'merged', head: '5a51f6c' },
+      }),
+      asTask('M1.2.1B', {
+        route: {
+          status: 'arrived',
+          source: 'origin',
+          pushedAt: '2026-12-01',
+        },
+      }),
+      asTask('M1.2.2B', {
+        pull: { number: 8, status: 'checks red (1 of 16)' },
+      }),
+      asTask('M1.2.3F', { route: { retiredCites: ['T21', 'T99'] } }),
+    ];
+
+    when('[t0] each alarm is raised', () => {
+      const bufferLeft = { 'M1.1.2B': 0, 'M1.2.1B': 4, 'M1.2.2B': null };
+      const alarms: Alarm[] = [
+        ...getAlarms({
+          tasks: TASKS,
+          nowDay: 4.3,
+          bufferLeft,
+          retiredMap: { T21: 'M2.1.1F' },
+          flags: [
+            { slug: 'M1.2.1B', kind: 'release-late', bufferLeft: 4 },
+            { slug: 'M1.2.2B', kind: 'shippable-late', bufferLeft: null },
+            { slug: 'M1.2.3F', kind: 'start-late', bufferLeft: 0 },
+          ],
+        }),
+        ...alarm.getReviewFeedbackAlarms({
+          content: asContent(TASKS),
+          feedbackByTask: {
+            'M1.1.3F': [
+              { exid: 'c1', user: 'surf-reviewer', at: '2026-12-04' },
+            ],
+          },
+        }),
+      ];
+
+      then('every kind the help names is raised', () => {
+        expect([...new Set(asKinds(alarms))].sort()).toEqual([...KINDS].sort());
+      });
+
+      then('the words of each are snapped, as the pulse prints them', () => {
+        const words = alarms.reduce<string[]>(
+          (acc, a) => [
+            ...acc,
+            `${a.slug} ${a.kind}: ${a.why}\n└─ act: ${a.act}`,
+          ],
+          [],
+        );
+        expect(words.join('\n\n')).toMatchSnapshot();
+      });
+    });
+  });
+
   given('[case12] the alarm keys of the last pulse', () => {
     when('[t0] an alarm it saw and one it did not are raised', () => {
       then('only the unseen one is new', () => {

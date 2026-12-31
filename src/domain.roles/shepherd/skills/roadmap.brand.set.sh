@@ -6,10 +6,10 @@
 #         you: every key checked, the rest of the file kept
 #
 # usage:
-#   roadmap.brand.set                                # show the brand as it is now
-#   roadmap.brand.set --colors.ink '#1B4965'         # plan: show what would change
-#   roadmap.brand.set --colors.ink '#1B4965' --mode apply
-#   roadmap.brand.set --mode apply \
+#   rhx roadmap.brand.set                                # show the brand as it is now
+#   rhx roadmap.brand.set --colors.ink '#1B4965'         # plan: show what would change
+#   rhx roadmap.brand.set --colors.ink '#1B4965' --mode apply
+#   rhx roadmap.brand.set --mode apply \
 #     --fonts.head 'Pacifico' --fonts.body 'Nunito Sans' --fonts.mono 'Fira Code' \
 #     --fonts.href 'https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito+Sans&family=Fira+Code&display=swap'
 #
@@ -51,23 +51,23 @@ while [[ $# -gt 0 ]]; do
     --mode|--colors.*|--fonts.*)
       if [[ $# -lt 2 ]]; then
         echo "✋ ConstraintError: $1 lacks its value" >&2
-        echo "   fix: roadmap.brand.set --help" >&2
+        echo "   └─ fix: rhx roadmap.brand.set --help" >&2
         exit 2
       fi
       if [[ "$1" == "--mode" ]]; then MODE="$2"; else SETS+=("${1#--}" "$2"); fi
       shift 2 ;;
-    *) echo "✋ ConstraintError: unknown option: $1" >&2; echo "   fix: roadmap.brand.set --help" >&2; exit 2 ;;
+    *) echo "✋ ConstraintError: unknown option: $1" >&2; echo "   └─ fix: rhx roadmap.brand.set --help" >&2; exit 2 ;;
   esac
 done
 
 if [[ "$MODE" != "plan" && "$MODE" != "apply" ]]; then
   echo "✋ ConstraintError: --mode must be plan or apply, got: $MODE" >&2
-  echo "   fix: roadmap.brand.set --mode plan  (or --mode apply)" >&2
+  echo "   └─ fix: rhx roadmap.brand.set --mode plan  (or --mode apply)" >&2
   exit 2
 fi
 if [[ "$MODE" == "apply" && ${#SETS[@]} -eq 0 ]]; then
   echo "✋ ConstraintError: --mode apply with no color or font to set" >&2
-  echo "   fix: name one, e.g. roadmap.brand.set --colors.ink '#1B4965' --mode apply" >&2
+  echo "   └─ fix: name one, e.g. rhx roadmap.brand.set --colors.ink '#1B4965' --mode apply" >&2
   exit 2
 fi
 
@@ -79,14 +79,14 @@ const fs = require('fs');
 const path = require('path');
 const [skillDir, repoRoot, mode, ...sets] = process.argv.slice(2);
 const { BRAND_AT, BRAND_COLORS, BRAND_FONTS, getBrandDefect, getBrandOfRepo, getBrandColorDefaults } = require(path.join(skillDir, 'roadmap.brand.js'));
-const refuse = (msg, fix) => { process.stderr.write(`✋ ConstraintError: ${msg}\n   fix: ${fix}\n`); process.exit(2); };
+const refuse = (msg, fix) => { process.stderr.write(`✋ ConstraintError: ${msg}\n   └─ fix: ${fix}\n`); process.exit(2); };
 // a throw not named here reaches a human with a class, never as a raw stack
 process.on('uncaughtException', (e) => { process.stderr.write(`💥 MalfunctionError: ${String((e && e.message) || e).split('\n')[0]}\n`); process.exit(1); });
 
 // the brand the file declares now; an absent file declares none
 const file = path.join(repoRoot, BRAND_AT);
 const found = getBrandOfRepo({ repoRoot });
-if (found.defect) refuse(`${BRAND_AT} ${found.defect.msg}`, found.defect.fix);
+if (found.defect) refuse(`${BRAND_AT}: ${found.defect.msg}`, found.defect.fix);
 const before = found.brand || {};
 
 // lay the named keys over it
@@ -132,7 +132,7 @@ const close = (() => {
   if (isAsk) return `set a color or a font: rhx roadmap.brand.set --help`;
   if (!isMoved) return 'already so: naught to write';
   if (mode === 'plan') return 'run with --mode apply to write it';
-  return 'wrote it. commit the file, then redraw a page with roadmap.render --idem upsert';
+  return 'wrote it. commit the file, then redraw a page with rhx roadmap.render --idem upsert';
 })();
 const isServed = 'href' in after.fonts || !BRAND_FONTS.some((key) => key in after.fonts);
 const lines = [

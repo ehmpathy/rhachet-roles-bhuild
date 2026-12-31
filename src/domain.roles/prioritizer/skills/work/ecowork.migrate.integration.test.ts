@@ -341,6 +341,43 @@ describe('ecowork.db', () => {
       },
     );
 
+    // the boundary: `until` is the day it LAPSES, so the last funded day is the
+    //   one before. a record in whole days owes this day one answer
+    then(
+      '[t8b] a sponsorship whose until is TODAY has lapsed, and one to a later day has not',
+      () => {
+        const db2 = genDbPath({ slug: 'eco-sponsor-until-today' });
+        const asDayFromNow = (days: number): string =>
+          new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+        const isSponsoredWithUntil = (slug: string, until: string): boolean => {
+          eco({
+            db: db2,
+            verb: 'set',
+            payload: {
+              slug,
+              what: 'funded to a day',
+              sev: 'p2',
+              urg: '1m',
+              sponsored: true,
+              sponsorWho: 'bert',
+              sponsorWhy: 'a pilot, to a day',
+              sponsorSince: '2024-01-01',
+              sponsorUntil: until,
+            },
+          });
+          return eco({ db: db2, verb: 'get', payload: { slug } }).priorities[0]
+            .sponsored;
+        };
+        expect(
+          isSponsoredWithUntil('bigrock://sandpine.today', asDayFromNow(0)),
+        ).toEqual(false);
+        // two days on, so a midnight between the write and the read moves naught
+        expect(
+          isSponsoredWithUntil('bigrock://sandpine.later', asDayFromNow(2)),
+        ).toEqual(true);
+      },
+    );
+
     // ⇒ and the live-but-bounded case is the one a human must SEE, or the
     //   row drops off the rank on a date nobody was told about
     then(

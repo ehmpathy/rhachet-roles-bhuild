@@ -204,7 +204,7 @@ const getReviewFeedbackAlarms = ({ content, feedbackByTask }) => content.tasks.r
     key: `${task.slug}:feedback-unread:${newest.exid}`,
     slug: task.slug,
     kind: 'feedback-unread',
-    why: `pull #${pull.number}: ${feedback.length} items from ${authors}, newest ${String(newest.at).slice(0, 10)}`,
+    why: `pull #${pull.number}: ${feedback.length} item${feedback.length === 1 ? '' : 's'} from ${authors}, newest ${String(newest.at).slice(0, 10)}`,
     act: 'read each item since the last pulse and the crew answer on its thread; converge with the crew, or contrast it with the defect named; absorb what touches the blueprint into it and the roadmap at once, then carry it to each task it touches; lost on either leg, it is a rugloss (rule.forbid.ruglosses)',
   }];
 }, []);

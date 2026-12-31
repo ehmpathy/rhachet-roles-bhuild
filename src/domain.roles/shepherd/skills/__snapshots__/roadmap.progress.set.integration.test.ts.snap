@@ -10,10 +10,10 @@ exports[`roadmap.progress.set.sh given: [case1] the skill is asked for help when
         never a hand read per tree
 
 usage:
-  roadmap.progress.set.sh --from trees        # plan: print each task's stone
-  roadmap.progress.set.sh --from trees --mode apply   # write vN+1 if a stone moved
-  roadmap.progress.set.sh --content <roadmap.content.vN.json>
-  roadmap.progress.set.sh --clones ~/git      # where local clones live
+  rhx roadmap.progress.set --from trees        # plan: print each task's stone
+  rhx roadmap.progress.set --from trees --mode apply   # write vN+1 if a stone moved
+  rhx roadmap.progress.set --content <roadmap.content.vN.json>
+  rhx roadmap.progress.set --clones ~/git      # where local clones live
 
 per task with a \`tree: { repo, branch }\`:
   - a local worktree or mirror of the branch, under <clones>/<org>/<repo>,
@@ -51,7 +51,7 @@ exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: no roadmap.content.vN.json found in any route appendix
-   fix: write the first one; its shape is in howto.render-a-roadmap (role shepherd). or pass --content <file>
+   └─ fix: write the first one; its shape is in howto.render-a-roadmap (role shepherd). or pass --content <file>
 ",
   "stdout": "",
 }
@@ -61,7 +61,7 @@ exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content is not json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
-   fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v1.json; its shape is in howto.render-a-roadmap (role shepherd)
+   └─ fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v1.json; its shape is in howto.render-a-roadmap (role shepherd)
 ",
   "stdout": "",
 }
@@ -71,7 +71,7 @@ exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content lacks meta or tasks
-   fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v1.json; its shape is in howto.render-a-roadmap (role shepherd)
+   └─ fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v1.json; its shape is in howto.render-a-roadmap (role shepherd)
 ",
   "stdout": "",
 }
@@ -81,7 +81,7 @@ exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: roadmap content found in 2 routes
-   fix: pass --content <file>
+   └─ fix: pass --content <file>
 ",
   "stdout": "",
 }
@@ -91,7 +91,7 @@ exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content file not found: nonesuch.json
-   fix: pass --content <roadmap.content.vN.json>
+   └─ fix: pass --content <roadmap.content.vN.json>
 ",
   "stdout": "",
 }
@@ -101,7 +101,7 @@ exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: apply needs a versioned content file, got: roadmap.json
-   fix: pass --content <roadmap.content.vN.json>
+   └─ fix: pass --content <roadmap.content.vN.json>
 ",
   "stdout": "",
 }
@@ -111,7 +111,7 @@ exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: unknown option: --nonesuch
-   fix: roadmap.progress.set --help
+   └─ fix: rhx roadmap.progress.set --help
 ",
   "stdout": "",
 }
@@ -121,7 +121,7 @@ exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: --mode must be plan or apply, got: nonesuch
-   fix: roadmap.progress.set --mode plan  (or --mode apply)
+   └─ fix: rhx roadmap.progress.set --mode plan  (or --mode apply)
 ",
   "stdout": "",
 }
@@ -131,7 +131,7 @@ exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: --from must be trees, got: nonesuch
-   fix: roadmap.progress.set --from trees
+   └─ fix: rhx roadmap.progress.set --from trees
 ",
   "stdout": "",
 }
@@ -141,7 +141,7 @@ exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: the roadmap titles its retired table \`## retired ids\`, which is now \`## retired slugs\`
-   fix: retitle it "## retired slugs" in .behavior/v2026_12_01.a/4.1.roadmap.yield.md
+   └─ fix: retitle it "## retired slugs" in .behavior/v2026_12_01.a/4.1.roadmap.yield.md
 ",
   "stdout": "",
 }
@@ -155,35 +155,35 @@ exports[`roadmap.progress.set.sh given: [case6] a task whose tree moved: a stone
    │  └─ 🗿 4.1.roadmap, yield 🌾
    └─ M1.1.2F: no tree declared
 
-🌱 reads: 1 repos (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
+🌱 reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
 
 🥥 1 moved; to post: rhx roadmap.progress.set --mode apply
 "
 `;
 
 exports[`roadmap.progress.set.sh given: [case6] a task whose tree moved: a stone passed, a pull open when: [t1] it runs in apply mode then: it posts a new version, and says which 1`] = `
-"🦫 chew on it
+"🦫 dam fine
 
 🏮 roadmap.progress.set --mode apply --content .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json
    ├─ M1.1.1B: stone 2 of 3, 4.1.roadmap, not begun (local); pull: #42 ready for review ✨ moved
    │  └─ 🗿 4.1.roadmap, yield 🌾
    └─ M1.1.2F: no tree declared
 
-🌱 reads: 1 repos (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
+🌱 reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
 
 🌊 posted: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json (1 moved)
 "
 `;
 
 exports[`roadmap.progress.set.sh given: [case6] a task whose tree moved: a stone passed, a pull open when: [t2] it runs again, with no move since then: it posts no third version 1`] = `
-"🦫 chew on it
+"🦫 dam fine
 
 🏮 roadmap.progress.set --mode apply --content .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json
    ├─ M1.1.1B: stone 2 of 3, 4.1.roadmap, not begun (local); pull: #42 ready for review
    │  └─ 🗿 4.1.roadmap, yield 🌾
    └─ M1.1.2F: no tree declared
 
-🌱 reads: 1 repos (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
+🌱 reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
 
 🌊 naught moved; no new version
 "
@@ -191,6 +191,6 @@ exports[`roadmap.progress.set.sh given: [case6] a task whose tree moved: a stone
 
 exports[`roadmap.progress.set.sh given: [case6] a task whose tree moved: a stone passed, a pull open when: [t3] it applies from v1, whose next version is on disk then: it refuses, and never writes over a posted version 1`] = `
 "✋ ConstraintError: next version already exists: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json
-   fix: pass --content at the newest version
+   └─ fix: pass --content at the newest version
 "
 `;

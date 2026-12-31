@@ -1,9 +1,12 @@
-import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { given, then, useBeforeAll, useThen, when } from 'test-fns';
 
-import { genConsumerRepo, runRhachetSkill } from '../.test/infra';
+import {
+  genConsumerRepo,
+  runRhachetSkill,
+  setShepherdLinked,
+} from '../.test/infra';
 import { asSnapshotStable } from '../role=behaver/.test/skill.init.behavior.utils';
 
 const MARKER = '<!-- behavior.upgrade.for.shepherd -->';
@@ -26,18 +29,6 @@ const getRouteOfRepo = (input: { repoDir: string }) => {
       .filter((name) => name.endsWith('.stone'))
       .sort(),
   };
-};
-
-/**
- * .what = links the shepherd role into a consumer, as a human would
- * .why = the consumer template links the behaver and the decomposer, not the shepherd
- */
-const setShepherdLinked = (input: { repoDir: string }): void => {
-  execFileSync(
-    'npx',
-    ['rhachet', 'roles', 'link', '--repo', 'bhuild', '--role', 'shepherd'],
-    { cwd: input.repoDir, stdio: 'pipe' },
-  );
 };
 
 /**
@@ -113,6 +104,45 @@ describe('decomposition.init acceptance (as consumer)', () => {
     });
   });
 
+  given('[case3] the args it proxies to init.behavior', () => {
+    const scene = useBeforeAll(async () => {
+      const consumer = genConsumerRepo({
+        prefix: 'decomposition-init-proxied',
+        branchName: 'lesson-reminders',
+      });
+      setShepherdLinked({ repoDir: consumer.repoDir });
+      return consumer;
+    });
+
+    when('[t0] it names the branch, a smaller size, and a piped wish', () => {
+      const result = useThen('the skill runs', () =>
+        runRhachetSkill({
+          repo: 'bhuild',
+          role: 'decomposer',
+          skill: 'decomposition.init',
+          args: '--via shepherd --name @branch --size mini --wish @stdin',
+          repoDir: scene.repoDir,
+          stdin: 'a surfer is reminded of a lesson',
+        }),
+      );
+
+      then('the route takes each, and is upgraded', () => {
+        expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+        const route = getRouteOfRepo({ repoDir: scene.repoDir });
+        expect(route.stones).toContain('4.1.roadmap.stone');
+        expect(route.stones).not.toContain(
+          '2.2.criteria.blackbox.matrix.stone',
+        );
+        expect(
+          fs.readFileSync(path.join(route.dir, '0.wish.md'), 'utf8'),
+        ).toContain('a surfer is reminded of a lesson');
+        expect(result.stdout).toContain(
+          'shepherded: this route sees the whole',
+        );
+      });
+    });
+  });
+
   given('[case2] a consumer that has not linked the shepherd role', () => {
     const scene = useBeforeAll(async () =>
       genConsumerRepo({
@@ -137,6 +167,7 @@ describe('decomposition.init acceptance (as consumer)', () => {
         expect(result.exitCode).toEqual(2);
         expect(result.output).toContain('behavior.upgrade.for.shepherd');
         expect(result.output).toContain('roles link');
+        expect(asSnapshotStable(result.output)).toMatchSnapshot();
       });
     });
 

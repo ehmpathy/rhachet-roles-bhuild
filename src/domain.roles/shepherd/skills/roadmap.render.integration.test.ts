@@ -175,7 +175,10 @@ describe('roadmap.render.sh', () => {
           expect(JSON.parse(slot?.[1] ?? 'null').tasks).toHaveLength(
             SLUGS.length,
           );
-          expect(slot?.[1]).toMatchSnapshot();
+          // one key per line, so a diff names the key that moved
+          expect(
+            JSON.stringify(JSON.parse(slot?.[1] ?? 'null'), null, 2),
+          ).toMatchSnapshot();
         },
       );
 
@@ -198,6 +201,8 @@ describe('roadmap.render.sh', () => {
       then('it refuses with exit 2 and says the fix', () => {
         expect(result.exitCode).toEqual(2);
         expect(result.stderr).toContain('--idem upsert');
+        // the temp path of the repo is host bytes, so it is masked
+        expect(result.stderr.split(scene.dir).join('<repo>')).toMatchSnapshot();
       });
     });
 
@@ -350,6 +355,7 @@ describe('roadmap.render.sh', () => {
           expect(result.exitCode).toEqual(2);
           expect(result.stderr).toContain('is not the day after meta.built');
           expect(result.stderr).toContain('2026-12-02');
+          expect(result.stderr).toMatchSnapshot();
         });
       });
     },
@@ -734,6 +740,7 @@ describe('roadmap.render.sh', () => {
           meta: { ...p.meta, built: undefined, day0: 'soon' },
         }),
       },
+      { name: 'a flag with no value', args: ['--content'], roadmap: null },
     ];
 
     REFUSALS.forEach((refusal, i) =>
@@ -760,7 +767,7 @@ describe('roadmap.render.sh', () => {
 
         then('it refuses with exit 2, and the message is snapped', () => {
           expect(result.exitCode).toEqual(2);
-          expect(result.stderr).toContain('\n   fix: ');
+          expect(result.stderr).toMatch(/\n {3}[├└]─ fix: /);
           expect(result).toMatchSnapshot();
         });
       }),

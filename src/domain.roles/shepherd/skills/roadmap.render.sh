@@ -9,8 +9,8 @@
 #         file:// with no server
 #
 # usage:
-#   roadmap.render.sh --content roadmap.content.v8.json --into roadmap.v8.html
-#   roadmap.render.sh --help
+#   rhx roadmap.render --content roadmap.content.v8.json --into roadmap.v8.html
+#   rhx roadmap.render --help
 #
 # options:
 #   --content   the json content file (required, within the repo); it carries
@@ -59,33 +59,42 @@ IDEM="findsert"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --skill|--role|--repo) shift 2 ;;
-    --content) CONTENT="$2"; shift 2 ;;
-    --into) INTO="$2"; shift 2 ;;
-    --idem) IDEM="$2"; shift 2 ;;
+    --content|--into|--idem)
+      if [[ $# -lt 2 ]]; then
+        echo "✋ ConstraintError: $1 lacks its value" >&2
+        echo "   └─ fix: rhx roadmap.render --help" >&2
+        exit 2
+      fi
+      case "$1" in
+        --content) CONTENT="$2" ;;
+        --into) INTO="$2" ;;
+        --idem) IDEM="$2" ;;
+      esac
+      shift 2 ;;
     --help|-h) awk 'NR > 2 && /^#####/ { exit } NR > 2 { sub(/^# ?/, ""); print }' "$0"; exit 0 ;;
-    *) echo "✋ ConstraintError: unknown option: $1" >&2; echo "   fix: roadmap.render --help" >&2; exit 2 ;;
+    *) echo "✋ ConstraintError: unknown option: $1" >&2; echo "   └─ fix: rhx roadmap.render --help" >&2; exit 2 ;;
   esac
 done
 
 # validate the inputs
 if [[ -z "$CONTENT" || -z "$INTO" ]]; then
   echo "✋ ConstraintError: --content and --into are both required" >&2
-  echo "   fix: roadmap.render --content <x.json> --into <y.html>" >&2
+  echo "   └─ fix: rhx roadmap.render --content <x.json> --into <y.html>" >&2
   exit 2
 fi
 if [[ ! -f "$CONTENT" ]]; then
   echo "✋ ConstraintError: content file not found: $CONTENT" >&2
-  echo "   fix: pass --content <roadmap.content.vN.json>" >&2
+  echo "   └─ fix: pass --content <roadmap.content.vN.json>" >&2
   exit 2
 fi
 if [[ "$IDEM" != "findsert" && "$IDEM" != "upsert" ]]; then
   echo "✋ ConstraintError: --idem must be findsert or upsert, got: $IDEM" >&2
-  echo "   fix: roadmap.render --idem findsert  (or --idem upsert)" >&2
+  echo "   └─ fix: rhx roadmap.render --idem findsert  (or --idem upsert)" >&2
   exit 2
 fi
 if [[ -f "$INTO" && "$IDEM" == "findsert" ]]; then
   echo "✋ ConstraintError: page already present: $INTO" >&2
-  echo "   fix: render into a new version, or pass --idem upsert to overwrite it" >&2
+  echo "   └─ fix: render into a new version, or pass --idem upsert to overwrite it" >&2
   exit 2
 fi
 
@@ -95,7 +104,7 @@ fi
 REPO_ROOT="$(cd "$(git rev-parse --show-toplevel)" && pwd -P)"
 if [[ ! -d "$(dirname "$INTO")" ]]; then
   echo "✋ ConstraintError: directory not found: $(dirname "$INTO")" >&2
-  echo "   fix: make the directory first, or pass --into a page beside the content" >&2
+  echo "   └─ fix: make the directory first, or pass --into a page beside the content" >&2
   exit 2
 fi
 FIX_CONTENT="copy the content into this repo's route appendix, then render from there"
@@ -106,7 +115,7 @@ for P in "$CONTENT" "$INTO"; do
   if [[ "$P" == "$INTO" ]]; then FIX="$FIX_INTO"; fi
   case "$ABS" in
     "$REPO_ROOT"/*) : ;;
-    *) echo "✋ ConstraintError: path must be within the repo: $P" >&2; echo "   fix: $FIX" >&2; exit 2 ;;
+    *) echo "✋ ConstraintError: path must be within the repo: $P" >&2; echo "   └─ fix: $FIX" >&2; exit 2 ;;
   esac
 done
 
@@ -125,26 +134,26 @@ const fail = (msg) => { process.stderr.write(`✋ ConstraintError: ${msg}\n`); p
 process.on('uncaughtException', (e) => { process.stderr.write(`💥 MalfunctionError: ${String((e && e.message) || e).split('\n')[0]}\n`); process.exit(1); });
 // the read and the parse are apart, so a read fault is never named as bad json
 let contentText;
-try { contentText = fs.readFileSync(contentPath, 'utf8'); } catch (e) { fail(`content file unreadable: ${contentPath} (${e.code || e.message})\n   fix: check the file is a readable file`); }
+try { contentText = fs.readFileSync(contentPath, 'utf8'); } catch (e) { fail(`content file unreadable: ${contentPath} (${e.code || e.message})\n   └─ fix: check the file is a readable file`); }
 let content;
-try { content = JSON.parse(contentText); } catch (e) { fail(`content is not json: ${e.message}\n   fix: repair the content file, or pass a valid roadmap.content.vN.json`); }
-for (const key of ['meta', 'decisions', 'majors', 'minors', 'tasks']) if (!(key in content)) fail(`content lacks key: ${key}\n   fix: add ${key} to the content file; its shape is in howto.render-a-roadmap (role shepherd)`);
-for (const key of ['title', 'version', 'roadmap', 'rollout', 'day0', 'critPath']) if (!(key in content.meta)) fail(`content.meta lacks key: ${key}\n   fix: add ${key} to content.meta`);
+try { content = JSON.parse(contentText); } catch (e) { fail(`content is not json: ${e.message}\n   └─ fix: repair the content file, or pass a valid roadmap.content.vN.json`); }
+for (const key of ['meta', 'decisions', 'majors', 'minors', 'tasks']) if (!(key in content)) fail(`content lacks key: ${key}\n   └─ fix: add ${key} to the content file; its shape is in howto.render-a-roadmap (role shepherd)`);
+for (const key of ['title', 'version', 'roadmap', 'rollout', 'day0', 'critPath']) if (!(key in content.meta)) fail(`content.meta lacks key: ${key}\n   └─ fix: add ${key} to content.meta`);
 // a key by its old name is refused, so content written for an older template never draws as undefined
 const oldKeyFault = getOldKeyFault({ content });
-if (oldKeyFault) fail(`${oldKeyFault.msg}\n   fix: ${oldKeyFault.fix}`);
+if (oldKeyFault) fail(`${oldKeyFault.msg}\n   └─ fix: ${oldKeyFault.fix}`);
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 // day 0 is the day after the roadmap is built (rule.require.day0-is-tomorrow). a roadmap whose day 0 was laid before the rule
 // names why in meta.day0Exempt, a non-empty string, and keeps its day 0: a day 0 never floats within a delivery
-if ('day0Exempt' in content.meta && (typeof content.meta.day0Exempt !== 'string' || !content.meta.day0Exempt.trim())) fail('content.meta.day0Exempt must name why, as a non-empty string\n   fix: name why day 0 was laid before the rule, or drop day0Exempt');
+if ('day0Exempt' in content.meta && (typeof content.meta.day0Exempt !== 'string' || !content.meta.day0Exempt.trim())) fail('content.meta.day0Exempt must name why, as a non-empty string\n   └─ fix: name why day 0 was laid before the rule, or drop day0Exempt');
 if ('built' in content.meta && !content.meta.day0Exempt) {
   const [y, m, d] = content.meta.built.split('-');
   const next = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d) + 1));
   const pad = (n) => String(n).padStart(2, '0');
   const dayAfterBuilt = `${next.getUTCFullYear()}-${pad(next.getUTCMonth() + 1)}-${pad(next.getUTCDate())}`;
-  if (content.meta.day0 !== dayAfterBuilt) fail(`meta.day0 ${content.meta.day0} is not the day after meta.built ${content.meta.built}\n   fix: set meta.day0 to ${dayAfterBuilt} (rule.require.day0-is-tomorrow)\n   or, for a roadmap whose day 0 was laid before that rule: set meta.day0Exempt to why`);
+  if (content.meta.day0 !== dayAfterBuilt) fail(`meta.day0 ${content.meta.day0} is not the day after meta.built ${content.meta.built}\n   ├─ fix: set meta.day0 to ${dayAfterBuilt} (rule.require.day0-is-tomorrow)\n   └─ or, for a roadmap whose day 0 was laid before that rule: set meta.day0Exempt to why`);
 }
-if ('asOf' in content.meta && !isoDate.test(content.meta.asOf)) fail(`content.meta.asOf ${content.meta.asOf} is no yyyy-mm-dd date\n   fix: write it as yyyy-mm-dd, e.g. 2026-12-03`);
+if ('asOf' in content.meta && !isoDate.test(content.meta.asOf)) fail(`content.meta.asOf ${content.meta.asOf} is no yyyy-mm-dd date\n   └─ fix: write it as yyyy-mm-dd, e.g. 2026-12-03`);
 const seen = new Set();
 const decisionSlugs = new Set(content.decisions.map((d) => d.slug));
 // directional work (a major marked directional) is never dispatched: no dispatched task waits on it, and no critical path or cutover names it
@@ -152,39 +161,39 @@ const directionalMajors = new Set(content.majors.reduce((acc, m) => (m.direction
 const asMajorOfTask = (slug) => String(slug).split('.')[0];
 const isDirectional = (slug) => directionalMajors.has(asMajorOfTask(slug));
 for (const task of content.tasks) {
-  for (const key of ['waits', 'calls']) if (!Array.isArray(task[key])) fail(`${task.slug} lacks ${key}\n   fix: add ${key}: [] to the task`);
+  for (const key of ['waits', 'calls']) if (!Array.isArray(task[key])) fail(`${task.slug} lacks ${key}\n   └─ fix: add ${key}: [] to the task`);
   for (const [ref, kind] of task.waits) {
-    if (seen.has(ref) && isDirectional(ref) && !isDirectional(task.slug)) fail(`${task.slug} is dispatched work but waits on ${ref}, which is directional work\n   fix: drop the wait, or promote the directional major first (rule.require.directional-work-marked-and-undispatched)`);
-    if (!seen.has(ref)) fail(`${task.slug} waits on ${ref}, which is no earlier task\n   fix: order the tasks so each follows every task it waits on; a wait points only at a lower number`);
-    if (kind !== 'build' && kind !== 'prove') fail(`${task.slug} waits on ${ref} with kind ${kind}\n   fix: use build or prove as the kind of each wait`);
+    if (seen.has(ref) && isDirectional(ref) && !isDirectional(task.slug)) fail(`${task.slug} is dispatched work but waits on ${ref}, which is directional work\n   └─ fix: drop the wait, or promote the directional major first (rule.require.directional-work-marked-and-undispatched)`);
+    if (!seen.has(ref)) fail(`${task.slug} waits on ${ref}, which is no earlier task\n   └─ fix: order the tasks so each follows every task it waits on; a wait points only at a lower number`);
+    if (kind !== 'build' && kind !== 'prove') fail(`${task.slug} waits on ${ref} with kind ${kind}\n   └─ fix: use build or prove as the kind of each wait`);
   }
-  for (const call of task.calls) if (!decisionSlugs.has(call)) fail(`${task.slug} calls ${call}, which is no declared decision\n   fix: declare ${call} in content.decisions, or drop the call`);
+  for (const call of task.calls) if (!decisionSlugs.has(call)) fail(`${task.slug} calls ${call}, which is no declared decision\n   └─ fix: declare ${call} in content.decisions, or drop the call`);
   // progress is optional: { started, shippable, released } as iso dates or null, in that order, plus a note
   if (task.progress) {
-    if (!content.meta.asOf) fail(`${task.slug} posts progress, but content.meta.asOf is absent\n   fix: set content.meta.asOf to the date the progress was posted`);
+    if (!content.meta.asOf) fail(`${task.slug} posts progress, but content.meta.asOf is absent\n   └─ fix: set content.meta.asOf to the date the progress was posted`);
     const p = task.progress;
     const marks = [p.started ?? null, p.shippable ?? null, p.released ?? null];
-    for (const m of marks) if (m !== null && !isoDate.test(m)) fail(`${task.slug} progress date ${m} is no yyyy-mm-dd date\n   fix: write it as yyyy-mm-dd, or null a mark not yet reached`);
-    for (let i = 1; i < marks.length; i++) if (marks[i] !== null && (marks[i - 1] === null || marks[i] < marks[i - 1])) fail(`${task.slug} progress marks must run started <= shippable <= released, each after the one before\n   fix: order the progress dates, or null a mark not yet reached`);
-    if (marks[0] !== null && marks[0] < content.meta.day0) fail(`${task.slug} started ${marks[0]}, before day 0 (${content.meta.day0})\n   fix: set progress.started to day 0 or later`);
+    for (const m of marks) if (m !== null && !isoDate.test(m)) fail(`${task.slug} progress date ${m} is no yyyy-mm-dd date\n   └─ fix: write it as yyyy-mm-dd, or null a mark not yet reached`);
+    for (let i = 1; i < marks.length; i++) if (marks[i] !== null && (marks[i - 1] === null || marks[i] < marks[i - 1])) fail(`${task.slug} progress marks must run started <= shippable <= released, each after the one before\n   └─ fix: order the progress dates, or null a mark not yet reached`);
+    if (marks[0] !== null && marks[0] < content.meta.day0) fail(`${task.slug} started ${marks[0]}, before day 0 (${content.meta.day0})\n   └─ fix: set progress.started to day 0 or later`);
   }
   seen.add(task.slug);
 }
 // a sliced rollout has no cutover (null); a cutover rollout names one declared task
 const cutover = content.meta.rollout.cutover;
-for (const slug of [...content.meta.critPath, ...(cutover === null ? [] : [cutover])]) if (isDirectional(slug)) fail(`${slug} is directional work, so the critical path and the cutover cannot name it\n   fix: name dispatched work alone; the last day and the critical path read dispatched work only`);
-if (cutover !== null && !seen.has(cutover)) fail(`meta.rollout.cutover ${cutover} is no declared task\n   fix: set meta.rollout.cutover to a task slug in content.tasks, or null for a sliced rollout`);
+for (const slug of [...content.meta.critPath, ...(cutover === null ? [] : [cutover])]) if (isDirectional(slug)) fail(`${slug} is directional work, so the critical path and the cutover cannot name it\n   └─ fix: name dispatched work alone; the last day and the critical path read dispatched work only`);
+if (cutover !== null && !seen.has(cutover)) fail(`meta.rollout.cutover ${cutover} is no declared task\n   └─ fix: set meta.rollout.cutover to a task slug in content.tasks, or null for a sliced rollout`);
 for (const task of content.tasks) {
   // size: [code days, release days], whole numbers
-  if (!Array.isArray(task.size) || task.size.length !== 2 || !task.size.every((n) => Number.isInteger(n) && n >= 0)) fail(`${task.slug}.size must be [code days, release days], whole numbers\n   fix: set size to two whole numbers, e.g. [2, 1]`);
+  if (!Array.isArray(task.size) || task.size.length !== 2 || !task.size.every((n) => Number.isInteger(n) && n >= 0)) fail(`${task.slug}.size must be [code days, release days], whole numbers\n   └─ fix: set size to two whole numbers, e.g. [2, 1]`);
   // tree: the worktree a crew works the task in; null while no crew works it. its repo is the task's repo, bare or as <org>/<repo>
   if (task.tree == null) continue;
-  if (typeof task.tree.repo !== 'string' || typeof task.tree.branch !== 'string' || !task.tree.branch) fail(`${task.slug}.tree must be null, or { repo, branch }\n   fix: name both the repo and the branch, or set tree to null until a crew works the task`);
+  if (typeof task.tree.repo !== 'string' || typeof task.tree.branch !== 'string' || !task.tree.branch) fail(`${task.slug}.tree must be null, or { repo, branch }\n   └─ fix: name both the repo and the branch, or set tree to null until a crew works the task`);
   // either side may be bare or <org>/<repo>: the repo name, the last segment, must match
-  if (task.tree.repo.split('/').pop() !== String(task.repo).split('/').pop()) fail(`${task.slug}.tree.repo ${task.tree.repo} differs from its repo ${task.repo}\n   fix: name the repo of the task, bare or as <org>/<repo>`);
+  if (task.tree.repo.split('/').pop() !== String(task.repo).split('/').pop()) fail(`${task.slug}.tree.repo ${task.tree.repo} differs from its repo ${task.repo}\n   └─ fix: name the repo of the task, bare or as <org>/<repo>`);
 }
 // laid: optional { start, end } iso dates; where declared, they match the schedule the page derives
-if (!isoDate.test(content.meta.day0)) fail(`meta.day0 ${content.meta.day0} is no yyyy-mm-dd date\n   fix: write it as yyyy-mm-dd, e.g. 2026-12-03`);
+if (!isoDate.test(content.meta.day0)) fail(`meta.day0 ${content.meta.day0} is no yyyy-mm-dd date\n   └─ fix: write it as yyyy-mm-dd, e.g. 2026-12-03`);
 const asUtcMs = (iso) => { const [y, m, d] = iso.split('-'); return Date.UTC(Number(y), Number(m) - 1, Number(d)); };
 const asDayOfIso = (iso) => Math.round((asUtcMs(iso) - asUtcMs(content.meta.day0)) / 86400000);
 const asIsoOfDay = (n) => {
@@ -205,13 +214,13 @@ for (const task of content.tasks) {
 for (const task of content.tasks) {
   if (!('laid' in task)) continue;
   const want = { start: asIsoOfDay(laid[task.slug].start), end: asIsoOfDay(laid[task.slug].end) };
-  if (task.laid?.start !== want.start || task.laid?.end !== want.end) fail(`${task.slug}.laid is ${JSON.stringify(task.laid)}, but its size and waits derive ${JSON.stringify(want)}\n   fix: set laid to that, or drop it`);
+  if (task.laid?.start !== want.start || task.laid?.end !== want.end) fail(`${task.slug}.laid is ${JSON.stringify(task.laid)}, but its size and waits derive ${JSON.stringify(want)}\n   └─ fix: set laid to that, or drop it`);
 }
 // each task's status, computed here from its progress, so the page and the check read one answer
 const contentDrawn = { ...content, tasks: content.tasks.reduce((acc, task) => [...acc, { ...task, status: getTaskStatus(task) }], []) };
 // the brand: the repo's own colors and fonts, as an override of the template's defaults; none where it declares none
 const branded = getBrandOfRepo({ repoRoot });
-if (branded.defect) fail(`${BRAND_AT} ${branded.defect.msg}\n   fix: ${branded.defect.fix}`);
+if (branded.defect) fail(`${BRAND_AT}: ${branded.defect.msg}\n   └─ fix: ${branded.defect.fix}`);
 const html = fs.readFileSync(template, 'utf8');
 const slot = '__ROADMAP_CONTENT__';
 const slotBrand = '<!--__ROADMAP_BRAND__-->';
@@ -223,7 +232,7 @@ const brandHtml = branded.brand ? asBrandHtml({ brand: branded.brand }) : '';
 try {
   fs.writeFileSync(into, html.replace(slotBrand, () => brandHtml).replace(slot, () => inline), { flag: idem === 'findsert' ? 'wx' : 'w' });
 } catch (e) {
-  if (e.code === 'EEXIST') fail(`page already present: ${into}\n   fix: render into a new version, or pass --idem upsert to overwrite it`);
+  if (e.code === 'EEXIST') fail(`page already present: ${into}\n   └─ fix: render into a new version, or pass --idem upsert to overwrite it`);
   throw e;
 }
 process.stdout.write([
