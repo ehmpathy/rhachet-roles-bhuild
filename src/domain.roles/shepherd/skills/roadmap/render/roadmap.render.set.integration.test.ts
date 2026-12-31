@@ -13,14 +13,15 @@ const SKILL = path.join(__dirname, 'roadmap.render.set.sh');
 const asRoadmap = (input: { built?: string; day0?: string }) => ({
   meta: {
     title: 'sandpine lesson reminders',
+    what: 'every surfer gets a text the day before a lesson',
     version: 'v1',
     built: input.built ?? '2026-12-01',
     status: 'draft',
     roadmap: {
       name: '4.1.roadmap.yield.md',
-      href: 'https://github.com/sandpine/svc-lessons',
       source:
         '.behavior/v2026_12_01.feat-lesson-reminders/4.1.roadmap.yield.md',
+      tree: { repo: 'sandpine/svc-lessons', branch: 'feat/lesson-reminders' },
     },
     rollout: {
       kind: 'one release per task',
@@ -182,10 +183,10 @@ describe('roadmap.render.set.sh', () => {
         },
       );
 
-      then('the page is self-contained and neutral', () => {
+      then('every slot is filled, and the logo travels in the page', () => {
         const html = fs.readFileSync(scene.page, 'utf-8');
-        expect(html).not.toContain('__ROADMAP_CONTENT__');
-        expect(html).not.toContain('fonts.googleapis.com');
+        expect(html).not.toContain('__ROADMAP_');
+        expect(html).toContain('src="data:image/png;base64,');
       });
     });
 
@@ -741,6 +742,19 @@ describe('roadmap.render.set.sh', () => {
         }),
       },
       { name: 'a flag with no value', args: ['--content'], roadmap: null },
+      {
+        name: 'a roadmap that never says what it brings',
+        args: ARGS,
+        roadmap: (p) => ({ ...p, meta: { ...p.meta, what: undefined } }),
+      },
+      {
+        name: 'a roadmap that names no tree',
+        args: ARGS,
+        roadmap: (p) => ({
+          ...p,
+          meta: { ...p.meta, roadmap: { ...p.meta.roadmap, tree: undefined } },
+        }),
+      },
     ];
 
     REFUSALS.forEach((refusal, i) =>
@@ -840,33 +854,41 @@ describe('roadmap.render.set.sh', () => {
     );
   });
 
-  /** .what = render the roadmap in a fresh repo, with the brand file it declares, if any */
+  const BRAND_AT =
+    '.agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json';
+
+  /** .what = render the roadmap twice in a fresh repo, with the brand file it declares, if any */
   const renderWithBrand = (input: { slug: string; brand: string | null }) => {
     const dir = genTempDir({ slug: input.slug, git: true });
     writeJson({ dir, name: 'roadmap.json', content: asRoadmap({}) });
+    fs.writeFileSync(path.join(dir, 'logo.svg'), '<svg/>');
+    const brandFile = path.join(dir, BRAND_AT);
     if (input.brand !== null) {
-      const brandDir = path.join(
-        dir,
-        '.agent/.config/repo=bhuild/role=shepherd',
-      );
-      fs.mkdirSync(brandDir, { recursive: true });
-      fs.writeFileSync(path.join(brandDir, 'roadmap.brand.json'), input.brand);
+      fs.mkdirSync(path.dirname(brandFile), { recursive: true });
+      fs.writeFileSync(brandFile, input.brand);
     }
-    const run = invokeSkillViaBash({
-      skill: SKILL,
-      args: ['--content', 'roadmap.json', '--into', 'out.html'],
-      cwd: dir,
-    });
+    const render = (into: string) =>
+      invokeSkillViaBash({
+        skill: SKILL,
+        args: ['--content', 'roadmap.json', '--into', into],
+        cwd: dir,
+      });
+    const run = render('out.html');
+    const runAgain = render('out.v2.html');
     const page = path.join(dir, 'out.html');
     return {
       run,
+      runAgain,
       html: fs.existsSync(page) ? fs.readFileSync(page, 'utf8') : '',
+      brand: fs.existsSync(brandFile)
+        ? fs.readFileSync(brandFile, 'utf8')
+        : null,
     };
   };
 
-  /** .what = what the brand slot became: all between the template's own style and the head's end */
+  /** .what = what the brand slot became: all between the page's title and the template's own style */
   const asBrandSlot = (html: string) =>
-    html.split('</head>')[0]!.split('</style>').slice(1).join('</style>');
+    html.split('</title>')[1]!.split('</style>')[0]!;
 
   given('[case10] a repo that may declare its own brand', () => {
     when('[t0] it declares none', () => {
@@ -874,67 +896,88 @@ describe('roadmap.render.set.sh', () => {
         renderWithBrand({ slug: 'roadmap-render-case10-0', brand: null }),
       );
 
+      then('the page wears the whole default', () => {
+        expect(result.run.exitCode).toEqual(0);
+        expect(asBrandSlot(result.html)).toMatchSnapshot();
+      });
+
       then(
-        'the page wears the defaults, and the output names the setter',
+        'the first render writes the default as its file, and says so',
         () => {
-          expect(result.run.exitCode).toEqual(0);
           expect(result.run.stdout).toContain(
-            'brand: default (set your own: rhx roadmap.brand.set --help)',
+            `brand: ✨ findserted the default: ${BRAND_AT}`,
           );
-          expect(asBrandSlot(result.html).trim()).toEqual('');
+          expect(result.run.stdout).toContain('rhx roadmap.brand.set --help');
+          expect(result.brand).toMatchSnapshot();
         },
       );
+
+      then('the next render reads that file, and says no more of it', () => {
+        expect(result.runAgain.exitCode).toEqual(0);
+        expect(result.runAgain.stdout).toContain(`brand: ${BRAND_AT}`);
+        expect(result.runAgain.stdout).not.toContain('findserted');
+      });
     });
 
-    when('[t1] it declares every color and font', () => {
+    when('[t1] it declares every color, every font, and a logo', () => {
       const result = useThen('the skill runs', () =>
         renderWithBrand({
           slug: 'roadmap-render-case10-1',
           brand: JSON.stringify({
             colors: {
-              ink: '#1B4965',
-              alert: '#E76F51',
-              screen: '#CAE9FF',
-              backend: '#E3E9ED',
-              quiet: '#5C7A89',
-              paper: '#FAFCFD',
+              header: '#FCE166',
+              ink: '#2B4916',
+              alert: '#C6704F',
+              screen: '#FCE166',
+              backend: '#DDE4D5',
+              quiet: '#697A5D',
+              paper: '#FCFBF7',
             },
             fonts: {
-              head: 'Pacifico',
-              body: 'Nunito Sans',
-              mono: 'Fira Code',
-              href: 'https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito+Sans&family=Fira+Code&display=swap',
+              head: 'Josefin Sans',
+              body: 'Quicksand',
+              mono: 'IBM Plex Mono',
+              href: 'https://fonts.googleapis.com/css2?family=Josefin+Sans&family=Quicksand&family=IBM+Plex+Mono&display=swap',
             },
+            logo: 'logo.svg',
           }),
         }),
       );
 
       then('the page wears them, each font with a system fallback', () => {
         expect(result.run.exitCode).toEqual(0);
-        expect(result.run.stdout).toContain(
-          'brand: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json',
-        );
-        expect(asBrandSlot(result.html)).toContain('--ink: #1B4965;');
+        expect(result.run.stdout).toContain(`brand: ${BRAND_AT}`);
+        expect(result.run.stdout).not.toContain('findserted');
+        expect(asBrandSlot(result.html)).toContain('--ink: #2B4916;');
         expect(asBrandSlot(result.html)).toContain(
-          '--head: "Pacifico", var(--system);',
+          '--head: "Josefin Sans", var(--system);',
         );
         expect(asBrandSlot(result.html)).toMatchSnapshot();
+      });
+
+      then('the logo is its own, inlined', () => {
+        const bytes = Buffer.from('<svg/>').toString('base64');
+        expect(result.html).toContain(
+          `src="data:image/svg+xml;base64,${bytes}"`,
+        );
       });
     });
 
     when('[t2] it declares one color alone', () => {
+      const brand = JSON.stringify({ colors: { ink: '#2B4916' } });
       const result = useThen('the skill runs', () =>
-        renderWithBrand({
-          slug: 'roadmap-render-case10-2',
-          brand: JSON.stringify({ colors: { ink: '#1B4965' } }),
-        }),
+        renderWithBrand({ slug: 'roadmap-render-case10-2', brand }),
       );
 
-      then('that color alone is set; the rest keep their defaults', () => {
+      then('that color is set, the rest draw in the default', () => {
         expect(result.run.exitCode).toEqual(0);
-        expect(asBrandSlot(result.html).trim()).toEqual(
-          '<style>:root { --ink: #1B4965; }</style>',
-        );
+        expect(asBrandSlot(result.html)).toContain('--ink: #2B4916;');
+        expect(asBrandSlot(result.html)).toContain('--alert: #E76F51;');
+        expect(asBrandSlot(result.html)).toContain('--head: "Fredoka"');
+      });
+
+      then('its file is left as it was', () => {
+        expect(result.brand).toEqual(brand);
       });
     });
 
@@ -958,6 +1001,7 @@ describe('roadmap.render.set.sh', () => {
         name: 'a stylesheet with no https',
         brand: '{ "fonts": { "href": "http://sandpine.example/fonts.css" } }',
       },
+      { name: 'a logo that is absent', brand: '{ "logo": "wave.svg" }' },
     ];
 
     REFUSALS.forEach((refusal, i) =>

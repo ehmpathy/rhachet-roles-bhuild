@@ -46,7 +46,8 @@
 #   - reads trees at the git server: one ls-remote and one pull list per
 #     repo; a head unmoved since the last pulse is never fetched again
 #   - posts a new version when a route or pull moved, else once a day;
-#     renders the newest if its page is absent; overwrites naught
+#     renders the newest if its page is absent; overwrites naught. a
+#     repo's first render also writes its default brand file
 #   - a failed render, a kept read, an unread seat line or review is named (🟡)
 #     and silences no other alarm, so an outage never quiets a late task
 #   - needs `rhx` on the PATH, for the render
@@ -133,6 +134,7 @@ const after = findContent();
 // 2. render: the newest version, beside its content, whenever its page is absent
 // keyed on the page, never on a moved version, so a render that failed once is retried by the next pulse
 let rendered = null;
+let brandNew = null;
 let renderFault = null;
 const page = asPageOfContent({ content: after });
 if (!fs.existsSync(page)) {
@@ -147,6 +149,10 @@ if (!fs.existsSync(page)) {
     return { head: `render ${render.status === 2 ? 'refused' : 'failed'}: ${why}`, child: asBare(words.find((l) => /[├└]─ fix: /.test(l))) || again };
   };
   if (render.status === 0) rendered = path.relative(repoRoot, page);
+  // the first render in a repo writes its default brand, and says so on a line with a child: relayed here
+  const said = String(render.stdout).replace(/\u001b\[[0-9;]*m/g, '').split('\n');
+  const brandAt = said.findIndex((l) => /brand: ✨/.test(l));
+  if (render.status === 0 && brandAt >= 0) brandNew = { head: asBare(said[brandAt]), child: asBare(said[brandAt + 1]) };
   if (render.status !== 0) renderFault = asRenderFault();
 }
 
@@ -234,6 +240,7 @@ const shown = all === 'true' ? alarms : fresh;
 const lines = [fresh.length ? '🦫 tail slap' : '🦫 dam fine', '', `🏮 roadmap.pulse${all === 'true' ? ' --all' : ''}`];
 lines.push(`   ├─ content: ${path.relative(repoRoot, after.file)}${after.version !== before.version ? ` (new, was v${before.version})` : ' (unchanged)'}`);
 if (rendered) lines.push(`   ├─ rendered: ${rendered}`);
+if (brandNew) lines.push(`   ├─ ${brandNew.head}`, `   │  └─ ${brandNew.child}`);
 // each fault: what went unread, then why on a child of its own
 const faults = [
   ...(renderFault ? [renderFault] : []),

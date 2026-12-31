@@ -23,7 +23,7 @@ the authority comes from a **charter granted** for one behavior, by the sponsor
 - `roadmap.progress.set` - reads each task's route, its crew's seat line, and its pull; posts what moved as a new roadmap content version
 - `roadmap.progress.get` - flags each task that runs late, and a stale post, with the ask to send the coordinator. `--when hook.onStop` reminds and never blocks
 - `roadmap.pulse` - one whole pulse in one call, no brain: set the progress, redraw the page, get what runs behind, and alarm on each task that owes the shepherd an act
-- `roadmap.render.set` - draws the page · `roadmap.render.get` - its url; `--open` shows it · `roadmap.brand.set|get` - its colors and fonts
+- `roadmap.render.set` - draws the page · `roadmap.render.get` - its url; `--open` shows it · `roadmap.brand.set|get` - its colors, fonts, and logo
 
 ### the pulse
 

@@ -1423,7 +1423,7 @@ the authority comes from a **charter granted** for one behavior, by the sponsor
 - \`roadmap.progress.set\` - reads each task's route, its crew's seat line, and its pull; posts what moved as a new roadmap content version
 - \`roadmap.progress.get\` - flags each task that runs late, and a stale post, with the ask to send the coordinator. \`--when hook.onStop\` reminds and never blocks
 - \`roadmap.pulse\` - one whole pulse in one call, no brain: set the progress, redraw the page, get what runs behind, and alarm on each task that owes the shepherd an act
-- \`roadmap.render.set\` - draws the page · \`roadmap.render.get\` - its url; \`--open\` shows it · \`roadmap.brand.set|get\` - its colors and fonts
+- \`roadmap.render.set\` - draws the page · \`roadmap.render.get\` - its url; \`--open\` shows it · \`roadmap.brand.set|get\` - its colors, fonts, and logo
 
 ### the pulse
 
@@ -1860,7 +1860,8 @@ seat/philosophy.the-shepherd-clears-the-way.md
 #   - reads trees at the git server: one ls-remote and one pull list per
 #     repo; a head unmoved since the last pulse is never fetched again
 #   - posts a new version when a route or pull moved, else once a day;
-#     renders the newest if its page is absent; overwrites naught
+#     renders the newest if its page is absent; overwrites naught. a
+#     repo's first render also writes its default brand file
 #   - a failed render, a kept read, an unread seat line or review is named (🟡)
 #     and silences no other alarm, so an outage never quiets a late task
 #   - needs \`rhx\` on the PATH, for the render
@@ -2440,4 +2441,4 @@ repro: npx rhachet roles cost --what src/domain.roles/supervisor/boot.yml — th
 }
 `;
 
-exports[`roleArtifacts given: [case6] the budget clamp, on each shape it must read when: [t4] a role dir is filtered to what the build ships then: the build command it mirrors is the one reviewed 1`] = `"rsync -a --prune-empty-dirs --include='*/' --exclude='**/.route/**' --exclude='**/.scratch/**' --exclude='**/.behavior/**' --exclude='**/*.test.sh' --include='**/readme.md' --include='**/*.template.md' --include='**/boot.yml' --include='**/briefs/**/*.md' --include='**/briefs/**/*.md.min' --include='**/briefs/*.md' --include='**/briefs/*.md.min' --include='**/skills/**/*.sh' --include='**/skills/*.sh' --include='**/skills/**/*.mjs' --include='**/skills/*.mjs' --include='**/skills/**/*.js' --include='**/skills/*.js' --include='**/skills/**/*.html' --include='**/skills/*.html' --include='**/skills/**/*.jsonc' --include='**/skills/*.jsonc' --include='**/inits/**/*.sh' --include='**/inits/*.sh' --include='**/inits/**/*.jsonc' --include='**/inits/*.jsonc' --include='**/templates/**/*.md' --include='**/templates/*.md' --include='**/templates/*.stone' --include='**/templates/*.guard' --include='**/templates/*.guard.*' --include='**/keyrack.yml' --exclude='*' src/ dist/"`;
+exports[`roleArtifacts given: [case6] the budget clamp, on each shape it must read when: [t4] a role dir is filtered to what the build ships then: the build command it mirrors is the one reviewed 1`] = `"rsync -a --prune-empty-dirs --include='*/' --exclude='**/.route/**' --exclude='**/.scratch/**' --exclude='**/.behavior/**' --exclude='**/*.test.sh' --include='**/readme.md' --include='**/*.template.md' --include='**/boot.yml' --include='**/briefs/**/*.md' --include='**/briefs/**/*.md.min' --include='**/briefs/*.md' --include='**/briefs/*.md.min' --include='**/skills/**/*.sh' --include='**/skills/*.sh' --include='**/skills/**/*.mjs' --include='**/skills/*.mjs' --include='**/skills/**/*.js' --include='**/skills/*.js' --include='**/skills/**/*.html' --include='**/skills/*.html' --include='**/skills/**/*.png' --include='**/skills/*.png' --include='**/skills/**/*.jsonc' --include='**/skills/*.jsonc' --include='**/inits/**/*.sh' --include='**/inits/*.sh' --include='**/inits/**/*.jsonc' --include='**/inits/*.jsonc' --include='**/templates/**/*.md' --include='**/templates/*.md' --include='**/templates/*.stone' --include='**/templates/*.guard' --include='**/templates/*.guard.*' --include='**/keyrack.yml' --exclude='*' src/ dist/"`;

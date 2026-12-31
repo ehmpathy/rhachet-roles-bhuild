@@ -24,13 +24,14 @@ const PAGE_POSTED = `${APPENDIX}/roadmap.v2.html`;
 const ROADMAP = {
   meta: {
     title: 'sandpine lesson reminders',
+    what: 'every surfer gets a text the day before a lesson',
     version: 'v1',
     built: '2019-12-31',
     status: 'draft',
     roadmap: {
       name: '4.1.roadmap.yield.md',
-      href: 'https://github.com/sandpine/svc-lessons',
       source: '.behavior/v2026_12_01.lesson-reminders/4.1.roadmap.yield.md',
+      tree: { repo: 'sandpine/svc-lessons', branch: 'feat/lesson-reminders' },
     },
     rollout: {
       kind: 'one release per task',
@@ -122,12 +123,12 @@ describe('roadmap skills acceptance (as consumer)', () => {
 
     when('[t0] the shepherd sets the brand of its pages', () => {
       const result = useThen('the skill runs', () =>
-        run('roadmap.brand.set', `--colors.ink '#1B4965' --mode apply`),
+        run('roadmap.brand.set', `--colors.ink '#2B4916' --mode apply`),
       );
 
       then('the brand is written', () => {
         expect(result).toMatchObject({ exitCode: 0, stderr: '' });
-        expect(result.stdout).toContain('ink: #1B4965');
+        expect(result.stdout).toContain('ink: #2B4916');
         expect(asSnapshotStable(result.stdout)).toMatchSnapshot();
       });
     });
@@ -141,7 +142,7 @@ describe('roadmap skills acceptance (as consumer)', () => {
         expect(result).toMatchObject({ exitCode: 0, stderr: '' });
         const page = fs.readFileSync(path.join(scene.repoDir, PAGE), 'utf8');
         expect(page).toContain('M1.1.1B');
-        expect(page).toContain('--ink: #1B4965;');
+        expect(page).toContain('--ink: #2B4916;');
         expect(asSnapshotStable(result.stdout)).toMatchSnapshot();
       });
     });
@@ -228,7 +229,7 @@ describe('roadmap skills acceptance (as consumer)', () => {
 
       then('it shows the color the shepherd set', () => {
         expect(result).toMatchObject({ exitCode: 0, stderr: '' });
-        expect(result.stdout).toContain('ink: #1B4965');
+        expect(result.stdout).toContain('ink: #2B4916');
         expect(result.stdout).not.toContain('✨');
       });
     });

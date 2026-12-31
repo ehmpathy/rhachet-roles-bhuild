@@ -15,19 +15,22 @@
 #
 # options:
 #   --content   the json content file (required, within the repo); it carries
-#               meta (title, version, roadmap, rollout, day0, critPath),
+#               meta (title, what, version, roadmap, rollout, day0, critPath),
 #               decisions, majors, minors, and tasks (slug, title, repo, size,
 #               waits, calls, steps), each wait a [task slug, build|prove, ...]
+#               meta.what says what the whole behavior brings, for the header;
+#               meta.roadmap is { name, source, tree: { repo, branch } }, the
+#               stone the roadmap lives in, linked from the header
 #   --into      the html page to write (required, within the repo); refuses
 #               to overwrite a page unless --idem upsert
 #   --idem      findsert (default: refuse an extant page) | upsert
 #
 # brand:
-#   each repo sets its own colors and fonts:
+#   each repo sets its own colors, fonts, and logo:
 #     rhx roadmap.brand.get           # the brand as it is now
-#     rhx roadmap.brand.set --help    # every color and font, with examples
-#   the brand is .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json, tracked
-#   in git. a key left out keeps its default, and no file means every default
+#     rhx roadmap.brand.set --help    # every color, font, and logo, with examples
+#   the brand is .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json. the first
+#   render in a repo writes the default there, and says so: change it, then commit it
 #
 # guarantee:
 #   - the content must parse as json and carry meta, decisions, majors,
@@ -48,6 +51,10 @@
 #     where named, is a declared task
 #   - a brand with an unknown key or a malformed value is refused, with the
 #     fix named; else exit 2
+#   - writes the page, plus the brand file where the repo has none; an extant
+#     brand file is read, never written
+#   - the page carries its content and its logo; its fonts are linked, and with
+#     no network they fall back to the system ones
 #   - never writes outside the repo; a prior version is never overwritten
 #     by default
 ######################################################################
@@ -123,13 +130,13 @@ done
 
 SKILL_DIR="$(cd "$(dirname "$0")" && pwd)"
 
-# inline the content and the brand: validate each shape, escape '<' so no content can close the html tag, then fill the two slots
+# inline the content and the brand: validate each shape, escape '<' so no content can close the html tag, then fill the slots
 node - "$SKILL_DIR" "$CONTENT" "$INTO" "$IDEM" "$REPO_ROOT" <<'NODE'
 const fs = require('fs');
 const path = require('path');
 const [skillDir, contentPath, into, idem, repoRoot] = process.argv.slice(2);
 const template = path.join(skillDir, '../roadmap.template.html');
-const { BRAND_AT, getBrandOfRepo, asBrandHtml } = require(path.join(skillDir, '../brand/roadmap.brand.js'));
+const { BRAND_AT, BRAND_DEFAULT, getBrandOfRepo, setBrandOfRepo, asBrandHtml, asLogoUri } = require(path.join(skillDir, '../brand/roadmap.brand.js'));
 const { getOldKeyFault, getTaskStatus, getWaitFault } = require(path.join(skillDir, '../progress/roadmap.progress.get.js'));
 const fail = (msg) => { process.stderr.write(`✋ ConstraintError: ${msg}\n`); process.exit(2); };
 // a throw not named above reaches a human with a class, never as a raw stack
@@ -141,6 +148,11 @@ let content;
 try { content = JSON.parse(contentText); } catch (e) { fail(`content is not json: ${e.message}\n   └─ fix: repair the content file, or pass a valid roadmap.content.vN.json`); }
 for (const key of ['meta', 'decisions', 'majors', 'minors', 'tasks']) if (!(key in content)) fail(`content lacks key: ${key}\n   └─ fix: add ${key} to the content file; its shape is in howto.render-a-roadmap (role shepherd)`);
 for (const key of ['title', 'version', 'roadmap', 'rollout', 'day0', 'critPath']) if (!(key in content.meta)) fail(`content.meta lacks key: ${key}\n   └─ fix: add ${key} to content.meta`);
+// the header says what the whole behavior brings, and links the stone the roadmap lives in
+const isText = (value) => typeof value === 'string' && value.trim() !== '';
+if (!isText(content.meta.what)) fail('content.meta.what must say what the whole behavior brings, as one line of text\n   └─ fix: add it, e.g. "every surfer gets a text the day before a lesson"; never a status');
+const { name, source, tree } = content.meta.roadmap || {};
+if (!isText(name) || !isText(source) || !tree || !/^[\w.-]+\/[\w.-]+$/.test(tree.repo) || !isText(tree.branch)) fail('content.meta.roadmap must be { name, source, tree: { repo, branch } }, so the page can link its stone\n   └─ fix: name the stone, its path from the repo root, its repo as <org>/<repo>, and its branch');
 // a key by its old name is refused, so content written for an older template never draws as undefined
 const oldKeyFault = getOldKeyFault({ content });
 if (oldKeyFault) fail(`${oldKeyFault.msg}\n   └─ fix: ${oldKeyFault.fix}`);
@@ -223,29 +235,37 @@ for (const task of content.tasks) {
 }
 // each task's status, computed here from its progress, so the page and the check read one answer
 const contentDrawn = { ...content, tasks: content.tasks.reduce((acc, task) => [...acc, { ...task, status: getTaskStatus(task) }], []) };
-// the brand: the repo's own colors and fonts, as an override of the template's defaults; none where it declares none
+// the brand: the repo's own colors, fonts, and logo; a repo with none yet draws in the default, written below as its own
 const branded = getBrandOfRepo({ repoRoot });
 if (branded.defect) fail(`${BRAND_AT}: ${branded.defect.msg}\n   └─ fix: ${branded.defect.fix}`);
+const brand = branded.brand || BRAND_DEFAULT;
 const html = fs.readFileSync(template, 'utf8');
-const slot = '__ROADMAP_CONTENT__';
-const slotBrand = '<!--__ROADMAP_BRAND__-->';
+// each slot and what fills it, the content last, so no text of the content is ever read as a slot
+const slots = [
+  ['<!--__ROADMAP_BRAND__-->', asBrandHtml({ brand })],
+  ['__ROADMAP_LOGO__', asLogoUri({ brand, repoRoot })],
+  ['__ROADMAP_CONTENT__', JSON.stringify(contentDrawn).replace(/</g, '\\u003c')],
+];
 // the template ships with this skill, so a bad slot is the package's fault, never the caller's
-for (const each of [slot, slotBrand]) if (html.split(each).length !== 2) throw new Error(`the template must carry exactly one ${each} slot; reinstall rhachet-roles-bhuild`);
-const inline = JSON.stringify(contentDrawn).replace(/</g, '\\u003c');
-const brandHtml = branded.brand ? asBrandHtml({ brand: branded.brand }) : '';
+for (const [slot] of slots) if (html.split(slot).length !== 2) throw new Error(`the template must carry exactly one ${slot} slot; reinstall rhachet-roles-bhuild`);
 // findsert writes with flag wx, so check and write are one step: a render that races loses loud, never clobbers
 try {
-  fs.writeFileSync(into, html.replace(slotBrand, () => brandHtml).replace(slot, () => inline), { flag: idem === 'findsert' ? 'wx' : 'w' });
+  fs.writeFileSync(into, slots.reduce((page, [slot, fill]) => page.replace(slot, () => fill), html), { flag: idem === 'findsert' ? 'wx' : 'w' });
 } catch (e) {
   if (e.code === 'EEXIST') fail(`page already present: ${into}\n   └─ fix: render into a new version, or pass --idem upsert to overwrite it`);
   throw e;
 }
+// the first render in a repo leaves the default brand behind as the repo's own file, so its options are in plain view
+if (!branded.brand) setBrandOfRepo({ repoRoot, brand: BRAND_DEFAULT });
 process.stdout.write([
   '🦫 dam fine',
   '',
   `🏮 roadmap.render.set --content ${contentPath} --into ${into}`,
   '   ├─ template: roadmap.template.html',
-  `   ├─ brand: ${branded.brand ? BRAND_AT : 'default (set your own: rhx roadmap.brand.set --help)'}`,
+  ...(branded.brand ? [`   ├─ brand: ${BRAND_AT}`] : [
+    `   ├─ brand: ✨ findserted the default: ${BRAND_AT}`,
+    '   │  └─ to make it your own: rhx roadmap.brand.set --help. commit the file either way',
+  ]),
   `   ├─ wrote: ${into}`,
   `   └─ see it: rhx roadmap.render.get --page ${into} --open`,
   '',

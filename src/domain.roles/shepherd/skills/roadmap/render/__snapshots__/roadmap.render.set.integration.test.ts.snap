@@ -16,19 +16,22 @@ usage:
 
 options:
   --content   the json content file (required, within the repo); it carries
-              meta (title, version, roadmap, rollout, day0, critPath),
+              meta (title, what, version, roadmap, rollout, day0, critPath),
               decisions, majors, minors, and tasks (slug, title, repo, size,
               waits, calls, steps), each wait a [task slug, build|prove, ...]
+              meta.what says what the whole behavior brings, for the header;
+              meta.roadmap is { name, source, tree: { repo, branch } }, the
+              stone the roadmap lives in, linked from the header
   --into      the html page to write (required, within the repo); refuses
               to overwrite a page unless --idem upsert
   --idem      findsert (default: refuse an extant page) | upsert
 
 brand:
-  each repo sets its own colors and fonts:
+  each repo sets its own colors, fonts, and logo:
     rhx roadmap.brand.get           # the brand as it is now
-    rhx roadmap.brand.set --help    # every color and font, with examples
-  the brand is .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json, tracked
-  in git. a key left out keeps its default, and no file means every default
+    rhx roadmap.brand.set --help    # every color, font, and logo, with examples
+  the brand is .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json. the first
+  render in a repo writes the default there, and says so: change it, then commit it
 
 guarantee:
   - the content must parse as json and carry meta, decisions, majors,
@@ -49,6 +52,10 @@ guarantee:
     where named, is a declared task
   - a brand with an unknown key or a malformed value is refused, with the
     fix named; else exit 2
+  - writes the page, plus the brand file where the repo has none; an extant
+    brand file is read, never written
+  - the page carries its content and its logo; its fonts are linked, and with
+    no network they fall back to the system ones
   - never writes outside the repo; a prior version is never overwritten
     by default
 "
@@ -58,13 +65,17 @@ exports[`roadmap.render.set.sh given: [case2] a sandpine roadmap in a repo when:
 "{
   "meta": {
     "title": "sandpine lesson reminders",
+    "what": "every surfer gets a text the day before a lesson",
     "version": "v1",
     "built": "2026-12-01",
     "status": "draft",
     "roadmap": {
       "name": "4.1.roadmap.yield.md",
-      "href": "https://github.com/sandpine/svc-lessons",
-      "source": ".behavior/v2026_12_01.feat-lesson-reminders/4.1.roadmap.yield.md"
+      "source": ".behavior/v2026_12_01.feat-lesson-reminders/4.1.roadmap.yield.md",
+      "tree": {
+        "repo": "sandpine/svc-lessons",
+        "branch": "feat/lesson-reminders"
+      }
     },
     "rollout": {
       "kind": "one release per task",
@@ -224,7 +235,8 @@ exports[`roadmap.render.set.sh given: [case2b] a sandpine roadmap, rendered by r
 
 🏮 roadmap.render.set --content roadmap.json --into roadmap.html
    ├─ template: roadmap.template.html
-   ├─ brand: default (set your own: rhx roadmap.brand.set --help)
+   ├─ brand: ✨ findserted the default: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json
+   │  └─ to make it your own: rhx roadmap.brand.set --help. commit the file either way
    ├─ wrote: roadmap.html
    └─ see it: rhx roadmap.render.get --page roadmap.html --open
 "
@@ -534,52 +546,105 @@ exports[`roadmap.render.set.sh given: [case8] input the skill must refuse, each 
 }
 `;
 
-exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own brand when: [t1] it declares every color and font then: the page wears them, each font with a system fallback 1`] = `
+exports[`roadmap.render.set.sh given: [case8] input the skill must refuse, each by its own message when: [t26] a roadmap that never says what it brings then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: content.meta.what must say what the whole behavior brings, as one line of text
+   └─ fix: add it, e.g. "every surfer gets a text the day before a lesson"; never a status
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.render.set.sh given: [case8] input the skill must refuse, each by its own message when: [t27] a roadmap that names no tree then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: content.meta.roadmap must be { name, source, tree: { repo, branch } }, so the page can link its stone
+   └─ fix: name the stone, its path from the repo root, its repo as <org>/<repo>, and its branch
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own brand when: [t0] it declares none then: the first render writes the default as its file, and says so 1`] = `
+"{
+  "colors": {
+    "header": "#FCE166",
+    "ink": "#1B4965",
+    "alert": "#E76F51",
+    "screen": "#CAE9FF",
+    "backend": "#E3E9ED",
+    "quiet": "#5C7A89",
+    "paper": "#FAFCFD"
+  },
+  "fonts": {
+    "head": "Fredoka",
+    "body": "Nunito Sans",
+    "mono": "Fira Code",
+    "href": "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap"
+  },
+  "logo": "beaver"
+}
 "
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&amp;family=Nunito+Sans&amp;family=Fira+Code&amp;display=swap">
-<style>:root { --ink: #1B4965; --alert: #E76F51; --screen: #CAE9FF; --backend: #E3E9ED; --quiet: #5C7A89; --paper: #FAFCFD; --head: "Pacifico", var(--system); --body: "Nunito Sans", var(--system); --mono: "Fira Code", var(--system-mono); }</style>
+`;
+
+exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own brand when: [t0] it declares none then: the page wears the whole default 1`] = `
 "
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito+Sans:wght@400;600;700&amp;family=Fira+Code:wght@400;600&amp;display=swap">
+<style>:root { --header: #FCE166; --ink: #1B4965; --alert: #E76F51; --screen: #CAE9FF; --backend: #E3E9ED; --quiet: #5C7A89; --paper: #FAFCFD; --head: "Fredoka", var(--system); --body: "Nunito Sans", var(--system); --mono: "Fira Code", var(--system-mono); }"
+`;
+
+exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own brand when: [t1] it declares every color, every font, and a logo then: the page wears them, each font with a system fallback 1`] = `
+"
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans&amp;family=Quicksand&amp;family=IBM+Plex+Mono&amp;display=swap">
+<style>:root { --header: #FCE166; --ink: #2B4916; --alert: #C6704F; --screen: #FCE166; --backend: #DDE4D5; --quiet: #697A5D; --paper: #FCFBF7; --head: "Josefin Sans", var(--system); --body: "Quicksand", var(--system); --mono: "IBM Plex Mono", var(--system-mono); }"
 `;
 
 exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own brand when: [t3] a brand that is not json then: it refuses with exit 2, the fix named, and no page 1`] = `
 "✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json: not json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
-   └─ fix: repair it, or remove it to use the defaults
+   └─ fix: repair it, or remove it for the default brand
 "
 `;
 
 exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own brand when: [t4] a brand that is a list then: it refuses with exit 2, the fix named, and no page 1`] = `
 "✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json: the brand must be an object
-   └─ fix: use the keys colors, fonts
+   └─ fix: use the keys colors, fonts, logo
 "
 `;
 
 exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own brand when: [t5] an unknown key then: it refuses with exit 2, the fix named, and no page 1`] = `
 "✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json: the brand has an unknown key: color
-   └─ fix: use one of colors, fonts, or drop it
+   └─ fix: use one of colors, fonts, logo, or drop it
 "
 `;
 
 exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own brand when: [t6] a color named by its hue then: it refuses with exit 2, the fix named, and no page 1`] = `
 "✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json: colors has an unknown key: blue
-   └─ fix: use one of ink, alert, screen, backend, quiet, paper, or drop it
+   └─ fix: use one of header, ink, alert, screen, backend, quiet, paper, or drop it
 "
 `;
 
 exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own brand when: [t7] a color that is not #rrggbb then: it refuses with exit 2, the fix named, and no page 1`] = `
 "✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json: colors.ink is not a color: "red;} </style>"
-   └─ fix: write it as #rrggbb, e.g. #1B4965
+   └─ fix: write it as #rrggbb, e.g. #2B4916
 "
 `;
 
 exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own brand when: [t8] a font that is a whole stack then: it refuses with exit 2, the fix named, and no page 1`] = `
 "✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json: fonts.head is not a font family name: "Pacifico, cursive"
-   └─ fix: name one family, with no quotes or commas, e.g. Nunito Sans
+   └─ fix: name one family, with no quotes or commas, e.g. Josefin Sans
 "
 `;
 
 exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own brand when: [t9] a stylesheet with no https then: it refuses with exit 2, the fix named, and no page 1`] = `
 "✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json: fonts.href is not an https stylesheet: "http://sandpine.example/fonts.css"
-   └─ fix: link the stylesheet that serves the fonts, e.g. https://fonts.googleapis.com/css2?family=Nunito+Sans
+   └─ fix: link the stylesheet that serves the fonts, e.g. https://fonts.googleapis.com/css2?family=Josefin+Sans
+"
+`;
+
+exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own brand when: [t10] a logo that is absent then: it refuses with exit 2, the fix named, and no page 1`] = `
+"✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json: logo file not found: wave.svg
+   └─ fix: name it by its path from the repo root, e.g. assets/logo.svg
 "
 `;
 

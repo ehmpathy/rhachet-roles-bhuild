@@ -33,7 +33,7 @@ rhx roadmap.render.get --output url | tail -1    # its url alone, to pipe into a
 4. **render and look.** a green render proves only that the content parsed. open it with
    `rhx roadmap.render.get --open`; a clone with no screen pipes its url to a browser play, which reads the page's `window.__view` (`laid`, `critPath`, `liveDay`) and saves a full-page screenshot; read
    both. check:
-   - the lede's "live by" day and the critical path match the roadmap's cutover day
+   - the 🏁 live day and the critical path above the chart match the roadmap's cutover day
    - every task from the prior version keeps its laid days, unless the change meant to move it
    - no title runs under its bar: a task that starts on day 0 has the label column alone, so keep
      titles short and move detail into `note` or `benefit`
@@ -49,10 +49,15 @@ wait's end; say so in its `note`.
 {
   "meta": {
     "title": "roadmap, <the wish>",
+    "what": "every surfer gets a text the day before a lesson",  // the header's one line: what the whole behavior brings, never a status
     "version": "bricks v8",
     "built": "<iso date>",
-    "status": "the roadmap awaits your approval.",
-    "roadmap": { "name": "4.1.roadmap.yield.md", "href": "../4.1.roadmap.yield.md", "source": "<repo path of the roadmap>" },
+    "status": "awaits approval",
+    "roadmap": {                                  // the stone the roadmap lives in; the header links its repo, its tree, and the stone
+      "name": "4.1.roadmap.yield.md",
+      "source": "<its path from the repo root>",
+      "tree": { "repo": "sandpine/svc-lessons", "branch": "feat/lesson-reminders" }
+    },
     "rollout": { "kind": "a cutover rollout", "cutover": "M3.1.1F", "note": "users meet the build at one cutover, M3.1.1F." },
     "day0": "<built + 1 day>",                    // the day every task may start: tomorrow (rule.require.day0-is-tomorrow)
     "critPath": ["M2.1.1F", "M2.2.1F", "M3.1.1F"] // the roadmap's own; the page derives its own and flags a mismatch
@@ -80,7 +85,7 @@ the schedule each page derives, from `size` and `waits` alone:
 - its release starts at the later of its code's end and the latest end of its prove waits
 - the critical path walks back from `rollout.cutover`, along whichever wait set each task's dates.
   a sliced rollout sets `cutover: null`; its path walks back from the last dispatched release
-- "live by" is the cutover's end (sliced: the last dispatched release); the chart spans to the last
+- the 🏁 live day is the cutover's end (sliced: the last dispatched release); the chart spans to the last
   task's end, so a fast follow past the cutover widens the chart and never moves the live day
 - directional majors, with their tasks, draw faint and apart: the live day and the critical path
   read dispatched work alone, and the render refuses a dispatched task that waits on directional
@@ -129,7 +134,7 @@ once delivery starts, post progress so the page draws it over the laid days:
 - a task not begun is tagged **start late** once now passes the last day its code could begin and still
   release on time; a dotted box in the alert color marks it
 - the **now line** reads the viewer's clock, so the page tracks the day it is opened; `?now=<iso>`
-  pins it. progress is only as fresh as `asOf`, which the note under the chart names
+  pins it. progress is only as fresh as `asOf`, which the header names
 - post progress from the execution yield, as a new content version, each time a task's status moves
 
 🟡 **a task added in delivery carries `addedAt`** (`"addedAt": "<iso date>"`, on the task). its code
@@ -151,14 +156,25 @@ same way, so the page and the check agree on every buffer.
 🟡 **the content is pulled, never typed, wherever a source exists.** `route` and `pull` come from
 `roadmap.progress.set`; a field typed by hand is a defect where the pull could read it
 
+## .the keys — what a reader looks for first, drawn above the chart
+
+- **★ critical path**: one brick per task, as wide as its days, filled by its spent share, up to the
+  🏁 live day. where the page derives another path than `critPath` names, a 🟡 says so
+- **⏰ late**: one chip per task that runs late, with its days over; drawn once progress is posted
+
+each brick and chip opens its task in the tasktree below.
+
 ## .the legend — one swatch per mark, drawn with the chart's own marks
+
+the legend is a dropdown above the chart, in two sections: **boxes**, what is drawn on the chart, and
+**statuses**, what is written beside a task once progress is posted.
 
 the legend is the page's contract with its reader: every mark the chart can draw has one swatch,
 and each swatch is built from the same svg the chart uses, so the two can never drift. a new mark
 owes its swatch in the same change.
 
 the color grammar, which every mark obeys. name a color by what it marks, never by its hue; the
-template owns the palette, and this brief never repeats it:
+brand owns the palette:
 
 | color role | sense |
 |---|---|
@@ -168,7 +184,7 @@ template owns the palette, and this brief never repeats it:
 | a backend task (`B`) | a task behind the scenes; the seat line, a quote from the crew, shares its quiet tone |
 | the neutral color | no one's move yet (merged, approved, a check out, a draft) |
 
-the marks, in legend order:
+the **boxes**, in legend order:
 
 | mark | sense |
 |---|---|
@@ -180,59 +196,70 @@ the marks, in legend order:
 | line in the alert color | a wait on the critical path |
 | faint rule in the backend tone | the end of a sunday |
 | faint box in the ink color, a dot below | time spent so far; the dot where it became shippable |
-| `👀 pull #N`, ink color | ready for your review; a click opens it |
-| `pull #N`, alert or neutral color | the crew's move, or no one's |
-| `🌴 pull #N`, ink color | its pull approved |
-| `🌊 pull #N`, ink color | its pull released into main |
-| `✋ blocked on …`, alert color | what a blocked task waits on, from its route |
-| `⛵ pull #N`, ink color | its task released into prod |
-| `🗿 …`, backend tone, past the brick | the crew's seat line for its route, verbatim |
 | dashed, alert color, past the brick | time spent past its laid end, while it runs |
 | solid, ink color, past the brick, a dot | released, its day and any days late in the tag |
 | dotted box, alert color | start late |
 | dotted line, alert color, brick to box | started late |
 | vertical line, ink color | now |
-| faint ghost, `(directional, not dispatched)` | a directional major: drawn, never dispatched |
 
-## .the brand — each org's own colors and fonts
+the **statuses**, in legend order:
 
-the page wears a default palette and the reader's system fonts. an org sets its own with one skill, in
-the repo its shepherds run from (e.g. `sandpine/rhachet-briefs-sandpine`):
+| mark | sense |
+|---|---|
+| `👀 pull #N`, ink color | ready for your review; a click opens it |
+| `pull #N`, alert or neutral color | the crew's move, or no one's |
+| `🌴 pull #N`, ink color | its pull approved |
+| `🌊 pull #N`, ink color | its pull released into main |
+| `⛵ pull #N`, ink color | its task released into prod |
+| `🗿 …`, backend tone, past the brick | the crew's seat line for its route, verbatim |
+| `✋ blocked on …`, alert color | what a blocked task waits on, from its route |
+
+one mark names itself on the chart, so it needs no swatch: a faint ghost, `(directional, not
+dispatched)`, is a directional major, drawn and never dispatched.
+
+## .the brand — each org's own colors, fonts, and logo
+
+the page declares no color, font, or logo of its own: it wears the brand file of the repo its shepherds
+run from (e.g. `sandpine/rhachet-briefs-sandpine`). **the first render in a repo writes the whole default
+there, and says so**, so every option is in plain view. change it with one skill:
 
 ```sh
 rhx roadmap.brand.get                                       # see the brand as it is now
-rhx roadmap.brand.set --help                                # every color and font, with examples
-rhx roadmap.brand.set --colors.ink '#1B4965' --mode apply   # set one color; the rest is kept
+rhx roadmap.brand.set --help                                # every color, font, and logo, with examples
+rhx roadmap.brand.set --colors.ink '#2B4916' --mode apply   # set one color; the rest is kept
+rhx roadmap.brand.set --logo assets/logo.svg --mode apply   # an image of this repo, in place of the beaver
 ```
 
-the skill writes one file. commit it, so every shepherd of the repo draws in the same brand:
+commit the file, changed or not, so every shepherd of the repo draws in the same brand. a branded one:
 
 ```jsonc
 // .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json
 // plain json in the real file: no comments
 {
   "colors": {
-    "ink": "#1B4965",      // text, edges, the header course. it is read on `screen` and `paper`, so pick a dark one
-    "alert": "#E76F51",    // the critical path, lateness, the crew's move
-    "screen": "#CAE9FF",   // a screen task, and the header
-    "backend": "#E3E9ED",  // a backend task
-    "quiet": "#5C7A89",    // the seat line, the end of a sunday
-    "paper": "#FAFCFD"     // the page behind it all
+    "header": "#FCE166",   // the band behind the title
+    "ink": "#2B4916",      // text, edges, the course below the band. it is read on every other color, so pick a dark one
+    "alert": "#C6704F",    // the critical path, lateness, the crew's move
+    "screen": "#FCE166",   // a screen task
+    "backend": "#DDE4D5",  // a backend task
+    "quiet": "#697A5D",    // the seat line, the end of a sunday
+    "paper": "#FCFBF7"     // the page behind it all
   },
   "fonts": {
-    "head": "Pacifico",      // titles
-    "body": "Nunito Sans",   // all else
-    "mono": "Fira Code",     // slugs and code
-    "href": "https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap"
-  }
+    "head": "Josefin Sans",    // titles
+    "body": "Quicksand",       // all else
+    "mono": "IBM Plex Mono",   // slugs and code
+    "href": "https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Quicksand:wght@500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap"
+  },
+  "logo": "assets/logo.svg"    // an image of this repo, by its path from the root, or "beaver", the default
 }
 ```
 
-- every key is optional: one left out keeps its default, and no file at all means every default
-- to set a font alone, name it and its stylesheet: `{ "fonts": { "head": "Pacifico", "href": "https://…" } }`
-- `href` serves the fonts. with no network, or no `href`, a font the reader lacks falls back to the
-  system one, so the page always reads
-- every tint is derived from the six colors, so a brand never names one
+- every key is optional: one left out keeps its default
+- `href` serves the fonts, so a new font owes its stylesheet. with no network, a font the reader lacks
+  falls back to the system one, so the page always reads
+- the logo is an svg, png, webp, or jpg, drawn 84px square and inlined, so the page carries it
+- every tint is derived from the seven colors, so a brand never names one
 - the file is read at each render, so the next pulse redraws in the new brand; a page already
   rendered takes it with `--idem upsert`
 - an unknown key or a malformed value exits 2 and names the fix
@@ -240,7 +267,7 @@ the skill writes one file. commit it, so every shepherd of the repo draws in the
 ## .order the tasks
 
 🟡 **order the tasks so each follows every task it waits on.** the skill refuses content where a wait
-names a later or absent task, or a call names an undeclared decision. it also refuses a dispatched
+names a later or absent task, or a call names an undeclared decision. it also refuses a header with no meta.what or tree; a dispatched
 wait on directional work; a `size` or `tree` off its shape; a key by its old name; and `laid` dates its
 own schedule does not derive. each refusal exits 2 and names the fix.
 

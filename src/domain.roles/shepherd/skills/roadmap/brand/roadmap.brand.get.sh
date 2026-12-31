@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 ######################################################################
-# .what = get the colors and fonts of a repo's roadmap pages, as they are now
+# .what = get the colors, fonts, and logo of a repo's roadmap pages, as
+#         they are now
 #
 # .why  = to change a brand, first see it: each key, its value, and which
 #         ones are still the default
@@ -27,28 +28,26 @@ SKILL_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 
 node - "$SKILL_DIR" "$REPO_ROOT" <<'NODE'
-const fs = require('fs');
 const path = require('path');
 const [skillDir, repoRoot] = process.argv.slice(2);
-const { BRAND_AT, getBrandOfRepo, asBrandBranches } = require(path.join(skillDir, 'roadmap.brand.js'));
+const { BRAND_AT, BRAND_DEFAULT, getBrandOfRepo, asBrandBranches } = require(path.join(skillDir, 'roadmap.brand.js'));
 // a throw not named here reaches a human with a class, never as a raw stack
 process.on('uncaughtException', (e) => { process.stderr.write(`💥 MalfunctionError: ${String((e && e.message) || e).split('\n')[0]}\n`); process.exit(1); });
 
-// the brand the file declares; an absent file declares none
+// the brand the file declares; an absent file is the default, not yet written
 const found = getBrandOfRepo({ repoRoot });
 if (found.defect) {
   process.stderr.write(`✋ ConstraintError: ${BRAND_AT}: ${found.defect.msg}\n   └─ fix: ${found.defect.fix}\n`);
   process.exit(2);
 }
-const brand = found.brand || {};
-const template = fs.readFileSync(path.join(skillDir, '../roadmap.template.html'), 'utf8');
+const brand = found.brand || BRAND_DEFAULT;
 process.stdout.write([
   '🦫 dam fine',
   '',
   '🏮 roadmap.brand.get',
-  `   ├─ file: ${BRAND_AT}${found.brand ? '' : ' (absent: every default)'}`,
-  ...asBrandBranches({ before: brand, after: brand, template }),
-  '   └─ set a color or a font: rhx roadmap.brand.set --help',
+  `   ├─ file: ${BRAND_AT}${found.brand ? '' : ' (not yet written: the first render writes the default)'}`,
+  ...asBrandBranches({ before: brand, after: brand }),
+  '   └─ set a color, a font, or the logo: rhx roadmap.brand.set --help',
   '',
 ].join('\n'));
 NODE

@@ -88,7 +88,7 @@ always:
     # the modules and the template behind the skills: no seat runs them, and each skill names its own.
     # the tests never ship, so they never boot
     not:
-      - skills/roadmap/brand/*.sh
+      - skills/roadmap/brand/*
       - skills/roadmap/**/*.js
       - skills/roadmap/roadmap.template.html
       - skills/**/*.test.ts

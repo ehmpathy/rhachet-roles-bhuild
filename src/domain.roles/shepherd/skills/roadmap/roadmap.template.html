@@ -6,22 +6,21 @@
   .how  = it carries no roadmap of its own. `rhx roadmap.render.set --content <x.json> --into <y.html>` inlines a
           content file into the roadmap-content block below; the page reads that block alone.
           the content shape is checked by the render skill, which names any key that is absent.
-          the brand slot after the style takes the repo's own colors and fonts, where it declares any
+          the brand slot and the logo slot take the colors, fonts, and logo of the repo's brand file
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>roadmap</title>
+<!--__ROADMAP_BRAND__-->
 <style>
   :root {
-    /* the brand: six colors, each named by what it marks, and three fonts. a repo sets its own with
-       roadmap.brand.set; these are the defaults, declared here alone */
-    --ink: #2B4916; --alert: #C6704F; --screen: #FCE166; --backend: #DDE4D5; --quiet: #697A5D; --paper: #FCFBF7;
+    /* the brand slot above sets the seven colors (header, ink, alert, screen, backend, quiet, paper) and the
+       three fonts (head, body, mono), from the brand file of the repo; this page declares none of them */
     --system: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --system-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    --head: var(--system); --body: var(--system); --mono: var(--system-mono);
-    /* every tint is derived from the six, so a brand never names one */
+    /* every tint is derived from the colors, so a brand never names one */
     --screen-tint: color-mix(in srgb, var(--screen) 60%, white);
     --screen-shade: hsl(from var(--screen) h s calc(l - 14));
     --backend-soft: color-mix(in srgb, var(--backend) 50%, white);
@@ -39,12 +38,13 @@
   a { color: var(--ink); font-weight: 700; }
   :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
 
-  header { background: var(--screen); }
+  header { background: var(--header); }
   header .wrap { display: flex; gap: 22px; align-items: center; padding-top: 34px; padding-bottom: 30px; }
-  header svg { flex: none; width: 72px; height: 72px; }
+  header .logo { flex: none; width: 84px; height: 84px; object-fit: contain; }
   header h1 { margin: 0; font: 700 38px/1.15 var(--head); color: var(--ink); }
   header .lede { margin: 8px 0 0; font-weight: 600; font-size: 19px; color: var(--ink); }
-  header .stamp { margin: 6px 0 0; font-size: 15px; color: var(--ink); opacity: .8; }
+  header .stamp { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 8px 0 0; font-size: 15px; color: var(--ink); }
+  header .stamp .which { opacity: .75; }
   .course { height: 14px; background: var(--ink); print-color-adjust: exact; }
 
   h2 { font: 700 30px/1.2 var(--head); color: var(--ink); margin: 52px 0 6px; }
@@ -52,11 +52,29 @@
   .note b { color: var(--ink); }
   code { font-family: var(--mono); font-size: 15px; }
 
-  .hint-touch { display: none; }
-  @media (hover: none) { .hint-mouse { display: none; } .hint-touch { display: inline; } .chart .tip { display: none; } }
-  .legend { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 0 0 16px; font-size: 15.5px; }
-  .legend span { display: inline-flex; align-items: center; gap: 9px; }
-  .legend svg { flex: none; }
+  @media (hover: none) { .chart .tip { display: none; } }
+
+  /* the keys: the critical path as bricks, each as wide as its days and filled by its spent share; then what runs late */
+  .keys { display: grid; gap: 12px; margin: 12px 0 14px; }
+  .keys .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .keys .name { flex: none; width: 116px; font-weight: 700; color: var(--ink); }
+  .keys a, .keys .end, .keys .calm { font-size: 14.5px; text-decoration: none; border-radius: 7px; padding: 4px 11px; white-space: nowrap; }
+  .keys .leg { min-width: calc(var(--days) * 44px); display: inline-flex; justify-content: space-between; gap: 14px; color: var(--ink); border: 2px solid var(--alert); box-shadow: 0 3px 0 var(--alert); background: linear-gradient(to right, var(--screen) var(--share), #fff var(--share)); }
+  .keys code { font-size: 14px; font-weight: 600; }
+  .keys .end { font-weight: 700; color: var(--screen); background: var(--ink); }
+  .keys .late { font-weight: 700; color: var(--alert); border: 2px dashed var(--alert); background: var(--alert-wash); }
+  .keys .calm { font-weight: 600; color: var(--quiet); }
+  .keys .arrow { color: var(--alert); font-weight: 700; }
+
+  /* the legend: a dropdown, boxes apart from statuses */
+  .drop { margin: 0 0 14px; }
+  .drop > summary { display: inline-block; list-style: none; cursor: pointer; font-weight: 700; font-size: 15px; color: var(--ink); border: 2px solid var(--ink); border-radius: 7px; padding: 3px 14px; background: #fff; }
+  .drop > summary::-webkit-details-marker { display: none; }
+  .drop > summary::after { content: ' ▾'; }
+  .drop[open] > summary::after { content: ' ▴'; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 10px 40px; margin-top: 10px; padding: 14px 20px 18px; background: #fff; border: 2px solid var(--ink); border-radius: 12px; font-size: 15px; }
+  .legend h3 { margin: 0 0 8px; font: 700 20px/1.3 var(--head); color: var(--ink); }
+  .legend .mark { display: grid; grid-template-columns: 100px 1fr; align-items: center; gap: 10px; padding: 3px 0; }
 
   .chart { background: #fff; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; }
   .chart .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; border-bottom: 2px solid var(--hair); background: var(--paper); }
@@ -152,21 +170,19 @@
     .wrap { padding: 0 18px; }
     header h1 { font-size: 28px; }
     .inv .kids { margin-left: 16px; }
+    .legend { grid-template-columns: 1fr; }
+    .keys .leg { min-width: 0; }
     dl.facts { grid-template-columns: 1fr; gap: 2px 0; }
     dl.facts dd { margin-bottom: 8px; }
     .chart .tip { margin-left: 0; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 </style>
-<!--__ROADMAP_BRAND__-->
 </head>
 <body>
 <header>
   <div class="wrap">
-    <svg viewBox="0 0 100 100" role="img" aria-label="roadmap">
-      <rect x="0" y="0" width="100" height="100" rx="20" fill="var(--ink)"/>
-      <g fill="var(--screen)"><rect x="35" y="28" width="30" height="20" rx="4"/><rect x="15" y="52" width="70" height="20" rx="4"/></g>
-    </svg>
+    <img class="logo" src="__ROADMAP_LOGO__" alt="">
     <div>
       <h1 id="title"></h1>
       <p class="lede" id="lede"></p>
@@ -178,10 +194,10 @@
 
 <main class="wrap">
   <h2>the roadmap</h2>
-  <p class="note">one block per task: <b>hatched = code, solid = release</b>. <span id="day0-note"></span> <span id="crit-note"></span> <span id="now-note"></span> <span class="hint-mouse">hover a block for its task; click to open it.</span><span class="hint-touch">tap a block to open its task.</span></p>
-  <div class="legend" id="legend"></div>
+  <div class="keys" id="keys"></div>
+  <details class="drop"><summary>legend</summary><div class="legend" id="legend"></div></details>
   <div class="chart" id="gantt-chart">
-    <div class="tools"><button data-zoom="out" aria-label="zoom out">−</button><span class="level">100%</span><button data-zoom="in" aria-label="zoom in">+</button><button data-zoom="fit">fit to width</button><button data-zoom="reset">100%</button><span class="tip">ctrl + wheel to zoom, scroll sideways to pan</span></div>
+    <div class="tools"><button data-zoom="out" aria-label="zoom out">−</button><span class="level">100%</span><button data-zoom="in" aria-label="zoom in">+</button><button data-zoom="fit">fit to width</button><button data-zoom="reset">100%</button><span class="tip">hover a block to read it, click to open it. ctrl + wheel to zoom</span></div>
     <div class="pane" id="gantt-pane"></div>
   </div>
   <details class="twin"><summary>every wait, as a table</summary><div id="twin"></div></details>
@@ -212,7 +228,11 @@
   // size: [code days, release days]. waits: [task slug, kind, what it waits for, the proof]. calls: the M0 calls it waits on
   const TASKS = CONTENT.tasks;
   const KINDS = { build: 'build', prove: 'prove' };
-  const ROADMAP_HREF = META.roadmap.href;
+  // where the roadmap lives: its repo, its tree, and the stone itself, each as a link
+  const asPath = (text) => encodeURI(text).replace(/#/g, '%23').replace(/\?/g, '%3F');
+  const REPO_HREF = `https://github.com/${META.roadmap.tree.repo}`;
+  const TREE_HREF = `${REPO_HREF}/tree/${asPath(META.roadmap.tree.branch)}`;
+  const ROADMAP_HREF = `${REPO_HREF}/blob/${asPath(META.roadmap.tree.branch)}/${asPath(META.roadmap.source)}`;
   // the critical path, as the roadmap names it, to check the derived one against
   const CRIT_PATH_ROADMAP = META.critPath;
   // day 0 at utc midnight, from its iso date parts
@@ -257,6 +277,7 @@
     for (let at = CRIT_END; at; at = laid[at].binder) path.unshift(at);
     return path;
   })();
+  const CRIT_MATCH = CRIT_PATH.join() === CRIT_PATH_ROADMAP.join();
   for (const task of TASKS) task.crit = CRIT_PATH.includes(task.slug);
   // a sliced rollout goes live with its last dispatched release
   const LIVE_DAY = META.rollout.cutover ? laid[META.rollout.cutover].end : LAST_DAY_DISPATCHED;
@@ -536,36 +557,75 @@
     return { svg: `<svg id="gantt" xmlns="${NS}" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}" font-family="var(--body)" role="img" aria-label="schedule of ${TASKS.length} tasks, each a block from code start to release, with a line for each of ${waits.length} waits; the table below holds the same waits">${parts.join('')}</svg>`, waits };
   };
 
+  // the stamp: where the roadmap lives, each part a link (its repo, its tree, its stone), then which version this is
+  const asStampHtml = () => {
+    const link = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(text)}</a>`;
+    const where = [link(REPO_HREF, META.roadmap.tree.repo), link(TREE_HREF, META.roadmap.tree.branch), link(ROADMAP_HREF, META.roadmap.name)];
+    const asDay = (iso) => asShortDate(asDate(asDayOf(iso)));
+    const which = [META.version, ...(META.built ? [`built ${asDay(META.built)}`] : []), ...(META.status ? [META.status] : []), ...(OVERLAY ? [`progress as of ${asDay(META.asOf)}`] : [])];
+    return `<span class="where">${where.join(' › ')}</span><span class="which">${esc(which.join(' · '))}</span>`;
+  };
+
+  // the keys: the critical path, a brick per task, to the live day; then each task that runs late
+  const asKeysHtml = () => {
+    const legs = [];
+    for (const [i, slug] of CRIT_PATH.entries()) {
+      const l = laid[slug], s = SPENT[slug];
+      const days = l.end - (i === 0 ? l.start : laid[CRIT_PATH[i - 1]].end);
+      const spent = s && !s.startLate ? s.to - s.from : 0;
+      const isReleased = Boolean(s && s.released);
+      const share = isReleased ? 1 : Math.min(1, spent / (l.end - l.start));
+      const text = isReleased ? `⛵ ${days}d` : spent > 0 ? `${spent.toFixed(1)} / ${l.end - l.start}d` : `${days}d`;
+      legs.push(`<a class="leg" href="#${asAnchor(slug)}" title="${esc(getTask(slug).title)}" style="--days:${days};--share:${Math.round(share * 100)}%"><code>${slug}</code><span>${text}</span></a><span class="arrow" aria-hidden="true">→</span>`);
+    }
+    const live = `<span class="end" title="${esc(`${META.rollout.kind || 'rollout'}: ${META.rollout.note || ''}`)}">🏁 live ${asDayLabel(LIVE_DAY)}</span>`;
+    const wrong = CRIT_MATCH ? '' : `<span class="late">🟡 the roadmap names ${esc(CRIT_PATH_ROADMAP.join(' → '))}: one of the two is wrong</span>`;
+    const lates = [];
+    for (const t of TASKS) {
+      const s = SPENT[t.slug];
+      if (!s || s.released || !(s.over > 0 || s.startLate)) continue;
+      lates.push(`<a class="late" href="#${asAnchor(t.slug)}" title="${esc(t.title)}"><code>${t.slug}</code> ${s.startLate ? 'start late' : `+${s.over.toFixed(1)}d`}</a>`);
+    }
+    return `<div class="line"><span class="name">★ critical path</span>${legs.join('')}${live}${wrong}</div>${OVERLAY ? `<div class="line"><span class="name">⏰ late</span>${lates.join('') || '<span class="calm">🌴 naught</span>'}</div>` : ''}`;
+  };
+
   // the legend: each swatch is drawn with the same marks the chart uses
   const asLegendHtml = () => {
     const sw = (inner, w = 70) => `<svg width="${w}" height="24" viewBox="0 0 ${w} 24" aria-hidden="true">${inner}</svg>`;
     const hatch = (patternRef) => `<defs><pattern id="${patternRef}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="8" fill="var(--ink)" fill-opacity=".16"/></pattern></defs>`;
     const block = (face, edge, patternRef) => `${hatch(patternRef)}<rect x="2" y="5" width="66" height="16" rx="5" fill="${edge}"/><rect x="2" y="2" width="66" height="16" rx="5" fill="${face}"/><rect x="2" y="2" width="40" height="16" fill="url(#${patternRef})"/><line x1="42" x2="42" y1="2" y2="18" stroke="${edge}" stroke-width="1.5"/><rect x="2" y="2" width="66" height="16" rx="5" fill="none" stroke="${edge}" stroke-width="2"/>`;
-    return [
-      [sw(block('var(--screen)', 'var(--ink)', 'lw1')), 'one task: its code (hatched), then its release; a user sees it on a screen'],
-      [sw(block('var(--backend)', 'var(--ink)', 'lw2')), 'one task, behind the scenes'],
+    const says = (text, color, isLink = true) => sw(`<text x="2" y="16" font-size="12" font-weight="700" fill="${color}"${isLink ? ' text-decoration="underline"' : ''}>${text}</text>`, 100);
+    // boxes: what is drawn on the chart. statuses: what is written beside it, once progress is posted
+    const boxes = [
+      [sw(block('var(--screen)', 'var(--ink)', 'lw1')), 'a task a user sees: its code, then its release'],
+      [sw(block('var(--backend)', 'var(--ink)', 'lw2')), 'a task behind the scenes'],
       [sw(`${block('var(--screen)', 'var(--alert)', 'lw3')}<circle cx="66" cy="3" r="4" fill="var(--alert)"/>`), '★ on the critical path'],
-      [sw('<rect x="2" y="2" width="66" height="16" rx="5" fill="#fff" stroke="var(--ink)" stroke-width="2"/><line x1="8" x2="62" y1="10" y2="10" stroke="var(--ink)" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round" opacity=".6"/>'), 'done code that waits on a prove wait'],
-      [sw('<line x1="2" y1="12" x2="60" y2="12" stroke="var(--ink)" stroke-width="2"/><circle cx="64" cy="12" r="4.5" fill="var(--ink)" stroke="#fff" stroke-width="2"/>'), 'a build wait: holds the code'],
-      [sw('<line x1="2" y1="12" x2="60" y2="12" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"/><circle cx="64" cy="12" r="4.5" fill="var(--ink)" stroke="#fff" stroke-width="2"/>'), 'a prove wait: holds only the release'],
+      [sw('<rect x="2" y="2" width="66" height="16" rx="5" fill="#fff" stroke="var(--ink)" stroke-width="2"/><line x1="8" x2="62" y1="10" y2="10" stroke="var(--ink)" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round" opacity=".6"/>'), 'code done, its release waits'],
+      [sw('<line x1="2" y1="12" x2="60" y2="12" stroke="var(--ink)" stroke-width="2"/><circle cx="64" cy="12" r="4.5" fill="var(--ink)" stroke="#fff" stroke-width="2"/>'), 'build wait: stops the code'],
+      [sw('<line x1="2" y1="12" x2="60" y2="12" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"/><circle cx="64" cy="12" r="4.5" fill="var(--ink)" stroke="#fff" stroke-width="2"/>'), 'prove wait: stops the release alone'],
       [sw('<line x1="2" y1="12" x2="60" y2="12" stroke="var(--alert)" stroke-width="3"/><circle cx="64" cy="12" r="4.5" fill="var(--alert)" stroke="#fff" stroke-width="2"/>'), 'a wait on the critical path'],
       [sw('<line x1="35" y1="0" x2="35" y2="24" stroke="var(--quiet)" stroke-width="3" opacity=".22"/>'), 'the end of a sunday'],
       ...(OVERLAY ? [
-        [sw('<rect x="2" y="2" width="66" height="20" rx="7" fill="var(--ink-wash)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="40" cy="22" r="4" fill="var(--ink)" stroke="#fff" stroke-width="1.5"/>'), 'time spent so far, from its start to now; a dot where it became shippable. a box left of its brick: it started early'],
-        [sw('<text x="2" y="16" font-size="12" font-weight="700" fill="var(--ink)" text-decoration="underline">👀 pull #n</text>'), 'under a title, once its pull is open: in the ink color with 👀, ready for your review; a click opens it'],
-        [sw('<text x="2" y="16" font-size="12" font-weight="700" fill="var(--alert)" text-decoration="underline">pull #n</text>'), 'in the alert color, the crew\'s move: changes asked, or a check red; in grey, all else (a check out, a draft)'],
-        [sw('<text x="2" y="16" font-size="12" font-weight="700" fill="var(--ink)" text-decoration="underline">🌴 pull #n</text>', 90), 'its pull approved'],
-        [sw('<text x="2" y="16" font-size="12" font-weight="700" fill="var(--ink)" text-decoration="underline">🌊 pull #n</text>', 90), 'its pull released into main'],
-        [sw('<text x="2" y="16" font-size="12" font-weight="700" fill="var(--ink)" text-decoration="underline">⛵ pull #n</text>', 90), 'its task released into prod'],
-        [sw('<text x="2" y="16" font-size="12" font-weight="600" fill="var(--quiet)">🗿 1.vision</text>', 90), 'past the brick, the line its crew\'s seat shows for its route, verbatim; read from its tree by roadmap.progress.set'],
-        [sw('<text x="2" y="16" font-size="12" font-weight="700" fill="var(--alert)">✋ blocked on</text>', 90), 'after the seat line, what a blocked task waits on, and whose move it is'],
-        [sw('<rect x="2" y="2" width="66" height="20" rx="7" fill="none" stroke="var(--ink)" stroke-width="2.5" clip-path="inset(0 50% 0 0)"/><path d="M36,2 H61 a7,7 0 0 1 7,7 v6 a7,7 0 0 1 -7,7 H36" fill="none" stroke="var(--alert)" stroke-width="2.5" stroke-dasharray="7 4"/>'), 'time spent past its end, while it runs'],
-        [sw('<rect x="2" y="2" width="66" height="20" rx="7" fill="var(--ink-wash)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="68" cy="12" r="5" fill="var(--ink)" stroke="#fff" stroke-width="2"/>'), 'released: the box ends at its release day, with a dot, all in the ink color; its tag names the day and any days late'],
-        [sw('<rect x="2" y="2" width="66" height="20" rx="7" fill="none" stroke="var(--alert)" stroke-width="2.5" stroke-dasharray="2 5"/>'), 'start late: not begun, past the last day its code could begin and still release on time'],
-        [sw('<line x1="4" y1="12" x2="34" y2="12" stroke="var(--alert)" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/><rect x="36" y="2" width="32" height="20" rx="7" fill="var(--ink-wash)" stroke="var(--ink)" stroke-width="2.5"/>'), 'started late: a dotted line from where its brick starts to where it began'],
+        [sw('<rect x="2" y="2" width="66" height="20" rx="7" fill="var(--ink-wash)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="40" cy="22" r="4" fill="var(--ink)" stroke="#fff" stroke-width="1.5"/>'), 'time spent so far; the dot is where it became shippable'],
+        [sw('<rect x="2" y="2" width="66" height="20" rx="7" fill="none" stroke="var(--ink)" stroke-width="2.5" clip-path="inset(0 50% 0 0)"/><path d="M36,2 H61 a7,7 0 0 1 7,7 v6 a7,7 0 0 1 -7,7 H36" fill="none" stroke="var(--alert)" stroke-width="2.5" stroke-dasharray="7 4"/>'), 'time spent past its end'],
+        [sw('<rect x="2" y="2" width="66" height="20" rx="7" fill="var(--ink-wash)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="68" cy="12" r="5" fill="var(--ink)" stroke="#fff" stroke-width="2"/>'), 'released, on the day it ends'],
+        [sw('<rect x="2" y="2" width="66" height="20" rx="7" fill="none" stroke="var(--alert)" stroke-width="2.5" stroke-dasharray="2 5"/>'), 'start late: not begun, and it had to be'],
+        [sw('<line x1="4" y1="12" x2="34" y2="12" stroke="var(--alert)" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/><rect x="36" y="2" width="32" height="20" rx="7" fill="var(--ink-wash)" stroke="var(--ink)" stroke-width="2.5"/>'), 'started late: begun after its brick'],
         [sw('<line x1="35" y1="0" x2="35" y2="24" stroke="var(--ink)" stroke-width="2.5"/>'), 'now'],
       ] : []),
-    ].map(([mark, text]) => `<span>${mark}${text}</span>`).join('');
+    ];
+    const statuses = OVERLAY ? [
+      [says('👀 pull #n', 'var(--ink)'), 'ready for your review'],
+      [says('pull #n', 'var(--alert)'), 'the crew\'s move: changes asked, or a check red'],
+      [says('pull #n', PULL_INK.none), 'no one\'s move yet: a check out, or a draft'],
+      [says('🌴 pull #n', 'var(--ink)'), 'approved'],
+      [says('🌊 pull #n', 'var(--ink)'), 'released into main'],
+      [says('⛵ pull #n', 'var(--ink)'), 'released into prod'],
+      [says('🗿 1.vision', 'var(--quiet)', false), 'the stone its crew is at, as its seat shows it'],
+      [says('✋ blocked on', 'var(--alert)', false), 'what it waits on, and whose move that is'],
+    ] : [];
+    const asSection = (title, marks) => (marks.length ? `<section><h3>${title}</h3>${marks.reduce((acc, [mark, text]) => `${acc}<div class="mark">${mark}<span>${text}</span></div>`, '')}</section>` : '');
+    return asSection('boxes', boxes) + asSection('statuses', statuses);
   };
 
   // the table twin
@@ -611,7 +671,7 @@
         <dt>.how</dt><dd><ul class="how">${task.how.map((h) => `<li>${esc(h)}</li>`).join('')}</ul></dd>
         <dt>waits on</dt><dd>${asWaitsHtml(task)}</dd>
         <dt>steps</dt><dd>${asStepsHtml(task)}</dd>
-        <dt>handoff</dt><dd><a href="${ROADMAP_HREF}" target="_blank" rel="noopener">the full task in <code>${esc(META.roadmap.name)}</code>, § ${task.slug}</a></dd>
+        <dt>handoff</dt><dd><a href="${esc(ROADMAP_HREF)}" target="_blank" rel="noopener">the full task in <code>${esc(META.roadmap.name)}</code>, § ${task.slug}</a></dd>
       </dl>`,
     });
   };
@@ -637,17 +697,11 @@
 
   document.title = `${META.title} (${META.version})`;
   document.getElementById('title').textContent = META.title;
-  document.getElementById('lede').textContent = `${META.rollout.kind}: ${TASKS.length} tasks, one release each, live by ${asDayLabel(LIVE_DAY)}${TASKS_DISPATCHED.length < TASKS.length ? `; past it, ${asPlural(TASKS.length - TASKS_DISPATCHED.length, 'directional task')}: where the work goes next, not dispatched here` : ''}. ${META.rollout.note}`;
-  document.getElementById('stamp').innerHTML = `from <code>${esc(META.roadmap.name)}</code>, ${esc(META.version)}, built ${esc(META.built)}. ${esc(META.status)}`;
+  // the lede says what the whole behavior brings; where delivery stands is the chart's to show
+  document.getElementById('lede').textContent = META.what;
+  document.getElementById('stamp').innerHTML = asStampHtml();
   document.getElementById('source').textContent = META.roadmap.source;
-  document.getElementById('day0-note').textContent = `day 0 is ${asShortDate(DAY0)}.`;
-  // the overlay note: the critical path's spent days against its laid days, and which tasks run late
-  if (OVERLAY) {
-    const crit = CRIT_PATH.find((slug) => SPENT[slug] && !SPENT[slug].released);
-    const late = TASKS.filter((t) => SPENT[t.slug] && (SPENT[t.slug].over > 0 || SPENT[t.slug].startLate));
-    const critText = crit ? `the critical path is at ${crit}, ${(SPENT[crit].to - SPENT[crit].from).toFixed(1)}d spent of its ${laid[crit].end - laid[crit].start}d` : 'the critical path has not yet begun';
-    document.getElementById('now-note').innerHTML = `<b>outline = time spent</b>, posted ${esc(META.asOf)}; the tagged upright line is now, day ${Math.max(0, NOW_DAY).toFixed(1)}. ${critText}. ${late.length ? `late: ${late.map((t) => `${t.slug} (${SPENT[t.slug].startLate ? 'start late' : `${SPENT[t.slug].over.toFixed(1)}d over`})`).join(', ')}.` : 'naught runs late.'}`;
-  }
+  document.getElementById('keys').innerHTML = asKeysHtml();
   document.getElementById('legend').innerHTML = asLegendHtml();
   document.getElementById('twin').innerHTML = asTwinHtml();
   document.getElementById('inv').innerHTML = asInventoryHtml();
@@ -781,11 +835,7 @@
     applyZoom(scale * (event.deltaY < 0 ? 1.12 : 1 / 1.12));
   }, { passive: false });
 
-  // the critical-path note: derived from the sizes and waits, checked against the roadmap's
-  const same = CRIT_PATH.join() === CRIT_PATH_ROADMAP.join();
-  document.getElementById('crit-note').innerHTML = `<b>★ critical path</b>: ${CRIT_PATH.join(' → ')}, ${LIVE_DAY} days${same ? '' : `; 🟡 the roadmap names ${CRIT_PATH_ROADMAP.join(' → ')}, so one of the two is wrong`}.`;
-
-  window.__view = { version: META.version, waits: built.waits.length, laid, critPath: CRIT_PATH, critMatch: same, sundayEnds: SUNDAY_ENDS, lastDay: LAST_DAY, liveDay: LIVE_DAY, overlay: OVERLAY, nowDay: NOW_DAY, spent: SPENT };
+  window.__view = { version: META.version, waits: built.waits.length, laid, critPath: CRIT_PATH, critMatch: CRIT_MATCH, sundayEnds: SUNDAY_ENDS, lastDay: LAST_DAY, liveDay: LIVE_DAY, overlay: OVERLAY, nowDay: NOW_DAY, spent: SPENT };
   window.__viewReady = true;
 </script>
 </body>

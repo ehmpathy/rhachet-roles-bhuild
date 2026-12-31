@@ -50,8 +50,8 @@ describe('roadmap.brand.get.sh', () => {
 
       then('it shows every default, and writes naught', () => {
         expect(result.run.exitCode).toEqual(0);
-        expect(result.run.stdout).toContain('ink: #2B4916 (default)');
-        expect(result.run.stdout).not.toContain('null');
+        expect(result.run.stdout).toContain('ink: #1B4965 (default)');
+        expect(result.run.stdout).toContain('logo: beaver (default)');
         expect(result.file).toEqual(null);
         expect(result.run.stdout).toMatchSnapshot();
       });
@@ -60,8 +60,8 @@ describe('roadmap.brand.get.sh', () => {
 
   given('[case2] a repo that declares a brand', () => {
     const brand = JSON.stringify({
-      colors: { ink: '#1B4965' },
-      fonts: { body: 'Nunito Sans' },
+      colors: { ink: '#2B4916' },
+      fonts: { body: 'Quicksand' },
     });
 
     when('[t0] it runs', () => {
@@ -71,7 +71,7 @@ describe('roadmap.brand.get.sh', () => {
 
       then('it shows each value it declares, and marks the defaults', () => {
         expect(result.run.exitCode).toEqual(0);
-        expect(result.run.stdout).toContain('ink: #1B4965\n');
+        expect(result.run.stdout).toContain('ink: #2B4916\n');
         expect(result.run.stdout).not.toContain('✨');
         expect(result.file).toEqual(brand);
         expect(result.run.stdout).toMatchSnapshot();

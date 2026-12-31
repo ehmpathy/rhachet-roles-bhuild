@@ -6,19 +6,21 @@ exports[`roadmap skills acceptance (as consumer) given: [case1] a consumer with 
 🦫 dam fine
 
 🏮 roadmap.brand.set --mode apply
-   ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json
+   ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json (new: starts from the default)
    ├─ colors
-   │  ├─ ink: #1B4965 ✨ was #2B4916 (default)
-   │  ├─ alert: #C6704F (default)
-   │  ├─ screen: #FCE166 (default)
-   │  ├─ backend: #DDE4D5 (default)
-   │  ├─ quiet: #697A5D (default)
-   │  └─ paper: #FCFBF7 (default)
+   │  ├─ header: #FCE166 (default)
+   │  ├─ ink: #2B4916 ✨ was #1B4965 (default)
+   │  ├─ alert: #E76F51 (default)
+   │  ├─ screen: #CAE9FF (default)
+   │  ├─ backend: #E3E9ED (default)
+   │  ├─ quiet: #5C7A89 (default)
+   │  └─ paper: #FAFCFD (default)
    ├─ fonts
-   │  ├─ head: system (default)
-   │  ├─ body: system (default)
-   │  ├─ mono: system mono (default)
-   │  └─ href: none (default)
+   │  ├─ head: Fredoka (default)
+   │  ├─ body: Nunito Sans (default)
+   │  ├─ mono: Fira Code (default)
+   │  └─ href: https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap (default)
+   ├─ logo: beaver (default)
    └─ wrote it. commit the file, then redraw a page: rhx roadmap.render.set --content <x.json> --into <y.html> --idem upsert"
 `;
 

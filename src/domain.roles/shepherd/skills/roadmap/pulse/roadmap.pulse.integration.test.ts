@@ -274,14 +274,18 @@ describe('roadmap.pulse.sh', () => {
     const roadmap = {
       meta: {
         title: 'sandpine lesson reminders',
+        what: 'every surfer gets a text the day before a lesson',
         version: 'v1',
         built: '2098-12-31',
         status: 'draft',
         roadmap: {
           name: '4.1.roadmap.yield.md',
-          href: 'https://github.com/sandpine/svc-lessons',
           source:
             '.behavior/v2026_12_01.feat-lesson-reminders/4.1.roadmap.yield.md',
+          tree: {
+            repo: 'sandpine/svc-lessons',
+            branch: 'feat/lesson-reminders',
+          },
         },
         rollout: {
           kind: 'one release per task',

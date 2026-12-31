@@ -30,8 +30,8 @@
 | `S26-symmetric-names-and-no-ids` | names of one set share one shape; a key is a `slug` or an `exid`, never an `id` | F37 |
 | `S27-shippable-and-shipgate-are-peers` | `shippable` is a status, `shipgate` its gate; both are defined, as peers | F37, `define.shippable-and-shipgate` |
 | `S28-test-cases-are-typescript-and-jest` | a skill's cases are jest tests in typescript, as everywhere else | the three `.cases.js` files became `.test.ts` |
-| `S29-the-roadmap-page-wears-the-source-colors` | the page keeps the source's color scheme | the template's palette |
-| `S30-each-org-brands-its-roadmap-page` | an org sets the page's colors and fonts in one file per repo, tracked in git; the default is the source's colors and system fonts | F38 |
+| `S29-the-roadmap-page-wears-the-source-colors` | the page keeps the source's color scheme (replaced by S75) | the template's palette |
+| `S30-each-org-brands-its-roadmap-page` | an org sets the page's colors and fonts in one file per repo, tracked in git; the default is the source's colors and system fonts (the default replaced by S75) | F38 |
 | `S31-one-name-shape-and-pull-everywhere` | a skill's name puts its noun first; a pull request is a `pull`; a roadmap entry carries `status` | F27, F37 |
 | `S32-the-coordinator-lands-the-approval` | the shepherd authorizes a gate and tells the coordinator, who gets the approval typed | F36 |
 | `S33-the-page-skill-is-roadmap-render` | `roadmap.render` is sufficient; `view` added no sense | F37 |
@@ -75,5 +75,10 @@
 | `S71-the-cache-dir-is-ignored` | git ignores `.cache/` | `.gitignore` |
 | `S72-the-old-decomposer-skills-are-ripped-out` | a skill no longer relevant is deleted from its roots, never marked (replaces the deprecation in S23) | F34 |
 | `S73-the-tree-shown-is-the-tree-on-disk` | a tree drawn for a reader is the layout of the dirs | F43, F31 |
+| `S74-the-logo-is-the-beaver-and-each-org-may-swap-it` | the page's default logo is the beaver of the beaver app; the logo is a brand key | F38 |
+| `S75-the-blue-look-is-the-default` | the default is the blue look, with a sand header and a flowy title font that is not cursive; the source's look is the branded example | F38, F47 |
+| `S76-the-legend-is-a-dropdown-in-two-sections` | the legend opens on demand, boxes apart from statuses; the caption is drawn, not written | the template |
+| `S77-the-header-says-what-the-surbehavior-brings` | the header says what the behavior brings, never its status, and links its repo, tree, and stone | F48 |
+| `S78-the-first-render-writes-the-default-brand` | the default brand is a file the first render writes, and says it wrote | F38 |
 
 a seed's `.landed` cites a brief or skill by the path it had then; S73 nested the dirs, and each file kept its name.

@@ -1,23 +1,25 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t0] --help runs then: it names every color and font 1`] = `
-".what = set the colors and fonts of a repo's roadmap pages
+exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t0] --help runs then: it names every color and font, and the logo 1`] = `
+".what = set the colors, fonts, and logo of a repo's roadmap pages
 
 .why  = each org brands its own pages. this writes the brand file for
         you: every key checked, the rest of the file kept
 
 usage:
   rhx roadmap.brand.get                                # see the brand as it is now
-  rhx roadmap.brand.set --colors.ink '#1B4965'         # plan: show what would change
-  rhx roadmap.brand.set --colors.ink '#1B4965' --mode apply
+  rhx roadmap.brand.set --colors.ink '#2B4916'         # plan: show what would change
+  rhx roadmap.brand.set --colors.ink '#2B4916' --mode apply
+  rhx roadmap.brand.set --logo assets/logo.svg --mode apply
   rhx roadmap.brand.set --mode apply \\
-    --fonts.head 'Pacifico' --fonts.body 'Nunito Sans' --fonts.mono 'Fira Code' \\
-    --fonts.href 'https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito+Sans&family=Fira+Code&display=swap'
+    --fonts.head 'Josefin Sans' --fonts.body 'Quicksand' --fonts.mono 'IBM Plex Mono' \\
+    --fonts.href 'https://fonts.googleapis.com/css2?family=Josefin+Sans&family=Quicksand&family=IBM+Plex+Mono&display=swap'
 
 colors, each #rrggbb:
-  --colors.ink       text, edges, the header course. pick a dark one
+  --colors.header    the band behind the title
+  --colors.ink       text, edges, the course below the band. pick a dark one
   --colors.alert     the critical path, lateness, the crew's move
-  --colors.screen    a screen task, and the header
+  --colors.screen    a screen task
   --colors.backend   a backend task
   --colors.quiet     the seat line, the end of a sunday
   --colors.paper     the page behind it all
@@ -28,6 +30,10 @@ fonts, each one family name:
   --fonts.mono       slugs and code
   --fonts.href       the https stylesheet that serves the fonts
 
+logo:
+  --logo             an svg, png, webp, or jpg of this repo, by its path from
+                     the root, drawn 84px square; or beaver, the default
+
 options:
   --mode   plan (default: write naught) | apply
 
@@ -35,16 +41,16 @@ guarantee:
   - writes one file, at the root of the repo it runs in:
     .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json
     commit it, so every shepherd of the repo draws in the same brand
-  - sets the keys you name, keeps the others the file declares; a key the
-    file leaves out draws in its default. to drop a key, cut it from the file
+  - sets the keys you name, and keeps the others; where the repo has no
+    brand file yet, it starts from the whole default brand
   - refuses a malformed value, or a file it cannot read, with exit 2 and the fix
   - a re-run with the same keys changes naught
 "
 `;
 
 exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t1] it runs with no key then: it refuses with exit 2, and names the skill that shows 1`] = `
-"✋ ConstraintError: no color or font to set
-   ├─ fix: name one, e.g. rhx roadmap.brand.set --colors.ink '#1B4965'
+"✋ ConstraintError: no color, font, or logo to set
+   ├─ fix: name one, e.g. rhx roadmap.brand.set --colors.ink '#2B4916'
    └─ or, to see the brand as it is now: rhx roadmap.brand.get
 "
 `;
@@ -53,50 +59,66 @@ exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t2] a c
 "🦫 chew on it
 
 🏮 roadmap.brand.set --mode plan
-   ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json (absent: every default)
+   ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json (new: starts from the default)
    ├─ colors
-   │  ├─ ink: #1B4965 ✨ was #2B4916 (default)
-   │  ├─ alert: #C6704F (default)
-   │  ├─ screen: #FCE166 (default)
-   │  ├─ backend: #DDE4D5 (default)
-   │  ├─ quiet: #697A5D (default)
-   │  └─ paper: #FCFBF7 (default)
+   │  ├─ header: #FCE166 (default)
+   │  ├─ ink: #2B4916 ✨ was #1B4965 (default)
+   │  ├─ alert: #E76F51 (default)
+   │  ├─ screen: #CAE9FF (default)
+   │  ├─ backend: #E3E9ED (default)
+   │  ├─ quiet: #5C7A89 (default)
+   │  └─ paper: #FAFCFD (default)
    ├─ fonts
-   │  ├─ head: system (default)
-   │  ├─ body: system (default)
-   │  ├─ mono: system mono (default)
-   │  └─ href: none (default)
+   │  ├─ head: Fredoka (default)
+   │  ├─ body: Nunito Sans (default)
+   │  ├─ mono: Fira Code (default)
+   │  └─ href: https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap (default)
+   ├─ logo: beaver (default)
    └─ run with --mode apply to write it
 "
 `;
 
-exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t3] a font and its stylesheet are set in apply mode then: the file declares those keys alone, in one fixed order 1`] = `
+exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t3] a font, its stylesheet, and a logo are set in apply mode then: the file is the whole default, with those keys laid over 1`] = `
 "{
+  "colors": {
+    "header": "#FCE166",
+    "ink": "#1B4965",
+    "alert": "#E76F51",
+    "screen": "#CAE9FF",
+    "backend": "#E3E9ED",
+    "quiet": "#5C7A89",
+    "paper": "#FAFCFD"
+  },
   "fonts": {
     "head": "Pacifico",
+    "body": "Nunito Sans",
+    "mono": "Fira Code",
     "href": "https://fonts.googleapis.com/css2?family=Pacifico"
-  }
+  },
+  "logo": "assets/logo.svg"
 }
 "
 `;
 
-exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t3] a font and its stylesheet are set in apply mode then: the file declares those keys alone, in one fixed order 2`] = `
+exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t3] a font, its stylesheet, and a logo are set in apply mode then: the file is the whole default, with those keys laid over 2`] = `
 "🦫 dam fine
 
 🏮 roadmap.brand.set --mode apply
-   ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json
+   ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json (new: starts from the default)
    ├─ colors
-   │  ├─ ink: #2B4916 (default)
-   │  ├─ alert: #C6704F (default)
-   │  ├─ screen: #FCE166 (default)
-   │  ├─ backend: #DDE4D5 (default)
-   │  ├─ quiet: #697A5D (default)
-   │  └─ paper: #FCFBF7 (default)
+   │  ├─ header: #FCE166 (default)
+   │  ├─ ink: #1B4965 (default)
+   │  ├─ alert: #E76F51 (default)
+   │  ├─ screen: #CAE9FF (default)
+   │  ├─ backend: #E3E9ED (default)
+   │  ├─ quiet: #5C7A89 (default)
+   │  └─ paper: #FAFCFD (default)
    ├─ fonts
-   │  ├─ head: Pacifico ✨ was system (default)
-   │  ├─ body: system (default)
-   │  ├─ mono: system mono (default)
-   │  └─ href: https://fonts.googleapis.com/css2?family=Pacifico ✨ was none (default)
+   │  ├─ head: Pacifico ✨ was Fredoka (default)
+   │  ├─ body: Nunito Sans (default)
+   │  ├─ mono: Fira Code (default)
+   │  └─ href: https://fonts.googleapis.com/css2?family=Pacifico ✨ was https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap (default)
+   ├─ logo: assets/logo.svg ✨ was beaver (default)
    └─ wrote it. commit the file, then redraw a page: rhx roadmap.render.set --content <x.json> --into <y.html> --idem upsert
 "
 `;
@@ -105,20 +127,22 @@ exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t4] a f
 "🦫 chew on it
 
 🏮 roadmap.brand.set --mode plan
-   ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json (absent: every default)
+   ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json (new: starts from the default)
    ├─ colors
-   │  ├─ ink: #2B4916 (default)
-   │  ├─ alert: #C6704F (default)
-   │  ├─ screen: #FCE166 (default)
-   │  ├─ backend: #DDE4D5 (default)
-   │  ├─ quiet: #697A5D (default)
-   │  └─ paper: #FCFBF7 (default)
+   │  ├─ header: #FCE166 (default)
+   │  ├─ ink: #1B4965 (default)
+   │  ├─ alert: #E76F51 (default)
+   │  ├─ screen: #CAE9FF (default)
+   │  ├─ backend: #E3E9ED (default)
+   │  ├─ quiet: #5C7A89 (default)
+   │  └─ paper: #FAFCFD (default)
    ├─ fonts
-   │  ├─ head: Pacifico ✨ was system (default)
-   │  ├─ body: system (default)
-   │  ├─ mono: system mono (default)
-   │  └─ href: none (default)
-   ├─ 🟡 no --fonts.href: a reader who lacks the font sees the system one. link the stylesheet that serves it
+   │  ├─ head: Pacifico ✨ was Fredoka (default)
+   │  ├─ body: Nunito Sans (default)
+   │  ├─ mono: Fira Code (default)
+   │  └─ href: https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap (default)
+   ├─ logo: beaver (default)
+   ├─ 🟡 the default fonts.href does not serve Pacifico: a reader who lacks it sees the system font. set --fonts.href to a stylesheet that does
    └─ run with --mode apply to write it
 "
 `;
@@ -129,49 +153,51 @@ exports[`roadmap.brand.set.sh given: [case2] a repo that declares a brand when: 
 🏮 roadmap.brand.set --mode apply
    ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json
    ├─ colors
+   │  ├─ header: #FCE166 (default)
    │  ├─ ink: #123456
-   │  ├─ alert: #E76F51
-   │  ├─ screen: #FCE166 (default)
-   │  ├─ backend: #DDE4D5 (default)
-   │  ├─ quiet: #697A5D (default)
-   │  └─ paper: #FCFBF7 (default)
+   │  ├─ alert: #C6704F
+   │  ├─ screen: #CAE9FF (default)
+   │  ├─ backend: #E3E9ED (default)
+   │  ├─ quiet: #5C7A89 (default)
+   │  └─ paper: #FAFCFD (default)
    ├─ fonts
-   │  ├─ head: system (default)
-   │  ├─ body: Nunito Sans
-   │  ├─ mono: system mono (default)
-   │  └─ href: none (default)
-   ├─ 🟡 no --fonts.href: a reader who lacks the font sees the system one. link the stylesheet that serves it
+   │  ├─ head: Fredoka (default)
+   │  ├─ body: Quicksand
+   │  ├─ mono: Fira Code (default)
+   │  └─ href: https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap (default)
+   ├─ logo: beaver (default)
+   ├─ 🟡 the default fonts.href does not serve Quicksand: a reader who lacks it sees the system font. set --fonts.href to a stylesheet that does
    └─ already so: naught to write
 "
 `;
 
 exports[`roadmap.brand.set.sh given: [case3] a call it cannot take when: [t0] a color that is not #rrggbb then: it refuses with exit 2, the fix named, the file as it was 1`] = `
 "✋ ConstraintError: colors.ink is not a color: "navy"
-   └─ fix: write it as #rrggbb, e.g. #1B4965
+   └─ fix: write it as #rrggbb, e.g. #2B4916
 "
 `;
 
 exports[`roadmap.brand.set.sh given: [case3] a call it cannot take when: [t1] an unknown color then: it refuses with exit 2, the fix named, the file as it was 1`] = `
 "✋ ConstraintError: colors has an unknown key: blue
-   └─ fix: use one of ink, alert, screen, backend, quiet, paper, or drop it
+   └─ fix: use one of header, ink, alert, screen, backend, quiet, paper, or drop it
 "
 `;
 
 exports[`roadmap.brand.set.sh given: [case3] a call it cannot take when: [t2] a stylesheet with no https then: it refuses with exit 2, the fix named, the file as it was 1`] = `
 "✋ ConstraintError: fonts.href is not an https stylesheet: "http://sandpine.example/fonts.css"
-   └─ fix: link the stylesheet that serves the fonts, e.g. https://fonts.googleapis.com/css2?family=Nunito+Sans
+   └─ fix: link the stylesheet that serves the fonts, e.g. https://fonts.googleapis.com/css2?family=Josefin+Sans
 "
 `;
 
 exports[`roadmap.brand.set.sh given: [case3] a call it cannot take when: [t3] a file that is not json then: it refuses with exit 2, the fix named, the file as it was 1`] = `
 "✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json: not json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
-   └─ fix: repair it, or remove it to use the defaults
+   └─ fix: repair it, or remove it for the default brand
 "
 `;
 
 exports[`roadmap.brand.set.sh given: [case3] a call it cannot take when: [t4] apply with no key then: it refuses with exit 2, the fix named, the file as it was 1`] = `
-"✋ ConstraintError: no color or font to set
-   ├─ fix: name one, e.g. rhx roadmap.brand.set --colors.ink '#1B4965'
+"✋ ConstraintError: no color, font, or logo to set
+   ├─ fix: name one, e.g. rhx roadmap.brand.set --colors.ink '#2B4916'
    └─ or, to see the brand as it is now: rhx roadmap.brand.get
 "
 `;
@@ -191,5 +217,23 @@ exports[`roadmap.brand.set.sh given: [case3] a call it cannot take when: [t6] an
 exports[`roadmap.brand.set.sh given: [case3] a call it cannot take when: [t7] an unknown option then: it refuses with exit 2, the fix named, the file as it was 1`] = `
 "✋ ConstraintError: unknown option: --color
    └─ fix: rhx roadmap.brand.set --help
+"
+`;
+
+exports[`roadmap.brand.set.sh given: [case3] a call it cannot take when: [t8] a logo that is no image then: it refuses with exit 2, the fix named, the file as it was 1`] = `
+"✋ ConstraintError: logo is not an image: "assets/logo.txt"
+   └─ fix: name a .svg, .png, .webp, .jpg file by its path from the repo root, e.g. assets/logo.svg, or beaver
+"
+`;
+
+exports[`roadmap.brand.set.sh given: [case3] a call it cannot take when: [t9] a logo outside the repo then: it refuses with exit 2, the fix named, the file as it was 1`] = `
+"✋ ConstraintError: logo is outside the repo: ../logo.svg
+   └─ fix: copy the image into this repo, and name it by its path from the repo root
+"
+`;
+
+exports[`roadmap.brand.set.sh given: [case3] a call it cannot take when: [t10] a logo that is absent then: it refuses with exit 2, the fix named, the file as it was 1`] = `
+"✋ ConstraintError: logo file not found: assets/wave.svg
+   └─ fix: name it by its path from the repo root, e.g. assets/logo.svg
 "
 `;

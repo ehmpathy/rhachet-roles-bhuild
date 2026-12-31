@@ -17,6 +17,9 @@ const setInRepo = (input: {
     slug: `roadmap-brand-set-${input.slug}`,
     git: true,
   });
+  // a logo of the repo, for the calls that name one
+  fs.mkdirSync(path.join(dir, 'assets'));
+  fs.writeFileSync(path.join(dir, 'assets/logo.svg'), '<svg/>');
   const file = path.join(dir, BRAND_AT);
   if (input.before !== null) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -42,12 +45,13 @@ describe('roadmap.brand.set.sh', () => {
         setInRepo({ slug: 'case1-0', before: null, runs: [['--help']] }),
       );
 
-      then('it names every color and font', () => {
+      then('it names every color and font, and the logo', () => {
         expect(result.run.exitCode).toEqual(0);
-        for (const key of ['ink', 'alert', 'screen', 'backend', 'quiet'])
+        for (const key of ['header', 'ink', 'alert', 'screen', 'backend'])
           expect(result.run.stdout).toContain(`--colors.${key}`);
         for (const key of ['head', 'body', 'mono', 'href'])
           expect(result.run.stdout).toContain(`--fonts.${key}`);
+        expect(result.run.stdout).toContain('--logo');
         expect(result.run.stdout).toMatchSnapshot();
       });
     });
@@ -70,43 +74,48 @@ describe('roadmap.brand.set.sh', () => {
         setInRepo({
           slug: 'case1-2',
           before: null,
-          runs: [['--colors.ink', '#1B4965']],
+          runs: [['--colors.ink', '#2B4916']],
         }),
       );
 
       then('it shows the move, and writes naught', () => {
         expect(result.run.exitCode).toEqual(0);
-        expect(result.run.stdout).toContain('was #2B4916 (default)');
+        expect(result.run.stdout).toContain('was #1B4965 (default)');
         expect(result.file).toEqual(null);
         expect(result.run.stdout).toMatchSnapshot();
       });
     });
 
-    when('[t3] a font and its stylesheet are set in apply mode', () => {
-      const result = useThen('the skill runs', () =>
-        setInRepo({
-          slug: 'case1-3',
-          before: null,
-          runs: [
-            [
-              '--fonts.href',
-              'https://fonts.googleapis.com/css2?family=Pacifico',
-              '--fonts.head',
-              'Pacifico',
-              '--mode',
-              'apply',
+    when(
+      '[t3] a font, its stylesheet, and a logo are set in apply mode',
+      () => {
+        const result = useThen('the skill runs', () =>
+          setInRepo({
+            slug: 'case1-3',
+            before: null,
+            runs: [
+              [
+                '--logo',
+                'assets/logo.svg',
+                '--fonts.href',
+                'https://fonts.googleapis.com/css2?family=Pacifico',
+                '--fonts.head',
+                'Pacifico',
+                '--mode',
+                'apply',
+              ],
             ],
-          ],
-        }),
-      );
+          }),
+        );
 
-      then('the file declares those keys alone, in one fixed order', () => {
-        expect(result.run.exitCode).toEqual(0);
-        expect(result.run.stdout).not.toContain('no --fonts.href');
-        expect(result.file).toMatchSnapshot();
-        expect(result.run.stdout).toMatchSnapshot();
-      });
-    });
+        then('the file is the whole default, with those keys laid over', () => {
+          expect(result.run.exitCode).toEqual(0);
+          expect(result.run.stdout).not.toContain('🟡');
+          expect(result.file).toMatchSnapshot();
+          expect(result.run.stdout).toMatchSnapshot();
+        });
+      },
+    );
 
     when('[t4] a font is set with no stylesheet', () => {
       const result = useThen('the skill runs', () =>
@@ -119,7 +128,7 @@ describe('roadmap.brand.set.sh', () => {
 
       then('it says who would not see the font, and how to serve it', () => {
         expect(result.run.exitCode).toEqual(0);
-        expect(result.run.stdout).toContain('no --fonts.href');
+        expect(result.run.stdout).toContain('does not serve Pacifico');
         expect(result.run.stdout).toMatchSnapshot();
       });
     });
@@ -127,8 +136,8 @@ describe('roadmap.brand.set.sh', () => {
 
   given('[case2] a repo that declares a brand', () => {
     const before = JSON.stringify({
-      fonts: { body: 'Nunito Sans' },
-      colors: { ink: '#1B4965', alert: '#E76F51' },
+      fonts: { body: 'Quicksand' },
+      colors: { ink: '#2B4916', alert: '#C6704F' },
     });
 
     when('[t0] one color is set', () => {
@@ -142,10 +151,10 @@ describe('roadmap.brand.set.sh', () => {
 
       then('that color moves, and the rest is kept', () => {
         expect(result.run.exitCode).toEqual(0);
-        expect(result.run.stdout).toContain('ink: #123456 ✨ was #1B4965');
+        expect(result.run.stdout).toContain('ink: #123456 ✨ was #2B4916');
         expect(JSON.parse(result.file!)).toEqual({
-          colors: { ink: '#123456', alert: '#E76F51' },
-          fonts: { body: 'Nunito Sans' },
+          colors: { ink: '#123456', alert: '#C6704F' },
+          fonts: { body: 'Quicksand' },
         });
       });
     });
@@ -200,6 +209,21 @@ describe('roadmap.brand.set.sh', () => {
           args: ['--colors.ink', '#1B4965', '--mode', 'now'],
         },
         { name: 'an unknown option', before: null, args: ['--color', 'x'] },
+        {
+          name: 'a logo that is no image',
+          before: null,
+          args: ['--logo', 'assets/logo.txt', '--mode', 'apply'],
+        },
+        {
+          name: 'a logo outside the repo',
+          before: null,
+          args: ['--logo', '../logo.svg', '--mode', 'apply'],
+        },
+        {
+          name: 'a logo that is absent',
+          before: null,
+          args: ['--logo', 'assets/wave.svg', '--mode', 'apply'],
+        },
       ];
 
     REFUSALS.forEach((refusal, i) =>

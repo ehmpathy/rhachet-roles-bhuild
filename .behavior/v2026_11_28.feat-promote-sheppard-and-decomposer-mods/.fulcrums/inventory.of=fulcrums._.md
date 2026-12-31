@@ -41,7 +41,7 @@
 | `F35-the-surbehavior-takes-two-reviewers` | the surbehavior's blueprint takes the director and the sponsor; its vision takes either; every other gate up to the shipgate, its own and each subbehavior's, is the shepherd's | clean | two-way | ruled by the wisher (S24, S63) | settled |
 | `F36-the-approve-command-still-asks-for-a-human` | the shepherd authorizes a gate and tells the coordinator, who gets the approval typed; the driver still asks for a human at a terminal | clean | two-way | ruled by the wisher (S32) | settled |
 | `F37-one-word-per-concept-in-the-roadmap-skills` | the plan is a `tasktree`, its page a `roadmap` with a content and template pair, `id` → `slug`, `codeDone` → `shippable`, release gate → shipgate, the page skills are `roadmap.render.set|get`, the init skill `decomposition.init`, an entry carries `status`, and each alarm is one noun and one status | clean until released | two-way | ruled by the wisher (S26, S27, S31, S33, S36, S39); the exact alarm names best-guessed | 88% |
-| `F38-the-brand-is-one-json-file-per-repo` | each org's colors and fonts sit in `.agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json`, every key optional, colors named by what they mark | clean until released | two-way | a file per repo, its place, and a setter ruled by the wisher (S30, S34, S35); its keys best-guessed | 80% |
+| `F38-the-brand-is-one-json-file-per-repo` | each org's colors, fonts, and logo sit in `.agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json`, written from the default by the first render, every key optional, colors named by what they mark | clean until released | two-way | a file per repo, its place, its first write, a logo, and a setter ruled by the wisher (S30, S34, S35, S74, S78); its keys best-guessed | 80% |
 | `F39-the-roadmap-is-the-shepherds` | the decomposer owns the tasktree; the shepherd owns the roadmap, so every `roadmap.*` skill is its own | clean until released | two-way | ruled by the wisher (S38) | settled |
 | `F40-each-miss-is-charged-to-the-cut-or-the-delivery` | a miss a better cut would have avoided counts against the tasktree; any other, against the delivery | clean | two-way | ruled by the wisher (S64) | settled |
 | `F41-the-ductwork-race-is-cured-in-its-own-case` | a race in the supervisor's ductwork suite, on main too, is repaired here after its second red, in the case alone | clean | two-way | best-guessed | 90% |
@@ -50,8 +50,10 @@
 | `F44-the-page-noun-stays-render` | `roadmap.render.set` and `.get`, over the offered `roadmap.raster` | clean until released | two-way | best-guessed | 75% |
 | `F45-law-stays-beside-rule` | `law` is kept and defined beside `rule`; `precedent` is offered in its place | clean until released | two-way | best-guessed | 75% |
 | `F46-the-stale-repo-pair-leaves-the-decomposer` | the upgrade of a stale repo is the shepherd's foresight, and the decomposer keeps no cue of it | clean | two-way | the seat ruled by the wisher (S70); the lost cue best-guessed | 88% |
+| `F47-the-default-title-font-is-fredoka` | the default title font is Fredoka: flowy, never cursive | clean | two-way | the kind of font ruled by the wisher (S75); the font best-guessed | 70% |
+| `F48-the-header-keys-are-required` | a roadmap that says no `meta.what`, or names no `meta.roadmap.tree`, is refused with its fix | clean until released | two-way | the header ruled by the wisher (S77); the refusal best-guessed | 85% |
 
-still the wisher's, since no evidence here can answer them, and each a clean change later: F33 (the noon limit), F38 (the brand's keys), F44 (`render` or `raster`), F45 (`law` or `precedent`).
+still the wisher's, since no evidence here can answer them, and each a clean change later: F33 (the noon limit), F38 (the brand's keys), F44 (`render` or `raster`), F45 (`law` or `precedent`), F47 (the title font).
 
 vision assumption → entry: A1 → F01 · A2 → F02 · A3 → F03 · A4 → F04 · A5 → F06 · A6 → F07 ·
 A7 → F08 · A8 → F09 · A9 → F10. F05 has no `A` line; it is stated in `.what this builds`.
