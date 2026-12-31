@@ -10,6 +10,7 @@ export const RADIO_PUSH_FLAGS_CARRIED = [
   'via',
   'into',
   'exid',
+  'from',
   'status',
   'title',
   'description',

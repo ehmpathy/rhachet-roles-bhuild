@@ -9,6 +9,7 @@ const argsBase: RadioPushArgs = {
   via: 'gh.issues',
   into: 'sandpine/svc-lessons',
   exid: null,
+  from: null,
   status: null,
   title: null,
   description: null,
@@ -24,9 +25,9 @@ const TEST_CASES: {
   {
     description: 'title and body: the push plus the promise',
     given: {
-      args: { title: 'book a lesson', description: 'remind at 9am' },
+      args: { title: 'book a lesson', description: 'remind a day ahead' },
     },
-    expect: `rhx radio.task.push --via gh.issues --into sandpine/svc-lessons --title 'book a lesson' --description 'remind at 9am' --promise ${LITERAL}`,
+    expect: `rhx radio.task.push --via gh.issues --into sandpine/svc-lessons --title 'book a lesson' --description 'remind a day ahead' --promise ${LITERAL}`,
   },
   {
     description: '--into @this is kept',

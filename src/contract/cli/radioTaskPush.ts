@@ -236,9 +236,11 @@ export const cliRadioTaskPush = async (): Promise<void> => {
     via: named.via,
     into: named.into,
     exid: named.exid ?? null,
+    from: fromPath,
     status: named.status ?? null,
-    title: named.title ?? null,
-    description: named.description ?? null,
+    // a push from a file is re-run from that file, so its title and body are not carried
+    title: fromPath ? null : (named.title ?? null),
+    description: fromPath ? null : (named.description ?? null),
     idem: named.idem ?? null,
     auth: named.auth ?? null,
   };
