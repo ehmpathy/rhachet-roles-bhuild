@@ -1,4 +1,4 @@
-import { getError } from 'helpful-errors';
+import { ConstraintError, getError } from 'helpful-errors';
 import { given, then, when } from 'test-fns';
 
 import {
@@ -45,21 +45,31 @@ describe('asPushFromCascadeFile', () => {
 
   given('a cascade file that cannot be sent', () => {
     const cases = [
-      ['no repo', FILE.replace('repo: sandpine/svc-lessons', 'repo:')],
-      ['dropped', FILE.replace('task: null', 'task: dropped. no longer so')],
+      [
+        'no repo',
+        FILE.replace('repo: sandpine/svc-lessons', 'repo:'),
+        'CL001.md names no repo in its head',
+      ],
+      [
+        'dropped',
+        FILE.replace('task: null', 'task: dropped. no longer so'),
+        'CL001.md is dropped',
+      ],
       [
         'a title left as what is owed',
         FILE.replace('# the lesson reminder sends twice', '# what is owed'),
+        'still has the title',
       ],
-      ['no head', '# a title only'],
+      ['no head', '# a title only', 'CL001.md is not a cascade file'],
     ] as const;
-    for (const [label, text] of cases)
+    for (const [label, text, message] of cases)
       when(`[t0] ${label}`, () => {
-        then('it is refused', async () => {
+        then('it is refused with its own message', async () => {
           const error = await getError(() =>
             asPushFromCascadeFile({ text, path: 'CL001.md' }),
           );
-          expect(error).toBeDefined();
+          expect(error).toBeInstanceOf(ConstraintError);
+          expect(error.message).toContain(message);
         });
       });
   });

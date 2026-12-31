@@ -4,14 +4,14 @@ revoke: two-way
 confidence: 88%
 verdict: upheld by the shepherd of rhachet-briefs-ehmpathy#16, way b, as a reference link
 ---
-# F003: a fulcrum link is a blob url at the head branch
+# F003: a fulcrum link is a blob url at the head sha
 
 ## the fork
 
 #876 shows `[F012](<link>)` and leaves the form unset.
 
 - **a. a path from the repo root**: in a pull body, github resolves a relative link against the pull's own url, so it opens a 404
-- **b. a blob url at the head branch**: opens the file as it stands on the pull
+- **b. a blob url at the head sha**: opens the file as it stands on the pull, and outlives a squash merge
 - **c. a blob url at the head sha**: never moves, but goes stale after the next push, and the judge would refuse a line a reviewer cannot tell is stale
 
 ## taken: b

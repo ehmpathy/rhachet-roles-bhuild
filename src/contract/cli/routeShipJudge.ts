@@ -28,9 +28,25 @@ const schemaOfArgs = z.object({
     role: z.string().optional(),
     skill: z.string().optional(),
     s: z.string().optional(),
+    help: z.boolean().optional(),
+    h: z.boolean().optional(),
   }),
   ordered: z.array(z.string()).default([]),
 });
+
+export const HELP_TEXT: string = `
+🌲 route.ship.judge --mechanism <flagged?|pull-approved?|dispatched?|fellable?> --route <route>
+
+   what: judge a ship stone, and refuse what is unsent or unnamed
+   where: a judges line of a guard, as \`rhx route.ship.judge --mechanism 'flagged?' --stone $stone --route $route\`
+
+   ├─ --mechanism   flagged? | pull-approved? | dispatched? | fellable?
+   ├─ --route       the route dir (as $route in a guard)
+   ├─ --stone       the stone of the guard (read by the guard, not by the judge)
+   └─ --help        this text
+
+   exit: 0 on a pass, 2 on a refusal; the verdict prints passed: then reason:
+`.trim();
 
 /**
  * .what = judge a ship stone: flagged? | pull-approved? | dispatched? | fellable?
@@ -38,17 +54,21 @@ const schemaOfArgs = z.object({
  */
 export const cliRouteShipJudge = async (): Promise<void> => {
   const { named } = getCliArgs({ schema: schemaOfArgs });
+  if (named.help || named.h) {
+    console.log(HELP_TEXT);
+    return;
+  }
   if (
     !named.mechanism ||
     !(MECHANISMS as readonly string[]).includes(named.mechanism)
   )
-    throw new ConstraintError('--mechanism must be one of the four judges', {
-      mechanisms: MECHANISMS,
-    });
+    throw new ConstraintError(
+      `--mechanism must be one of: ${MECHANISMS.join(', ')}`,
+    );
   if (!named.route)
-    throw new ConstraintError('--route is required', {
-      hint: 'pass the route dir, as `--route $route` in a guard',
-    });
+    throw new ConstraintError(
+      '--route is required; pass the route dir, as `--route $route` in a guard',
+    );
   const repo = process.cwd();
   const route = isAbsolute(named.route) ? named.route : join(repo, named.route);
 
