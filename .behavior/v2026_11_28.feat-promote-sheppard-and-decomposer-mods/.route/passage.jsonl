@@ -366,3 +366,6 @@
 {"stone":"5.3.verification","status":"conceded","reviewer":"enroll-verif-snapshot-blemishes","about":"nitpick.9","given":"5.3.verification._.review.i002.3a64f82f4eadb5f3d8.r011._.given.by_peer.enroll-verif-snapshot-blemishes.md","severity":"better","reason":"conceded review.peer: enroll-verif-snapshot-blemishes nitpick.9 (better)"}
 {"stone":"5.3.verification","status":"conceded","reviewer":"enroll-verif-snapshot-blemishes","about":"nitpick.10","given":"5.3.verification._.review.i002.3a64f82f4eadb5f3d8.r011._.given.by_peer.enroll-verif-snapshot-blemishes.md","severity":"better","reason":"conceded review.peer: enroll-verif-snapshot-blemishes nitpick.10 (better)"}
 {"stone":"5.3.verification","status":"conceded","reviewer":"enroll-verif-snapshot-blemishes","about":"nitpick.11","given":"5.3.verification._.review.i002.3a64f82f4eadb5f3d8.r011._.given.by_peer.enroll-verif-snapshot-blemishes.md","severity":"better","reason":"conceded review.peer: enroll-verif-snapshot-blemishes nitpick.11 (better)"}
+{"stone":"5.3.verification","status":"absorbed","reason":"absorbed review.peer: enroll-verif-snapshot-coverage"}
+{"stone":"5.3.verification","status":"absorbed","reason":"absorbed review.peer: enroll-verif-snapshot-blemishes"}
+{"stone":"5.3.verification","status":"absorbed","reason":"absorbed review.peer: enroll-verif-test-intent"}
