@@ -1,15 +1,13 @@
 # F14 — the skills' node bodies stay as the source wrote them
 
-- **fork**: split the inline node body of each shipped skill (`roadmap.progress.{pull,pulse,check}`,
-  `roadmap.render`) into named transformers now, or promote the bodies as the source tested
-  them and catch the split as a follow-up
-- **taken**: promote them as written. the wish binds each rule to keep its sense, and each body is
-  clamped today by its own self-test and its integration test. a split into modules re-opens that
-  clamp across four skills in a change whose point is to promote
-- **rework**: clean — each body splits into `src/domain.operations/` modules behind the same CLI, the
-  tests unchanged; the skills become thin dispatchers (`portable-skills-pattern`)
-- **confidence**: 70%; the reviewers' point is true of a pure orchestrator, and a heredoc is a
-  weaker home than a module
-- **where**: `src/domain.roles/shepherd/skills/roadmap.progress.{pull,pulse,check}.sh`,
-  `src/domain.roles/shepherd/skills/roadmap.render.sh`
-- **verdict**: open; caught as a dream (`v2026_12_02.refactor.skill-node-bodies-into-operations`)
+- **fork**: split the inline node body of each shipped skill into named operations now, or promote the
+  bodies and split later
+- **taken**: half of each. the rules (what moved, what is stale, what alarms, what a task owes) are
+  named functions in a `.js` beside each skill, with unit cases. the inline body that joins them stays
+- **why not the rest now**: what is left reads files, spawns children, and prints. its cases run it
+  whole, so a split would change its shape and prove no more
+- **rework**: clean — the bodies move into `src/domain.operations/` behind the same cli
+- **confidence**: 80%; an inline body is a weaker home than a module, as the reviewer said
+- **where**: `src/domain.roles/shepherd/skills/roadmap.*.{sh,js}`
+- **verdict**: half taken. the reviewer (5.1 peer r3) was right of the rules; the rest is a dream
+  (`v2026_12_02.refactor.skill-node-bodies-into-operations`)

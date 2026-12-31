@@ -1,12 +1,9 @@
 # F19 — the message polish nitpicks wait for the skill split
 
-- **fork**: align the same fault's text across the three shepherd skills, give every render
-  refusal a `fix:` line, and snap each `--self-test` table now, or take them with the skill split
-- **taken**: take them with the split (F14, the dream). the fault text of the three skills is
-  shared code once the discovery and the day math are named operations; a pass of text edits now is
-  redone by the split, and each edit moves a snapshot a reviewer already read
-- **rework**: clean — edit the strings, resnap; no behavior moves
-- **confidence**: 65%; each point is true, none ships harm, and the severity of all is `better`
-- **where**: `src/domain.roles/shepherd/skills/roadmap.progress.{pull,check,pulse}.sh`,
-  `src/domain.roles/shepherd/skills/roadmap.render.sh`
-- **verdict**: open
+- **fork**: give each refusal its `fix:` line and snap each self-test now, or with the split of F14
+- **taken**: now. every refusal of the shepherd's skills names its fix, the refusals are snapped, and
+  the self-tests are jest cases (S28). one function reads a content file for its faults, so the pulse
+  and the check refuse the same file in the same words
+- **rework**: clean
+- **where**: `src/domain.roles/shepherd/skills/roadmap.*.sh`, `roadmap.progress.get.js`
+- **verdict**: overturned, and done. the reviewer was right (5.1 peer r9)

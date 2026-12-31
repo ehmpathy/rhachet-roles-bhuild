@@ -33,15 +33,15 @@ the 5.3 review (i001 r012 blocker.1, r011 nitpick.10) found a loss this entry ha
 
 the call on it:
 
-- **fork**: take the older gate back, take a newer one, or ride with this one and ask upstream
-- **taken**: ride, and ask upstream. `check.timestamps.lock.sh` pins the gate by its blob id and halts
-  each commit after a hand edit, so the words are the practice's to change
+- **fork**: take the older gate back, take a newer one, ride with this one and ask upstream, or say the
+  fix beside the gate
+- **taken**: say it beside the gate, and ask upstream too. `check.timestamps.hint.sh` prints the fix and
+  the brief after a refusal. it adds words alone: the verdict, the exit code, and the locked gate stand.
+  the lost case is back, at the grain a committer meets it: a real commit
 - **found upstream**: the gate on the practice's main prints a `fix:` line again ("remove them, or mask
   each one"). it still names no date, so that ask is sent: `ehmpathy/declapract-typescript-ehmpathy#1104`
 - **why not the newer gate here**: it halts on more forms, with open reports of false halts on a
   lockfile hash (#951, #1001). that is an upgrade with its own proof, not a line of this pr
-- **rework**: clean. a practice upgrade rewrites the gate and its lock at once
+- **rework**: clean. drop the hint once the practice's own gate names a date
 - **revoke**: two-way
-- **confidence**: 80%. the wisher's word was that the files stay in; it named neither these lines nor
-  this case
-- **verdict**: open; the wisher is asked by name
+- **verdict**: ruled by the wisher (S61): fix it

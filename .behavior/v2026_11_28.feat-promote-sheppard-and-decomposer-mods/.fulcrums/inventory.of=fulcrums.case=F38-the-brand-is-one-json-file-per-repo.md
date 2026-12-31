@@ -5,7 +5,7 @@ the wisher ruled that each org sets the page's colors and fonts in a file git tr
 
 ## .taken
 - `.agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json`, every key optional
-- `colors`, named by what each marks: `plan`, `alert`, `screen`, `backend`, `quiet`, `paper`
+- `colors`, named by what each marks: `ink`, `alert`, `screen`, `backend`, `quiet`, `paper`
 - `fonts`: `head`, `body`, `mono`, and `href`, the stylesheet that serves them
 - an unknown key or a malformed value is refused, with its fix
 - `roadmap.brand.set` writes the file, one flag per key, and shows the brand when run with none (S35); it sits beside `roadmap.render`, in the shepherd

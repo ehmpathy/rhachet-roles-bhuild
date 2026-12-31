@@ -5,7 +5,6 @@
   observability storage; a fix for a branch the flow never reaches; a rollout across repos); cut
   where it only cites provenance (route slugs, seed and fulcrum ids, dated first-seen lines)
 - **rework**: clean — prose in each brief
-- **confidence**: 85%; `rule.forbid.private-business-in-published-roles` names sandpine as the one
-  demo, and the wish forbids any private fact
 - **where**: every lifted brief and skill comment
-- **verdict**: —
+- **verdict**: answered. `rule.forbid.private-business-in-published-roles` names sandpine as the one
+  demo, and `orgNamesAbsent.integration.test.ts` turns red on a private name

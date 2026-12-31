@@ -1,19 +1,27 @@
 # F30 — the rug family is the source operator's coinage
 
 ## .the fork
-`rugpull`, `rugdiff`, and `rugloss` are coined words. a domain expert would not say them unglossed; `rugpull` is also scam jargon (`rule.forbid.buzzwords`).
+`rugpull`, `rugdiff`, and `rugloss` are coined words, and `rugpull` is scam jargon elsewhere (`rule.forbid.buzzwords`). keep them, or rename them plainly.
 
 ## .taken
-kept as coined. the catalog glosses each, and the term clusters cite the source.
+keep them. the catalog says what each means on first use.
 
 ## .why
-the operator who coined them is the one who reads them. a plain name (`moved-under-review`, `churn`, `lesson-lost`) is a later move that needs their say.
+the wisher reaches for `rugloss` in their own words (S44). a plain set (`moved-under-review`, `churn`, `lesson-lost`) loses what the three share: the ground a reviewer stands on. the jargon carries the same sense, so it misleads no one.
+
+what this evidence does not cover: the wisher named `rugloss` alone. the other two rest on the family.
 
 ## .rework
-clean: a rename across one catalog and ten rules.
+clean until released: a rename across one catalog and ten rules.
+
+## .revoke
+two-way.
 
 ## .confidence
-55%.
+80%.
 
 ## .where
 `catalog.of=rug.review-defect._.md` and its rules.
+
+## .verdict
+answered.

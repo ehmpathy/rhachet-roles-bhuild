@@ -6,7 +6,7 @@
   of an extant one. the shepherd's readme names its actor as shepherd + decomposer + behaver +
   dispatcher
 - **rework**: clean — one table entry in the readme and the define brief
-- **confidence**: 85%; low only because the source's collaborator role may carry more than the
-  channel, and it was not read (out of the wish's scope)
 - **where**: `src/domain.roles/shepherd/readme.md`, `briefs/define.shepherd-behavior.md`
-- **verdict**: —
+- **verdict**: answered. the doubt was that the source's collaborator role carries more than the
+  channel. it may, and no shipped brief leans on it: the word is in no file of `src/domain.roles/`.
+  that role comes to bhuild by its own crew (S10)

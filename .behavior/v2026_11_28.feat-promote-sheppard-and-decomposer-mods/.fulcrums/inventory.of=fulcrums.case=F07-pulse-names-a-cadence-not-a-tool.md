@@ -5,6 +5,6 @@
 - **taken**: name the cadence. `CronCreate` is one brain harness's tool; a bhuild consumer on
   another brain would read a rule it cannot follow. the law is the cadence; the tool is a means
 - **rework**: clean — prose in `howto.run-a-shepherd-pulse.md`
-- **confidence**: 80%; a reader on that harness loses one copy-paste line of convenience
 - **where**: `src/domain.roles/shepherd/briefs/howto.run-a-shepherd-pulse.md`
-- **verdict**: —
+- **verdict**: answered. the role ships to a consumer on any brain, so its law can name no one brain's
+  tool. the howto still names a cron tool as one way

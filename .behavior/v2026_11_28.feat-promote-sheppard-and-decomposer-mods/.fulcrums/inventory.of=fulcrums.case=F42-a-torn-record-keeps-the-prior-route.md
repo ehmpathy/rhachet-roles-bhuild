@@ -16,11 +16,11 @@ clean: one function, `asPassageEntry`.
 ## .revoke
 two-way.
 
-## .confidence
-85%. a crew mid-rebase now shows its prior stone until the record is whole, and each pulse names the line.
+## .cost
+a crew mid-rebase shows its prior stone until the record is whole. each pulse names the line, so it is never read as progress.
 
 ## .where
 `src/domain.roles/shepherd/skills/roadmap.progress.set.{js,sh}`
 
 ## .verdict
-open.
+answered. the skill's own promise and bhrain's refusal of the same record agree.

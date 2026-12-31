@@ -193,7 +193,7 @@ const retiredMap = fs.existsSync(roadmapPath) ? asRetiredSlugMap({ roadmapText: 
 // zero, and costs no other alarm: a github outage leaves the late tasks late
 const crewLogins = String(process.env.SHEPHERD_CREW_LOGINS || '').split(',').reduce((acc, s) => (s.trim() ? [...acc, s.trim()] : acc), []);
 const ghPages = (route) => {
-  const res = spawnSync('gh', ['api', '--method', 'GET', route, '--paginate', '--jq', '.[] | @json'], { cwd: repoRoot, maxBuffer: 64 * 1024 * 1024 });
+  const res = spawnSync('gh', ['api', '--method', 'GET', route, '--paginate', '--jq', '.[] | @json'], { maxBuffer: 64 * 1024 * 1024 });
   if (res.error || res.status !== 0) return { fault: String((res.error && res.error.message) || res.stderr).trim().split('\n')[0] || `gh exited ${res.status}`, items: [] };
   return { fault: null, items: String(res.stdout).split('\n').filter((l) => l.trim()).reduce((acc, l) => [...acc, JSON.parse(l)], []) };
 };
