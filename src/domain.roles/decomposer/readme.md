@@ -10,7 +10,7 @@ one repo · one pull · one release, numbers them `M$N.$M.$O` plus `F` (screen) 
 orders them by dependency at every level. start with `briefs/entask/define.entaskment.md`.
 
 the decomposer owns the tasktree; the shepherd roadmaps it
-(`briefs/define.decomposer-shepherd-intersection.md`).
+(`briefs/seam/define.decomposer-shepherd-intersection.md`).
 
 the forbids boot at `say`, so they fire before a tasktree is written.
 
@@ -19,5 +19,3 @@ the forbids boot at `say`, so they fire before a tasktree is written.
 | skill | purpose |
 |---|---|
 | `decomposition.init` | init a behavior that ships as tasks, `--via` a shepherd. alias: `init.decomposition` |
-
-deprecated: `decompose.behavior` and `review.behavior`. they cut by context size; use `decomposition.init`.

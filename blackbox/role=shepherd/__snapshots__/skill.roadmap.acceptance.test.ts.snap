@@ -19,24 +19,25 @@ exports[`roadmap skills acceptance (as consumer) given: [case1] a consumer with 
    │  ├─ body: system (default)
    │  ├─ mono: system mono (default)
    │  └─ href: none (default)
-   └─ wrote it. commit the file, then redraw a page: rhx roadmap.render --content <x.json> --into <y.html> --idem upsert"
+   └─ wrote it. commit the file, then redraw a page: rhx roadmap.render.set --content <x.json> --into <y.html> --idem upsert"
 `;
 
 exports[`roadmap skills acceptance (as consumer) given: [case1] a consumer with the shepherd role and one roadmap when: [t1] it renders the roadmap then: the page is drawn, and wears the brand 1`] = `
-"🪨 run solid skill repo=bhuild/role=shepherd/skill=roadmap.render
+"🪨 run solid skill repo=bhuild/role=shepherd/skill=roadmap.render.set
 
 🦫 dam fine
 
-🏮 roadmap.render --content .behavior/v{DATE}.lesson-reminders/appendix/roadmap.content.v1.json --into .behavior/v{DATE}.lesson-reminders/appendix/roadmap.v1.html
+🏮 roadmap.render.set --content .behavior/v{DATE}.lesson-reminders/appendix/roadmap.content.v1.json --into .behavior/v{DATE}.lesson-reminders/appendix/roadmap.v1.html
    ├─ template: roadmap.template.html
    ├─ brand: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json
-   └─ wrote: .behavior/v{DATE}.lesson-reminders/appendix/roadmap.v1.html"
+   ├─ wrote: .behavior/v{DATE}.lesson-reminders/appendix/roadmap.v1.html
+   └─ see it: rhx roadmap.render.get --page .behavior/v{DATE}.lesson-reminders/appendix/roadmap.v1.html --open"
 `;
 
 exports[`roadmap skills acceptance (as consumer) given: [case1] a consumer with the shepherd role and one roadmap when: [t2] it renders into the same page again then: it is refused with exit 2, and the fix named 1`] = `
-"🪨 run solid skill repo=bhuild/role=shepherd/skill=roadmap.render
+"🪨 run solid skill repo=bhuild/role=shepherd/skill=roadmap.render.set
 
-🪨 run solid skill repo=bhuild/role=shepherd/skill=roadmap.render
+🪨 run solid skill repo=bhuild/role=shepherd/skill=roadmap.render.set
    └─ ✋ blocked by constraints
 
 ✋ ConstraintError: page already present: .behavior/v{DATE}.lesson-reminders/appendix/roadmap.v1.html

@@ -16,9 +16,9 @@ a `grove.saturation.stall` is another concept: a process that waits on a full bo
 
 ## .refs
 
-- src/domain.roles/shepherd/briefs/rule.require.chase-a-stalled-upstream-task-each-pulse.md
-- src/domain.roles/shepherd/briefs/rule.forbid.silence-on-a-stalled-task.md
-- src/domain.roles/shepherd/skills/roadmap.pulse.alarm.js
+- src/domain.roles/shepherd/briefs/clearance/slip/rule.require.chase-a-stalled-upstream-task-each-pulse.md
+- src/domain.roles/shepherd/briefs/clearance/slip/rule.forbid.silence-on-a-stalled-task.md
+- src/domain.roles/shepherd/skills/roadmap/pulse/roadmap.pulse.alarm.js
 
 ## .reason
 

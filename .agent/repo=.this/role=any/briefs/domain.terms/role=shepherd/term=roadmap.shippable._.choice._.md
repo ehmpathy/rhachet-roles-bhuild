@@ -18,8 +18,8 @@ place a task stands while it has it.
 
 ## .refs
 
-- src/domain.roles/shepherd/briefs/define.shippable-and-shipgate.md
-- src/domain.roles/shepherd/skills/roadmap.progress.get.js
+- src/domain.roles/shepherd/briefs/roadmap/define.shippable-and-shipgate.md
+- src/domain.roles/shepherd/skills/roadmap/progress/roadmap.progress.get.js
 
 ## .reason
 

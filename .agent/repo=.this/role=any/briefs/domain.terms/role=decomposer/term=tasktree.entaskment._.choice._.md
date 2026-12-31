@@ -16,8 +16,8 @@ under-entaskment (two tasks fused into one). what it yields is the tasktree.
 ## .refs
 
 - src/domain.roles/decomposer/briefs/entask/define.entaskment.md
-- src/domain.roles/decomposer/briefs/entask/rule.forbid.over-entaskment.md
-- src/domain.roles/decomposer/briefs/entask/rule.forbid.under-entaskment.md
+- src/domain.roles/decomposer/briefs/entask/task/rule.forbid.over-entaskment.md
+- src/domain.roles/decomposer/briefs/entask/task/rule.forbid.under-entaskment.md
 
 ## .reason
 

@@ -48,7 +48,7 @@ and the coordinator never recuts the tasktree or re-orders the roadmap on its ow
   route wrote it
   - vision: the big picture across every repo, prepared to decompose into concurrent shippables
   - blueprint: how every contract connects, and how each solves the problem within and between
-  - roadmap: cut the tasktree, then roadmap it (`rhx roadmap.render`, role shepherd)
+  - roadmap: cut the tasktree, then roadmap it (`rhx roadmap.render.set`, role shepherd)
 - `behavior.upgrade.for.marathon`: not yet paved; `--via marathon` is refused until it is
 
 ## .see also

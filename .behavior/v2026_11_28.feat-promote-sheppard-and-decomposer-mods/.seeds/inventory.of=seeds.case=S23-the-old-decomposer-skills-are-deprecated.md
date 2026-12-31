@@ -18,6 +18,6 @@
 
 | where | what |
 |---|---|
-| F34 | deprecated in this pr, removed in the next major |
+| F34, S72 | deleted in this pr; the later seed replaced the deprecation |
 | `src/domain.roles/shepherd/briefs/im_a.bhuild_shepherd.md` | the persona |
 | `.agent/repo=.this/role=any/briefs/domain.terms/role=shepherd/` | eight term entries |

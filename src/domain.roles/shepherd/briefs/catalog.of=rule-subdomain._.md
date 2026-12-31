@@ -10,6 +10,8 @@ the shepherd's rules cut into three subdomains, by what each guards and how it f
 | `clearance` | clear a jam once seen | the shepherd's hand: decide, ask less, work through the coordinator | a jam seen and left; a call handed up that the surbehavior's blueprint answers | once seen, did the shepherd clear it, or hand it up? | `catalog.of=clearance-rule` |
 | `coherence` | keep the surbehavior true | lessons, contracts, reviews, messages, records | drift between the surbehavior and what the reviews taught | does the surbehavior still say what the reviews taught? | `catalog.of=coherence-rule` |
 
+each subdomain is a dir of that name, with its catalog at the root; each section of a catalog is a subdir. two more dirs lie outside the three: `seat/` (who the shepherd is) and `roadmap/` (how the roadmap is drawn and pulsed).
+
 ## .how they converge
 
 - one seat: each rule is an act of the shepherd, and the shepherd never moves a crew (`rule.forbid.shepherd-moves-a-crew`)

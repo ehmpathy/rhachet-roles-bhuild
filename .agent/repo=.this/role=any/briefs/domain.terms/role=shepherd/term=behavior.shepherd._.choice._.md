@@ -20,8 +20,8 @@ the actor that fills the seat enrolls roles shepherd + decomposer + behaver + di
 
 ## .refs
 
-- src/domain.roles/shepherd/briefs/define.shepherd-behavior.md
-- src/domain.roles/shepherd/briefs/define.roles-in-behavior-delivery.md
+- src/domain.roles/shepherd/briefs/seat/define.shepherd-behavior.md
+- src/domain.roles/shepherd/briefs/seat/define.roles-in-behavior-delivery.md
 
 ## .reason
 

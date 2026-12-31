@@ -17,8 +17,8 @@ its test: does the surbehavior still say what the reviews taught?
 ## .refs
 
 - src/domain.roles/shepherd/briefs/catalog.of=rule-subdomain._.md
-- src/domain.roles/shepherd/briefs/catalog.of=coherence-rule._.md
-- src/domain.roles/shepherd/briefs/catalog.of=rug.review-defect._.md
+- src/domain.roles/shepherd/briefs/coherence/catalog.of=coherence-rule._.md
+- src/domain.roles/shepherd/briefs/coherence/catalog.of=rug.review-defect._.md
 
 ## .reason
 

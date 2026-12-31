@@ -17,7 +17,7 @@ record fresh?
 ## .refs
 
 - src/domain.roles/shepherd/briefs/catalog.of=rule-subdomain._.md
-- src/domain.roles/shepherd/briefs/catalog.of=foresight-rule._.md
+- src/domain.roles/shepherd/briefs/foresight/catalog.of=foresight-rule._.md
 
 ## .reason
 

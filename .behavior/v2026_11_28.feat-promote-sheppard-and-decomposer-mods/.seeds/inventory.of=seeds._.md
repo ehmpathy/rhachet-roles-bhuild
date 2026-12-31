@@ -66,3 +66,14 @@
 | `S62-answer-what-evidence-can-with-skepticism` | an open fulcrum that evidence can answer is answered, its first guess doubted first | every open fulcrum |
 | `S63-the-shepherd-approves-playtests` | the shepherd approves every gate up to the shipgate, a playtest among them; only the surbehavior's vision and blueprint take others | F35 |
 | `S64-a-miss-is-charged-to-the-cut-or-the-delivery` | a miss a better cut would have avoided counts against the tasktree; any other, against the delivery | F40 |
+| `S65-the-shepherd-opens-its-roadmap` | the shepherd hands over the url of its newest page, and can open it; the page's noun takes `set` and `get` | `roadmap.render.set`, `roadmap.render.get`, F44 |
+| `S66-every-set-has-a-get` | a noun with a `set` has a `get` | `roadmap.brand.get` |
+| `S67-a-step-is-no-synonym-of-a-task` | a step is one act inside a task; a brief about tasks says `task` | `define.every-task-has-a-builder` |
+| `S68-the-why-of-the-two-seats-is-written` | why the shepherd and the coordinator are two seats has its own brief | `philosophy.the-roadmap-and-the-fleet-take-two-seats` |
+| `S69-law-and-rule-are-told-apart` | a law is a reviewer's decision for one roadmap; a rule is a role's, for every behavior | F45, `term=review.law` |
+| `S70-the-stale-repo-upgrade-is-the-shepherds` | the shepherd sets the upgrade ahead of work in a stale repo | F46 |
+| `S71-the-cache-dir-is-ignored` | git ignores `.cache/` | `.gitignore` |
+| `S72-the-old-decomposer-skills-are-ripped-out` | a skill no longer relevant is deleted from its roots, never marked (replaces the deprecation in S23) | F34 |
+| `S73-the-tree-shown-is-the-tree-on-disk` | a tree drawn for a reader is the layout of the dirs | F43, F31 |
+
+a seed's `.landed` cites a brief or skill by the path it had then; S73 nested the dirs, and each file kept its name.

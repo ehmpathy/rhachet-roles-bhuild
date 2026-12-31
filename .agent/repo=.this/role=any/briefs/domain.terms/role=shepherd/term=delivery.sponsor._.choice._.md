@@ -17,8 +17,8 @@ shepherd's, and the sponsor never routes a question the surbehavior's blueprint 
 
 ## .refs
 
-- src/domain.roles/shepherd/briefs/define.roles-in-behavior-delivery.md
-- src/domain.roles/shepherd/briefs/charter.outline.md
+- src/domain.roles/shepherd/briefs/seat/define.roles-in-behavior-delivery.md
+- src/domain.roles/shepherd/briefs/seat/charter.outline.md
 
 ## .reason
 

@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
+import { pathToFileURL } from 'url';
 
 import {
   genConsumerRepo,
@@ -133,7 +134,7 @@ describe('roadmap skills acceptance (as consumer)', () => {
 
     when('[t1] it renders the roadmap', () => {
       const result = useThen('the skill runs', () =>
-        run('roadmap.render', `--content ${CONTENT} --into ${PAGE}`),
+        run('roadmap.render.set', `--content ${CONTENT} --into ${PAGE}`),
       );
 
       then('the page is drawn, and wears the brand', () => {
@@ -147,7 +148,7 @@ describe('roadmap skills acceptance (as consumer)', () => {
 
     when('[t2] it renders into the same page again', () => {
       const result = useThen('the skill runs', () =>
-        run('roadmap.render', `--content ${CONTENT} --into ${PAGE}`),
+        run('roadmap.render.set', `--content ${CONTENT} --into ${PAGE}`),
       );
 
       then('it is refused with exit 2, and the fix named', () => {
@@ -203,6 +204,32 @@ describe('roadmap skills acceptance (as consumer)', () => {
           fs.readFileSync(path.join(scene.repoDir, PAGE_POSTED), 'utf8'),
         ).toContain('4.1.roadmap, yield');
         expect(asDaysMasked(result.output)).toMatchSnapshot();
+      });
+    });
+
+    when('[t6] a human asks for the url of the page', () => {
+      const result = useThen('the skill runs', () =>
+        run('roadmap.render.get', '--output url'),
+      );
+
+      then('the last line is the url of the page the pulse drew', () => {
+        expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+        const page = fs.realpathSync(path.join(scene.repoDir, PAGE_POSTED));
+        expect(result.stdout.trim().split('\n').pop()).toEqual(
+          pathToFileURL(page).href,
+        );
+      });
+    });
+
+    when('[t7] a human asks for the brand of the pages', () => {
+      const result = useThen('the skill runs', () =>
+        run('roadmap.brand.get', ''),
+      );
+
+      then('it shows the color the shepherd set', () => {
+        expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+        expect(result.stdout).toContain('ink: #1B4965');
+        expect(result.stdout).not.toContain('✨');
       });
     });
   });

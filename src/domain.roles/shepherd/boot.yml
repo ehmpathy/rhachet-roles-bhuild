@@ -9,102 +9,86 @@ always:
   briefs:
     say:
       # who the shepherd is, and what its seat owns; both boot from their `.md.min`
-      - briefs/im_a.bhuild_shepherd.md
-      - briefs/define.shepherd-behavior.md
+      - briefs/seat/im_a.bhuild_shepherd.md
+      - briefs/seat/define.shepherd-behavior.md
       # the forbids boot at say: they bite before the shepherd acts
-      - briefs/rule.forbid.escalate-what-the-blueprint-answers.md
-      - briefs/rule.forbid.ruglosses.md
-      - briefs/rule.forbid.shepherd-moves-a-crew.md
-      - briefs/rule.forbid.review-a-task-in-isolation.md
-      - briefs/rule.forbid.ambiguous-verdicts.md
-      - briefs/rule.forbid.unposted-progress.md
-      - briefs/rule.forbid.silent-slips.md
-      - briefs/rule.forbid.bend-a-tool-to-a-stale-repo.md
-      - briefs/rule.forbid.order-a-wait-unread.md
-      - briefs/rule.forbid.stale-records-after-a-recut.md
-      - briefs/rule.forbid.subbehavior-gates-parked-on-the-sponsor.md
+      - briefs/clearance/decision/rule.forbid.escalate-what-the-blueprint-answers.md
+      - briefs/coherence/lesson/rule.forbid.ruglosses.md
+      - briefs/clearance/coordinator/rule.forbid.shepherd-moves-a-crew.md
+      - briefs/coherence/pull/rule.forbid.review-a-task-in-isolation.md
+      - briefs/coherence/message/rule.forbid.ambiguous-verdicts.md
+      - briefs/foresight/progress/rule.forbid.unposted-progress.md
+      - briefs/clearance/slip/rule.forbid.silent-slips.md
+      - briefs/coherence/standard/rule.forbid.bend-a-tool-to-a-stale-repo.md
+      - briefs/foresight/wait/rule.forbid.order-a-wait-unread.md
+      - briefs/coherence/record/rule.forbid.stale-records-after-a-recut.md
+      - briefs/clearance/decision/rule.forbid.subbehavior-gates-parked-on-the-sponsor.md
 
     ref:
-      - briefs/philosophy.the-shepherd-clears-the-way.md
-      # the review rules boot as their catalog: it names each rule, and a rule is one read away
-      - briefs/catalog.of=rug.review-defect._.md
+      - briefs/seat/philosophy.the-shepherd-clears-the-way.md
+      # the rules boot as their catalogs: each names its rules, and a rule is one read away
       - briefs/catalog.of=rule-subdomain._.md
-      - briefs/catalog.of=foresight-rule._.md
-      - briefs/catalog.of=clearance-rule._.md
-      - briefs/catalog.of=coherence-rule._.md
-      - briefs/define.roles-in-behavior-delivery.md
-      - briefs/define.shippable-and-shipgate.md
-      - briefs/charter.outline.md
-      - briefs/howto.run-a-shepherd-pulse.md
-      - briefs/howto.render-a-roadmap.md
-      - briefs/rule.require.sweep-old-slugs-on-a-recut.md
-      - briefs/rule.require.shepherd-approves-each-subbehavior-up-to-the-shipgate.md
-      - briefs/rule.require.shepherd-decides-what-the-blueprint-answers.md
-      - briefs/rule.require.shepherd-guides-through-the-coordinator.md
-      - briefs/rule.require.review-the-seams-between-tasks.md
-      - briefs/rule.require.verdicts-have-one-sense.md
-      - briefs/rule.require.post-progress-against-the-roadmap.md
-      - briefs/rule.require.chase-what-runs-behind.md
-      - briefs/rule.forbid.term=plan.md
+      - briefs/foresight/catalog.of=foresight-rule._.md
+      - briefs/clearance/catalog.of=clearance-rule._.md
+      - briefs/coherence/catalog.of=coherence-rule._.md
+      - briefs/coherence/catalog.of=rug.review-defect._.md
+      - briefs/seat/define.roles-in-behavior-delivery.md
+      - briefs/seat/charter.outline.md
+      - briefs/roadmap/define.shippable-and-shipgate.md
+      - briefs/roadmap/howto.run-a-shepherd-pulse.md
+      - briefs/roadmap/howto.render-a-roadmap.md
+      - briefs/roadmap/rule.forbid.term=plan.md
 
-    # the review rules: unsaid, each one read away, each named by the catalog above
+    # unsaid, each one read away, each named by the catalog of its subdomain. a forbid at say above
+    # is subtracted by hand here, since a `not` wins over a `say`
     not:
-      - briefs/rule.forbid.rugpulls.md
-      - briefs/rule.forbid.rugdiffs.md
-      - briefs/rule.require.post-each-change-on-the-pull-for-the-reviewer-to-pick.md
-      - briefs/rule.require.read-the-whole-review-and-the-head-before-a-task.md
-      - briefs/rule.require.absorb-each-review-lesson-into-the-blueprint.md
-      - briefs/rule.require.enbrief-each-lesson.md
-      - briefs/rule.forbid.reopen-a-settled-call-without-an-argument.md
-      - briefs/rule.forbid.ask-a-rebase-before-review.md
-      - briefs/rule.require.read-peer-services-before-an-infra-ask.md
-      # the foresight, clearance, and coherence rules, named by their catalogs
-      - briefs/rule.always.track-the-followups-of-each-landed-pull.md
-      - briefs/rule.require.a-followup-is-one-explicit-proposal.md
-      - briefs/rule.forbid.ambiguous-followups.md
-      - briefs/rule.require.review-a-pull-against-the-architecture-not-only-the-blueprint.md
-      - briefs/rule.forbid.pass-a-pull-that-fits-a-wrong-blueprint.md
-      - briefs/rule.require.rank-a-slip-by-the-buffer-left.md
-      - briefs/rule.require.chase-a-stalled-upstream-task-each-pulse.md
-      - briefs/rule.require.shepherd-routes-drive-on-opus.md
-      - briefs/rule.require.review-each-pull-the-pulse-it-is-owed.md
-      - briefs/rule.require.name-the-release-that-makes-a-shared-call-one-way.md
-      - briefs/rule.require.ground-each-contract-in-the-extant-domain.md
-      - briefs/rule.forbid.contracts-unread-against-the-extant-domain.md
-      - briefs/rule.forbid.dated-log-in-a-roadmap-header.md
-      - briefs/rule.forbid.human-steps.md
-      - briefs/define.every-step-has-a-builder.md
-      - briefs/rule.forbid.ask-a-crew-for-a-byhand-proof.md
-      - briefs/rule.forbid.caller-picks-a-membership-the-gateway-derives.md
-      - briefs/rule.forbid.crew-fulcrums-left-unruled.md
-      - briefs/rule.forbid.crew-reds-on-the-sponsor-list.md
-      - briefs/rule.require.carry-each-review-law-to-every-task.md
-      - briefs/rule.require.test-each-seed-against-the-laws.md
-      - briefs/rule.forbid.untracked-followups.md
-      - briefs/rule.forbid.laws-left-on-one-pull.md
-      - briefs/rule.forbid.silence-on-a-stalled-task.md
-      - briefs/rule.forbid.lessons-left-unbriefed.md
-      - briefs/rule.forbid.shared-calls-shipped-unruled.md
-      - briefs/rule.forbid.unranked-slips.md
-      - briefs/rule.forbid.infra-asks-with-no-peer-read.md
-      - briefs/rule.forbid.pulls-left-with-no-verdict.md
-      - briefs/rule.forbid.shepherd-routes-on-a-smaller-brain.md
-      - briefs/rule.forbid.seeds-unread-against-the-laws.md
-      - briefs/rule.require.day0-is-tomorrow.md
-      - briefs/rule.forbid.day0-other-than-tomorrow.md
+      # the seat: which brain drives a shepherd route, named by `catalog.of=rule-subdomain`
+      - briefs/seat/rule.*.shepherd-routes-*.md
+      # foresight
+      - briefs/foresight/day0/*.md
+      - briefs/foresight/followup/*.md
+      - briefs/foresight/slip/*.md
+      - briefs/foresight/progress/rule.require.*.md
+      - briefs/foresight/wait/rule.*.*-in-a-stale-repo*.md
+      # clearance
+      - briefs/clearance/ask/*.md
+      - briefs/clearance/coordinator/philosophy.the-roadmap-and-the-fleet-take-two-seats.md
+      - briefs/clearance/coordinator/rule.require.*.md
+      - briefs/clearance/decision/rule.require.*.md
+      - briefs/clearance/decision/rule.forbid.crew-fulcrums-left-unruled.md
+      - briefs/clearance/decision/rule.forbid.pulls-left-with-no-verdict.md
+      - briefs/clearance/decision/rule.forbid.shared-calls-shipped-unruled.md
+      - briefs/clearance/slip/rule.require.*.md
+      - briefs/clearance/slip/rule.forbid.silence-on-a-stalled-task.md
+      # coherence
+      - briefs/coherence/contract/*.md
+      - briefs/coherence/lesson/rule.require.*.md
+      - briefs/coherence/lesson/rule.forbid.laws-left-on-one-pull.md
+      - briefs/coherence/lesson/rule.forbid.lessons-left-unbriefed.md
+      - briefs/coherence/lesson/rule.forbid.reopen-a-settled-call-without-an-argument.md
+      - briefs/coherence/lesson/rule.forbid.seeds-unread-against-the-laws.md
+      - briefs/coherence/message/rule.require.*.md
+      - briefs/coherence/message/rule.forbid.ambiguous-followups.md
+      - briefs/coherence/pull/rule.require.*.md
+      - briefs/coherence/pull/rule.forbid.pass-a-pull-that-fits-a-wrong-blueprint.md
+      - briefs/coherence/pull/rule.forbid.rug*.md
+      - briefs/coherence/record/rule.require.*.md
+      - briefs/coherence/record/rule.forbid.dated-log-in-a-roadmap-header.md
 
   skills:
     say:
-      - skills/roadmap.pulse.sh
-      - skills/roadmap.progress.get.sh
-      - skills/roadmap.progress.set.sh
+      - skills/roadmap/pulse/roadmap.pulse.sh
+      - skills/roadmap/progress/roadmap.progress.get.sh
+      - skills/roadmap/progress/roadmap.progress.set.sh
     ref:
-      - skills/behavior.upgrade.for.shepherd.sh
-      - skills/roadmap.render.sh
-      - skills/roadmap.brand.set.sh
+      - skills/behavior/behavior.upgrade.for.shepherd.sh
+      - skills/roadmap/render/roadmap.render.set.sh
+      - skills/roadmap/render/roadmap.render.get.sh
+    # the brand pair: run once per org, and named by the readme and by the help of the render.
     # the modules and the template behind the skills: no seat runs them, and each skill names its own.
     # the tests never ship, so they never boot
     not:
-      - skills/roadmap.*.js
-      - skills/roadmap.template.html
+      - skills/roadmap/brand/*.sh
+      - skills/roadmap/**/*.js
+      - skills/roadmap/roadmap.template.html
       - skills/**/*.test.ts

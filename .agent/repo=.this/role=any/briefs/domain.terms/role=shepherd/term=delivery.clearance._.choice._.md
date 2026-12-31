@@ -18,8 +18,8 @@ it never means a permission granted.
 ## .refs
 
 - src/domain.roles/shepherd/briefs/catalog.of=rule-subdomain._.md
-- src/domain.roles/shepherd/briefs/catalog.of=clearance-rule._.md
-- src/domain.roles/shepherd/briefs/philosophy.the-shepherd-clears-the-way.md
+- src/domain.roles/shepherd/briefs/clearance/catalog.of=clearance-rule._.md
+- src/domain.roles/shepherd/briefs/seat/philosophy.the-shepherd-clears-the-way.md
 
 ## .reason
 

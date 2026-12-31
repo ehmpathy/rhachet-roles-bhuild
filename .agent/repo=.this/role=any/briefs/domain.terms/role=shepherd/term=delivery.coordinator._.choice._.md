@@ -16,7 +16,7 @@ sponsor, and never re-cuts the roadmap or decides a question of its fit.
 
 ## .refs
 
-- src/domain.roles/shepherd/briefs/define.roles-in-behavior-delivery.md
+- src/domain.roles/shepherd/briefs/seat/define.roles-in-behavior-delivery.md
 
 ## .reason
 

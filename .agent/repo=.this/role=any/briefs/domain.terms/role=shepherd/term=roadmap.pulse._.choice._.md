@@ -18,8 +18,8 @@ that owes the shepherd an act.
 
 ## .refs
 
-- src/domain.roles/shepherd/briefs/howto.run-a-shepherd-pulse.md
-- src/domain.roles/shepherd/skills/roadmap.pulse.sh
+- src/domain.roles/shepherd/briefs/roadmap/howto.run-a-shepherd-pulse.md
+- src/domain.roles/shepherd/skills/roadmap/pulse/roadmap.pulse.sh
 
 ## .reason
 

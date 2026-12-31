@@ -234,34 +234,6 @@ npx rhachet run --repo bhuild --role decomposer --skill decomposition.init \
   --via shepherd --name my-large-behavior
 ```
 
-### review.behavior (deprecated)
-
-use `decomposition.init`.
-
-review behavior for decomposition need, by measurement of context pressure and domain breadth.
-
-```sh
-npx rhachet run --repo bhuild --role decomposer --skill review.behavior \
-  --of my-large-behavior
-```
-
-### decompose.behavior (deprecated)
-
-use `decomposition.init`.
-
-decompose a behavior into focused sub-behaviors that fit within context window limits.
-
-```sh
-# plan mode: analyze and propose sub-behaviors
-npx rhachet run --repo bhuild --role decomposer --skill decompose.behavior \
-  --of my-large-behavior --mode plan
-
-# apply mode: create sub-behaviors from approved plan
-npx rhachet run --repo bhuild --role decomposer --skill decompose.behavior \
-  --of my-large-behavior --mode apply \
-  --plan .behavior/my-large-behavior/z.decomposition.plan.json
-```
-
 # mascots
 
 this repo houses roles for beavers 🦫 — industrious builders of resilient system, who carefully construct the behaviors that shape their ecosystems.

@@ -16,10 +16,10 @@ progress against them. the shepherd owns it, and draws it as one page.
 
 ## .refs
 
-- src/domain.roles/decomposer/briefs/define.decomposer-shepherd-intersection.md
-- src/domain.roles/shepherd/briefs/howto.render-a-roadmap.md
-- src/domain.roles/shepherd/briefs/rule.forbid.term=plan.md
-- src/domain.roles/shepherd/skills/roadmap.render.sh
+- src/domain.roles/decomposer/briefs/seam/define.decomposer-shepherd-intersection.md
+- src/domain.roles/shepherd/briefs/roadmap/howto.render-a-roadmap.md
+- src/domain.roles/shepherd/briefs/roadmap/rule.forbid.term=plan.md
+- src/domain.roles/shepherd/skills/roadmap/render/roadmap.render.set.sh
 
 ## .reason
 

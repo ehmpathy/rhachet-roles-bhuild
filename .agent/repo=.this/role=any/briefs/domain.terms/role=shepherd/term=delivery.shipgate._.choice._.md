@@ -18,8 +18,8 @@ its peer is `shippable` (`term=roadmap.shippable`): the status a task has while 
 
 ## .refs
 
-- src/domain.roles/shepherd/briefs/define.shippable-and-shipgate.md
-- src/domain.roles/shepherd/briefs/rule.require.shepherd-approves-each-subbehavior-up-to-the-shipgate.md
+- src/domain.roles/shepherd/briefs/roadmap/define.shippable-and-shipgate.md
+- src/domain.roles/shepherd/briefs/clearance/decision/rule.require.shepherd-approves-each-subbehavior-up-to-the-shipgate.md
 
 ## .reason
 

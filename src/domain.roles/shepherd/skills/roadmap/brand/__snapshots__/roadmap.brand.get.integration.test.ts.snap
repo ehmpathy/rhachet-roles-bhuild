@@ -1,0 +1,77 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`roadmap.brand.get.sh given: [case1] a repo with no brand when: [t0] --help runs then: it names the skill that sets a brand 1`] = `
+".what = get the colors and fonts of a repo's roadmap pages, as they are now
+
+.why  = to change a brand, first see it: each key, its value, and which
+        ones are still the default
+
+usage:
+  rhx roadmap.brand.get
+
+guarantee:
+  - reads only. to change a key: rhx roadmap.brand.set --help
+  - a file it cannot read, or a malformed value in it, exits 2 with the fix
+"
+`;
+
+exports[`roadmap.brand.get.sh given: [case1] a repo with no brand when: [t1] it runs then: it shows every default, and writes naught 1`] = `
+"🦫 dam fine
+
+🏮 roadmap.brand.get
+   ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json (absent: every default)
+   ├─ colors
+   │  ├─ ink: #2B4916 (default)
+   │  ├─ alert: #C6704F (default)
+   │  ├─ screen: #FCE166 (default)
+   │  ├─ backend: #DDE4D5 (default)
+   │  ├─ quiet: #697A5D (default)
+   │  └─ paper: #FCFBF7 (default)
+   ├─ fonts
+   │  ├─ head: system (default)
+   │  ├─ body: system (default)
+   │  ├─ mono: system mono (default)
+   │  └─ href: none (default)
+   └─ set a color or a font: rhx roadmap.brand.set --help
+"
+`;
+
+exports[`roadmap.brand.get.sh given: [case2] a repo that declares a brand when: [t0] it runs then: it shows each value it declares, and marks the defaults 1`] = `
+"🦫 dam fine
+
+🏮 roadmap.brand.get
+   ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json
+   ├─ colors
+   │  ├─ ink: #1B4965
+   │  ├─ alert: #C6704F (default)
+   │  ├─ screen: #FCE166 (default)
+   │  ├─ backend: #DDE4D5 (default)
+   │  ├─ quiet: #697A5D (default)
+   │  └─ paper: #FCFBF7 (default)
+   ├─ fonts
+   │  ├─ head: system (default)
+   │  ├─ body: Nunito Sans
+   │  ├─ mono: system mono (default)
+   │  └─ href: none (default)
+   ├─ 🟡 no --fonts.href: a reader who lacks the font sees the system one. link the stylesheet that serves it
+   └─ set a color or a font: rhx roadmap.brand.set --help
+"
+`;
+
+exports[`roadmap.brand.get.sh given: [case3] a call it cannot take when: [t0] a file that is not json then: it refuses with exit 2, the fix named 1`] = `
+"✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json: not json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+   └─ fix: repair it, or remove it to use the defaults
+"
+`;
+
+exports[`roadmap.brand.get.sh given: [case3] a call it cannot take when: [t1] a color that is not #rrggbb then: it refuses with exit 2, the fix named 1`] = `
+"✋ ConstraintError: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json: colors.ink is not a color: "navy"
+   └─ fix: write it as #rrggbb, e.g. #1B4965
+"
+`;
+
+exports[`roadmap.brand.get.sh given: [case3] a call it cannot take when: [t2] an unknown option then: it refuses with exit 2, the fix named 1`] = `
+"✋ ConstraintError: unknown option: --color
+   └─ fix: rhx roadmap.brand.get --help
+"
+`;

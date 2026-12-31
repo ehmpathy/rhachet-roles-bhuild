@@ -17,7 +17,7 @@ benefit, repo, size, and waits. it carries no dates. the decomposer owns it; the
 
 ## .refs
 
-- src/domain.roles/decomposer/briefs/define.decomposer-shepherd-intersection.md
+- src/domain.roles/decomposer/briefs/seam/define.decomposer-shepherd-intersection.md
 - src/domain.roles/decomposer/briefs/entask/howto.decompose-into-a-tasktree.md
 
 ## .reason

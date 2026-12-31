@@ -9,7 +9,7 @@ one word each:
 | was | is | why |
 |---|---|---|
 | `tree` of tasks | tasktree | `tree` alone is a worktree (S39) |
-| `tasktree.view.*` | `roadmap.render`, `roadmap.content.vN.json`, `roadmap.template.html`, `roadmap.vN.html` | the page draws a tasktree in time, which is a roadmap (S38); `content` and `template` read as a pair (S36), and `view` added no sense (S33) |
+| `tasktree.view.*` | `roadmap.render.set`, `roadmap.render.get`, `roadmap.content.vN.json`, `roadmap.template.html`, `roadmap.vN.html` | the page draws a tasktree in time, which is a roadmap (S38); `content` and `template` read as a pair (S36), and `view` added no sense (S33) |
 | the init skill, verb first | `decomposition.init`, with the old order as its alias | its peers put the noun first (S31) |
 | an entry's `state` | `status` | one word for where an entry stands (S31) |
 | a task's `id` | `slug` | we mint `M1.1.2F`, so it is a slug; `exid` names only a key an outside system mints (S26) |

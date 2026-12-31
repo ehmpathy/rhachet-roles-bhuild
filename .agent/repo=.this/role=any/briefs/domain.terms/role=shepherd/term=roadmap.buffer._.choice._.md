@@ -16,8 +16,8 @@ chain of tasks with no buffer is the critical path.
 
 ## .refs
 
-- src/domain.roles/shepherd/briefs/rule.require.rank-a-slip-by-the-buffer-left.md
-- src/domain.roles/shepherd/skills/roadmap.progress.get.js
+- src/domain.roles/shepherd/briefs/foresight/slip/rule.require.rank-a-slip-by-the-buffer-left.md
+- src/domain.roles/shepherd/skills/roadmap/progress/roadmap.progress.get.js
 
 ## .reason
 
