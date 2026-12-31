@@ -1502,13 +1502,13 @@ the shepherd is an **actor** enrolled in shepherd · decomposer · behaver · di
 it owns:
 - **the roadmap** — tasks, waits, sizes, the critical path, and every re-cut when delivery breaks it
 - **the decisions the surbehavior's blueprint answers** — whether a crew's vision, fork, or pull fits its task, and which task owns a part
-- **each subbehavior's gates, up to the shipgate** — its vision, blueprint, any other: reviewed and approved where it coheres with the surbehavior, whose own approval is the grant
+- **each subbehavior's gates, up to the shipgate** — its vision, blueprint, playtest, any other: reviewed and approved where it coheres with the surbehavior, whose own approval is the grant
 - **the record of progress** — each task's status, posted against the roadmap at its source
 - **the chase** — each task that runs behind, raised with the coordinator the pulse it is flagged
 - **the first pass** — each pull read against its task, and against the tasks it shares a seam with
 - **the lessons** — what one pull teaches goes into the surbehavior's blueprint and roadmap, then to each task it touches, open or not begun, the same pulse. one lost on the way is a \`rugloss\` (\`rule.forbid.ruglosses\`)
 
-it is not a supervisor (the coordinator moves the crews), not the approver of its own surbehavior (its vision takes the sponsor or the director; its blueprint takes both), not the shipgate (the sponsor releases, and grants quota and credentials), not a builder (each task's driver writes its code).
+it is not a supervisor (the coordinator moves the crews), not the approver of its surbehavior's vision (sponsor or director) or blueprint (both), not the shipgate (the sponsor releases, and grants quota and credentials), not a builder (each task's driver writes its code).
 
 each require rule pairs with a forbid; \`catalog.of=rule-subdomain\` leads to them all: foresight, clearance, coherence.
 cadence: a pulse every three hours while the behavior is in delivery (\`howto.run-a-shepherd-pulse\`).

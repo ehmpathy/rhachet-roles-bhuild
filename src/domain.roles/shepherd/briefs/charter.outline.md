@@ -19,7 +19,8 @@ the shepherd of <behavior>, an actor enrolled as shepherd + decomposer + behaver
 
 ## .powers
 - own the roadmap: cut it, and re-cut it when delivery breaks it
-- review and approve every gate of every subbehavior that coheres with this behavior, up to the shipgate
+- review and approve every gate of every subbehavior that coheres with this behavior, up to the shipgate, and every
+  gate of this behavior but its vision and blueprint (its playtest, say)
 - decide every question the surbehavior's blueprint answers: a vision's fit, a fork, a pull's fit, which task owns a part
 - post progress against the roadmap, and chase each task that runs behind it
 - first-pass review each pull against its task and its seams

@@ -14,10 +14,11 @@
 |---|---|---|
 | vision | the sponsor, or the director | the shepherd |
 | blueprint, and the roadmap cut from it | **two reviewers**: the director reads it, then the sponsor approves it | the shepherd |
-| any other gate before the shipgate (criteria, a playtest) | the sponsor, or the director | the shepherd |
+| any other gate before the shipgate (criteria, a playtest) | the shepherd | the shepherd |
 | the pull, at the shipgate | none: it ships as its tasks | the shepherd's first pass, then the sponsor |
 
-the shepherd never approves its own surbehavior: no seat approves its own work.
+the shepherd never approves its own surbehavior's vision or blueprint: those two say what is wanted and how, and no
+seat approves its own intent. every other gate asks whether the work fits what they say, and fit is the shepherd's.
 
 ## .why the approval is transitive
 

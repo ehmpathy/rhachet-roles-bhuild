@@ -64,3 +64,5 @@
 | `S60-tables-use-thumbs` | a bad example beside a good one is headed 👎 and 👍 | the shepherd and decomposer briefs |
 | `S61-the-gate-names-its-fix-and-the-decomposer-boots-below-5k` | a refused timestamp names its fix; the decomposer boots under 5k | F15, F04 |
 | `S62-answer-what-evidence-can-with-skepticism` | an open fulcrum that evidence can answer is answered, its first guess doubted first | every open fulcrum |
+| `S63-the-shepherd-approves-playtests` | the shepherd approves every gate up to the shipgate, a playtest among them; only the surbehavior's vision and blueprint take others | F35 |
+| `S64-a-miss-is-charged-to-the-cut-or-the-delivery` | a miss a better cut would have avoided counts against the tasktree; any other, against the delivery | F40 |

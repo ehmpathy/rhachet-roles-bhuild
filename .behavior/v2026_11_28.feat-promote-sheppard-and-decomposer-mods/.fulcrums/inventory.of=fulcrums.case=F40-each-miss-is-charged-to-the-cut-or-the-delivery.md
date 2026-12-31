@@ -16,7 +16,7 @@ clean: one section of one brief. no skill counts the misses yet.
 two-way.
 
 ## .confidence
-80%: the wisher asked for the boundary and has not yet ruled on this one (S40).
+settled: ruled by the wisher (S40, S64).
 
 ## .where
 `define.decomposer-shepherd-intersection`, `.how each is measured`.

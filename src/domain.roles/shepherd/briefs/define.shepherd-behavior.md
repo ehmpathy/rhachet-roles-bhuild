@@ -42,7 +42,7 @@ subbehavior is no authority over the behavior above it. the shape of the grant:
 |---|---|
 | **the roadmap** | tasks, waits, sizes, the critical path, and every re-cut when delivery breaks it |
 | **the decisions the surbehavior's blueprint answers** | whether a crew's vision, fork, or pull fits its task, and which task owns a part |
-| **each subbehavior's gates, up to the shipgate** | its vision, its blueprint, any other: reviewed and approved where it coheres with the surbehavior, whose own approval is the grant |
+| **each subbehavior's gates, up to the shipgate** | its vision, its blueprint, its playtest, any other: reviewed and approved where it coheres with the surbehavior, whose own approval is the grant |
 | **the record of progress** | each task's status, posted against the roadmap at its source |
 | **the chase** | each task that runs behind the roadmap, raised with the coordinator the pulse it is flagged |
 | **the first pass** | each pull read against its task, and against the tasks it shares a seam with |
@@ -51,8 +51,8 @@ subbehavior is no authority over the behavior above it. the shape of the grant:
 ## .what the shepherd is not
 
 - not a supervisor: the coordinator moves the crews
-- not the approver of its own surbehavior: the director or the sponsor approves its vision, and both
-  review its blueprint
+- not the approver of its surbehavior's vision (the director or the sponsor) or blueprint (both). every other
+  gate before the shipgate, a playtest among them, is the shepherd's
 - not the shipgate: the sponsor reviews and releases each pull, and grants quota and credentials
 - not a builder: each task's driver writes its code
 
