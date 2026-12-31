@@ -29,6 +29,18 @@ const getRouteOfRepo = (input: { repoDir: string }) => {
 };
 
 /**
+ * .what = links the shepherd role into a consumer, as a human would
+ * .why = the consumer template links the behaver and the decomposer, not the shepherd
+ */
+const setShepherdLinked = (input: { repoDir: string }): void => {
+  execFileSync(
+    'npx',
+    ['rhachet', 'roles', 'link', '--repo', 'bhuild', '--role', 'shepherd'],
+    { cwd: input.repoDir, stdio: 'pipe' },
+  );
+};
+
+/**
  * .why = the skill composes two others through rhachet: init.behavior (role behaver) and
  *        behavior.upgrade.for.shepherd (role shepherd). only a consumer with all three roles
  *        linked proves the whole; the refusals are proven beside the skill
@@ -42,11 +54,7 @@ describe('decomposition.init acceptance (as consumer)', () => {
         prefix: 'decomposition-init',
         branchName: 'feat/lesson-reminders',
       });
-      execFileSync(
-        'npx',
-        ['rhachet', 'roles', 'link', '--repo', 'bhuild', '--role', 'shepherd'],
-        { cwd: consumer.repoDir, stdio: 'pipe' },
-      );
+      setShepherdLinked({ repoDir: consumer.repoDir });
       return consumer;
     });
 
@@ -96,6 +104,57 @@ describe('decomposition.init acceptance (as consumer)', () => {
         expect(result.stdout).toContain('init.behavior skipped');
         expect(result.stdout).toContain('already shepherded');
         expect(asSnapshotStable(result.stdout)).toMatchSnapshot();
+      });
+
+      then('no stone is added', () => {
+        const after = getRouteOfRepo({ repoDir: scene.repoDir });
+        expect(after.stones).toEqual(before.stones);
+      });
+    });
+  });
+
+  given('[case2] a consumer that has not linked the shepherd role', () => {
+    const scene = useBeforeAll(async () =>
+      genConsumerRepo({
+        prefix: 'decomposition-init-unlinked',
+        branchName: 'feat/lesson-reminders',
+      }),
+    );
+
+    const runInit = () =>
+      runRhachetSkill({
+        repo: 'bhuild',
+        role: 'decomposer',
+        skill: 'decomposition.init',
+        args: '--via shepherd --name lesson-reminders',
+        repoDir: scene.repoDir,
+      });
+
+    when('[t0] it runs before the role is linked', () => {
+      const result = useThen('the skill runs', () => runInit());
+
+      then('it is refused, with the absent skill and the link in view', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.output).toContain('behavior.upgrade.for.shepherd');
+        expect(result.output).toContain('roles link');
+      });
+    });
+
+    when('[t1] the role is linked, and it runs again', () => {
+      const before = useThen('the stones are read', () =>
+        getRouteOfRepo({ repoDir: scene.repoDir }),
+      );
+      const result = useThen('the skill runs', () => {
+        setShepherdLinked({ repoDir: scene.repoDir });
+        return runInit();
+      });
+
+      then('it finds the route the first run made, and upgrades it', () => {
+        expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+        expect(result.stdout).toContain('init.behavior skipped');
+        expect(result.stdout).toContain(
+          'shepherded: this route sees the whole',
+        );
       });
 
       then('no stone is added', () => {
