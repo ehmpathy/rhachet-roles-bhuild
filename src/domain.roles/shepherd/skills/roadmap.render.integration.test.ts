@@ -392,7 +392,18 @@ describe('roadmap.render.sh', () => {
         name: 'board-rentals.json',
         content: asRoadmap({}),
       });
-      return { dir, content, page: path.join(dir, 'outside.html') };
+      const contentOwn = writeJson({
+        dir,
+        name: 'lesson-reminders.json',
+        content: asRoadmap({}),
+      });
+      return {
+        dir,
+        dirOther,
+        content,
+        contentOwn,
+        page: path.join(dir, 'outside.html'),
+      };
     });
 
     when('[t0] it is rendered from the repo that owns the page', () => {
@@ -418,6 +429,52 @@ describe('roadmap.render.sh', () => {
 
       then('it writes no page', () => {
         expect(fs.existsSync(scene.page)).toEqual(false);
+      });
+    });
+
+    when('[t1] the page, not the content, is outside the repo', () => {
+      const result = useThen('the skill runs', () =>
+        invokeSkillViaBash({
+          skill: SKILL,
+          args: [
+            '--content',
+            scene.contentOwn,
+            '--into',
+            path.join(scene.dirOther, 'page.html'),
+          ],
+          cwd: scene.dir,
+        }),
+      );
+
+      then('it refuses with exit 2, and its fix is about the page', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.stderr).toContain('fix: pass --into a page');
+        // the temp path of the other repo is host bytes, so it is masked
+        expect(
+          result.stderr.split(scene.dirOther).join('<elsewhere>'),
+        ).toMatchSnapshot();
+      });
+
+      then('it writes no page', () => {
+        expect(fs.existsSync(path.join(scene.dirOther, 'page.html'))).toEqual(
+          false,
+        );
+      });
+    });
+
+    when('[t2] the page is in a directory that does not exist', () => {
+      const result = useThen('the skill runs', () =>
+        invokeSkillViaBash({
+          skill: SKILL,
+          args: ['--content', scene.contentOwn, '--into', 'absent/page.html'],
+          cwd: scene.dir,
+        }),
+      );
+
+      then('it refuses with exit 2, and names the directory', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.stderr).toContain('directory not found: absent');
+        expect(result.stderr).toMatchSnapshot();
       });
     });
   });

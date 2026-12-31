@@ -89,6 +89,18 @@ exports[`roadmap.render.sh given: [case7] a content file in another repo when: [
 "
 `;
 
+exports[`roadmap.render.sh given: [case7] a content file in another repo when: [t1] the page, not the content, is outside the repo then: it refuses with exit 2, and its fix is about the page 1`] = `
+"✋ ConstraintError: path must be within the repo: <elsewhere>/page.html
+   fix: pass --into a page beside the content, in this repo's route appendix
+"
+`;
+
+exports[`roadmap.render.sh given: [case7] a content file in another repo when: [t2] the page is in a directory that does not exist then: it refuses with exit 2, and names the directory 1`] = `
+"✋ ConstraintError: directory not found: absent
+   fix: make the directory first, or pass --into a page beside the content
+"
+`;
+
 exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by its own message when: [t0] an unknown option then: it refuses with exit 2, and the message is snapped 1`] = `
 {
   "exitCode": 2,

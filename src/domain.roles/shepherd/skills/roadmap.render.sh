@@ -93,11 +93,20 @@ fi
 # both sides follow symlinks (pwd -P): git reports the physical toplevel, so a path
 # reached through a symlink would else read as outside the repo
 REPO_ROOT="$(cd "$(git rev-parse --show-toplevel)" && pwd -P)"
+if [[ ! -d "$(dirname "$INTO")" ]]; then
+  echo "✋ ConstraintError: directory not found: $(dirname "$INTO")" >&2
+  echo "   fix: make the directory first, or pass --into a page beside the content" >&2
+  exit 2
+fi
+FIX_CONTENT="copy the content into this repo's route appendix, then render from there"
+FIX_INTO="pass --into a page beside the content, in this repo's route appendix"
 for P in "$CONTENT" "$INTO"; do
   ABS="$(cd "$(dirname "$P")" && pwd -P)/$(basename "$P")"
+  FIX="$FIX_CONTENT"
+  if [[ "$P" == "$INTO" ]]; then FIX="$FIX_INTO"; fi
   case "$ABS" in
     "$REPO_ROOT"/*) : ;;
-    *) echo "✋ ConstraintError: path must be within the repo: $P" >&2; echo "   fix: copy the content into this repo's route appendix, then render from there" >&2; exit 2 ;;
+    *) echo "✋ ConstraintError: path must be within the repo: $P" >&2; echo "   fix: $FIX" >&2; exit 2 ;;
   esac
 done
 
