@@ -73,6 +73,7 @@ while [[ $# -gt 0 ]]; do
       exit 0
       ;;
     # rhachet passes these through to every skill; ignore them
+    --) shift ;;
     --skill|--repo|--role) shift 2 ;;
     *)
       echo "✋ ConstraintError: unknown arg $1" >&2

@@ -65,6 +65,7 @@ IDLE_DAYS="2"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --) shift ;;
     --skill|--role|--repo) shift 2 ;;
     --clones|--idle-days)
       if [[ $# -lt 2 ]]; then

@@ -67,3 +67,15 @@ exports[`decomposition.init.sh given: [case5] a --dir that does not exist when: 
    └─ fix: pass --dir of an extant directory in this repo, or omit it to use this one
 "
 `;
+
+exports[`decomposition.init.sh given: [case6] --size nano, which has no roadmap stone when: [t0] it runs with --via shepherd then: it refuses with exit 2 before any route is made 1`] = `
+"✋ ConstraintError: --size nano has no roadmap stone, and a decomposition's objective is its roadmap
+   └─ fix: use --size mini or larger, or omit it for the default
+"
+`;
+
+exports[`decomposition.init.sh given: [case7] a branch bound to a route of another name when: [t0] it runs with --name of a route that is not bound then: it refuses with exit 2, and upgrades no other route 1`] = `
+"✋ ConstraintError: branch feat/board-rentals is bound to v2026_12_01.board-rentals, not to a route named lesson-reminders
+   └─ fix: pass --name @branch to upgrade the bound one, or make lesson-reminders on a branch of its own
+"
+`;

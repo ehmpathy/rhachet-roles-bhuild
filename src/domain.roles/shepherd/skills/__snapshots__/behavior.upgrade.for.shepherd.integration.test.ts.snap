@@ -85,6 +85,12 @@ exports[`behavior.upgrade.for.shepherd.sh given: [case2] input the skill must re
 "
 `;
 
+exports[`behavior.upgrade.for.shepherd.sh given: [case2] input the skill must refuse when: [t6] a flag has no value then: it refuses with exit 2, says why, and names the fix 1`] = `
+"✋ ConstraintError: --route lacks its value
+   └─ fix: use one of --route <dir>, --mode plan|apply, --help
+"
+`;
+
 exports[`behavior.upgrade.for.shepherd.sh given: [case3] a plain route, and a stone a prior version marked when: [t0] it runs in plan mode then: it lists each change, and writes naught 1`] = `
 "🦫 oh, behave!
 
@@ -126,5 +132,21 @@ exports[`behavior.upgrade.for.shepherd.sh given: [case3] a plain route, and a st
 🏮 behavior.upgrade.for.shepherd --mode apply
    ├─ route: .behavior/v2026_12_01.feat-lesson-reminders
    └─ already shepherded: vision, blueprint, and roadmap carry their blocks; naught to do
+"
+`;
+
+exports[`behavior.upgrade.for.shepherd.sh given: [case5] a stone whose block a prior version wrote when: [t0] it runs in apply mode then: it marks the replaced block ~, and the new one + 1`] = `
+"🦫 oh, behave!
+
+🏮 behavior.upgrade.for.shepherd --mode apply
+   ├─ route: .behavior/v2026_12_01.feat-lesson-reminders
+   ├─ changes
+   │  ├─ 1.vision.stone: ~ the shepherd block for vision
+   │  ├─ 4.1.roadmap.stone: + the shepherd block for roadmap
+   │  └─ 4.1.roadmap.guard: + the approved? judge, so a sponsor approves the roadmap
+   └─ shepherded: this route sees the whole and decomposes it for other crews
+      ├─ a sponsor approves the roadmap: rhx route.stone.set --stone 4.1.roadmap --as approved
+      ├─ the coordinator sprouts each roadmap task as its own behavior
+      └─ see define.decomposition-via (role=decomposer)
 "
 `;

@@ -1810,11 +1810,11 @@ rule.require.verdicts-have-one-sense.md
 #         computed, never eyeballed
 #
 # usage:
-#   roadmap.progress.get.sh                          # the latest roadmap content of the one route with one
-#   roadmap.progress.get.sh --content <roadmap.content.vN.json>
-#   roadmap.progress.get.sh --now 2026-12-03   # pin now; default: this clock
-#   roadmap.progress.get.sh --as checkin             # one phone-ready check-in for the coordinator
-#   roadmap.progress.get.sh --when hook.onStop       # a one-line reminder; never blocks
+#   rhx roadmap.progress.get                          # the latest roadmap content of the one route with one
+#   rhx roadmap.progress.get --content <roadmap.content.vN.json>
+#   rhx roadmap.progress.get --now 2026-12-03   # pin now; default: this clock
+#   rhx roadmap.progress.get --as checkin             # one phone-ready check-in for the coordinator
+#   rhx roadmap.progress.get --when hook.onStop       # a one-line reminder; never blocks
 #
 # flags, per task not yet released:
 #   start-late      not begun, past the last day its code could begin and
@@ -1849,10 +1849,10 @@ rule.require.verdicts-have-one-sense.md
 #         never a hand read per tree
 #
 # usage:
-#   roadmap.progress.set.sh --from trees        # plan: print each task's stone
-#   roadmap.progress.set.sh --from trees --mode apply   # write vN+1 if a stone moved
-#   roadmap.progress.set.sh --content <roadmap.content.vN.json>
-#   roadmap.progress.set.sh --clones ~/git      # where local clones live
+#   rhx roadmap.progress.set --from trees        # plan: print each task's stone
+#   rhx roadmap.progress.set --from trees --mode apply   # write vN+1 if a stone moved
+#   rhx roadmap.progress.set --content <roadmap.content.vN.json>
+#   rhx roadmap.progress.set --clones ~/git      # where local clones live
 #
 # per task with a \`tree: { repo, branch }\`:
 #   - a local worktree or mirror of the branch, under <clones>/<org>/<repo>,
@@ -1890,10 +1890,10 @@ rule.require.verdicts-have-one-sense.md
 #         on a new alarm
 #
 # usage:
-#   roadmap.pulse.sh                  # set, render, get, alarm
-#   roadmap.pulse.sh --all            # print every alarm, not only new ones
-#   roadmap.pulse.sh --idle-days 3    # days with no push that read idle (default 2)
-#   roadmap.pulse.sh --clones ~/git   # where local clones live
+#   rhx roadmap.pulse                  # set, render, get, alarm
+#   rhx roadmap.pulse --all            # print every alarm, not only new ones
+#   rhx roadmap.pulse --idle-days 3    # days with no push that read idle (default 2)
+#   rhx roadmap.pulse --clones ~/git   # where local clones live
 #
 # alarms, per task not yet released; each is one noun and its status, in the
 # order of the least buffer left, then off the live day path:
@@ -1927,7 +1927,8 @@ rule.require.verdicts-have-one-sense.md
 #     repo; a head unmoved since the last pulse is never fetched again
 #   - posts a new version only when a route or pull moved; renders the newest
 #     version whenever its page is absent; overwrites naught
-#   - a failed render or a kept read is named (🟡) and silences no alarm
+#   - a failed render, a kept read, or an unread review is named (🟡) and
+#     silences no other alarm, so a github outage never quiets a late task
 #   - needs \`rhx\` on the PATH, for the render
 #   - sends naught: each alarm names the act, the shepherd sends it
 #   - the alarm keys of each pulse are kept in the os temp dir, so an

@@ -34,6 +34,16 @@ guarantee:
 "
 `;
 
+exports[`roadmap.progress.get.sh given: [case2] an option the skill does not know when: [t1] it runs with a flag that has no value then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: --content lacks its value
+   └─ fix: rhx roadmap.progress.get --help
+",
+  "stdout": "",
+}
+`;
+
 exports[`roadmap.progress.get.sh given: [case3] a late task in a route when: [t0] the route has no granted charter then: the chase names no address, and the fix to get one 1`] = `
 "🦫 tail slap
 
@@ -232,4 +242,42 @@ exports[`roadmap.progress.get.sh given: [case4] a content file the skill must re
 ",
   "stdout": "",
 }
+`;
+
+exports[`roadmap.progress.get.sh given: [case5] a roadmap with one late task of each kind when: [t0] the whole check then: it says each part, and its output is snapped 1`] = `
+"🦫 tail slap
+
+🏮 roadmap.progress.get --content .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json
+   ├─ now: day 2.0, thu dec 3
+   ├─ posted: 2026-12-03
+   ├─ live: day 4, sat dec 5, at the end of M3.1.1B
+   ├─ behind: 4
+   │  ├─ M1.1.1B shippable-late, no buffer: each day it slips moves the live day
+   │  │  ├─ laid: day 0, tue dec 1 to day 3, fri dec 4
+   │  │  └─ ask: M1.1.1B reminder sends on schedule runs behind: its code ran past its code days (to day 1, wed dec 2), not yet shippable; no buffer: each day it slips moves the live day. what blocks it, and when does it land?
+   │  ├─ M1.1.4F start-late, no buffer: each day it slips moves the live day
+   │  │  ├─ laid: day 0, tue dec 1 to day 1, wed dec 2
+   │  │  └─ ask: M1.1.4F board rentals screen runs behind: not begun, 2.0d past the last day its code could begin and still release on time (day 0, tue dec 1); no buffer: each day it slips moves the live day. what blocks it, and when does it land?
+   │  ├─ M1.1.3F release-late, in review (pull #42), 1d of buffer left to the live day
+   │  │  ├─ laid: day 0, tue dec 1 to day 1, wed dec 2
+   │  │  └─ ask: M1.1.3F lesson page shows the reminder opt-in runs behind: 1.0d past its end (day 1, wed dec 2); 1d of buffer left to the live day. it is shippable, and its pull #42 waits on review. who reviews it, and by when?
+   │  └─ M1.1.2B release-late, off the live day path
+   │     ├─ laid: day 0, tue dec 1 to day 1, wed dec 2
+   │     ├─ posted: the feed is slow
+   │     └─ ask: M1.1.2B swell forecasts feed runs behind: 1.0d past its end (day 1, wed dec 2); off the live day path. what blocks it, and when does it land?
+   │
+   └─ chase: one text per ask, to the coordinator
+      └─ ✋ no coordinator address: charter.granted.shepherd.md names no phone address
+         └─ fix: ask the sponsor to grant the charter, from charter.outline (role shepherd)
+"
+`;
+
+exports[`roadmap.progress.get.sh given: [case5] a roadmap with one late task of each kind when: [t1] the check-in text, with no progress posted then: it says each part, and its output is snapped 1`] = `
+"shepherd check-in, day 2.0, thu dec 3: live day still day 4, sat dec 5. the critical path is at M1.1.1B, begun: pull #17 draft. progress posted never (stale). behind: M1.1.1B shippable-late (no buffer: each day it slips moves the live day); M1.1.4F start-late (no buffer: each day it slips moves the live day); M1.1.3F release-late, in review (pull #42) (1d of buffer left to the live day); M1.1.2B release-late (off the live day path). ask: any task status or blocker since my last check-in that I lack?
+"
+`;
+
+exports[`roadmap.progress.get.sh given: [case5] a roadmap with one late task of each kind when: [t2] the stop hook, with no progress posted then: it says each part, and its output is snapped 1`] = `
+"🏮 roadmap.progress.get: progress posted never, post it first; 4 behind: M1.1.1B shippable-late, M1.1.4F start-late, M1.1.3F release-late, M1.1.2B release-late. chase each with the coordinator: rhx roadmap.progress.get
+"
 `;

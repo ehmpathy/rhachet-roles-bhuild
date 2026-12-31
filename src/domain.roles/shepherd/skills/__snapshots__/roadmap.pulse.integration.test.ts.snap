@@ -141,6 +141,28 @@ exports[`roadmap.pulse.sh given: [case5] input the skill must refuse when: [t6] 
 }
 `;
 
+exports[`roadmap.pulse.sh given: [case5] input the skill must refuse when: [t7] a flag with no value then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: --idle-days lacks its value
+   └─ fix: rhx roadmap.pulse --help
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.pulse.sh given: [case6] a roadmap whose task began late, so a behind alarm fires when: [t0] a pulse runs twice, then once with --all then: --all names the alarm again, marked as no longer new 1`] = `
+"🦫 dam fine
+
+🏮 roadmap.pulse --all
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json (unchanged)
+   ├─ reads: 0 repos (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
+   ├─ alarms: 1 in all, 0 new
+   └─ M1.1.1B start-late: no buffer left
+      └─ act: chase with the ask roadmap.progress.get prints
+"
+`;
+
 exports[`roadmap.pulse.sh given: [case6] a roadmap whose task began late, so a behind alarm fires when: [t0] a pulse runs twice, then once with --all then: the alarm reason and the act it prescribes are snapped 1`] = `
 "🦫 tail slap
 
@@ -163,5 +185,61 @@ exports[`roadmap.pulse.sh given: [case7] a roadmap whose newest version has no p
    ├─ alarms: 1 in all, 1 new
    └─ M1.1.1B review-owed: pull #42 at c0a57a1
       └─ act: first-pass the pull against its task and seams; then it is the sponsor's
+"
+`;
+
+exports[`roadmap.pulse.sh given: [case9] a late task whose page the render cannot draw when: [t0] a pulse runs then: the refusal is named in the output, and the alarm still fires 1`] = `
+"🦫 tail slap
+
+🏮 roadmap.pulse
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json (unchanged)
+   ├─ 🟡 render: refused (✋ ConstraintError: content lacks key: decisions)
+   ├─ reads: 0 repos (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
+   ├─ alarms: 1 in all, 1 new
+   └─ M1.1.1B start-late: no buffer left
+      └─ act: chase with the ask roadmap.progress.get prints
+"
+`;
+
+exports[`roadmap.pulse.sh given: [case10] a late task with a pull, and a github that goes down when: [t0] the first pulse runs while github is down then: the late task still alarms, and each unread is named 1`] = `
+"🦫 tail slap
+
+🏮 roadmap.pulse
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json (unchanged)
+   ├─ 🟡 M1.1.1B: read faulted, prior read kept (pull read refused (HTTP 502: 502 Bad Gateway))
+   ├─ 🟡 M1.1.1B: the reviews of pull #42 went unread, and the next pulse reads them (HTTP 502: 502 Bad Gateway)
+   ├─ reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
+   ├─ alarms: 2 in all, 2 new
+   ├─ M1.1.1B review-owed: pull #42
+   │  └─ act: first-pass the pull against its task and seams; then it is the sponsor's
+   └─ M1.1.1B release-late: no buffer left
+      └─ act: chase with the ask roadmap.progress.get prints
+"
+`;
+
+exports[`roadmap.pulse.sh given: [case10] a late task with a pull, and a github that goes down when: [t1] github is back, with a review comment then: it alarms feedback-unread 1`] = `
+"🦫 tail slap
+
+🏮 roadmap.pulse
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json (new, was v1)
+   ├─ reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
+   ├─ alarms: 3 in all, 2 new
+   ├─ M1.1.1B review-owed: pull #42 at c0a57a1
+   │  └─ act: first-pass the pull against its task and seams; then it is the sponsor's
+   └─ M1.1.1B feedback-unread: pull #42: 1 item from surf-reviewer, newest 2026-12-05
+      └─ act: read each item since the last pulse and the crew answer on its thread; converge with the crew, or contrast it with the defect named; absorb what touches the blueprint into it and the roadmap at once, then carry it to each task it touches; lost on either leg, it is a rugloss (rule.forbid.ruglosses)
+"
+`;
+
+exports[`roadmap.pulse.sh given: [case10] a late task with a pull, and a github that goes down when: [t2] github is down again then: it claims naught of what it could not read 1`] = `
+"🦫 dam fine
+
+🏮 roadmap.pulse
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json (unchanged)
+   ├─ 🟡 M1.1.1B: read faulted, prior read kept (pull read refused (HTTP 502: 502 Bad Gateway))
+   ├─ 🟡 M1.1.1B: the reviews of pull #42 went unread, and the next pulse reads them (HTTP 502: 502 Bad Gateway)
+   ├─ reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
+   ├─ alarms: 2 in all, 0 new
+   └─ naught new in what could be read
 "
 `;

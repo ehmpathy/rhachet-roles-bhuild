@@ -46,6 +46,7 @@ SETS=()
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --) shift ;;
     --skill|--role|--repo) shift 2 ;;
     --help|-h) awk 'NR > 2 && /^#####/ { exit } NR > 2 { sub(/^# ?/, ""); print }' "$0"; exit 0 ;;
     --mode|--colors.*|--fonts.*)

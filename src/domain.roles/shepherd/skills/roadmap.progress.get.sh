@@ -40,6 +40,7 @@ AS="treestruct"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --) shift ;;
     --skill|--role|--repo) shift 2 ;;
     --content|--now|--when|--as)
       if [[ $# -lt 2 ]]; then

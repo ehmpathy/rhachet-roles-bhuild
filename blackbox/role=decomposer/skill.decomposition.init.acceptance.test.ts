@@ -32,6 +32,13 @@ const getRouteOfRepo = (input: { repoDir: string }) => {
 };
 
 /**
+ * .what = the refusal with its list of linked skills masked
+ * .why = the list names other packages' skills and counts them, so their next release would move it
+ */
+const asSkillListMasked = (output: string): string =>
+  output.replace(/(available skills:\n)(?: {2}.*\n)+/, '$1  <skills>\n');
+
+/**
  * .why = the skill composes two others through rhachet: init.behavior (role behaver) and
  *        behavior.upgrade.for.shepherd (role shepherd). only a consumer with all three roles
  *        linked proves the whole; the refusals are proven beside the skill
@@ -130,9 +137,8 @@ describe('decomposition.init acceptance (as consumer)', () => {
         expect(result).toMatchObject({ exitCode: 0, stderr: '' });
         const route = getRouteOfRepo({ repoDir: scene.repoDir });
         expect(route.stones).toContain('4.1.roadmap.stone');
-        expect(route.stones).not.toContain(
-          '2.2.criteria.blackbox.matrix.stone',
-        );
+        // the default size, medi, adds this stone; mini does not
+        expect(route.stones).not.toContain('2.3.criteria.blueprint.stone');
         expect(
           fs.readFileSync(path.join(route.dir, '0.wish.md'), 'utf8'),
         ).toContain('a surfer is reminded of a lesson');
@@ -167,7 +173,9 @@ describe('decomposition.init acceptance (as consumer)', () => {
         expect(result.exitCode).toEqual(2);
         expect(result.output).toContain('behavior.upgrade.for.shepherd');
         expect(result.output).toContain('roles link');
-        expect(asSnapshotStable(result.output)).toMatchSnapshot();
+        expect(
+          asSkillListMasked(asSnapshotStable(result.output)),
+        ).toMatchSnapshot();
       });
     });
 

@@ -53,7 +53,170 @@ guarantee:
 "
 `;
 
-exports[`roadmap.render.sh given: [case2] a sandpine roadmap in a repo when: [t0] it is rendered into a new page then: the content slot of the page is snapped, in place of the whole page 1`] = `"{"meta":{"title":"sandpine lesson reminders","version":"v1","built":"2026-12-01","status":"draft","roadmap":{"name":"4.1.roadmap.yield.md","href":"https://github.com/sandpine/svc-lessons","source":".behavior/v2026_12_01.feat-lesson-reminders/4.1.roadmap.yield.md"},"rollout":{"kind":"one release per task","note":"the reminders go live once the forecast feed is proven.","cutover":"M1.1.2F"},"day0":"2026-12-02","critPath":["M1.0.1B","M1.0.2F","M1.1.2F"]},"decisions":[{"slug":"M0.1","title":"which channel sends the reminder","status":"open"}],"majors":[{"slug":"M1","title":"reminders","what":"a surfer is reminded of a lesson"}],"minors":[{"slug":"M1.0","what":"board rentals and lesson reminders"},{"slug":"M1.1","what":"swell forecasts"}],"tasks":[{"slug":"M1.0.1B","title":"board rentals api","repo":"sandpine/svc-lessons","size":[2,1],"waits":[],"calls":["M0.1"],"steps":["😶 write the api","⚙️ cicd releases"],"benefit":"a board can be rented for a lesson","why":"a reminder names the board a surfer rents","how":["add the rental record","expose it"],"status":"queued"},{"slug":"M1.0.2F","title":"lesson reminders screen","repo":"sandpine/svc-lessons","size":[1,1],"waits":[["M1.0.1B","build","the rental api","the api returns a rental"]],"calls":[],"steps":["😶 build the screen","👇 review the pull"],"benefit":"a surfer sees their next lesson","why":"the reminder is read on a screen","how":["render the next lesson"],"status":"queued"},{"slug":"M1.1.1B","title":"swell forecasts feed","repo":"sandpine/svc-lessons","size":[1,1],"waits":[],"calls":[],"steps":["😶 pull the feed"],"benefit":"the school knows the swell","why":"a lesson moves when the swell is flat","how":["read the feed"],"status":"queued"},{"slug":"M1.1.2F","title":"swell note on the reminder","repo":"sandpine/svc-lessons","size":[1,1],"waits":[["M1.0.2F","prove","the screen is live","a surfer saw it"],["M1.1.1B","build","the feed","the feed returns a swell"]],"calls":[],"steps":["😶 add the note","👇 review the pull"],"benefit":"a reminder says whether the swell is up","why":"a surfer decides to come with the swell in view","how":["add the swell line"],"status":"queued"}]}"`;
+exports[`roadmap.render.sh given: [case2] a sandpine roadmap in a repo when: [t0] it is rendered into a new page then: the content slot of the page is snapped, in place of the whole page 1`] = `
+"{
+  "meta": {
+    "title": "sandpine lesson reminders",
+    "version": "v1",
+    "built": "2026-12-01",
+    "status": "draft",
+    "roadmap": {
+      "name": "4.1.roadmap.yield.md",
+      "href": "https://github.com/sandpine/svc-lessons",
+      "source": ".behavior/v2026_12_01.feat-lesson-reminders/4.1.roadmap.yield.md"
+    },
+    "rollout": {
+      "kind": "one release per task",
+      "note": "the reminders go live once the forecast feed is proven.",
+      "cutover": "M1.1.2F"
+    },
+    "day0": "2026-12-02",
+    "critPath": [
+      "M1.0.1B",
+      "M1.0.2F",
+      "M1.1.2F"
+    ]
+  },
+  "decisions": [
+    {
+      "slug": "M0.1",
+      "title": "which channel sends the reminder",
+      "status": "open"
+    }
+  ],
+  "majors": [
+    {
+      "slug": "M1",
+      "title": "reminders",
+      "what": "a surfer is reminded of a lesson"
+    }
+  ],
+  "minors": [
+    {
+      "slug": "M1.0",
+      "what": "board rentals and lesson reminders"
+    },
+    {
+      "slug": "M1.1",
+      "what": "swell forecasts"
+    }
+  ],
+  "tasks": [
+    {
+      "slug": "M1.0.1B",
+      "title": "board rentals api",
+      "repo": "sandpine/svc-lessons",
+      "size": [
+        2,
+        1
+      ],
+      "waits": [],
+      "calls": [
+        "M0.1"
+      ],
+      "steps": [
+        "😶 write the api",
+        "⚙️ cicd releases"
+      ],
+      "benefit": "a board can be rented for a lesson",
+      "why": "a reminder names the board a surfer rents",
+      "how": [
+        "add the rental record",
+        "expose it"
+      ],
+      "status": "queued"
+    },
+    {
+      "slug": "M1.0.2F",
+      "title": "lesson reminders screen",
+      "repo": "sandpine/svc-lessons",
+      "size": [
+        1,
+        1
+      ],
+      "waits": [
+        [
+          "M1.0.1B",
+          "build",
+          "the rental api",
+          "the api returns a rental"
+        ]
+      ],
+      "calls": [],
+      "steps": [
+        "😶 build the screen",
+        "👇 review the pull"
+      ],
+      "benefit": "a surfer sees their next lesson",
+      "why": "the reminder is read on a screen",
+      "how": [
+        "render the next lesson"
+      ],
+      "status": "queued"
+    },
+    {
+      "slug": "M1.1.1B",
+      "title": "swell forecasts feed",
+      "repo": "sandpine/svc-lessons",
+      "size": [
+        1,
+        1
+      ],
+      "waits": [],
+      "calls": [],
+      "steps": [
+        "😶 pull the feed"
+      ],
+      "benefit": "the school knows the swell",
+      "why": "a lesson moves when the swell is flat",
+      "how": [
+        "read the feed"
+      ],
+      "status": "queued"
+    },
+    {
+      "slug": "M1.1.2F",
+      "title": "swell note on the reminder",
+      "repo": "sandpine/svc-lessons",
+      "size": [
+        1,
+        1
+      ],
+      "waits": [
+        [
+          "M1.0.2F",
+          "prove",
+          "the screen is live",
+          "a surfer saw it"
+        ],
+        [
+          "M1.1.1B",
+          "build",
+          "the feed",
+          "the feed returns a swell"
+        ]
+      ],
+      "calls": [],
+      "steps": [
+        "😶 add the note",
+        "👇 review the pull"
+      ],
+      "benefit": "a reminder says whether the swell is up",
+      "why": "a surfer decides to come with the swell in view",
+      "how": [
+        "add the swell line"
+      ],
+      "status": "queued"
+    }
+  ]
+}"
+`;
+
+exports[`roadmap.render.sh given: [case2] a sandpine roadmap in a repo when: [t1] it is rendered again into the same page, by default then: it refuses with exit 2 and says the fix 1`] = `
+"✋ ConstraintError: page already present: <repo>/roadmap.html
+   └─ fix: render into a new version, or pass --idem upsert to overwrite it
+"
+`;
 
 exports[`roadmap.render.sh given: [case2b] a sandpine roadmap, rendered by relative paths when: [t0] it is rendered into a new page then: it exits 0 and says what it wrote 1`] = `
 "🦫 dam fine
@@ -74,6 +237,13 @@ exports[`roadmap.render.sh given: [case3] a roadmap with a wait that names a lat
 exports[`roadmap.render.sh given: [case4] a roadmap with a wait that names an absent task when: [t0] it is rendered then: it refuses with exit 2, with the absent task in view 1`] = `
 "✋ ConstraintError: M1.0.1B waits on M9.9.9B, which is no earlier task
    └─ fix: order the tasks so each follows every task it waits on; a wait points only at a lower number
+"
+`;
+
+exports[`roadmap.render.sh given: [case5] a roadmap whose day 0 is not the day after it was built when: [t0] it is rendered then: it refuses with exit 2, and says the day it wants 1`] = `
+"✋ ConstraintError: meta.day0 2026-12-03 is not the day after meta.built 2026-12-01
+   ├─ fix: set meta.day0 to 2026-12-02 (rule.require.day0-is-tomorrow)
+   └─ or, for a roadmap whose day 0 was laid before that rule: set meta.day0Exempt to why
 "
 `;
 
@@ -347,6 +517,16 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
   "exitCode": 2,
   "stderr": "✋ ConstraintError: meta.day0 soon is no yyyy-mm-dd date
    └─ fix: write it as yyyy-mm-dd, e.g. 2026-12-03
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by its own message when: [t25] a flag with no value then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: --content lacks its value
+   └─ fix: rhx roadmap.render --help
 ",
   "stdout": "",
 }
