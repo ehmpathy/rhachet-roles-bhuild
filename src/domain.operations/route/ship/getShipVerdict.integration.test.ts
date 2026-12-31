@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { asShipVerdictOutput, LINE_WIDTH_MAX } from './asShipVerdictOutput';
-import { judgeShip } from './judgeShip';
+import { getShipVerdict } from './getShipVerdict';
 
 const genRepo = (input: { withBhrain: boolean }) => {
   const repo = mkdtempSync(join(tmpdir(), 'ship-judge-'));
@@ -36,7 +36,7 @@ const cascade = (input: { repo: string | null; task: string | null }) =>
     'where: the reminder job',
   ].join('\n');
 
-describe('judgeShip', () => {
+describe('getShipVerdict', () => {
   given('[case1] a route with a cascade that is not sent', () => {
     const scene = genRepo({ withBhrain: true });
     writeFileSync(
@@ -46,7 +46,7 @@ describe('judgeShip', () => {
 
     when('[t0] dispatched? judges it', () => {
       then('it refuses and names the cascade', async () => {
-        const verdict = await judgeShip({
+        const verdict = await getShipVerdict({
           mechanism: 'dispatched?',
           ...scene,
         });
@@ -65,7 +65,7 @@ describe('judgeShip', () => {
 
     when('[t0] dispatched? judges it and the task is found', () => {
       then('it passes', async () => {
-        const verdict = await judgeShip({
+        const verdict = await getShipVerdict({
           mechanism: 'dispatched?',
           ...scene,
           readTask: () => 'found',
@@ -76,7 +76,7 @@ describe('judgeShip', () => {
 
     when('[t1] the task reads as 404', () => {
       then('it says not found, or not visible to the login', async () => {
-        const verdict = await judgeShip({
+        const verdict = await getShipVerdict({
           mechanism: 'dispatched?',
           ...scene,
           readTask: () => 'absent',
@@ -88,7 +88,7 @@ describe('judgeShip', () => {
 
     when('[t2] github faults on the read', () => {
       then('it names the fault apart from a 404', async () => {
-        const verdict = await judgeShip({
+        const verdict = await getShipVerdict({
           mechanism: 'dispatched?',
           ...scene,
           readTask: () => 'fault',
@@ -109,7 +109,7 @@ describe('judgeShip', () => {
 
     when('[t0] dispatched? judges it', () => {
       then('it refuses', async () => {
-        const verdict = await judgeShip({
+        const verdict = await getShipVerdict({
           mechanism: 'dispatched?',
           ...scene,
         });
@@ -124,7 +124,7 @@ describe('judgeShip', () => {
 
     when('[t0] any reader-bound judge runs', () => {
       then('it throws a refusal that names the upgrade', async () => {
-        const error = await judgeShip({
+        const error = await getShipVerdict({
           mechanism: 'dispatched?',
           ...scene,
         }).catch((caught) => caught as Error);
@@ -141,7 +141,7 @@ describe('judgeShip', () => {
 
     when('[t0] fellable? judges it', () => {
       then('it refuses', async () => {
-        const verdict = await judgeShip({
+        const verdict = await getShipVerdict({
           mechanism: 'fellable?',
           ...scene,
         });
@@ -167,7 +167,7 @@ describe('judgeShip', () => {
       then(
         'flagged? refuses and prints the set command on its own line',
         async () => {
-          const verdict = await judgeShip({
+          const verdict = await getShipVerdict({
             mechanism: 'flagged?',
             ...scene,
             readPull: () => ({ number: 891, body: '## what\n\nthe gain' }),
@@ -183,7 +183,7 @@ describe('judgeShip', () => {
 
     when('[t1] the pull names it under calls to check', () => {
       then('flagged? passes', async () => {
-        const verdict = await judgeShip({
+        const verdict = await getShipVerdict({
           mechanism: 'flagged?',
           ...scene,
           readPull: () => ({
@@ -216,7 +216,7 @@ describe('judgeShip', () => {
       '[t0] one answer names a file that is gone, and a CR is cited twice',
       () => {
         then('dispatched? names both problems', async () => {
-          const verdict = await judgeShip({
+          const verdict = await getShipVerdict({
             mechanism: 'dispatched?',
             ...scene,
             readTask: () => 'found',

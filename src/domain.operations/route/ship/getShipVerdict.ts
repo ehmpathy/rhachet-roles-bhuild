@@ -379,7 +379,7 @@ const judgeFellable = (input: { repo: string }): ShipVerdict => {
   };
 };
 
-export const judgeShip = async (input: {
+export const getShipVerdict = async (input: {
   mechanism: ShipMechanism;
   route: string;
   repo: string;

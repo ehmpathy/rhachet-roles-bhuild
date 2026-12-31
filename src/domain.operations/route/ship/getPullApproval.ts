@@ -22,7 +22,6 @@ export const getPullApproval = (input: {
   approved: boolean;
   approvers: string[];
   changesBy: string[];
-  counted: string[];
 } => {
   const latest = new Set<string>();
   const byLogin: Record<string, PullReview> = {};
@@ -50,6 +49,5 @@ export const getPullApproval = (input: {
     approved: approvers.length > 0 && changesBy.length === 0,
     approvers,
     changesBy,
-    counted: logins,
   };
 };

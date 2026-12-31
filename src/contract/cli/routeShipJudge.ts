@@ -7,9 +7,9 @@ import {
   type ShipVerdict,
 } from '../../domain.operations/route/ship/asShipVerdictOutput';
 import {
-  judgeShip,
+  getShipVerdict,
   type ShipMechanism,
-} from '../../domain.operations/route/ship/judgeShip';
+} from '../../domain.operations/route/ship/getShipVerdict';
 import { getCliArgs } from '../../infra/cli';
 
 const MECHANISMS = [
@@ -54,7 +54,7 @@ export const cliRouteShipJudge = async (): Promise<void> => {
 
   let verdict: ShipVerdict;
   try {
-    verdict = await judgeShip({
+    verdict = await getShipVerdict({
       mechanism: named.mechanism as ShipMechanism,
       route,
       repo,
