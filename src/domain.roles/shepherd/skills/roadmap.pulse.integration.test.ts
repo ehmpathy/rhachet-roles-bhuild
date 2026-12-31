@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
+import { genCrewTreeOnDisk } from '../../../.test/utils/genCrewTreeOnDisk';
 import { invokeSkillViaBash } from '../../../.test/utils/invokeSkillViaBash';
 
 const SKILL = path.join(__dirname, 'roadmap.pulse.sh');
@@ -344,6 +345,52 @@ describe('roadmap.pulse.sh', () => {
           ).toEqual(true);
         },
       );
+    });
+
+    when('[t1] a pulse runs after the tree of a task moved', () => {
+      const moved = useBeforeAll(async () => {
+        // the seat line is bhrain's own render, read from this repo's node_modules
+        const dir = genTempDir({
+          slug: 'pulse-case7-moved',
+          git: true,
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        const crew = genCrewTreeOnDisk({ slug: 'pulse-case7-moved' });
+        const tmp = genTempDir({ slug: 'pulse-case7-moved-tmp' });
+        fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
+        fs.writeFileSync(
+          path.join(dir, CONTENT, 'roadmap.content.v1.json'),
+          JSON.stringify({
+            ...roadmap,
+            tasks: [{ ...roadmap.tasks[0], tree: crew.tree }],
+          }),
+        );
+        return { dir, crew, tmp };
+      });
+      const result = useThen('the skill runs', () =>
+        invokeSkillViaBash({
+          skill: SKILL,
+          args: ['--clones', moved.crew.clones],
+          cwd: moved.dir,
+          env: {
+            ...moved.crew.env,
+            PATH: `${scene.bin}:${moved.crew.env.PATH}`,
+            TMPDIR: moved.tmp,
+          },
+        }),
+      );
+
+      then('it posts the new version, and draws its page', () => {
+        expect(result.stderr).toEqual('');
+        expect(result.stdout).toContain(
+          'roadmap.content.v2.json (new, was v1)',
+        );
+        expect(result.stdout).toContain(`rendered: ${CONTENT}/roadmap.v2.html`);
+        expect(result.stdout).toMatchSnapshot();
+        expect(
+          fs.existsSync(path.join(moved.dir, CONTENT, 'roadmap.v2.html')),
+        ).toEqual(true);
+      });
     });
   });
 

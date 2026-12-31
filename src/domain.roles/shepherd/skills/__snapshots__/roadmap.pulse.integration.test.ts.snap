@@ -135,3 +135,17 @@ exports[`roadmap.pulse.sh given: [case6] a roadmap whose task began late, so a b
       └─ act: chase with the ask roadmap.progress.get prints
 "
 `;
+
+exports[`roadmap.pulse.sh given: [case7] a roadmap whose newest version has no page yet when: [t1] a pulse runs after the tree of a task moved then: it posts the new version, and draws its page 1`] = `
+"🦫 tail slap
+
+🏮 roadmap.pulse
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json (new, was v1)
+   ├─ rendered: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.v2.html
+   ├─ reads: 1 repos (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
+   ├─ posted: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json (1 moved)
+   ├─ alarms: 1 in all, 1 new
+   └─ M1.1.1B review-owed: pull #42 at c0a57a1
+      └─ act: first-pass the pull against its task and seams; then it is the sponsor's
+"
+`;

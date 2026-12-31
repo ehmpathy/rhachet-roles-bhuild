@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
+import { genCrewTreeOnDisk } from '../../../.test/utils/genCrewTreeOnDisk';
 import { invokeSkillViaBash } from '../../../.test/utils/invokeSkillViaBash';
 
 const SKILL = path.join(__dirname, 'roadmap.progress.set.sh');
@@ -9,7 +10,8 @@ const SKILL = path.join(__dirname, 'roadmap.progress.set.sh');
 /**
  * .note = a real pull reads trees over the network, through git and gh. cases 1 to 4 run
  *         offline: the help, the refusals that fire before any read, and a roadmap whose tasks
- *         name no tree. [case5] reads the real origin through git and gh, so it needs the
+ *         name no tree. [case6] reads a crew's tree on this disk, and posts what moved.
+ *         [case5] reads the real origin through git and gh, so it needs the
  *         network and a gh login, and it fails loud when it has neither. the pure parts are
  *         clamped in roadmap.progress.set.test.ts
  */
@@ -103,6 +105,106 @@ describe('roadmap.progress.set.sh', () => {
             path.join(scene.dir, CONTENT, 'roadmap.content.v2.json'),
           ),
         ).toEqual(false);
+      });
+    });
+  });
+
+  given('[case6] a task whose tree moved: a stone passed, a pull open', () => {
+    const CONTENT = '.behavior/v2026_12_01.feat-lesson-reminders/appendix';
+
+    const scene = useBeforeAll(async () => {
+      // the seat line is bhrain's own render, read from this repo's node_modules
+      const dir = genTempDir({
+        slug: 'pull-case7',
+        git: true,
+        symlink: [{ at: 'node_modules', to: 'node_modules' }],
+      });
+      const crew = genCrewTreeOnDisk({ slug: 'pull-case7' });
+      const tmp = genTempDir({ slug: 'pull-case7-tmp' });
+      fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, CONTENT, 'roadmap.content.v1.json'),
+        JSON.stringify({
+          meta: {
+            title: 'sandpine lesson reminders',
+            version: 'v1',
+            day0: '2026-12-01',
+          },
+          tasks: [
+            {
+              slug: 'M1.1.1B',
+              title: 'reminder sends on schedule',
+              tree: crew.tree,
+            },
+            { slug: 'M1.1.2F', title: 'lesson page shows the opt-in' },
+          ],
+        }),
+      );
+      return { dir, crew, tmp };
+    });
+
+    const runSet = (mode: 'plan' | 'apply') =>
+      invokeSkillViaBash({
+        skill: SKILL,
+        args: ['--mode', mode, '--clones', scene.crew.clones],
+        cwd: scene.dir,
+        env: { ...scene.crew.env, TMPDIR: scene.tmp },
+      });
+    const pathOfVersion = (version: number) =>
+      path.join(scene.dir, CONTENT, `roadmap.content.v${version}.json`);
+
+    when('[t0] it runs in plan mode', () => {
+      const result = useThen('the skill runs', () => runSet('plan'));
+
+      then('it names what moved and how to post it, and writes naught', () => {
+        expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+        expect(result.stdout).toContain('✨ moved');
+        expect(result.stdout).toMatchSnapshot();
+        expect(fs.existsSync(pathOfVersion(2))).toEqual(false);
+      });
+    });
+
+    when('[t1] it runs in apply mode', () => {
+      const result = useThen('the skill runs', () => runSet('apply'));
+
+      then('it posts a new version, and says which', () => {
+        expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+        expect(result.stdout).toContain('roadmap.content.v2.json (1 moved)');
+        expect(result.stdout).toMatchSnapshot();
+      });
+
+      then('the new version has the read; the other task is untouched', () => {
+        const posted = JSON.parse(fs.readFileSync(pathOfVersion(2), 'utf8'));
+        expect(posted.meta.version).toEqual('v2');
+        expect(posted.meta.asOf).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(posted.tasks[0].progress.route).toMatchObject({
+          stone: '4.1.roadmap',
+          passed: 1,
+          total: 3,
+          source: 'local',
+          lineWhy: null,
+        });
+        expect(posted.tasks[0].progress.pull).toMatchObject({
+          number: 42,
+          status: 'ready for review',
+        });
+        expect(posted.tasks[1].progress).toEqual(undefined);
+      });
+
+      then('the version it read stays as it was', () => {
+        const prior = JSON.parse(fs.readFileSync(pathOfVersion(1), 'utf8'));
+        expect(prior.tasks[0].progress).toEqual(undefined);
+      });
+    });
+
+    when('[t2] it runs again, with no move since', () => {
+      const result = useThen('the skill runs', () => runSet('apply'));
+
+      then('it posts no third version', () => {
+        expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+        expect(result.stdout).toContain('naught moved; no new version');
+        expect(result.stdout).toMatchSnapshot();
+        expect(fs.existsSync(pathOfVersion(3))).toEqual(false);
       });
     });
   });
