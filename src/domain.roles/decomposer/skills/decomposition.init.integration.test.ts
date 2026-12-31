@@ -105,4 +105,22 @@ describe('decomposition.init.sh', () => {
       }),
     );
   });
+
+  given('[case5] a --dir that does not exist', () => {
+    when('[t0] it runs with --via shepherd', () => {
+      const result = useThen('the skill runs', () =>
+        invokeSkillViaBash({
+          skill: SKILL,
+          args: ['--via', 'shepherd', '--name', 'x', '--dir', 'absent'],
+        }),
+      );
+
+      then('it refuses with exit 2, names the directory, and the fix', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.stderr).toContain('--dir not found: absent');
+        expect(result.stderr).toContain('└─ fix: ');
+        expect(result.stderr).toMatchSnapshot();
+      });
+    });
+  });
 });

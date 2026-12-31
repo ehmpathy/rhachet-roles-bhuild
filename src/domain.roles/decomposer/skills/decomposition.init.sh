@@ -78,6 +78,13 @@ if [[ "$VIA" == "marathon" ]]; then
   exit 2
 fi
 
+# refuse an absent --dir by name, before a raw cd error would
+if [[ ! -d "$DIR" ]]; then
+  echo "✋ ConstraintError: --dir not found: $DIR" >&2
+  echo "   └─ fix: pass --dir of an extant directory in this repo, or omit it to use this one" >&2
+  exit 2
+fi
+
 # .what = upgrade one route for its --via
 upgradeRoute() {
   local route="$1"

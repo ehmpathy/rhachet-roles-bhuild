@@ -59,3 +59,9 @@ exports[`decomposition.init.sh given: [case3] --via marathon, whose upgrade is n
    └─ fix: use --via shepherd, or pave behavior.upgrade.for.marathon (role=shepherd skills)
 "
 `;
+
+exports[`decomposition.init.sh given: [case5] a --dir that does not exist when: [t0] it runs with --via shepherd then: it refuses with exit 2, names the directory, and the fix 1`] = `
+"✋ ConstraintError: --dir not found: absent
+   └─ fix: pass --dir of an extant directory in this repo, or omit it to use this one
+"
+`;
