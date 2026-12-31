@@ -39,6 +39,7 @@ export const genCrewTreeOnDisk = (input: {
   setStonesUnlaid: () => void;
   setDreamGone: () => void;
   setCloneUnread: () => void;
+  setPull: (input: { isDraft: boolean }) => void;
 } => {
   const clones = genTempDir({ slug: `${input.slug}-clones` });
   const clone = path.join(clones, REPO);
@@ -123,17 +124,17 @@ export const genCrewTreeOnDisk = (input: {
     fs.writeFileSync(path.join(clone, '.git'), 'gitdir: /nonesuch/lessons\n');
   };
 
-  // the pull the crew opened
+  // the pull the crew opened: ready for review, or back to a draft
   const bin = genTempDir({ slug: `${input.slug}-bin` });
   const pulls = path.join(bin, 'pulls.json');
-  fs.writeFileSync(
+  const setPull = (next: { isDraft: boolean }): void => fs.writeFileSync(
     pulls,
     JSON.stringify([
       {
         number: 42,
         url: `https://github.com/${REPO}/pull/42`,
         state: 'OPEN',
-        isDraft: false,
+        isDraft: next.isDraft,
         reviewDecision: '',
         statusCheckRollup: [],
         createdAt: '2026-12-04',
@@ -142,6 +143,7 @@ export const genCrewTreeOnDisk = (input: {
       },
     ]),
   );
+  setPull({ isDraft: false });
   const down = path.join(bin, 'down');
   const comments = path.join(bin, 'comments.jsonl');
   fs.writeFileSync(comments, '');
@@ -178,6 +180,7 @@ export const genCrewTreeOnDisk = (input: {
     setStonesUnlaid,
     setDreamGone,
     setCloneUnread,
+    setPull,
     tree: { repo: REPO, branch: BRANCH },
     clones,
     bin,

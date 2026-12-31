@@ -128,7 +128,9 @@ try { retiredSlugs = fs.existsSync(roadmapPath) ? asRetiredSlugs({ roadmapText: 
 const retiredKey = retiredSlugs.join(',');
 
 // per repo, two reads: every branch head from the git server, every recent pull from github
-const repos = [...new Set(content.tasks.filter((t) => t.tree).reduce((acc, t) => [...acc, t.tree.repo], []))];
+// a bare repo name draws on the page, but neither git nor gh can be asked of it: it is never read, and its task says why
+const isRepoOfOrg = (repo) => /^[^/\s]+\/[^/\s]+$/.test(String(repo));
+const repos = [...new Set(content.tasks.filter((t) => t.tree && isRepoOfOrg(t.tree.repo)).reduce((acc, t) => [...acc, t.tree.repo], []))];
 const perRepo = repos.reduce((acc, repo) => ({ ...acc, [repo]: { heads: getRepoHeads({ repo }), pulls: getRepoPulls({ repo }) } }), {});
 
 // the last origin read of each branch, kept in the os temp dir: an unmoved head is never read twice
@@ -150,6 +152,7 @@ let fetched = 0;
 for (const task of content.tasks) {
   if (!task.tree) { results.push({ task, skip: 'no tree declared' }); continue; }
   const { repo, branch } = task.tree;
+  if (!isRepoOfOrg(repo)) { results.push({ task, fault: `tree.repo ${repo} names no org, so github cannot be asked of it. fix: write it as <org>/<repo> in the roadmap content` }); continue; }
   const before = (task.progress && task.progress.route) || {};
   // the pull beside the route: its number, its link, and whose move it is
   const read = getTreePullStatus({ repoPulls: perRepo[repo].pulls, branch });

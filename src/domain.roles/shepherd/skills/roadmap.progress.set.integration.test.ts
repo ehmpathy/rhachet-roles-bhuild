@@ -407,6 +407,52 @@ describe('roadmap.progress.set.sh', () => {
     });
   });
 
+  given('[case9] a task whose tree names its repo with no org', () => {
+    const CONTENT = '.behavior/v2026_12_01.feat-lesson-reminders/appendix';
+    const FILE = `${CONTENT}/roadmap.content.v1.json`;
+
+    const scene = useBeforeAll(async () => {
+      const dir = genTempDir({ slug: 'pull-case10', git: true });
+      const tmp = genTempDir({ slug: 'pull-case10-tmp' });
+      fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, FILE),
+        JSON.stringify({
+          meta: { title: 'sandpine lesson reminders', day0: '2026-12-01' },
+          tasks: [
+            {
+              slug: 'M1.1.1B',
+              title: 'reminder sends on schedule',
+              tree: {
+                repo: 'svc-lessons',
+                branch: 'beav/feat-lesson-reminders',
+              },
+            },
+          ],
+        }),
+      );
+      return { dir, tmp };
+    });
+
+    when('[t0] it runs in plan mode', () => {
+      const result = useThen('the skill runs', () =>
+        invokeSkillViaBash({
+          skill: SKILL,
+          args: ['--content', FILE],
+          cwd: scene.dir,
+          env: { TMPDIR: scene.tmp },
+        }),
+      );
+
+      then('it names the fix, and asks github naught', () => {
+        expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+        expect(result.stdout).toContain('write it as <org>/<repo>');
+        expect(result.stdout).toContain('reads: 0 repos');
+        expect(result.stdout).toMatchSnapshot();
+      });
+    });
+  });
+
   given('[case5] a task whose tree is a real branch of a public repo', () => {
     const CONTENT = '.behavior/v2026_12_01.feat-lesson-reminders/appendix';
     const FILE = `${CONTENT}/roadmap.content.v1.json`;

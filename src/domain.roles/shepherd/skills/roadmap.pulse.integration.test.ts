@@ -841,8 +841,14 @@ describe('roadmap.pulse.sh', () => {
         });
         const crew = genCrewTreeOnDisk({ slug: 'pulse-case13' });
         crew.setDreamGone();
-        const tmp = genTempDir({ slug: 'pulse-case13-tmp' });
+        // each page is present, so no pulse here renders
         fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
+        for (const version of [1, 2, 3])
+          fs.writeFileSync(
+            path.join(dir, CONTENT, `roadmap.v${version}.html`),
+            '<html/>',
+          );
+        const tmp = genTempDir({ slug: 'pulse-case13-tmp' });
         const task = { size: [3, 1], waits: [], calls: [] };
         fs.writeFileSync(
           path.join(dir, CONTENT, 'roadmap.content.v1.json'),
@@ -868,9 +874,6 @@ describe('roadmap.pulse.sh', () => {
             ],
           }),
         );
-        // each page is present, so no pulse here renders
-        for (const page of ['roadmap.v1.html', 'roadmap.v2.html'])
-          fs.writeFileSync(path.join(dir, CONTENT, page), '<html/>');
         return { dir, crew, tmp };
       });
 
@@ -912,6 +915,34 @@ describe('roadmap.pulse.sh', () => {
               '$1{GIT_FAULT}',
             ),
           ).toMatchSnapshot();
+        });
+      });
+
+      when('[t2] its pull goes back to a draft, its clone still unread', () => {
+        const getProgressPosted = (version: number) =>
+          JSON.parse(
+            fs.readFileSync(
+              path.join(scene.dir, CONTENT, `roadmap.content.v${version}.json`),
+              'utf8',
+            ),
+          ).tasks[0].progress;
+        const result = useThen('the skill runs', () => {
+          scene.crew.setPull({ isDraft: true });
+          return runPulse(['--all']);
+        });
+
+        then('it posts the pull, and keeps the route it last read', () => {
+          expect(result).toMatchObject({ stderr: '' });
+          expect(result.stdout).toContain(
+            'read faulted, prior read kept; pull: #42 draft ✨ moved',
+          );
+          expect(getProgressPosted(3).pull.status).toEqual('draft');
+          expect(getProgressPosted(2).route).toMatchObject({
+            stone: '4.1.roadmap',
+          });
+          expect(getProgressPosted(3).route).toEqual(
+            getProgressPosted(2).route,
+          );
         });
       });
     },

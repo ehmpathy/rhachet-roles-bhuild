@@ -287,7 +287,10 @@
   // the stone a task's route is at, in words, as roadmap.progress.set posts it
   const asStoneText = (route) => {
     if (!route.stone && route.total > 0) return `route done, ${route.total} of ${route.total} stones (${route.source})`;
-    if (!route.stone && /Not Found|404/.test(route.status || '')) return 'route unread: its branch is not on origin yet';
+    // a fact of the branch is said as one: only a read that failed reads as unread
+    const branchFact = /: (not yet pushed to origin|deleted on (?:merge|close))$/.exec(route.status || '');
+    if (!route.stone && branchFact) return `its branch is ${branchFact[1]}`;
+    if (!route.stone && /^no route bound/.test(route.status || '')) return 'no route is bound to its branch yet';
     if (!route.stone && /^no stone/.test(route.status || '')) return `${route.status} (${route.source})`;
     if (!route.stone) return `route unread (${route.source})`;
     const status = route.status.replace(/^blocked: wait for human approval$/, 'awaits approval');
