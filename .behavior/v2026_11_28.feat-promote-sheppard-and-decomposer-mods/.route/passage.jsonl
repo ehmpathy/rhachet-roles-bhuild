@@ -341,3 +341,8 @@
 {"stone":"5.3.verification","status":"conceded","reviewer":"enroll-verif-snapshot-blemishes","about":"nitpick.9","given":"5.3.verification._.review.i001.36f6477d4038bd69a9.r011._.given.by_peer.enroll-verif-snapshot-blemishes.md","severity":"better","reason":"conceded review.peer: enroll-verif-snapshot-blemishes nitpick.9 (better)"}
 {"stone":"5.3.verification","status":"conceded","reviewer":"enroll-verif-snapshot-blemishes","about":"nitpick.11","given":"5.3.verification._.review.i001.36f6477d4038bd69a9.r011._.given.by_peer.enroll-verif-snapshot-blemishes.md","severity":"better","reason":"conceded review.peer: enroll-verif-snapshot-blemishes nitpick.11 (better)"}
 {"stone":"5.3.verification","status":"blocked"}
+{"stone":"5.3.verification","status":"absorbed","reason":"absorbed review.peer: enroll-verif-snapshot-coverage"}
+{"stone":"5.3.verification","status":"absorbed","reason":"absorbed review.peer: enroll-verif-snapshot-blemishes"}
+{"stone":"5.3.verification","status":"absorbed","reason":"absorbed review.peer: enroll-verif-test-intent"}
+{"stone":"5.3.verification","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.3.verification","status":"blocked","blocker":"review.peer","reason":"blockers exceed threshold (3 > 0)"}

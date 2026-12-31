@@ -26,6 +26,7 @@ interface Progress {
   laid: Record<string, { start: number; end: number }>;
   buffer: Record<string, number | null>;
   bufferLeft: Record<string, number | null>;
+  liveSlip: number;
   flags: Flag[];
   stale: boolean;
   staleDays: number | null;
@@ -127,6 +128,22 @@ describe('roadmap.progress.get.js', () => {
         expect(error).toMatchObject({
           name: 'ConstraintError',
           message: 'A waits on D, which is no earlier task',
+          fix: 'order the tasks so each follows every task it waits on; a wait points only at a lower number',
+        });
+      });
+
+      then('one the roadmap lacks is told apart, with its own fix', () => {
+        const [first, ...rest] = asTasks();
+        const error = getError(() =>
+          getProgress({
+            tasks: [{ ...first!, waits: [['Z', 'prove']] }, ...rest],
+            nowDay: 0,
+          }),
+        );
+        expect(error).toMatchObject({
+          name: 'ConstraintError',
+          message: 'A waits on Z, a task the roadmap lacks',
+          fix: 'correct the slug, or drop the wait',
         });
       });
     });
@@ -439,6 +456,34 @@ describe('roadmap.progress.get.js', () => {
         expect(asFlagNames(out)).toEqual(['X shippable-late']);
         expect(out.buffer.X).toEqual(0);
         expect(out.bufferLeft.X).toEqual(0);
+      });
+    });
+
+    when('[t3] the live day is read beside them', () => {
+      const getSlip = (input: { progressC?: ProgressSeed; nowDay: number }) =>
+        getProgress({
+          tasks: asTasks({ A: STARTED, D: STARTED, C: input.progressC ?? {} }),
+          nowDay: input.nowDay,
+        }).liveSlip;
+
+      then('it has slipped by each day past the last buffer', () => {
+        // on day 2 A can still end on day 3, as laid; from then on, each day it runs moves the launch
+        expect(getSlip({ nowDay: 2.5 })).toEqual(0);
+        expect(getSlip({ nowDay: 3.5 })).toEqual(1);
+        expect(getSlip({ nowDay: 9.5 })).toEqual(7);
+      });
+
+      then('a task off its path moves it by naught', () => {
+        const out = getProgress({
+          tasks: asTasks({ A: RELEASED, B: RELEASED, D: STARTED }),
+          nowDay: 5.5,
+        });
+        expect(asFlagNames(out)).toEqual(['D release-late']);
+        expect(out.liveSlip).toEqual(0);
+      });
+
+      then('once the launch is released, it slips no more', () => {
+        expect(getSlip({ progressC: RELEASED, nowDay: 9.5 })).toEqual(0);
       });
     });
   });

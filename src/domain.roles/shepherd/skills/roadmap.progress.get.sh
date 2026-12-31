@@ -26,6 +26,8 @@
 # guarantee:
 #   - reads only; writes naught, sends naught
 #   - the schedule matches roadmap.template.html
+#   - a live day that slipped is never printed as it was laid: the best day
+#     left is, with the days lost
 #   - exit 0 = on time · exit 2 = a flag to chase, or a stale post, or bad
 #     input · --when hook.onStop always exits 0
 #   - --as checkin is text for a phone, so it exits 0 even with a flag:
@@ -126,13 +128,13 @@ if (contentFault) fail(contentFault.msg, contentFault.fix);
 // a pinned --now is local midnight, so both sides of the subtraction read one clock, on every host zone
 const { asNowOfArg, getOneTaskProgressSpent, getCutover, getCritHead, getCoordinatorAddress } = require(path.join(skillDir, 'roadmap.progress.get.js'));
 const at = nowArg ? asNowOfArg({ arg: nowArg }) : new Date();
-if (Number.isNaN(at.getTime())) fail(`--now is no date: ${nowArg}`, '--now 2026-12-03');
+if (Number.isNaN(at.getTime())) fail(`--now is no date: ${nowArg}`, 'rhx roadmap.progress.get --now 2026-12-03');
 const [y0, m0, d0] = content.meta.day0.split('-');
 const nowDay = asNowDay({ day0: content.meta.day0, at });
 
 let out;
 try { out = getProgressFlags({ content, nowDay }); } catch (e) {
-  if (e && e.name === 'ConstraintError') fail(e.message, 'order each task after every task it waits on, in the content file');
+  if (e && e.name === 'ConstraintError') fail(e.message, e.fix);
   throw e;
 }
 
@@ -185,6 +187,8 @@ const asAsk = (f) => (f.review
 // the cutover, or, in a sliced rollout, the last dispatched release
 const cutover = getCutover({ content, laid: out.laid });
 const live = out.laid[cutover].end;
+// the live day as it can still be: the laid one, or, once its path has slipped, the best day left
+const liveBest = live + out.liveSlip;
 const nowFloor = Math.floor(Math.max(0, nowDay));
 // truncate, never round: at 12.99 a round reads day 13.0 beside the day the floor names
 const nowLabel = `day ${(Math.floor(Math.max(0, nowDay) * 10) / 10).toFixed(1)}, ${asDayLabel(nowFloor).split(', ')[1]}`;
@@ -201,7 +205,8 @@ if (asMode === 'checkin') {
   const critBegun = critTask && isTaskBegun(critTask) ? (critPull.number ? `, begun: pull #${critPull.number} ${critPull.status}` : ', begun') : ', not yet begun';
   const critText = critTask ? `the critical path is at ${crit}${critSpent ? `, ${critSpent}d spent of its ${out.laid[crit].end - out.laid[crit].start}d` : critBegun}` : 'the critical path is released';
   const asks = out.flags.reduce((acc, f) => [...acc, `${f.slug} ${f.kind}${f.review ? `, in review (pull #${f.review.pull})` : ''} (${asBufferText(f)})`], []);
-  const text = `shepherd check-in, ${nowLabel}: live day still ${asDayLabel(live)}. ${critText}. progress posted ${out.asOf || 'never'}${out.stale ? ' (stale)' : ''}. behind: ${asks.length ? asks.join('; ') : 'none'}. ask: any task status or blocker since my last check-in that I lack?`;
+  const liveText = out.liveSlip ? `live day slipped ${out.liveSlip}d: laid ${asDayLabel(live)}, now ${asDayLabel(liveBest)} at best` : `live day still ${asDayLabel(live)}`;
+  const text = `shepherd check-in, ${nowLabel}: ${liveText}. ${critText}. progress posted ${out.asOf || 'never'}${out.stale ? ' (stale)' : ''}. behind: ${asks.length ? asks.join('; ') : 'none'}. ask: any task status or blocker since my last check-in that I lack?`;
   console.log(text);
   process.exit(0);
 }
@@ -223,7 +228,8 @@ lines.push('');
 lines.push(`🏮 roadmap.progress.get --content ${path.relative(repoRoot, contentPath)}`);
 lines.push(`   ├─ now: ${nowLabel}`);
 lines.push(`   ├─ posted: ${out.asOf || 'never'}${out.stale ? ' (stale: post progress before you trust these flags)' : ''}`);
-lines.push(`   ├─ live: ${asDayLabel(live)}, at the end of ${cutover}`);
+lines.push(`   ├─ live: ${asDayLabel(liveBest)}${out.liveSlip ? ' at best' : ''}, at the end of ${cutover}`);
+if (out.liveSlip) lines.push(`   │  └─ slipped ${out.liveSlip}d from ${asDayLabel(live)} as laid: a re-cut is owed`);
 if (!out.flags.length) lines.push('   └─ behind: none');
 if (out.flags.length) {
   lines.push(`   ├─ behind: ${out.flags.length}`);

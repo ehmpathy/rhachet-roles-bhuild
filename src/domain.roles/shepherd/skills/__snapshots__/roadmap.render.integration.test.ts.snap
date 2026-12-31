@@ -235,8 +235,8 @@ exports[`roadmap.render.sh given: [case3] a roadmap with a wait that names a lat
 `;
 
 exports[`roadmap.render.sh given: [case4] a roadmap with a wait that names an absent task when: [t0] it is rendered then: it refuses with exit 2, with the absent task in view 1`] = `
-"✋ ConstraintError: M1.0.1B waits on M9.9.9B, which is no earlier task
-   └─ fix: order the tasks so each follows every task it waits on; a wait points only at a lower number
+"✋ ConstraintError: M1.0.1B waits on M9.9.9B, a task the roadmap lacks
+   └─ fix: correct the slug, or drop the wait
 "
 `;
 
@@ -305,7 +305,7 @@ exports[`roadmap.render.sh given: [case8] input the skill must refuse, each by i
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: --idem must be findsert or upsert, got: nonesuch
-   └─ fix: rhx roadmap.render --idem findsert  (or --idem upsert)
+   └─ fix: rhx roadmap.render --content roadmap.json --into out.html --idem findsert  (or --idem upsert)
 ",
   "stdout": "",
 }

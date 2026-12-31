@@ -133,7 +133,7 @@ const close = (() => {
   if (isAsk) return `set a color or a font: rhx roadmap.brand.set --help`;
   if (!isMoved) return 'already so: naught to write';
   if (mode === 'plan') return 'run with --mode apply to write it';
-  return 'wrote it. commit the file, then redraw a page with rhx roadmap.render --idem upsert';
+  return 'wrote it. commit the file, then redraw a page: rhx roadmap.render --content <x.json> --into <y.html> --idem upsert';
 })();
 const isServed = 'href' in after.fonts || !BRAND_FONTS.some((key) => key in after.fonts);
 const lines = [

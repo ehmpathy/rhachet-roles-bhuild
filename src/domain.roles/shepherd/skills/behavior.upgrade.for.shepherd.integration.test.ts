@@ -321,10 +321,64 @@ describe('behavior.upgrade.for.shepherd.sh', () => {
 
       then('it writes a guard with the approved? judge', () => {
         expect(result.exitCode).toEqual(0);
+        expect(result.stdout).toMatchSnapshot();
         expect(read(scene.dir, '4.1.roadmap.guard')).toContain(
           '--mechanism approved?',
         );
       });
     });
   });
+
+  given(
+    '[case6] a roadmap guard whose self-reviews a prior version wrote',
+    () => {
+      const scene = useBeforeAll(async () => ({
+        dir: genRoute({
+          slug: 'upgrade-shepherd-case6',
+          stones: {
+            '4.1.roadmap.stone': 'a roadmap\n',
+            '4.1.roadmap.guard': [
+              'brain: claude-sonnet-5-5[1m]',
+              '',
+              'reviews:',
+              '  self:',
+              '    # behavior.upgrade.for.shepherd',
+              '    - slug: shepherd-has-every-seam',
+              '      say: |',
+              '        does each task name its seams?',
+              '    - slug: has-each-cut-weighed',
+              '      say: |',
+              '        does each task earn its place?',
+              '',
+            ].join('\n'),
+            '5.3.verification.guard': 'brain: claude-sonnet-5-5[1m]\n',
+          },
+        }),
+      }));
+
+      when('[t0] it runs in apply mode', () => {
+        const result = useThen('the skill runs', () =>
+          invokeSkillViaBash({
+            skill: SKILL,
+            args: ['--route', ROUTE, '--mode', 'apply'],
+            cwd: scene.dir,
+          }),
+        );
+
+        then('it names each change to the guard, one beside the next', () => {
+          expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+          expect(result.stdout).toMatchSnapshot();
+        });
+
+        then('its own reviews are gone, and the review it kept stands', () => {
+          const guard = read(scene.dir, '4.1.roadmap.guard');
+          expect(guard).not.toContain('shepherd-has-every-seam');
+          expect(guard).not.toContain('does each task name its seams?');
+          expect(guard).toContain('- slug: has-each-cut-weighed');
+          expect(guard).toContain('does each task earn its place?');
+          expect(guard).toContain('--mechanism approved?');
+        });
+      });
+    },
+  );
 });

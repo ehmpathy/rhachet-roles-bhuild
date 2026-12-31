@@ -10,11 +10,20 @@ const DAY_MS = 86400000;
 
 // a caller-fixable defect in the roadmap content; the cli prints it as a ConstraintError and exits 2
 class ConstraintError extends Error {
-  constructor(message) {
+  constructor(message, { fix = null } = {}) {
     super(message);
     this.name = 'ConstraintError';
+    this.fix = fix;
   }
 }
+
+/**
+ * .what = the fault of a task that waits on a ref not laid before it, as { msg, fix }
+ * .why = a ref the roadmap lacks and a ref out of order read alike to the walk, yet no reorder repairs the first
+ */
+const getWaitFault = ({ tasks, slug, ref }) => (tasks.some((t) => t.slug === ref)
+  ? { msg: `${slug} waits on ${ref}, which is no earlier task`, fix: 'order the tasks so each follows every task it waits on; a wait points only at a lower number' }
+  : { msg: `${slug} waits on ${ref}, a task the roadmap lacks`, fix: 'correct the slug, or drop the wait' });
 
 // the utc midnight of an iso date, in ms
 const asUtcMsOfIso = (iso) => {
@@ -63,8 +72,11 @@ const getRoadmapLaid = ({ tasks, day0 = null }) => {
     .reduce((best, [ref]) => (laid[ref].end > best[1] ? [ref, laid[ref].end] : best), [null, 0]);
   for (const task of tasks) {
     // a wait on a task not laid before it is a defect of the tasktree: refuse it by name, as the render does
-    const unlaid = task.waits.filter(([ref]) => !laid[ref]).reduce((acc, [ref]) => [...acc, ref], []);
-    if (unlaid.length) throw new ConstraintError(`${task.slug} waits on ${unlaid.join(', ')}, which is no earlier task`);
+    const [refUnlaid] = task.waits.find(([ref]) => !laid[ref]) || [];
+    if (refUnlaid) {
+      const { msg, fix } = getWaitFault({ tasks, slug: task.slug, ref: refUnlaid });
+      throw new ConstraintError(msg, { fix });
+    }
     const [code, release] = task.size;
     const added = asDayNotBefore({ task, day0 });
     const start = Math.max(latestEnd(task.waits, 'build')[1], added);
@@ -174,6 +186,14 @@ const getBufferLeft = ({ tasks, laid, buffer, nowDay }) => {
 };
 
 /**
+ * .what = the whole days the live day has slipped past its laid day, at best; 0 while each task on its
+ *         path has buffer left
+ * .why = buffer left below zero is days the live day has already lost, so a check that prints the laid day
+ *        alone tells the sponsor a date it knows is gone (rule.forbid.silent-slips)
+ */
+const getLiveSlip = ({ bufferLeft }) => Object.values(bufferLeft).reduce((most, left) => (left === null ? most : Math.max(most, -left)), 0);
+
+/**
  * .what = the task the live day ends on: the cutover, or, in a sliced rollout (cutover null), the first
  *         dispatched task to end on the last dispatched day
  * .why = the same end the template's critical path walks back from, so buffer reads the same live day the page draws
@@ -192,8 +212,12 @@ const getCutover = ({ content, laid }) => {
 const getProgressFlags = ({ content, nowDay }) => {
   const { meta, tasks } = content;
   const laid = getRoadmapLaid({ tasks, day0: meta.day0 });
-  const buffer = getBufferToLive({ tasks, laid, cutover: getCutover({ content, laid }) });
+  const cutover = getCutover({ content, laid });
+  const buffer = getBufferToLive({ tasks, laid, cutover });
   const bufferLeft = getBufferLeft({ tasks, laid, buffer, nowDay });
+  // a live day already reached slips no more, whatever an open task beside it does
+  const isLive = tasks.some((t) => t.slug === cutover && getTaskStatus(t) === 'released');
+  const liveSlip = isLive ? 0 : getLiveSlip({ bufferLeft });
   const flags = [];
   const asOfDay = meta.asOf ? asDayOfIso({ iso: meta.asOf, day0: meta.day0 }) : null;
   const staleDays = asOfDay === null ? null : Math.floor(nowDay) - asOfDay;
@@ -218,7 +242,7 @@ const getProgressFlags = ({ content, nowDay }) => {
   // the order of the chase: the least buffer left first, then off the live day's path
   const rank = (f) => (f.bufferLeft === null ? 1e6 : f.bufferLeft);
   flags.sort((a, b) => rank(a) - rank(b) || b.by - a.by);
-  return { laid, buffer, bufferLeft, flags, asOf: meta.asOf || null, staleDays, stale: staleDays === null || staleDays >= 1 };
+  return { laid, buffer, bufferLeft, liveSlip, flags, asOf: meta.asOf || null, staleDays, stale: staleDays === null || staleDays >= 1 };
 };
 
 /**
@@ -299,4 +323,4 @@ const getCoordinatorAddress = ({ charterAddress, inbound }) => {
   return newest ? newest.from : charterAddress;
 };
 
-module.exports = { ConstraintError, getOldKeyFault, getContentFault, asNowDay, asDayOfIso, asDayOffset, asNowOfArg, getOneTaskProgressSpent, getRoadmapLaid, getBufferToLive, getBufferLeft, getProgressFlags, getCutover, isDirectional, isTaskBegun, isShippable, getTaskStatus, isInReview, getCritHead, getCoordinatorAddress };
+module.exports = { ConstraintError, getWaitFault, getOldKeyFault, getContentFault, asNowDay, asDayOfIso, asDayOffset, asNowOfArg, getOneTaskProgressSpent, getRoadmapLaid, getBufferToLive, getBufferLeft, getLiveSlip, getProgressFlags, getCutover, isDirectional, isTaskBegun, isShippable, getTaskStatus, isInReview, getCritHead, getCoordinatorAddress };

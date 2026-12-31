@@ -322,8 +322,8 @@ describe('roadmap.render.sh', () => {
 
       then('it refuses with exit 2, with the absent task in view', () => {
         expect(result.exitCode).toEqual(2);
-        expect(result.stderr).toContain('M9.9.9B');
-        expect(result.stderr).toContain('no earlier task');
+        expect(result.stderr).toContain('M9.9.9B, a task the roadmap lacks');
+        expect(result.stderr).toContain('fix: correct the slug');
         expect(result.stderr).toMatchSnapshot();
       });
     });

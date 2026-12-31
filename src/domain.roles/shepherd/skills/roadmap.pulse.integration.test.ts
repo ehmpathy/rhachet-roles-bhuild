@@ -358,6 +358,7 @@ describe('roadmap.pulse.sh', () => {
           expect(
             fs.existsSync(path.join(scene.dir, CONTENT, 'roadmap.v1.html')),
           ).toEqual(true);
+          expect(result.stdout).toMatchSnapshot();
         },
       );
     });
@@ -528,7 +529,7 @@ describe('roadmap.pulse.sh', () => {
         'the refusal is named in the output, and the alarm still fires',
         () => {
           expect(result.exitCode).toEqual(2);
-          expect(result.stdout).toContain('🟡 render: refused');
+          expect(result.stdout).toContain('🟡 render refused:');
           expect(result.stdout).toContain('M1.1.1B start-late');
           expect(asDaysMasked(result.stdout)).toMatchSnapshot();
         },
@@ -645,4 +646,74 @@ describe('roadmap.pulse.sh', () => {
       });
     });
   });
+
+  given(
+    '[case11] a repo that lacks bhrain, so no seat line can be read',
+    () => {
+      const CONTENT = '.behavior/v2026_12_01.feat-lesson-reminders/appendix';
+      const scene = useBeforeAll(async () => {
+        const dir = genTempDir({ slug: 'pulse-case11', git: true });
+        const crew = genCrewTreeOnDisk({ slug: 'pulse-case11' });
+        const tmp = genTempDir({ slug: 'pulse-case11-tmp' });
+        fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
+        // a day 0 far ahead, so no task is late: only the pull and the seat line can speak
+        fs.writeFileSync(
+          path.join(dir, CONTENT, 'roadmap.content.v1.json'),
+          JSON.stringify({
+            meta: {
+              title: 'sandpine lesson reminders',
+              day0: '2099-01-01',
+              rollout: { cutover: 'M1.1.1B' },
+              critPath: ['M1.1.1B'],
+            },
+            tasks: [
+              {
+                slug: 'M1.1.1B',
+                title: 'reminder sends on schedule',
+                size: [3, 1],
+                waits: [],
+                calls: [],
+                tree: crew.tree,
+              },
+            ],
+          }),
+        );
+        // each page is present, so no pulse here renders
+        for (const page of ['roadmap.v1.html', 'roadmap.v2.html'])
+          fs.writeFileSync(path.join(dir, CONTENT, page), '<html/>');
+        return { dir, crew, tmp };
+      });
+
+      const runPulse = () =>
+        invokeSkillViaBash({
+          skill: SKILL,
+          args: ['--clones', scene.crew.clones],
+          cwd: scene.dir,
+          env: { ...scene.crew.env, TMPDIR: scene.tmp },
+        });
+
+      when('[t0] the first pulse runs', () => {
+        const result = useThen('the skill runs', () => runPulse());
+
+        then('it names the seat line that went unread, and why', () => {
+          expect(result).toMatchObject({ exitCode: 2, stderr: '' });
+          expect(result.stdout).toContain('its seat line went unread');
+          expect(result.stdout).toContain('M1.1.1B review-owed');
+          expect(result.stdout).toMatchSnapshot();
+        });
+      });
+
+      when('[t1] the next pulse runs, and naught moved', () => {
+        const result = useThen('the skill runs', () => runPulse());
+
+        then('it still claims no quiet fleet', () => {
+          expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+          expect(result.stdout).toContain('its seat line went unread');
+          expect(result.stdout).toContain('naught new in what could be read');
+          expect(result.stdout).not.toContain('no act owed');
+          expect(result.stdout).toMatchSnapshot();
+        });
+      });
+    },
+  );
 });

@@ -7,15 +7,18 @@ import {
   runRhachetSkill,
   setShepherdLinked,
 } from '../.test/infra';
+import { genCrewTreeOnDisk } from '../../src/.test/utils/genCrewTreeOnDisk';
 import { asSnapshotStable } from '../role=behaver/.test/skill.init.behavior.utils';
 
 const APPENDIX = '.behavior/v2026_12_01.lesson-reminders/appendix';
 const CONTENT = `${APPENDIX}/roadmap.content.v1.json`;
 const PAGE = `${APPENDIX}/roadmap.v1.html`;
+const CONTENT_POSTED = `${APPENDIX}/roadmap.content.v2.json`;
+const PAGE_POSTED = `${APPENDIX}/roadmap.v2.html`;
 
 /**
  * .what = the demo roadmap: one task, whole enough to draw, and late since day 0 is long past
- * .note = the task names no tree, so no read leaves this host
+ * .note = the scene gives the task its crew's tree, which sits on this disk, so no read leaves this host
  */
 const ROADMAP = {
   meta: {
@@ -67,9 +70,18 @@ const asDaysMasked = (stdout: string): string =>
     .replace(/\bday \d+/g, 'day N');
 
 /**
+ * .what = the output with the day of the post masked
+ * .why = a pull posts as of the day it runs, by the clock
+ */
+const asPostDayMasked = (stdout: string): string =>
+  stdout.replace(/posted: \d{4}-\d{2}-\d{2}/, 'posted: {TODAY}');
+
+/**
  * .why = a shepherd reaches each roadmap skill by `rhx`, from a repo that linked the role; the
  *        suites beside the skills run them by path, so only this one proves that reach, and that
  *        the pulse finds the render through it
+ * .note = each step reads what the last one wrote: the pull posts v2 from the crew's tree, and the
+ *         check and the pulse read v2
  */
 describe('roadmap skills acceptance (as consumer)', () => {
   given('[case1] a consumer with the shepherd role and one roadmap', () => {
@@ -80,13 +92,21 @@ describe('roadmap skills acceptance (as consumer)', () => {
       });
       setShepherdLinked({ repoDir });
       fs.mkdirSync(path.join(repoDir, APPENDIX), { recursive: true });
+      const crew = genCrewTreeOnDisk({ slug: 'roadmap-journey' });
       fs.writeFileSync(
         path.join(repoDir, CONTENT),
-        JSON.stringify(ROADMAP, null, 2),
+        JSON.stringify(
+          {
+            ...ROADMAP,
+            tasks: [{ ...ROADMAP.tasks[0], tree: crew.tree }],
+          },
+          null,
+          2,
+        ),
       );
       // the pull and the pulse keep what they read in the os temp dir: give this journey its own
       const tmp = genTempDir({ slug: 'roadmap-journey-tmp' });
-      return { repoDir, tmp };
+      return { repoDir, crew, tmp };
     });
 
     const run = (skill: string, args: string) =>
@@ -96,7 +116,7 @@ describe('roadmap skills acceptance (as consumer)', () => {
         skill,
         args,
         repoDir: scene.repoDir,
-        env: { TMPDIR: scene.tmp },
+        env: { ...scene.crew.env, TMPDIR: scene.tmp },
       });
 
     when('[t0] the shepherd sets the brand of its pages', () => {
@@ -140,12 +160,16 @@ describe('roadmap skills acceptance (as consumer)', () => {
 
     when('[t3] it pulls the progress of each task', () => {
       const result = useThen('the skill runs', () =>
-        run('roadmap.progress.set', '--from trees --mode apply'),
+        run(
+          'roadmap.progress.set',
+          `--from trees --mode apply --clones ${scene.crew.clones}`,
+        ),
       );
 
-      then('it says the task has no tree, and posts no version', () => {
+      then('it reads the tree of the crew, and posts version 2', () => {
         expect(result).toMatchObject({ exitCode: 0, stderr: '' });
-        expect(result.stdout).toContain('M1.1.1B: no tree declared');
+        expect(result.stdout).toContain('M1.1.1B: stone 2 of 3');
+        expect(result.stdout).toContain(`posted: ${CONTENT_POSTED}`);
         expect(asSnapshotStable(result.stdout)).toMatchSnapshot();
       });
     });
@@ -155,24 +179,29 @@ describe('roadmap skills acceptance (as consumer)', () => {
         run('roadmap.progress.get', '--now 2020-01-10'),
       );
 
-      then('the late task is named, with the ask, and exit 2', () => {
+      then('it reads version 2, names the late task and the day lost', () => {
         expect(result.exitCode).toEqual(2);
-        expect(result.output).toContain('M1.1.1B start-late');
-        expect(asSnapshotStable(result.output)).toMatchSnapshot();
+        expect(result.output).toContain(`--content ${CONTENT_POSTED}`);
+        expect(result.output).toContain('M1.1.1B release-late');
+        expect(result.output).toContain('slipped 6d');
+        expect(
+          asPostDayMasked(asSnapshotStable(result.output)),
+        ).toMatchSnapshot();
       });
     });
 
-    when('[t5] the page is absent, and a pulse runs', () => {
-      const result = useThen('the skill runs', () => {
-        fs.rmSync(path.join(scene.repoDir, PAGE));
-        return run('roadmap.pulse', '');
-      });
+    when('[t5] a pulse runs, and version 2 has no page yet', () => {
+      const result = useThen('the skill runs', () =>
+        run('roadmap.pulse', `--clones ${scene.crew.clones}`),
+      );
 
       then('it draws the page through rhx, and alarms the late task', () => {
         expect(result.exitCode).toEqual(2);
-        expect(result.output).toContain(`rendered: ${PAGE}`);
-        expect(result.output).toContain('M1.1.1B start-late');
-        expect(fs.existsSync(path.join(scene.repoDir, PAGE))).toEqual(true);
+        expect(result.output).toContain(`rendered: ${PAGE_POSTED}`);
+        expect(result.output).toContain('M1.1.1B release-late');
+        expect(
+          fs.readFileSync(path.join(scene.repoDir, PAGE_POSTED), 'utf8'),
+        ).toContain('4.1.roadmap, yield');
         expect(asDaysMasked(result.output)).toMatchSnapshot();
       });
     });

@@ -32,13 +32,6 @@ const getRouteOfRepo = (input: { repoDir: string }) => {
 };
 
 /**
- * .what = the refusal with its list of linked skills masked
- * .why = the list names other packages' skills and counts them, so their next release would move it
- */
-const asSkillListMasked = (output: string): string =>
-  output.replace(/(available skills:\n)(?: {2}.*\n)+/, '$1  <skills>\n');
-
-/**
  * .why = the skill composes two others through rhachet: init.behavior (role behaver) and
  *        behavior.upgrade.for.shepherd (role shepherd). only a consumer with all three roles
  *        linked proves the whole; the refusals are proven beside the skill
@@ -121,16 +114,19 @@ describe('decomposition.init acceptance (as consumer)', () => {
       return consumer;
     });
 
+    const runInit = (wish: string) =>
+      runRhachetSkill({
+        repo: 'bhuild',
+        role: 'decomposer',
+        skill: 'decomposition.init',
+        args: '--via shepherd --name @branch --size mini --wish @stdin',
+        repoDir: scene.repoDir,
+        stdin: wish,
+      });
+
     when('[t0] it names the branch, a smaller size, and a piped wish', () => {
       const result = useThen('the skill runs', () =>
-        runRhachetSkill({
-          repo: 'bhuild',
-          role: 'decomposer',
-          skill: 'decomposition.init',
-          args: '--via shepherd --name @branch --size mini --wish @stdin',
-          repoDir: scene.repoDir,
-          stdin: 'a surfer is reminded of a lesson',
-        }),
+        runInit('a surfer is reminded of a lesson'),
       );
 
       then('the route takes each, and is upgraded', () => {
@@ -145,6 +141,23 @@ describe('decomposition.init acceptance (as consumer)', () => {
         expect(result.stdout).toContain(
           'shepherded: this route sees the whole',
         );
+        expect(asSnapshotStable(result.stdout)).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] it runs again, with another wish', () => {
+      const result = useThen('the skill runs', () =>
+        runInit('a surfer picks a board'),
+      );
+
+      then('the route keeps its wish, and each unused flag is named', () => {
+        expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+        expect(result.stdout).toContain('--size, --wish went unused');
+        const route = getRouteOfRepo({ repoDir: scene.repoDir });
+        const wish = fs.readFileSync(path.join(route.dir, '0.wish.md'), 'utf8');
+        expect(wish).toContain('a surfer is reminded of a lesson');
+        expect(wish).not.toContain('a surfer picks a board');
+        expect(asSnapshotStable(result.stdout)).toMatchSnapshot();
       });
     });
   });
@@ -169,36 +182,35 @@ describe('decomposition.init acceptance (as consumer)', () => {
     when('[t0] it runs before the role is linked', () => {
       const result = useThen('the skill runs', () => runInit());
 
-      then('it is refused, with the absent skill and the link in view', () => {
+      then('it is refused with the link in view, and no route is made', () => {
         expect(result.exitCode).toEqual(2);
-        expect(result.output).toContain('behavior.upgrade.for.shepherd');
+        expect(result.output).toContain('the shepherd role is not linked');
         expect(result.output).toContain('roles link');
-        expect(
-          asSkillListMasked(asSnapshotStable(result.output)),
-        ).toMatchSnapshot();
+        expect(asSnapshotStable(result.output)).toMatchSnapshot();
+        const dirBehavior = path.join(scene.repoDir, '.behavior');
+        const routes = fs.existsSync(dirBehavior)
+          ? fs.readdirSync(dirBehavior)
+          : [];
+        expect(routes).toEqual([]);
       });
     });
 
     when('[t1] the role is linked, and it runs again', () => {
-      const before = useThen('the stones are read', () =>
-        getRouteOfRepo({ repoDir: scene.repoDir }),
-      );
       const result = useThen('the skill runs', () => {
         setShepherdLinked({ repoDir: scene.repoDir });
         return runInit();
       });
 
-      then('it finds the route the first run made, and upgrades it', () => {
+      then('it makes the route, and upgrades it', () => {
         expect(result).toMatchObject({ exitCode: 0, stderr: '' });
-        expect(result.stdout).toContain('init.behavior skipped');
+        expect(result.stdout).not.toContain('found prior route');
         expect(result.stdout).toContain(
           'shepherded: this route sees the whole',
         );
-      });
-
-      then('no stone is added', () => {
-        const after = getRouteOfRepo({ repoDir: scene.repoDir });
-        expect(after.stones).toEqual(before.stones);
+        expect(
+          getRouteOfRepo({ repoDir: scene.repoDir }).stones,
+        ).toContain('4.1.roadmap.stone');
+        expect(asSnapshotStable(result.stdout)).toMatchSnapshot();
       });
     });
   });

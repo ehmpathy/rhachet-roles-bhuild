@@ -111,7 +111,7 @@ exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t3] a f
    │  ├─ body: system (default)
    │  ├─ mono: system mono (default)
    │  └─ href: https://fonts.googleapis.com/css2?family=Pacifico ✨ was none (default)
-   └─ wrote it. commit the file, then redraw a page with rhx roadmap.render --idem upsert
+   └─ wrote it. commit the file, then redraw a page: rhx roadmap.render --content <x.json> --into <y.html> --idem upsert
 "
 `;
 

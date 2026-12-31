@@ -16,7 +16,7 @@
 #
 # per task with a `tree: { repo, branch }`:
 #   - a local worktree or mirror of the branch, under <clones>/<org>/<repo>,
-#     is read first (freshest); else the branch on origin, via a gh GET
+#     is read first (freshest); else the branch on origin, via git
 #   - its bound route is found by the bind flag; its stones by *.stone;
 #     the stone it is at is the first one passage.jsonl has not passed
 #   - its seat line is bhrain's own route status line render, run on the
@@ -31,6 +31,8 @@
 #   - reads trees only; writes naught outside this repo
 #   - plan by default; apply writes a new content version, never overwrites one
 #   - apply writes only when a route status changed
+#   - a read that faults, whole or in part, is named, and the prior read
+#     is kept: it is never posted as progress, and the next pull retries it
 #   - exit 0 = read ok · exit 2 = bad input
 ######################################################################
 set -euo pipefail
@@ -80,7 +82,7 @@ node - "$SKILL_DIR" "$REPO_ROOT" "$CONTENT" "$MODE" "$CLONES" <<'NODE'
 const fs = require('fs');
 const path = require('path');
 const [skillDir, repoRoot, contentArg, mode, clones] = process.argv.slice(2);
-const { asMetaPosted, getRepoHeads, getRepoPulls, getTreeRouteStatus, getTreeStatusLine, getTreePullStatus } = require(path.join(skillDir, 'roadmap.progress.set.js'));
+const { asMetaPosted, isChildFault, getRepoHeads, getRepoPulls, getTreeRouteStatus, getTreeStatusLine, getTreePullStatus } = require(path.join(skillDir, 'roadmap.progress.set.js'));
 const asErrorLine = (e) => (String((e && e.stderr) || '').trim() || String((e && e.message) || e).trim()).split('\n')[0];
 (async () => {
 const fail = (msg, fix) => {
@@ -103,7 +105,7 @@ const findContent = () => {
   }
   const routes = new Set(found.reduce((acc, f) => [...acc, f.route], []));
   if (routes.size === 0) fail('no roadmap.content.vN.json found in any route appendix', 'write the first one; its shape is in howto.render-a-roadmap (role shepherd). or pass --content <file>');
-  if (routes.size > 1) fail(`roadmap content found in ${routes.size} routes`, 'pass --content <file>');
+  if (routes.size > 1) fail(`roadmap content found in ${routes.size} routes: ${[...routes].join(', ')}`, 'pass --content <file>');
   return found.sort((a, b) => b.version - a.version)[0].file;
 };
 const contentPath = findContent();
@@ -169,14 +171,15 @@ for (const task of content.tasks) {
   let lineWhy = null;
   let pushedAt = null;
   if (got.found) {
-    try { const seat = await getTreeStatusLine({ repoRoot, clones, repo, branch, route: got.route, cacheDir: got.cacheDir, sha: got.sha, pushedAtIso: got.pushedAtIso }); line = seat.line || null; pushedAt = seat.pushedAt || null; } catch (e) {
-      // allowlist: only a failed child call (it carries an exit status, a signal, or a system code) is named and kept; every other throw is ours and reaches the top-level catch
-      if (!(e && (typeof e.status === 'number' || e.signal || typeof e.code === 'string'))) throw e;
-      lineWhy = `status line unread (${asErrorLine(e)})`;
+    try { const seat = await getTreeStatusLine({ repoRoot, dir: got.dir, route: got.route, source: got.source, pushedAtIso: got.pushedAtIso }); line = seat.line || null; pushedAt = seat.pushedAt || null; } catch (e) {
+      // allowlist: only a failed child call or system call is named and kept; every other throw is ours and reaches the top-level catch
+      if (!isChildFault(e)) throw e;
+      lineWhy = `status line unread: ${asErrorLine(e).split(`${repoRoot}/`).join('')}`;
     }
   }
   const route = got.found ? { stone: got.stone, status: got.status, passed: got.passed, total: got.total, source: got.source, lastEvent: got.lastEvent, line, lineWhy, pushedAt, retiredCites: got.retiredCites || [] } : { stone: null, status: got.why, passed: 0, total: 0, source: got.source, lastEvent: null, line: null, lineWhy: null, pushedAt: null, retiredCites: [] };
-  if (got.source === 'origin' && got.sha) cacheNext[key] = { source: 'origin', sha: got.sha, route, retired: retiredKey };
+  // only a whole read is kept: one whose seat line went unread is read again by the next pull, moved or not
+  if (got.source === 'origin' && got.sha && !lineWhy) cacheNext[key] = { source: 'origin', sha: got.sha, route, retired: retiredKey };
   const pullBefore = (task.progress && task.progress.pull) || {};
   const moved = isRouteMoved({ before, route }) || ['number', 'head', 'status'].some((k) => pullBefore[k] !== pull[k]);
   results.push({ task, route, pull, moved });
@@ -188,7 +191,7 @@ results.forEach((r, i) => {
   const last = i === results.length - 1;
   const head = `   ${last ? '└─' : '├─'} ${r.task.slug}`;
   if (r.skip) { lines.push(`${head}: ${r.skip}`); return; }
-  if (r.fault) { lines.push(`${head}: read faulted, prior read kept (${r.fault})`); return; }
+  if (r.fault) { lines.push(`${head}: read faulted, prior read kept`, `   ${last ? ' ' : '│'}  └─ ${r.fault}`); return; }
   const at = r.route.stone ? `stone ${r.route.passed + 1} of ${r.route.total}, ${r.route.stone}, ${r.route.status}` : r.route.status;
   const pull = r.pull.number ? `#${r.pull.number} ${r.pull.status}` : r.pull.status;
   const seat = r.route.line ? `${r.route.line}${r.route.pushedAt ? ` (as pushed ${r.route.pushedAt})` : ''}` : r.route.lineWhy;
@@ -202,7 +205,7 @@ const cacheTmp = `${cacheFile}.${process.pid}.tmp`;
 fs.writeFileSync(cacheTmp, JSON.stringify(cacheNext));
 fs.renameSync(cacheTmp, cacheFile);
 const unmoved = results.filter((r) => r.unmoved).length;
-lines.push('', `🌱 reads: ${repos.length} ${repos.length === 1 ? 'repo' : 'repos'} (one ls-remote and one pull list each); ${fetched} heads fetched, ${unmoved} unmoved and kept`);
+lines.push('', `🌱 reads: ${repos.length} ${repos.length === 1 ? 'repo' : 'repos'} (one ls-remote and one pull list each); ${fetched} ${fetched === 1 ? 'head' : 'heads'} fetched, ${unmoved} unmoved and kept`);
 
 // apply: a new version, only when a route status moved
 if (mode === 'apply' && moved.length) {
@@ -226,7 +229,8 @@ if (mode === 'apply' && moved.length) {
   }
   lines.push('', `🌊 posted: ${path.relative(repoRoot, next)} (${moved.length} moved)`);
 }
-if (mode === 'apply' && !moved.length) lines.push('', '🌊 naught moved; no new version');
+// a tree that went unread may have moved, so "naught moved" is said only when every read landed
+if (mode === 'apply' && !moved.length) lines.push('', results.some((r) => r.fault) ? '🌊 naught new in what could be read; no new version' : '🌊 naught moved; no new version');
 if (mode === 'plan' && moved.length) lines.push('', `🥥 ${moved.length} moved; to post: rhx roadmap.progress.set --mode apply`);
 console.log(lines.join('\n'));
 })().catch((e) => { process.stderr.write(`💥 MalfunctionError: ${asErrorLine(e)}\n`); process.exit(1); });

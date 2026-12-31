@@ -162,6 +162,28 @@ describe('decomposition.init.sh', () => {
     });
   });
 
+  given('[case8] a repo that has not linked the role shepherd', () => {
+    when('[t0] it runs with --via shepherd', () => {
+      const result = useThen('the skill runs', () => {
+        const dir = genTempDir({ slug: 'decomposition-unlinked', git: true });
+        const run = invokeSkillViaBash({
+          skill: SKILL,
+          args: ['--via', 'shepherd', '--name', 'lesson-reminders'],
+          cwd: dir,
+        });
+        return { run, made: fs.existsSync(path.join(dir, '.behavior')) };
+      });
+
+      then('it refuses with exit 2 before any route is made', () => {
+        expect(result.run.exitCode).toEqual(2);
+        expect(result.run.stderr).toContain('the shepherd role is not linked');
+        expect(result.run.stderr).toContain('└─ fix: ');
+        expect(result.made).toEqual(false);
+        expect(result.run.stderr).toMatchSnapshot();
+      });
+    });
+  });
+
   given('[case5] a --dir that does not exist', () => {
     when('[t0] it runs with --via shepherd', () => {
       const result = useThen('the skill runs', () =>

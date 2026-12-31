@@ -1,5 +1,5 @@
 import * as path from 'path';
-import { given, then, when } from 'test-fns';
+import { getError, given, then, when } from 'test-fns';
 
 // the module is plain js, since the shell skill runs it with node and no build
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -164,6 +164,26 @@ describe('roadmap.progress.set.js', () => {
         ).toMatchObject({ stone: null, status: 'route complete', passed: 3 });
       });
     });
+
+    when('[t5] it is listed, yet its read is refused', () => {
+      const readFile = () => {
+        throw new Error('fatal: could not fetch from promisor remote');
+      };
+
+      then('it throws, and never reads as a route not begun', async () => {
+        const error = await getError(async () =>
+          progressSet.asRouteStatus({ files: FILES, readFile, branch: BRANCH }),
+        );
+        expect(error.message).toContain('could not fetch');
+      });
+
+      then('a record the list lacks is never asked for', () => {
+        const files = FILES.filter((f) => !f.endsWith('passage.jsonl'));
+        expect(
+          progressSet.asRouteStatus({ files, readFile, branch: BRANCH }),
+        ).toMatchObject({ stone: '1.vision', status: 'not begun', passed: 0 });
+      });
+    });
   });
 
   given('[case3] a pull, as gh lists it', () => {
@@ -254,6 +274,18 @@ describe('roadmap.progress.set.js', () => {
         expect(
           progressSet.isTransientReadFault('gh: Not Found (HTTP 404)'),
         ).toEqual(false);
+      });
+
+      then('a failed child call is a fault to keep a prior read over', () => {
+        for (const fault of [
+          { status: 128 },
+          { signal: 'SIGTERM', status: null },
+          { code: 'ENOENT' },
+        ])
+          expect(
+            progressSet.isChildFault(Object.assign(new Error('x'), fault)),
+          ).toEqual(true);
+        expect(progressSet.isChildFault(new TypeError('x'))).toEqual(false);
       });
     });
 

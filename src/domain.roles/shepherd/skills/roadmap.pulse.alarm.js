@@ -162,7 +162,7 @@ const getPulseAlarms = ({ content, nowDay, flags = [], idleDays = 2, retiredMap 
   // behind its laid days: the check's flags, one alarm each
   for (const f of flags) {
     const task = content.tasks.find((t) => t.slug === f.slug);
-    if (task) pushDaily(task, f.kind, asBufferTail({ bufferLeft: f.bufferLeft }).replace(/^; /, ''), 'chase with the ask roadmap.progress.get prints');
+    if (task) pushDaily(task, f.kind, asBufferTail({ bufferLeft: f.bufferLeft }).replace(/^; /, ''), 'run `rhx roadmap.progress.get`, and send its ask');
   }
   return alarms;
 };

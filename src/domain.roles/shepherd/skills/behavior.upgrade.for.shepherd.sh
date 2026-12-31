@@ -248,19 +248,18 @@ for STONE_FILE in "$ROUTE"/*.stone; do
 done
 
 # every guard that names a brain smaller than opus: lift it to opus
+# the roadmap guard, beside its brain: the approved? judge, and strip the self-reviews a prior version wrote
+GUARD_FILE="$ROUTE/4.1.roadmap.guard"
 for GUARD in "$ROUTE"/*.guard; do
   if grep -q '^brain: ' "$GUARD" && ! grep -q '^brain: claude-opus-' "$GUARD"; then CHANGES+=("brain|$GUARD|guard"); fi
+  if [[ "$GUARD" != "$GUARD_FILE" ]]; then continue; fi
+  if ! grep -q -- '--mechanism approved?' "$GUARD"; then CHANGES+=("judge|$GUARD|roadmap"); fi
+  if grep -qx -- "    # $MARKER" "$GUARD"; then CHANGES+=("unreview|$GUARD|roadmap"); fi
 done
 shopt -u nullglob
 
-# the roadmap guard: the approved? judge; strip the self-reviews a prior version wrote
-GUARD_FILE="$ROUTE/4.1.roadmap.guard"
-if [[ ! -f "$GUARD_FILE" ]] || ! grep -q -- '--mechanism approved?' "$GUARD_FILE"; then
-  CHANGES+=("judge|$GUARD_FILE|roadmap")
-fi
-if [[ -f "$GUARD_FILE" ]] && grep -qx -- "    # $MARKER" "$GUARD_FILE"; then
-  CHANGES+=("unreview|$GUARD_FILE|roadmap")
-fi
+# a roadmap stone with no guard gains one, with that judge
+if [[ ! -f "$GUARD_FILE" ]]; then CHANGES+=("judge|$GUARD_FILE|roadmap"); fi
 
 ######################################################################
 # report the plan

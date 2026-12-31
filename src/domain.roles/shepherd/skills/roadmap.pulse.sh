@@ -47,8 +47,9 @@
 #     repo; a head unmoved since the last pulse is never fetched again
 #   - posts a new version only when a route or pull moved; renders the newest
 #     version whenever its page is absent; overwrites naught
-#   - a failed render, a kept read, or an unread review is named (🟡) and
-#     silences no other alarm, so a github outage never quiets a late task
+#   - a failed render, a kept read, an unread seat line, or an unread review
+#     is named (🟡) and silences no other alarm, so a github outage never
+#     quiets a late task
 #   - needs `rhx` on the PATH, for the render
 #   - sends naught: each alarm names the act, the shepherd sends it
 #   - the alarm keys of each pulse are kept in the os temp dir, so an
@@ -103,7 +104,7 @@ const asMalfunction = (msg) => {
 process.on('uncaughtException', (e) => asMalfunction(String((e && e.message) || e).split('\n')[0]));
 
 const idleDays = Number(idleDaysArg);
-if (!Number.isFinite(idleDays) || idleDays <= 0) fail(`--idle-days must be a positive number, got: ${idleDaysArg}`, '--idle-days 2');
+if (!Number.isFinite(idleDays) || idleDays <= 0) fail(`--idle-days must be a positive number, got: ${idleDaysArg}`, 'rhx roadmap.pulse --idle-days 2');
 
 // the newest roadmap content of the one route that has any
 const getNewestContent = () => {
@@ -119,7 +120,7 @@ const getNewestContent = () => {
   }
   const routes = new Set(found.reduce((acc, f) => [...acc, f.route], []));
   if (routes.size === 0) fail('no roadmap.content.vN.json found in any route appendix', 'write the first one; its shape is in howto.render-a-roadmap (role shepherd)');
-  if (routes.size > 1) fail(`roadmap content found in ${routes.size} routes`, 'keep roadmap content in one route per repo');
+  if (routes.size > 1) fail(`roadmap content found in ${routes.size} routes: ${[...routes].join(', ')}`, 'keep roadmap content in one route per repo');
   return found.sort((a, b) => b.version - a.version)[0];
 };
 
@@ -132,9 +133,11 @@ if (pull.status !== 0) {
   process.exit(pull.status === 2 ? 2 : 1);
 }
 // whether a version was posted is said once, on the content line
-const pullSummary = String(pull.stdout).split('\n').filter((l) => /^🌱/.test(l));
-// a read the pull kept from its prior record is named in the output, never read as a quiet fleet
-const pullFaults = String(pull.stdout).split('\n').filter((l) => /read faulted/.test(l)).reduce((acc, l) => [...acc, l.replace(/^\s*[├└]─ /, '')], []);
+const pullLines = String(pull.stdout).split('\n');
+const pullSummary = pullLines.filter((l) => /^🌱/.test(l));
+// a read the pull kept from its prior record is named in the output, never read as a quiet fleet: its line, then the child that says why
+const asBare = (line) => String(line || '').replace(/^[\s│]*[├└]─ /, '').trim();
+const pullFaults = pullLines.reduce((acc, l, i) => (/: read faulted/.test(l) ? [...acc, { head: asBare(l), child: asBare(pullLines[i + 1]) }] : acc), []);
 const after = getNewestContent();
 
 // 2. render: the newest version, beside its content, whenever its page is absent
@@ -145,9 +148,16 @@ const page = path.join(path.dirname(after.file), `roadmap.v${after.version}.html
 if (!fs.existsSync(page)) {
   const render = spawnSync('rhx', ['roadmap.render', '--content', after.file, '--into', page]);
   // a page that fails to draw is named in the output and costs no alarm: the page is derived, the alarms are not
-  if (render.error || render.status === null) renderFault = `the render did not run to an exit: ${(render.error && render.error.message) || `signal ${render.signal}`}; fix: put rhx on the PATH of the process that runs the pulse`;
-  else if (render.status !== 0) renderFault = `refused (${(String(render.stderr || render.stdout).split('\n').find((l) => /Error:/.test(l)) || 'see rhx roadmap.render').replace(/\u001b\[[0-9;]*m/g, '').trim()})`;
-  else rendered = path.relative(repoRoot, page);
+  const asRenderFault = () => {
+    if (render.error || render.status === null) return { head: `render did not run to an exit: ${(render.error && render.error.message) || `signal ${render.signal}`}`, child: 'fix: put rhx on the PATH of the process that runs the pulse' };
+    // the render's own words: what it refused, and the fix it named
+    const words = String(render.stderr || render.stdout).replace(/\u001b\[[0-9;]*m/g, '').split('\n');
+    const why = (words.find((l) => /Error: /.test(l)) || '').replace(/^.*?Error: /, '').trim() || `it exited ${render.status}`;
+    const again = `fix: rhx roadmap.render --content ${path.relative(repoRoot, after.file)} --into ${path.relative(repoRoot, page)}`;
+    return { head: `render ${render.status === 2 ? 'refused' : 'failed'}: ${why}`, child: asBare(words.find((l) => /[├└]─ fix: /.test(l))) || again };
+  };
+  if (render.status === 0) rendered = path.relative(repoRoot, page);
+  if (render.status !== 0) renderFault = asRenderFault();
 }
 
 // 3. alarms: the route and pull reads, plus the check's behind flags
@@ -160,12 +170,18 @@ const { getProgressFlags, getContentFault, asNowDay } = require(path.join(skillD
 // the one boundary every shepherd skill shares: the same file draws the same refusal from each
 const contentFault = getContentFault({ content });
 if (contentFault) fail(contentFault.msg, contentFault.fix);
+// a stone at its approval is told by the seat line alone, so a task whose line went unread is named, never read as quiet
+const seatFaults = content.tasks.reduce((acc, task) => {
+  const route = (task.progress || {}).route || {};
+  if (!route.lineWhy || !route.stone || (task.progress || {}).released) return acc;
+  return [...acc, { head: `${task.slug}: its seat line went unread, so a stone that waits at its approval raises no alarm`, child: String(route.lineWhy).replace(/^status line unread:? /, '') }];
+}, []);
 const nowDay = asNowDay({ day0: content.meta.day0, at: new Date() });
 let flags;
 let bufferLeft;
 try { ({ flags, bufferLeft } = getProgressFlags({ content, nowDay })); } catch (e) {
   // a content fault the caller fixes (a wait out of order) is a constraint; any other throw is ours
-  if (e && e.name === 'ConstraintError') fail(e.message, 'repair the content file; see rhx roadmap.render --help');
+  if (e && e.name === 'ConstraintError') fail(e.message, e.fix);
   process.stderr.write(`💥 MalfunctionError: ${String((e && e.message) || e).split('\n')[0]}\n`);
   process.exit(1);
 }
@@ -228,16 +244,29 @@ const shown = all === 'true' ? alarms : fresh;
 const lines = [fresh.length ? '🦫 tail slap' : '🦫 dam fine', '', `🏮 roadmap.pulse${all === 'true' ? ' --all' : ''}`];
 lines.push(`   ├─ content: ${path.relative(repoRoot, after.file)}${after.version !== before.version ? ` (new, was v${before.version})` : ' (unchanged)'}`);
 if (rendered) lines.push(`   ├─ rendered: ${rendered}`);
-if (renderFault) lines.push(`   ├─ 🟡 render: ${renderFault}`);
-pullFaults.forEach((l) => lines.push(`   ├─ 🟡 ${l}`));
-reviewFaults.forEach((f) => lines.push(`   ├─ 🟡 ${f.slug}: the reviews of pull #${f.number} went unread, and the next pulse reads them (${f.why})`));
+// each fault: what went unread, then why on a child of its own
+const faults = [
+  ...(renderFault ? [renderFault] : []),
+  ...pullFaults,
+  ...seatFaults,
+  ...reviewFaults.reduce((acc, f) => [...acc, { head: `${f.slug}: the reviews of pull #${f.number} went unread, and the next pulse reads them`, child: f.why }], []),
+];
+faults.forEach((f) => lines.push(`   ├─ 🟡 ${f.head}`, `   │  └─ ${f.child}`));
 pullSummary.forEach((l) => lines.push(`   ├─ ${l.replace(/^🌱 /, '')}`));
-lines.push(`   ├─ alarms: ${alarms.length} in all, ${fresh.length} new`);
-if (!shown.length) lines.push(`   └─ ${all === 'true' ? 'none' : pullFaults.length || reviewFaults.length ? 'naught new in what could be read' : 'naught new: no act owed this pulse'}`);
-shown.forEach((a, i) => {
-  const last = i === shown.length - 1;
-  lines.push(`   ${last ? '└─' : '├─'} ${a.slug} ${a.kind}${all === 'true' && fresh.includes(a) ? ' ✨ new' : ''}: ${a.why}`);
-  lines.push(`   ${last ? ' ' : '│'}  └─ act: ${a.act}`);
+// the alarms, each under the label that counts them, with its act as its child
+const isPartRead = pullFaults.length + seatFaults.length + reviewFaults.length > 0;
+const quietText = all === 'true' ? 'none' : isPartRead ? 'naught new in what could be read' : 'naught new: no act owed this pulse';
+const seenBefore = alarms.length - shown.length;
+const branches = [
+  ...shown.reduce((acc, a) => [...acc, { head: `${a.slug} ${a.kind}${all === 'true' && fresh.includes(a) ? ' ✨ new' : ''}: ${a.why}`, child: `act: ${a.act}` }], []),
+  ...(shown.length ? [] : [{ head: quietText, child: null }]),
+  ...(seenBefore ? [{ head: `${seenBefore} seen before: rhx roadmap.pulse --all`, child: null }] : []),
+];
+lines.push(`   └─ alarms: ${alarms.length} in all, ${fresh.length} new`);
+branches.forEach((b, i) => {
+  const last = i === branches.length - 1;
+  lines.push(`      ${last ? '└─' : '├─'} ${b.head}`);
+  if (b.child) lines.push(`      ${last ? ' ' : '│'}  └─ ${b.child}`);
 });
 console.log(lines.join('\n'));
 process.exit(fresh.length ? 2 : 0);

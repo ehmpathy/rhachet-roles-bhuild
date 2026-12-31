@@ -28,12 +28,14 @@
 #
 # guarantee:
 #   - find: a route bound to this branch, or named --name, is upgraded as
-#     it stands; init.behavior never runs on it, so no stone is added
+#     it stands; init.behavior never runs on it, so no stone is added, and
+#     each flag meant for it (--size, --wish) is named as unused
 #   - insert: else init.behavior creates the route, then it is upgraded
 #   - --via shepherd: behavior.upgrade.for.shepherd (role shepherd) --mode apply
 #   - --via marathon: refused until behavior.upgrade.for.marathon is paved
 #   - refused before any route is made: --size nano, which has no roadmap
-#     stone; and a --name other than the route this branch is bound to
+#     stone; a --name other than the route this branch is bound to; and a
+#     repo that has not linked the role shepherd
 #   - idempotent: an upgraded route is left as it was
 #   - exit 0 = done, 1 = malfunction, 2 = constraint
 ######################################################################
@@ -124,11 +126,29 @@ if [[ ${#FOUND[@]} -gt 0 && -n "$NAME" && "$NAME" != "@branch" ]]; then
   fi
 fi
 if [[ -n "$NAME" && "$NAME" != "@branch" ]]; then FOUND+=( .behavior/v*."$NAME"/.route ); fi
+
+# refuse a repo that cannot run the upgrade, before any route is made: else init.behavior would
+# leave a plain route behind, and only then would the upgrade refuse
+LINKED=( "$(git rev-parse --show-toplevel)"/.agent/repo=*/role=shepherd/skills/behavior.upgrade.for.shepherd.sh )
+if [[ ${#LINKED[@]} -eq 0 ]]; then
+  echo "✋ ConstraintError: the shepherd role is not linked, so --via shepherd has no upgrade to run" >&2
+  echo "   └─ fix: npx rhachet roles link --repo bhuild --role shepherd, then rerun" >&2
+  exit 2
+fi
 shopt -u nullglob dotglob
 if [[ ${#FOUND[@]} -gt 0 ]]; then
   ROUTE="$(dirname "$(dirname "${FOUND[0]}")")"
   if [[ "${FOUND[0]}" == */.route ]]; then ROUTE="$(dirname "${FOUND[0]}")"; fi
   echo "🍄 found prior route $ROUTE; init.behavior skipped, so no stone is added"
+  # each other flag was for init.behavior: name it as unused, so a wish or a size is never lost unsaid
+  UNUSED=""
+  for ARG in ${ARGS[@]+"${ARGS[@]}"}; do
+    case "$ARG" in
+      --|--name|--dir) ;;
+      --*) UNUSED="${UNUSED:+$UNUSED, }$ARG" ;;
+    esac
+  done
+  if [[ -n "$UNUSED" ]]; then echo "   └─ 🟡 $UNUSED went unused: a found route keeps its own stones and wish"; fi
   upgradeRoute "$ROUTE"
   exit 0
 fi

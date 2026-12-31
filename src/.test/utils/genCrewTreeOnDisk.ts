@@ -6,15 +6,20 @@ import { genTempDir } from 'test-fns';
 const REPO = 'sandpine/svc-lessons';
 const BRANCH = 'beav/feat-lesson-reminders';
 const ROUTE = '.behavior/v2026_12_01.feat-lesson-reminders';
+const PASSAGE = `${ROUTE}/.route/passage.jsonl`;
 
 /**
  * .what = a crew's tree, on disk: a clone on its branch, a route one stone in, and an open pull
  * .why = a roadmap moves only when a tree it names moves, so a test of that move needs a tree;
  *        this one is read with real git and no network
  * .note = `gh` is a shim that answers the pull list and the pull's review comments, and git reads
- *         github.com from the clones dir, so no call leaves this host
+ *         github.com from the clones dir, so no call leaves this host. a skill given `clones` reads
+ *         the clone; one given an empty clones dir reads the same tree as origin, over git
  * .note = `setGithub` moves what github says next: down answers every call with a 502, and
  *         comments are what a reviewer left on the pull; a pulse reads both between two runs
+ * .note = `setStonePassed` is the crew at work: it passes a stone and commits, so the head moves.
+ *         `setPassageServed` withholds the one file that records it: git hands a partial clone each
+ *         file on its own, so a head can arrive and a file of it be refused, as on a real outage
  */
 export const genCrewTreeOnDisk = (input: {
   slug: string;
@@ -24,30 +29,63 @@ export const genCrewTreeOnDisk = (input: {
   bin: string;
   env: Record<string, string>;
   setGithub: (input: { down: boolean; comments: object[] }) => void;
+  setStonePassed: (input: { stone: string }) => void;
+  setPassageServed: (input: { served: boolean }) => void;
 } => {
   const clones = genTempDir({ slug: `${input.slug}-clones` });
   const clone = path.join(clones, REPO);
   fs.mkdirSync(path.join(clone, ROUTE, '.route'), { recursive: true });
 
-  // a route of three stones, with the first passed
+  // a route of three stones
   for (const stone of ['1.vision', '4.1.roadmap', '5.1.execution'])
     fs.writeFileSync(path.join(clone, ROUTE, `${stone}.stone`), `${stone}\n`);
-  fs.writeFileSync(
-    path.join(clone, ROUTE, '.route', 'passage.jsonl'),
-    `${JSON.stringify({ stone: '1.vision', status: 'passed' })}\n`,
-  );
 
   // the clone, on the crew's branch, and its `.git` where a read of github.com lands
-  const git = (args: string[]) =>
-    execFileSync('git', ['-C', clone, ...args], { stdio: 'pipe' });
+  // the commit date is pinned, since a read of origin prints the day the tree was pushed
+  const git = (args: string[]): string =>
+    String(
+      execFileSync('git', ['-C', clone, ...args], {
+        stdio: 'pipe',
+        env: {
+          ...process.env,
+          GIT_AUTHOR_DATE: '2026-12-04T12:00:00Z',
+          GIT_COMMITTER_DATE: '2026-12-04T12:00:00Z',
+        },
+      }),
+    ).trim();
   git(['init', '--quiet']);
   git(['checkout', '--quiet', '-B', BRANCH]);
-  git(['add', '--all']);
-  git([
-    ...['-c', 'user.name=Test Human', '-c', 'user.email=human@example.com'],
-    ...['commit', '--quiet', '--no-verify', '-m', 'lesson reminders'],
-  ]);
+  // serve a partial clone, as github does
+  git(['config', 'uploadpack.allowFilter', 'true']);
+  git(['config', 'uploadpack.allowAnySHA1InWant', 'true']);
   fs.symlinkSync(path.join(clone, '.git'), `${clone}.git`);
+
+  // a stone passed, and committed; the first is passed from the start
+  const setStonePassed = (passed: { stone: string }): void => {
+    fs.appendFileSync(
+      path.join(clone, PASSAGE),
+      `${JSON.stringify({ stone: passed.stone, status: 'passed' })}\n`,
+    );
+    git(['add', '--all']);
+    git([
+      ...['-c', 'user.name=Test Human', '-c', 'user.email=human@example.com'],
+      ...['commit', '--quiet', '--no-verify', '-m', `pass ${passed.stone}`],
+    ]);
+  };
+  setStonePassed({ stone: '1.vision' });
+
+  // the passage record of the head, withheld from a read of origin, or served to it again
+  const setPassageServed = (next: { served: boolean }): void => {
+    const blob = git(['rev-parse', `HEAD:${PASSAGE}`]);
+    const file = path.join(
+      clone,
+      '.git/objects',
+      blob.slice(0, 2),
+      blob.slice(2),
+    );
+    if (next.served) fs.renameSync(`${file}.withheld`, file);
+    if (!next.served) fs.renameSync(file, `${file}.withheld`);
+  };
 
   // the pull the crew opened
   const bin = genTempDir({ slug: `${input.slug}-bin` });
@@ -98,6 +136,8 @@ export const genCrewTreeOnDisk = (input: {
 
   return {
     setGithub,
+    setStonePassed,
+    setPassageServed,
     tree: { repo: REPO, branch: BRANCH },
     clones,
     bin,

@@ -11,6 +11,7 @@ const SKILL = path.join(__dirname, 'roadmap.progress.set.sh');
  * .note = a real pull reads trees over the network, through git and gh. cases 1 to 4 run
  *         offline: the help, the refusals that fire before any read, and a roadmap whose tasks
  *         name no tree. [case6] reads a crew's tree on this disk, and posts what moved.
+ *         [case7] reads that tree as origin, over git, and withholds a file of it.
  *         [case5] reads the real origin through git and gh, so it needs the
  *         network and a gh login, and it fails loud when it has neither. the pure parts are
  *         clamped in roadmap.progress.set.test.ts
@@ -234,6 +235,119 @@ describe('roadmap.progress.set.sh', () => {
     });
   });
 
+  given('[case7] a crew with no local clone here, read from origin', () => {
+    const CONTENT = '.behavior/v2026_12_01.feat-lesson-reminders/appendix';
+
+    const scene = useBeforeAll(async () => {
+      const dir = genTempDir({
+        slug: 'pull-case8',
+        git: true,
+        symlink: [{ at: 'node_modules', to: 'node_modules' }],
+      });
+      const crew = genCrewTreeOnDisk({ slug: 'pull-case8' });
+      // no clone is offered, so each read goes to origin, a file at a time
+      const clones = genTempDir({ slug: 'pull-case8-noclones' });
+      const tmp = genTempDir({ slug: 'pull-case8-tmp' });
+      fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, CONTENT, 'roadmap.content.v1.json'),
+        JSON.stringify({
+          meta: {
+            title: 'sandpine lesson reminders',
+            version: 'v1',
+            day0: '2026-12-01',
+          },
+          tasks: [
+            {
+              slug: 'M1.1.1B',
+              title: 'reminder sends on schedule',
+              tree: crew.tree,
+            },
+          ],
+        }),
+      );
+      return { dir, crew, clones, tmp };
+    });
+
+    const runSet = () =>
+      invokeSkillViaBash({
+        skill: SKILL,
+        args: ['--mode', 'apply', '--clones', scene.clones],
+        cwd: scene.dir,
+        env: { ...scene.crew.env, TMPDIR: scene.tmp },
+      });
+    const pathOfVersion = (version: number) =>
+      path.join(scene.dir, CONTENT, `roadmap.content.v${version}.json`);
+    const getRoutePosted = (version: number) =>
+      JSON.parse(fs.readFileSync(pathOfVersion(version), 'utf8')).tasks[0]
+        .progress.route;
+
+    when('[t0] it runs for the first time', () => {
+      const result = useThen('the skill runs', () => runSet());
+
+      then('it posts the read, with the day its tree was pushed', () => {
+        expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+        expect(result.stdout).toContain('(origin)');
+        expect(result.stdout).toContain('(as pushed 2026-12-04)');
+        expect(result.stdout).toContain('1 head fetched');
+        expect(result.stdout).toMatchSnapshot();
+        expect(getRoutePosted(2)).toMatchObject({
+          stone: '4.1.roadmap',
+          passed: 1,
+          source: 'origin',
+          lineWhy: null,
+        });
+      });
+    });
+
+    when('[t1] it runs again, with no push since', () => {
+      const result = useThen('the skill runs', () => runSet());
+
+      then('it keeps the read, and fetches naught', () => {
+        expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+        expect(result.stdout).toContain('0 heads fetched, 1 unmoved and kept');
+        expect(result.stdout).toMatchSnapshot();
+        expect(fs.existsSync(pathOfVersion(3))).toEqual(false);
+      });
+    });
+
+    when('[t2] the crew passed a stone, and a file of it is refused', () => {
+      const result = useThen('the skill runs', () => {
+        scene.crew.setStonePassed({ stone: '4.1.roadmap' });
+        scene.crew.setPassageServed({ served: false });
+        return runSet();
+      });
+
+      then('it names the fault, and never posts the crew as not begun', () => {
+        expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+        expect(result.stdout).toContain('read faulted, prior read kept');
+        expect(result.stdout).not.toContain('not begun');
+        expect(fs.existsSync(pathOfVersion(3))).toEqual(false);
+        // the words after the comma are git's own, and name an object by its hash
+        expect(
+          result.stdout.replace(/(unread on origin, ).*/, '$1{GIT_FAULT}'),
+        ).toMatchSnapshot();
+      });
+    });
+
+    when('[t3] the file is served again', () => {
+      const result = useThen('the skill runs', () => {
+        scene.crew.setPassageServed({ served: true });
+        return runSet();
+      });
+
+      then('the part read was never kept, so the move is posted', () => {
+        expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+        expect(result.stdout).toMatchSnapshot();
+        expect(getRoutePosted(3)).toMatchObject({
+          stone: '5.1.execution',
+          passed: 2,
+          source: 'origin',
+        });
+      });
+    });
+  });
+
   given('[case5] a task whose tree is a real branch of a public repo', () => {
     const CONTENT = '.behavior/v2026_12_01.feat-lesson-reminders/appendix';
     const FILE = `${CONTENT}/roadmap.content.v1.json`;
@@ -299,9 +413,14 @@ describe('roadmap.progress.set.sh', () => {
         () => {
           expect(result.exitCode).toEqual(0);
           expect(result.stdout).toContain(
-            'read faulted, prior read kept (pull read refused (HTTP 502',
+            'M1.1.1B: read faulted, prior read kept',
           );
-          expect(result.stdout).toContain('naught moved; no new version');
+          expect(result.stdout).toContain(
+            '└─ pull read refused, HTTP 502: 502 Bad Gateway',
+          );
+          expect(result.stdout).toContain(
+            'naught new in what could be read; no new version',
+          );
           expect(result.stdout).toMatchSnapshot();
           expect(
             fs.existsSync(

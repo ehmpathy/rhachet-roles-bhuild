@@ -32,7 +32,9 @@ const asRouteStatus = ({ files, readFile, branch }) => {
   const stones = files.filter((f) => f.startsWith(`${route}/`) && f.split('/').length === 3 && f.endsWith('.stone'))
     .reduce((acc, f) => [...acc, path.basename(f, '.stone')], []).sort();
   // only a stone's own moves set its status; review events (promised, conceded, absorbed, ...) ride beside them
-  const passageText = readFile(`${route}/.route/passage.jsonl`) || '';
+  // a record the list lacks is a route not begun; one it lists and readFile cannot read throws, so a failed read never reads as "not begun"
+  const passageAt = `${route}/.route/passage.jsonl`;
+  const passageText = files.includes(passageAt) ? readFile(passageAt) || '' : '';
   const latest = {};
   let last = null;
   for (const line of passageText.split('\n')) {
@@ -74,6 +76,8 @@ const isTransientReadFault = (errText) => !/not found|http 404/i.test(String(err
 
 const run = (cmd, args) => String(execFileSync(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 }));
 const asErrorText = (e) => (String((e && e.stderr) || '').trim() || String((e && e.message) || e).trim()).split('\n')[0];
+// whether a throw came from a child call or the system (it carries an exit status, a signal, or a code); any other is a defect of ours
+const isChildFault = (e) => Boolean(e && (typeof e.status === 'number' || e.signal || typeof e.code === 'string'));
 
 // a local worktree of the branch, if any: a clone at <clones>/<org>/<repo> lists its worktrees and mirrors
 const getLocalWorktree = ({ clones, repo, branch }) => {
@@ -143,7 +147,8 @@ const getOriginCommit = ({ repo, branch, sha }) => {
   const dir = getRepoCache({ repo });
   run('git', [...GIT_VIA_GH, '-C', dir, 'fetch', '--quiet', '--depth', '1', '--filter=blob:none', 'origin', `refs/heads/${branch}`]);
   const files = run('git', ['-C', dir, 'ls-tree', '-r', '--name-only', sha, '--', '.behavior/']).split('\n').filter(Boolean);
-  const readFile = (rel) => { try { return run('git', [...GIT_VIA_GH, '-C', dir, 'show', `${sha}:${rel}`]); } catch { return null; } };
+  // each show of a blob not yet here is a network call: a refusal throws, and the caller keeps the prior read
+  const readFile = (rel) => run('git', [...GIT_VIA_GH, '-C', dir, 'show', `${sha}:${rel}`]);
   const pushedAt = run('git', ['-C', dir, 'log', '-1', '--format=%cI', sha]).trim();
   return { dir, files, readFile, pushedAt };
 };
@@ -163,7 +168,11 @@ const getOriginRetiredCites = ({ dir, sha, route, retiredSlugs }) => {
   try {
     const out = run('git', [...GIT_VIA_GH, '-C', dir, 'grep', '-h', '-E', '-w', asRetiredSlugPattern({ retiredSlugs }), sha, '--', `.behavior/${route}`]);
     return asRetiredCites({ text: out, retiredSlugs });
-  } catch { return []; }
+  } catch (e) {
+    // git grep exits 1 with no word of a fault when naught matches; any other exit is a search that failed, never a zero
+    if (e && e.status === 1 && !/^(fatal|error):/m.test(String(e.stderr || ''))) return [];
+    throw e;
+  }
 };
 const getLocalRetiredCites = ({ root, route, retiredSlugs }) => {
   const files = getLocalFiles(root).filter((f) => f.startsWith(`.behavior/${route}/`) && /\.(md|yml|yaml|json|jsonl)$/.test(f));
@@ -187,10 +196,10 @@ const getTreeRouteStatus = ({ clones, repo, branch, heads, headsFault, prior, pu
       branch,
     })
     : null;
-  if (fromLocal && fromLocal.found) return { source: 'local', retiredCites: getLocalRetiredCites({ root: local, route: fromLocal.route, retiredSlugs }), ...fromLocal };
+  if (fromLocal && fromLocal.found) return { source: 'local', dir: local, retiredCites: getLocalRetiredCites({ root: local, route: fromLocal.route, retiredSlugs }), ...fromLocal };
 
   // else the branch on origin, by its head on the git server
-  if (!heads) return { source: 'none', found: false, transient: true, why: `${branch}: origin heads unread (${headsFault || 'no cause given'})` };
+  if (!heads) return { source: 'none', found: false, transient: true, why: `${branch}: origin heads unread, ${headsFault || 'no cause given'}` };
   const sha = heads[branch] || null;
   if (!sha) {
     const gone = pullStatus === 'merged' || pullStatus === 'closed';
@@ -199,11 +208,18 @@ const getTreeRouteStatus = ({ clones, repo, branch, heads, headsFault, prior, pu
   if (prior && prior.sha === sha && prior.source === 'origin') return { ...prior, unmoved: true };
   let commit;
   try { commit = getOriginCommit({ repo, branch, sha }); } catch (e) {
-    return { source: 'none', found: false, transient: isTransientReadFault(asErrorText(e)), why: `${branch}: origin fetch refused (${asErrorText(e)})` };
+    return { source: 'none', found: false, transient: isTransientReadFault(asErrorText(e)), why: `${branch}: origin fetch refused, ${asErrorText(e)}` };
   }
-  const status = asRouteStatus({ files: commit.files, readFile: commit.readFile, branch });
-  const retiredCites = status.found ? getOriginRetiredCites({ dir: commit.dir, sha, route: status.route, retiredSlugs }) : [];
-  return { source: 'origin', sha, pushedAtIso: commit.pushedAt, cacheDir: commit.dir, retiredCites, ...status };
+  // the route's files arrive one by one, so any of them can fail alone: a part read is no read, and is never posted or kept
+  try {
+    const status = asRouteStatus({ files: commit.files, readFile: commit.readFile, branch });
+    const retiredCites = status.found ? getOriginRetiredCites({ dir: commit.dir, sha, route: status.route, retiredSlugs }) : [];
+    const dir = status.found ? getRouteCheckout({ cacheDir: commit.dir, branch, route: status.route, sha }) : null;
+    return { source: 'origin', sha, pushedAtIso: commit.pushedAt, dir, retiredCites, ...status };
+  } catch (e) {
+    if (!isChildFault(e)) throw e;
+    return { source: 'none', found: false, transient: true, why: `${branch}: a route file went unread on origin, ${asErrorText(e)}` };
+  }
 };
 
 /**
@@ -211,26 +227,19 @@ const getTreeRouteStatus = ({ clones, repo, branch, heads, headsFault, prior, pu
  *         the tree's route dir
  * .why = a paraphrase of the stone drifts from what the crew sees; the line the seat prints is the
  *        one fact both the crew and the sponsor read
- * .note = a local worktree renders in place; else the branch's route dir is fetched into a sparse,
- *         shallow clone under the os temp dir (one fetch per tree, refreshed each run). it writes to
- *         no crew's tree
+ * .note = `dir` is the tree the status itself was read from (getTreeRouteStatus): a local worktree, or
+ *         the route dir of the origin commit under the os temp dir. it writes to no crew's tree
  * .note = bhrain's render loads by its absolute path under this repo's node_modules: the package's
  *         export list names only its cli entries
  */
-const getTreeStatusLine = async ({ repoRoot, clones, repo, branch, route, cacheDir, sha, pushedAtIso }) => {
+const getTreeStatusLine = async ({ repoRoot, dir, route, source, pushedAtIso }) => {
   const { stepRouteStatusLine } = require(path.join(repoRoot, 'node_modules/rhachet-roles-bhrain/dist/domain.operations/route/stepRouteStatusLine.js'));
-
-  // the tree's route dir: a local worktree, else the route dir of the origin commit, from the repo cache
-  // a local worktree counts only where it has the route dir (a mirror may lag the crew's tree)
-  const localFound = getLocalWorktree({ clones, repo, branch });
-  const local = localFound && fs.existsSync(path.join(localFound, '.behavior', route)) ? localFound : null;
-  const dir = local || getRouteCheckout({ cacheDir, branch, route, sha });
   const routeDir = path.join(dir, '.behavior', route);
   const rendered = await stepRouteStatusLine({ route: routeDir });
   if (!rendered.line) throw new Error(`bhrain rendered a blank line for ${routeDir}`);
   // the date of the commit the line was read at: a crew pushes only at its gates, so origin can lag its tree by days
-  const pushedAt = local ? null : String(pushedAtIso || '').slice(0, 10) || null;
-  return { line: rendered.line, source: local ? 'local' : 'origin', pushedAt };
+  const pushedAt = source === 'local' ? null : String(pushedAtIso || '').slice(0, 10) || null;
+  return { line: rendered.line, pushedAt };
 };
 
 // the route dir of one origin commit, checked out of the repo cache into its own dir; reused across runs
@@ -306,7 +315,7 @@ const getRepoPulls = ({ repo }) => {
  */
 const getTreePullStatus = ({ repoPulls, branch }) => {
   // a refused pull read says naught of the pull: the caller keeps the prior read, as for a route read fault
-  if (!repoPulls.pulls) return { found: false, refused: true, why: `pull read refused (${repoPulls.fault})` };
+  if (!repoPulls.pulls) return { found: false, refused: true, why: `pull read refused, ${repoPulls.fault}` };
   const pulls = repoPulls.pulls.filter((p) => p.headRefName === branch);
   if (!pulls.length) return { found: false, why: 'no pull yet' };
   const open = pulls.filter((p) => p.state === 'OPEN');
@@ -324,4 +333,4 @@ const asMetaPosted = ({ meta, version, today }) => {
   return { ...meta, version: label, asOf: today };
 };
 
-module.exports = { isTransientReadFault, asMetaPosted, asBindFlagName, asRouteStatus, asHeadsFromLsRemote, asRetiredCites, getRepoHeads, getRepoPulls, getTreeRouteStatus, getTreeStatusLine, asPullStatus, getTreePullStatus };
+module.exports = { isChildFault, isTransientReadFault, asMetaPosted, asBindFlagName, asRouteStatus, asHeadsFromLsRemote, asRetiredCites, getRepoHeads, getRepoPulls, getTreeRouteStatus, getTreeStatusLine, asPullStatus, getTreePullStatus };

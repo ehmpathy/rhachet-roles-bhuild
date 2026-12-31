@@ -27,6 +27,8 @@ and one, for the whole file:
 guarantee:
   - reads only; writes naught, sends naught
   - the schedule matches roadmap.template.html
+  - a live day that slipped is never printed as it was laid: the best day
+    left is, with the days lost
   - exit 0 = on time · exit 2 = a flag to chase, or a stale post, or bad
     input · --when hook.onStop always exits 0
   - --as checkin is text for a phone, so it exits 0 even with a flag:
@@ -50,7 +52,8 @@ exports[`roadmap.progress.get.sh given: [case3] a late task in a route when: [t0
 🏮 roadmap.progress.get --content .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json
    ├─ now: day 5.0, sun dec 6
    ├─ posted: 2026-12-06
-   ├─ live: day 8, wed dec 9, at the end of M3.1.1B
+   ├─ live: day 9, thu dec 10 at best, at the end of M3.1.1B
+   │  └─ slipped 1d from day 8, wed dec 9 as laid: a re-cut is owed
    ├─ behind: 1
    │  └─ M1.1.2F start-late, no buffer: each day it slips moves the live day
    │     ├─ laid: day 4, sat dec 5 to day 7, tue dec 8
@@ -68,7 +71,8 @@ exports[`roadmap.progress.get.sh given: [case3] a late task in a route when: [t1
 🏮 roadmap.progress.get --content .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json
    ├─ now: day 5.0, sun dec 6
    ├─ posted: 2026-12-06
-   ├─ live: day 8, wed dec 9, at the end of M3.1.1B
+   ├─ live: day 9, thu dec 10 at best, at the end of M3.1.1B
+   │  └─ slipped 1d from day 8, wed dec 9 as laid: a re-cut is owed
    ├─ behind: 1
    │  └─ M1.1.2F start-late, no buffer: each day it slips moves the live day
    │     ├─ laid: day 4, sat dec 5 to day 7, tue dec 8
@@ -83,7 +87,7 @@ exports[`roadmap.progress.get.sh given: [case3] a late task in a route when: [t2
 {
   "exitCode": 0,
   "stderr": "",
-  "stdout": "shepherd check-in, day 5.0, sun dec 6: live day still day 8, wed dec 9. the critical path is at M1.1.2F, not yet begun. progress posted 2026-12-06. behind: M1.1.2F start-late (no buffer: each day it slips moves the live day). ask: any task status or blocker since my last check-in that I lack?
+  "stdout": "shepherd check-in, day 5.0, sun dec 6: live day slipped 1d: laid day 8, wed dec 9, now day 9, thu dec 10 at best. the critical path is at M1.1.2F, not yet begun. progress posted 2026-12-06. behind: M1.1.2F start-late (no buffer: each day it slips moves the live day). ask: any task status or blocker since my last check-in that I lack?
 ",
 }
 `;
@@ -121,7 +125,8 @@ exports[`roadmap.progress.get.sh given: [case3] a late task in a route when: [t5
 🏮 roadmap.progress.get --content .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v1.json
    ├─ now: day 19.0, sun dec 20
    ├─ posted: 2026-12-06 (stale: post progress before you trust these flags)
-   ├─ live: day 8, wed dec 9, at the end of M3.1.1B
+   ├─ live: day 23, thu dec 24 at best, at the end of M3.1.1B
+   │  └─ slipped 15d from day 8, wed dec 9 as laid: a re-cut is owed
    ├─ behind: 2
    │  ├─ M1.1.2F start-late, no buffer: each day it slips moves the live day
    │  │  ├─ laid: day 4, sat dec 5 to day 7, tue dec 8
@@ -169,7 +174,7 @@ exports[`roadmap.progress.get.sh given: [case3] a late task in a route when: [t9
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: --now is no date: nonesuch
-   └─ fix: --now 2026-12-03
+   └─ fix: rhx roadmap.progress.get --now 2026-12-03
 ",
   "stdout": "",
 }
@@ -250,7 +255,8 @@ exports[`roadmap.progress.get.sh given: [case5] a roadmap with one late task of 
 🏮 roadmap.progress.get --content .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json
    ├─ now: day 2.0, thu dec 3
    ├─ posted: 2026-12-03
-   ├─ live: day 4, sat dec 5, at the end of M3.1.1B
+   ├─ live: day 5, sun dec 6 at best, at the end of M3.1.1B
+   │  └─ slipped 1d from day 4, sat dec 5 as laid: a re-cut is owed
    ├─ behind: 4
    │  ├─ M1.1.1B shippable-late, no buffer: each day it slips moves the live day
    │  │  ├─ laid: day 0, tue dec 1 to day 3, fri dec 4
@@ -273,7 +279,7 @@ exports[`roadmap.progress.get.sh given: [case5] a roadmap with one late task of 
 `;
 
 exports[`roadmap.progress.get.sh given: [case5] a roadmap with one late task of each kind when: [t1] the check-in text, with no progress posted then: it says each part, and its output is snapped 1`] = `
-"shepherd check-in, day 2.0, thu dec 3: live day still day 4, sat dec 5. the critical path is at M1.1.1B, begun: pull #17 draft. progress posted never (stale). behind: M1.1.1B shippable-late (no buffer: each day it slips moves the live day); M1.1.4F start-late (no buffer: each day it slips moves the live day); M1.1.3F release-late, in review (pull #42) (1d of buffer left to the live day); M1.1.2B release-late (off the live day path). ask: any task status or blocker since my last check-in that I lack?
+"shepherd check-in, day 2.0, thu dec 3: live day slipped 1d: laid day 4, sat dec 5, now day 5, sun dec 6 at best. the critical path is at M1.1.1B, begun: pull #17 draft. progress posted never (stale). behind: M1.1.1B shippable-late (no buffer: each day it slips moves the live day); M1.1.4F start-late (no buffer: each day it slips moves the live day); M1.1.3F release-late, in review (pull #42) (1d of buffer left to the live day); M1.1.2B release-late (off the live day path). ask: any task status or blocker since my last check-in that I lack?
 "
 `;
 

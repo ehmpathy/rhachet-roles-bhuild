@@ -135,6 +135,21 @@ exports[`behavior.upgrade.for.shepherd.sh given: [case3] a plain route, and a st
 "
 `;
 
+exports[`behavior.upgrade.for.shepherd.sh given: [case4] a roadmap stone with no guard when: [t0] it runs in apply mode then: it writes a guard with the approved? judge 1`] = `
+"🦫 oh, behave!
+
+🏮 behavior.upgrade.for.shepherd --mode apply
+   ├─ route: .behavior/v2026_12_01.feat-lesson-reminders
+   ├─ changes
+   │  ├─ 4.1.roadmap.stone: + the shepherd block for roadmap
+   │  └─ 4.1.roadmap.guard: + the approved? judge, so a sponsor approves the roadmap
+   └─ shepherded: this route sees the whole and decomposes it for other crews
+      ├─ a sponsor approves the roadmap: rhx route.stone.set --stone 4.1.roadmap --as approved
+      ├─ the coordinator sprouts each roadmap task as its own behavior
+      └─ see define.decomposition-via (role=decomposer)
+"
+`;
+
 exports[`behavior.upgrade.for.shepherd.sh given: [case5] a stone whose block a prior version wrote when: [t0] it runs in apply mode then: it marks the replaced block ~, and the new one + 1`] = `
 "🦫 oh, behave!
 
@@ -144,6 +159,24 @@ exports[`behavior.upgrade.for.shepherd.sh given: [case5] a stone whose block a p
    │  ├─ 1.vision.stone: ~ the shepherd block for vision
    │  ├─ 4.1.roadmap.stone: + the shepherd block for roadmap
    │  └─ 4.1.roadmap.guard: + the approved? judge, so a sponsor approves the roadmap
+   └─ shepherded: this route sees the whole and decomposes it for other crews
+      ├─ a sponsor approves the roadmap: rhx route.stone.set --stone 4.1.roadmap --as approved
+      ├─ the coordinator sprouts each roadmap task as its own behavior
+      └─ see define.decomposition-via (role=decomposer)
+"
+`;
+
+exports[`behavior.upgrade.for.shepherd.sh given: [case6] a roadmap guard whose self-reviews a prior version wrote when: [t0] it runs in apply mode then: it names each change to the guard, one beside the next 1`] = `
+"🦫 oh, behave!
+
+🏮 behavior.upgrade.for.shepherd --mode apply
+   ├─ route: .behavior/v2026_12_01.feat-lesson-reminders
+   ├─ changes
+   │  ├─ 4.1.roadmap.stone: + the shepherd block for roadmap
+   │  ├─ 4.1.roadmap.guard: ~ drives on opus
+   │  ├─ 4.1.roadmap.guard: + the approved? judge, so a sponsor approves the roadmap
+   │  ├─ 4.1.roadmap.guard: - the shepherd self-reviews of a prior version
+   │  └─ 5.3.verification.guard: ~ drives on opus
    └─ shepherded: this route sees the whole and decomposes it for other crews
       ├─ a sponsor approves the roadmap: rhx route.stone.set --stone 4.1.roadmap --as approved
       ├─ the coordinator sprouts each roadmap task as its own behavior

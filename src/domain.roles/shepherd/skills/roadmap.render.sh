@@ -90,7 +90,7 @@ if [[ ! -f "$CONTENT" ]]; then
 fi
 if [[ "$IDEM" != "findsert" && "$IDEM" != "upsert" ]]; then
   echo "✋ ConstraintError: --idem must be findsert or upsert, got: $IDEM" >&2
-  echo "   └─ fix: rhx roadmap.render --idem findsert  (or --idem upsert)" >&2
+  echo "   └─ fix: rhx roadmap.render --content $CONTENT --into $INTO --idem findsert  (or --idem upsert)" >&2
   exit 2
 fi
 if [[ -f "$INTO" && "$IDEM" == "findsert" ]]; then
@@ -129,7 +129,7 @@ const path = require('path');
 const [skillDir, contentPath, into, idem, repoRoot] = process.argv.slice(2);
 const template = path.join(skillDir, 'roadmap.template.html');
 const { BRAND_AT, getBrandOfRepo, asBrandHtml } = require(path.join(skillDir, 'roadmap.brand.js'));
-const { getOldKeyFault, getTaskStatus } = require(path.join(skillDir, 'roadmap.progress.get.js'));
+const { getOldKeyFault, getTaskStatus, getWaitFault } = require(path.join(skillDir, 'roadmap.progress.get.js'));
 const fail = (msg) => { process.stderr.write(`✋ ConstraintError: ${msg}\n`); process.exit(2); };
 // a throw not named above reaches a human with a class, never as a raw stack
 process.on('uncaughtException', (e) => { process.stderr.write(`💥 MalfunctionError: ${String((e && e.message) || e).split('\n')[0]}\n`); process.exit(1); });
@@ -165,7 +165,10 @@ for (const task of content.tasks) {
   for (const key of ['waits', 'calls']) if (!Array.isArray(task[key])) fail(`${task.slug} lacks ${key}\n   └─ fix: add ${key}: [] to the task`);
   for (const [ref, kind] of task.waits) {
     if (seen.has(ref) && isDirectional(ref) && !isDirectional(task.slug)) fail(`${task.slug} is dispatched work but waits on ${ref}, which is directional work\n   └─ fix: drop the wait, or promote the directional major first (rule.require.directional-work-marked-and-undispatched)`);
-    if (!seen.has(ref)) fail(`${task.slug} waits on ${ref}, which is no earlier task\n   └─ fix: order the tasks so each follows every task it waits on; a wait points only at a lower number`);
+    if (!seen.has(ref)) {
+      const waitFault = getWaitFault({ tasks: content.tasks, slug: task.slug, ref });
+      fail(`${waitFault.msg}\n   └─ fix: ${waitFault.fix}`);
+    }
     if (kind !== 'build' && kind !== 'prove') fail(`${task.slug} waits on ${ref} with kind ${kind}\n   └─ fix: use build or prove as the kind of each wait`);
   }
   for (const call of task.calls) if (!decisionSlugs.has(call)) fail(`${task.slug} calls ${call}, which is no declared decision\n   └─ fix: declare ${call} in content.decisions, or drop the call`);
