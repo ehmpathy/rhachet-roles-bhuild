@@ -1,0 +1,148 @@
+import { execSync } from 'node:child_process';
+import {
+  mkdirSync,
+  mkdtempSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { given, then, when } from 'test-fns';
+
+import { asShipVerdictOutput, LINE_WIDTH_MAX } from './asShipVerdictOutput';
+import { judgeShip } from './judgeShip';
+
+const genRepo = (input: { withBhrain: boolean }) => {
+  const repo = mkdtempSync(join(tmpdir(), 'ship-judge-'));
+  execSync('git init -q', { cwd: repo });
+  execSync('git config user.email a@example.com', { cwd: repo });
+  execSync('git config user.name a', { cwd: repo });
+  if (input.withBhrain) {
+    mkdirSync(join(repo, 'node_modules'));
+    symlinkSync(
+      join(process.cwd(), 'node_modules', 'rhachet-roles-bhrain'),
+      join(repo, 'node_modules', 'rhachet-roles-bhrain'),
+    );
+  }
+  const route = join(repo, '.behavior', 'v2026_01_01.sample');
+  mkdirSync(join(route, '.cascades'), { recursive: true });
+  return { repo, route };
+};
+
+const cascade = (input: { repo: string | null; task: string | null }) =>
+  [
+    '---',
+    'from: self',
+    `repo: ${input.repo ?? ''}`,
+    `task: ${input.task ?? 'null'}`,
+    '---',
+    '# the lesson reminder sends twice',
+    '',
+    'where: the reminder job',
+  ].join('\n');
+
+describe('judgeShip', () => {
+  given('[case1] a route with a cascade that is not sent', () => {
+    const scene = genRepo({ withBhrain: true });
+    writeFileSync(
+      join(scene.route, '.cascades', 'CL001-reminder-twice.md'),
+      cascade({ repo: 'sandpine/svc-lessons', task: null }),
+    );
+
+    when('[t0] dispatched? judges it', () => {
+      then('it refuses and names the cascade', async () => {
+        const verdict = await judgeShip({
+          mechanism: 'dispatched?',
+          ...scene,
+        });
+        expect(verdict.passed).toEqual(false);
+        expect(verdict.reason).toContain('CL001-reminder-twice');
+      });
+    });
+  });
+
+  given('[case2] a route whose cascade is sent', () => {
+    const scene = genRepo({ withBhrain: true });
+    writeFileSync(
+      join(scene.route, '.cascades', 'CL001-reminder-twice.md'),
+      cascade({ repo: 'sandpine/svc-lessons', task: 'sandpine/svc-lessons#4' }),
+    );
+
+    when('[t0] dispatched? judges it', () => {
+      then('it passes', async () => {
+        const verdict = await judgeShip({
+          mechanism: 'dispatched?',
+          ...scene,
+        });
+        expect(verdict.passed).toEqual(true);
+      });
+    });
+  });
+
+  given('[case3] a cascade with no repo in its head', () => {
+    const scene = genRepo({ withBhrain: true });
+    writeFileSync(
+      join(scene.route, '.cascades', 'CL001-reminder-twice.md'),
+      cascade({ repo: null, task: 'sandpine/svc-lessons#4' }),
+    );
+
+    when('[t0] dispatched? judges it', () => {
+      then('it refuses', async () => {
+        const verdict = await judgeShip({
+          mechanism: 'dispatched?',
+          ...scene,
+        });
+        expect(verdict.passed).toEqual(false);
+        expect(verdict.reason).toContain('no repo');
+      });
+    });
+  });
+
+  given('[case4] a repo whose bhrain lacks the readers', () => {
+    const scene = genRepo({ withBhrain: false });
+
+    when('[t0] any reader-bound judge runs', () => {
+      then('it throws a refusal that names the upgrade', async () => {
+        const error = await judgeShip({
+          mechanism: 'dispatched?',
+          ...scene,
+        }).catch((caught) => caught as Error);
+        expect(String((error as Error).message)).toContain(
+          'rhachet-roles-bhrain is not installed',
+        );
+      });
+    });
+  });
+
+  given('[case5] a tree with an uncommitted path', () => {
+    const scene = genRepo({ withBhrain: false });
+    writeFileSync(join(scene.repo, 'a.txt'), 'x');
+
+    when('[t0] fellable? judges it', () => {
+      then('it refuses', async () => {
+        const verdict = await judgeShip({
+          mechanism: 'fellable?',
+          ...scene,
+        });
+        expect(verdict.passed).toEqual(false);
+        expect(verdict.reason).toContain('uncommitted');
+      });
+    });
+  });
+
+  given('[case6] a verdict', () => {
+    when('[t0] it is rendered', () => {
+      then('reason follows passed, and no line overflows', () => {
+        const out = asShipVerdictOutput({
+          mechanism: 'dispatched?',
+          verdict: { passed: false, reason: 'a cascade is not sent', lines: [] },
+        });
+        expect(out.indexOf('passed: false')).toBeLessThan(
+          out.indexOf('reason:'),
+        );
+        for (const line of out.split('\n'))
+          expect(line.length).toBeLessThanOrEqual(LINE_WIDTH_MAX);
+      });
+    });
+  });
+});
