@@ -22,6 +22,8 @@ const PASSAGE = `${ROUTE}/.route/passage.jsonl`;
  *         file on its own, so a head can arrive and a file of it be refused, as on a real outage
  * .note = `setPassageTorn` leaves a merge conflict marker in that record, as a rebase cut short does.
  *         `setStonesUnlaid` takes the crew back to the moment its route is bound, with no stone in it
+ * .note = `setDreamGone` leaves a dream link in the route whose target was renamed away.
+ *         `setCloneUnread` points the clone at a git dir that is gone, so git refuses every read of it
  */
 export const genCrewTreeOnDisk = (input: {
   slug: string;
@@ -35,6 +37,8 @@ export const genCrewTreeOnDisk = (input: {
   setPassageServed: (input: { served: boolean }) => void;
   setPassageTorn: () => void;
   setStonesUnlaid: () => void;
+  setDreamGone: () => void;
+  setCloneUnread: () => void;
 } => {
   const clones = genTempDir({ slug: `${input.slug}-clones` });
   const clone = path.join(clones, REPO);
@@ -103,6 +107,22 @@ export const genCrewTreeOnDisk = (input: {
     fs.writeFileSync(path.join(clone, PASSAGE), '');
   };
 
+  // a dream the route links to, whose own file is no longer there
+  const setDreamGone = (): void => {
+    const dreams = path.join(clone, ROUTE, 'dreams');
+    fs.mkdirSync(dreams, { recursive: true });
+    fs.symlinkSync(
+      '../../../.dream/v2026_12_03.fix.board-rack.md',
+      path.join(dreams, 'v2026_12_03.fix.board-rack.md'),
+    );
+  };
+
+  // a clone whose git dir is gone
+  const setCloneUnread = (): void => {
+    fs.renameSync(path.join(clone, '.git'), path.join(clone, '.git.aside'));
+    fs.writeFileSync(path.join(clone, '.git'), 'gitdir: /nonesuch/lessons\n');
+  };
+
   // the pull the crew opened
   const bin = genTempDir({ slug: `${input.slug}-bin` });
   const pulls = path.join(bin, 'pulls.json');
@@ -156,6 +176,8 @@ export const genCrewTreeOnDisk = (input: {
     setPassageServed,
     setPassageTorn,
     setStonesUnlaid,
+    setDreamGone,
+    setCloneUnread,
     tree: { repo: REPO, branch: BRANCH },
     clones,
     bin,

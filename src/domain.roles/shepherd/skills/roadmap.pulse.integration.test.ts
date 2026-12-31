@@ -679,8 +679,11 @@ describe('roadmap.pulse.sh', () => {
           }),
         );
         // each page is present, so no pulse here renders
-        for (const page of ['roadmap.v1.html', 'roadmap.v2.html'])
-          fs.writeFileSync(path.join(dir, CONTENT, page), '<html/>');
+        for (const version of [1, 2, 3])
+          fs.writeFileSync(
+            path.join(dir, CONTENT, `roadmap.v${version}.html`),
+            '<html/>',
+          );
         return { dir, crew, tmp };
       });
 
@@ -711,6 +714,28 @@ describe('roadmap.pulse.sh', () => {
           expect(result.stdout).toContain('its seat line went unread');
           expect(result.stdout).toContain('naught new in what could be read');
           expect(result.stdout).not.toContain('no act owed');
+          expect(result.stdout).toMatchSnapshot();
+        });
+      });
+
+      when('[t2] a bhrain is there, and draws a blank line', () => {
+        const result = useThen('the skill runs', () => {
+          const renderAt = path.join(
+            scene.dir,
+            'node_modules/rhachet-roles-bhrain/dist/domain.operations/route/stepRouteStatusLine.js',
+          );
+          fs.mkdirSync(path.dirname(renderAt), { recursive: true });
+          fs.writeFileSync(
+            renderAt,
+            'exports.stepRouteStatusLine = async () => ({ line: null });\n',
+          );
+          return runPulse();
+        });
+
+        then('it names the new reason, never the last one', () => {
+          expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+          expect(result.stdout).toContain('bhrain rendered a blank line');
+          expect(result.stdout).not.toContain('has no rhachet-roles-bhrain');
           expect(result.stdout).toMatchSnapshot();
         });
       });
@@ -779,9 +804,114 @@ describe('roadmap.pulse.sh', () => {
         });
 
         then('it names the torn line, whose it is, and the fix', () => {
-          expect(result.stdout).toContain('M1.1.1B: its seat line went unread');
-          expect(result.stdout).toContain('repair line 2 of .behavior/');
+          expect(result.stdout).toContain('M1.1.1B: read faulted');
+          expect(result.stdout).toContain('line 2 of .behavior/');
+          expect(result.stdout).toContain('fix:');
           expect(asDaysMasked(result.stdout)).toMatchSnapshot();
+        });
+
+        then('it posts the pull, and no stone it could not be sure of', () => {
+          const posted = JSON.parse(
+            fs.readFileSync(
+              path.join(scene.dir, CONTENT, 'roadmap.content.v2.json'),
+              'utf8',
+            ),
+          ).tasks[0].progress;
+          expect(posted.pull).toMatchObject({
+            number: 42,
+            status: 'ready for review',
+          });
+          expect(posted.route).toEqual(undefined);
+          expect(result.stdout).toContain('M1.1.1B review-owed');
+        });
+      });
+    },
+  );
+
+  given(
+    '[case13] a crew whose local tree is not whole, beside a task that runs late',
+    () => {
+      const CONTENT = '.behavior/v2026_12_01.feat-lesson-reminders/appendix';
+      const scene = useBeforeAll(async () => {
+        // the seat line is bhrain's own render, read from this repo's node_modules
+        const dir = genTempDir({
+          slug: 'pulse-case13',
+          git: true,
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        const crew = genCrewTreeOnDisk({ slug: 'pulse-case13' });
+        crew.setDreamGone();
+        const tmp = genTempDir({ slug: 'pulse-case13-tmp' });
+        fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
+        const task = { size: [3, 1], waits: [], calls: [] };
+        fs.writeFileSync(
+          path.join(dir, CONTENT, 'roadmap.content.v1.json'),
+          JSON.stringify({
+            meta: {
+              title: 'sandpine lesson reminders',
+              day0: '2020-01-01',
+              rollout: { cutover: 'M1.1.1B' },
+              critPath: ['M1.1.1B'],
+            },
+            tasks: [
+              {
+                ...task,
+                slug: 'M1.1.1B',
+                title: 'reminder sends on schedule',
+                tree: crew.tree,
+              },
+              {
+                ...task,
+                slug: 'M1.1.2F',
+                title: 'lesson page shows the reminder opt-in',
+              },
+            ],
+          }),
+        );
+        // each page is present, so no pulse here renders
+        for (const page of ['roadmap.v1.html', 'roadmap.v2.html'])
+          fs.writeFileSync(path.join(dir, CONTENT, page), '<html/>');
+        return { dir, crew, tmp };
+      });
+
+      const runPulse = (args: string[]) =>
+        invokeSkillViaBash({
+          skill: SKILL,
+          args: ['--clones', scene.crew.clones, ...args],
+          cwd: scene.dir,
+          env: { ...scene.crew.env, TMPDIR: scene.tmp },
+        });
+
+      when('[t0] its route links to a dream that is gone', () => {
+        const result = useThen('the skill runs', () => runPulse([]));
+
+        then('its tree is read whole, and the late task alarms', () => {
+          expect(result).toMatchObject({ exitCode: 2, stderr: '' });
+          expect(result.stdout).not.toContain('🟡');
+          expect(result.stdout).toContain('M1.1.2F start-late');
+          expect(asDaysMasked(result.stdout)).toMatchSnapshot();
+        });
+      });
+
+      when('[t1] git refuses to read its clone', () => {
+        const result = useThen('the skill runs', () => {
+          scene.crew.setCloneUnread();
+          return runPulse(['--all']);
+        });
+
+        then('its task is named, and each late task still alarms', () => {
+          expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+          expect(result.stdout).toContain('M1.1.1B: read faulted');
+          expect(result.stdout).toContain('its local tree went unread');
+          expect(result.stdout).toContain('M1.1.1B release-late');
+          expect(result.stdout).toContain('M1.1.2F start-late');
+          // the words after the comma are git's own
+          expect(
+            asDaysMasked(result.stdout).replace(
+              /(local tree went unread, ).*/,
+              '$1{GIT_FAULT}',
+            ),
+          ).toMatchSnapshot();
         });
       });
     },

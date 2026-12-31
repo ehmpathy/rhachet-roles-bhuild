@@ -103,7 +103,6 @@ describe('roadmap.progress.set.js', () => {
               '{"stone":"1.vision","status":"arrived"}',
               '{"stone":"1.vision","status":"passed"}',
               '{"stone":"3.3.1.blueprint.product","status":"arrived"}',
-              'not json',
               '',
             ],
           }),
@@ -197,6 +196,22 @@ describe('roadmap.progress.set.js', () => {
           progressSet.asRouteStatus({ files, readFile, branch: BRANCH }),
         ).toMatchObject({ stone: '1.vision', status: 'not begun', passed: 0 });
       });
+    });
+
+    when('[t7] a line of it is torn', () => {
+      for (const torn of ['<<<<<<< HEAD', '{"stone":"1.vis', 'null'])
+        then(`${torn} is refused by its line, never skipped`, async () => {
+          const error = await getError(async () =>
+            getRouteStatus({
+              passage: ['{"stone":"1.vision","status":"arrived"}', '', torn],
+            }),
+          );
+          expect(error.message).toEqual(
+            `line 3 of ${ROUTE}/.route/passage.jsonl is torn. fix: ask its crew to repair it`,
+          );
+          // its caller keeps the prior read over it, as over a refused file
+          expect(progressSet.isChildFault(error)).toEqual(true);
+        });
     });
   });
 

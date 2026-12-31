@@ -17,6 +17,21 @@ const asBindFlagName = (branch) => `.bind.${branch.split('/').join('.')}.flag`;
 // the passage statuses that move a stone; all others are review events
 const STONE_MOVES = ['arrived', 'blocked', 'passed'];
 
+// a fault this file names itself: its string code tells it from a defect
+const asCodedFault = (code, msg) => Object.assign(new Error(msg), { code });
+
+/**
+ * .what = one line of a passage record, as its entry
+ * .why = a torn line (a rebase cut short leaves its conflict marker) makes the record a part read: a stone
+ *        it named would post as not passed. so it throws, and the caller keeps the prior read
+ */
+const asPassageEntry = ({ line, lineNumber, passageAt }) => {
+  let entry = null;
+  try { entry = JSON.parse(line); } catch (e) { if (!(e instanceof SyntaxError)) throw e; }
+  if (entry && typeof entry === 'object') return entry;
+  throw asCodedFault('PASSAGE_TORN', `line ${lineNumber} of ${passageAt} is torn. fix: ask its crew to repair it`);
+};
+
 // the route's status, from its file list and its passage record
 const asRouteStatus = ({ files, readFile, branch }) => {
   // the route: its bind flag in either shape (<route>/.route/.bind.<b>.flag or <route>/.bind/<b>.flag),
@@ -37,10 +52,9 @@ const asRouteStatus = ({ files, readFile, branch }) => {
   const passageText = files.includes(passageAt) ? readFile(passageAt) || '' : '';
   const latest = {};
   let last = null;
-  for (const line of passageText.split('\n')) {
+  for (const [i, line] of passageText.split('\n').entries()) {
     if (!line.trim()) continue;
-    let entry;
-    try { entry = JSON.parse(line); } catch { continue; }
+    const entry = asPassageEntry({ line, lineNumber: i + 1, passageAt });
     if (!entry.stone || !STONE_MOVES.includes(entry.status)) continue;
     latest[entry.stone] = entry;
     last = entry;
@@ -88,9 +102,6 @@ const isChildFault = (e) => Boolean(e && (typeof e.status === 'number' || e.sign
  *         design (helpful-errors keeps its first words at `original.message`). any other throw is a defect
  */
 const isSeatLineFault = (e) => isChildFault(e) || e instanceof SyntaxError || typeof ((e && e.original) || {}).message === 'string';
-
-// a fault this file names itself: its string code tells it from a defect
-const asCodedFault = (code, msg) => Object.assign(new Error(msg), { code });
 
 // a seat line fault in words: what went unread, where in the crew's tree, and the fix
 const asSeatLineFault = ({ e, dir }) => {
@@ -196,9 +207,21 @@ const getOriginRetiredCites = ({ dir, sha, route, retiredSlugs }) => {
     throw e;
   }
 };
-const getLocalRetiredCites = ({ root, route, retiredSlugs }) => {
-  const files = getLocalFiles(root).filter((f) => f.startsWith(`.behavior/${route}/`) && /\.(md|yml|yaml|json|jsonl)$/.test(f));
-  return asRetiredCites({ text: files.reduce((acc, f) => `${acc}\n${fs.readFileSync(path.join(root, f), 'utf8')}`, ''), retiredSlugs });
+const getLocalRetiredCites = ({ root, files, route, retiredSlugs }) => {
+  // a dream link whose target is gone has no words to search
+  const isLinkGone = (f) => fs.lstatSync(path.join(root, f)).isSymbolicLink() && !fs.existsSync(path.join(root, f));
+  const searched = files.filter((f) => f.startsWith(`.behavior/${route}/`) && /\.(md|yml|yaml|json|jsonl)$/.test(f) && !isLinkGone(f));
+  return asRetiredCites({ text: searched.reduce((acc, f) => `${acc}\n${fs.readFileSync(path.join(root, f), 'utf8')}`, ''), retiredSlugs });
+};
+
+// the route status of the local tree of a branch, or null where no local tree has its route
+const getLocalRouteStatus = ({ clones, repo, branch, retiredSlugs }) => {
+  const root = getLocalWorktree({ clones, repo, branch });
+  if (!root) return null;
+  const files = getLocalFiles(root);
+  const status = asRouteStatus({ files, readFile: (rel) => fs.readFileSync(path.join(root, rel), 'utf8'), branch });
+  if (!status.found) return null;
+  return { source: 'local', dir: root, retiredCites: getLocalRetiredCites({ root, files, route: status.route, retiredSlugs }), ...status };
 };
 
 /**
@@ -207,18 +230,18 @@ const getLocalRetiredCites = ({ root, route, retiredSlugs }) => {
  * .note = origin is read only where the branch head moved since the last read (`prior.sha`); an
  *         unmoved head keeps the prior read whole. a head absent from origin reads as deleted on
  *         merge where its pull merged, else as not yet pushed
+ * .note = a fault in one crew's tree, local or on origin, is `transient` and named: it never throws, for
+ *         a throw would end the pull, and no other task would alarm until that crew's tree was repaired
  */
 const getTreeRouteStatus = ({ clones, repo, branch, heads, headsFault, prior, pullStatus, retiredSlugs = [] }) => {
   // a local tree first: it is the freshest, when it has the route
-  const local = getLocalWorktree({ clones, repo, branch });
-  const fromLocal = local
-    ? asRouteStatus({
-      files: getLocalFiles(local),
-      readFile: (rel) => (fs.existsSync(path.join(local, rel)) ? String(fs.readFileSync(path.join(local, rel))) : null),
-      branch,
-    })
-    : null;
-  if (fromLocal && fromLocal.found) return { source: 'local', dir: local, retiredCites: getLocalRetiredCites({ root: local, route: fromLocal.route, retiredSlugs }), ...fromLocal };
+  try {
+    const fromLocal = getLocalRouteStatus({ clones, repo, branch, retiredSlugs });
+    if (fromLocal) return fromLocal;
+  } catch (e) {
+    if (!isChildFault(e)) throw e;
+    return { source: 'none', found: false, transient: true, why: `${branch}: its local tree went unread, ${asErrorText(e).split(`${clones}/`).join('')}` };
+  }
 
   // else the branch on origin, by its head on the git server
   if (!heads) return { source: 'none', found: false, transient: true, why: `${branch}: origin heads unread, ${headsFault || 'no cause given'}` };
@@ -259,7 +282,7 @@ const getTreeStatusLine = async ({ repoRoot, dir, route, source, pushedAtIso }) 
   if (!fs.existsSync(renderAt)) throw asCodedFault('SEAT_LINE_RENDER_ABSENT', 'this repo has no rhachet-roles-bhrain that renders one. fix: add its latest version to devDependencies, and install');
   const { stepRouteStatusLine } = require(renderAt);
   const rendered = await stepRouteStatusLine({ route: path.join(dir, '.behavior', route) });
-  if (!rendered.line) throw asCodedFault('SEAT_LINE_BLANK', `bhrain rendered a blank line for .behavior/${route}`);
+  if (!rendered.line) throw asCodedFault('SEAT_LINE_BLANK', `bhrain rendered a blank line for .behavior/${route}. fix: ask its crew to run rhx route.drive there, and repair what it names`);
   // the date of the commit the line was read at: a crew pushes only at its gates, so origin can lag its tree by days
   const pushedAt = source === 'local' ? null : String(pushedAtIso || '').slice(0, 10) || null;
   return { line: rendered.line, pushedAt };

@@ -142,7 +142,9 @@ const cacheNext = { ...cache };
 
 // read each task's tree
 const KEYS = ['stone', 'status', 'passed', 'total', 'source', 'line', 'pushedAt'];
-const isRouteMoved = ({ before, route }) => KEYS.some((k) => before[k] !== route[k]) || JSON.stringify(before.retiredCites || []) !== JSON.stringify(route.retiredCites || []);
+// a new reason for an unread seat line is a move too, so the fix it names is never the last one's
+const isRouteMoved = ({ before, route }) => KEYS.some((k) => before[k] !== route[k]) || (before.lineWhy || null) !== (route.lineWhy || null) || JSON.stringify(before.retiredCites || []) !== JSON.stringify(route.retiredCites || []);
+const isPullMoved = ({ task, pull }) => ['number', 'head', 'status'].some((k) => ((task.progress && task.progress.pull) || {})[k] !== pull[k]);
 const results = [];
 let fetched = 0;
 for (const task of content.tasks) {
@@ -156,12 +158,13 @@ for (const task of content.tasks) {
   const pull = read.found ? { number: read.number, url: read.url, head: read.head || null, status: read.status } : { number: null, url: null, status: read.why };
   const key = `${repo}#${branch}`;
   const got = getTreeRouteStatus({ clones, repo, branch, heads: perRepo[repo].heads.heads, headsFault: perRepo[repo].heads.fault, prior: cache[key] && cache[key].retired === retiredKey ? cache[key] : null, pullStatus: pull.status, retiredSlugs });
-  // a transient read fault says naught of the branch: keep the prior read, name the fault, post no move
-  if (got.transient) { results.push({ task, fault: got.why }); continue; }
+  // a transient fault says naught of the route: keep its prior read, and name the fault. the pull is a read of its own, so
+  // its move still posts: a crew whose route went unread can still owe a review
+  if (got.transient) { results.push({ task, fault: got.why, route: task.progress && task.progress.route, pull, moved: isPullMoved({ task, pull }) }); continue; }
   // an unmoved head keeps its prior read whole: route and seat line both
   if (got.unmoved) {
     const route = got.route;
-    results.push({ task, route, pull, moved: isRouteMoved({ before, route }) || ['number', 'head', 'status'].some((k) => ((task.progress && task.progress.pull) || {})[k] !== pull[k]), unmoved: true });
+    results.push({ task, route, pull, moved: isRouteMoved({ before, route }) || isPullMoved({ task, pull }), unmoved: true });
     continue;
   }
   if (got.source === 'origin') fetched++;
@@ -180,9 +183,7 @@ for (const task of content.tasks) {
   const route = got.found ? { stone: got.stone, status: got.status, passed: got.passed, total: got.total, source: got.source, lastEvent: got.lastEvent, line, lineWhy, pushedAt, retiredCites: got.retiredCites || [] } : { stone: null, status: got.why, passed: 0, total: 0, source: got.source, lastEvent: null, line: null, lineWhy: null, pushedAt: null, retiredCites: [] };
   // only a whole read is kept: one whose seat line went unread is read again by the next pull, moved or not
   if (got.source === 'origin' && got.sha && !lineWhy) cacheNext[key] = { source: 'origin', sha: got.sha, route, retired: retiredKey };
-  const pullBefore = (task.progress && task.progress.pull) || {};
-  const moved = isRouteMoved({ before, route }) || ['number', 'head', 'status'].some((k) => pullBefore[k] !== pull[k]);
-  results.push({ task, route, pull, moved });
+  results.push({ task, route, pull, moved: isRouteMoved({ before, route }) || isPullMoved({ task, pull }) });
 }
 
 // the output
@@ -191,9 +192,9 @@ results.forEach((r, i) => {
   const last = i === results.length - 1;
   const head = `   ${last ? '└─' : '├─'} ${r.task.slug}`;
   if (r.skip) { lines.push(`${head}: ${r.skip}`); return; }
-  if (r.fault) { lines.push(`${head}: read faulted, prior read kept`, `   ${last ? ' ' : '│'}  └─ ${r.fault}`); return; }
+  const pull = r.pull && (r.pull.number ? `#${r.pull.number} ${r.pull.status}` : r.pull.status);
+  if (r.fault) { lines.push(`${head}: read faulted, prior read kept${r.moved ? `; pull: ${pull} ✨ moved` : ''}`, `   ${last ? ' ' : '│'}  └─ ${r.fault}`); return; }
   const at = r.route.stone ? `stone ${r.route.passed + 1} of ${r.route.total}, ${r.route.stone}, ${r.route.status}` : r.route.status;
-  const pull = r.pull.number ? `#${r.pull.number} ${r.pull.status}` : r.pull.status;
   const seat = r.route.line ? `${r.route.line}${r.route.pushedAt ? ` (as pushed ${r.route.pushedAt})` : ''}` : r.route.lineWhy;
   lines.push(`${head}: ${at} (${r.route.source}); pull: ${pull}${r.moved ? ' ✨ moved' : ''}`);
   if (seat) lines.push(`   ${last ? ' ' : '│'}  └─ ${seat}`);
@@ -207,7 +208,7 @@ fs.renameSync(cacheTmp, cacheFile);
 const unmoved = results.filter((r) => r.unmoved).length;
 lines.push('', `🌱 reads: ${repos.length} ${repos.length === 1 ? 'repo' : 'repos'} (one ls-remote and one pull list each); ${fetched} ${fetched === 1 ? 'head' : 'heads'} fetched, ${unmoved} unmoved and kept`);
 
-// apply: a new version, only when a route status moved
+// apply: a new version, only when a route or a pull moved
 if (mode === 'apply' && moved.length) {
   const m = /\.v(\d+)\.json$/.exec(contentPath);
   const next = contentPath.replace(/\.v\d+\.json$/, `.v${Number(m[1]) + 1}.json`);

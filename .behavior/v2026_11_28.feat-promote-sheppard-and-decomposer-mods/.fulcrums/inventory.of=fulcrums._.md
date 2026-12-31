@@ -45,6 +45,7 @@
 | `F39-the-roadmap-is-the-shepherds` | the decomposer owns the tasktree; the shepherd owns the roadmap, so every `roadmap.*` skill is its own | clean until released | two-way | ruled by the wisher (S38) | settled |
 | `F40-each-miss-is-charged-to-the-cut-or-the-delivery` | a miss a better cut would have avoided counts against the tasktree; any other, against the delivery | clean | two-way | best-guessed (S40) | 80% |
 | `F41-the-ductwork-race-waits-for-its-own-pr` | a race in the supervisor's ductwork suite, on main too, is recorded as a dream and rerun here, not repaired here | clean | two-way | best-guessed | 85% |
+| `F42-a-torn-record-keeps-the-prior-route` | a passage record with a torn line posts no route and keeps the prior read; its pull still posts | clean | two-way | best-guessed | 85% |
 
 vision assumption → entry: A1 → F01 · A2 → F02 · A3 → F03 · A4 → F04 · A5 → F06 · A6 → F07 ·
 A7 → F08 · A8 → F09 · A9 → F10. F05 has no `A` line; it is stated in `.what this builds`.

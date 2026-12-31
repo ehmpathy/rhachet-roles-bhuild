@@ -291,15 +291,63 @@ exports[`roadmap.pulse.sh given: [case11] a repo that lacks bhrain, so no seat l
 "
 `;
 
+exports[`roadmap.pulse.sh given: [case11] a repo that lacks bhrain, so no seat line can be read when: [t2] a bhrain is there, and draws a blank line then: it names the new reason, never the last one 1`] = `
+"🦫 dam fine
+
+🏮 roadmap.pulse
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v3.json (new, was v2)
+   ├─ 🟡 M1.1.1B: its seat line went unread, so a stone that waits at its approval raises no alarm
+   │  └─ bhrain rendered a blank line for .behavior/v2026_12_01.feat-lesson-reminders. fix: ask its crew to run rhx route.drive there, and repair what it names
+   ├─ reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
+   └─ alarms: 1 in all, 0 new
+      ├─ naught new in what could be read
+      └─ 1 seen before: rhx roadmap.pulse --all
+"
+`;
+
 exports[`roadmap.pulse.sh given: [case12] a crew whose passage record is torn, beside a task that runs late when: [t0] a pulse runs then: it names the torn line, whose it is, and the fix 1`] = `
 "🦫 tail slap
 
 🏮 roadmap.pulse
    ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json (new, was v1)
-   ├─ 🟡 M1.1.1B: its seat line went unread, so a stone that waits at its approval raises no alarm
-   │  └─ passage.jsonl has a torn/unparseable line — cannot read route status. fix: ask its crew to repair line 2 of .behavior/v2026_12_01.feat-lesson-reminders/.route/passage.jsonl
+   ├─ 🟡 M1.1.1B: read faulted, prior read kept; pull: #42 ready for review ✨ moved
+   │  └─ beav/feat-lesson-reminders: its local tree went unread, line 2 of .behavior/v2026_12_01.feat-lesson-reminders/.route/passage.jsonl is torn. fix: ask its crew to repair it
    ├─ reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
    └─ alarms: 3 in all, 3 new
+      ├─ M1.1.1B review-owed: pull #42 at c0a57a1
+      │  └─ act: first-pass the pull against its task and seams; then it is the sponsor's
+      ├─ M1.1.1B release-late: no buffer left
+      │  └─ act: run \`rhx roadmap.progress.get\`, and send its ask
+      └─ M1.1.2F start-late: off the live day path
+         └─ act: run \`rhx roadmap.progress.get\`, and send its ask
+"
+`;
+
+exports[`roadmap.pulse.sh given: [case13] a crew whose local tree is not whole, beside a task that runs late when: [t0] its route links to a dream that is gone then: its tree is read whole, and the late task alarms 1`] = `
+"🦫 tail slap
+
+🏮 roadmap.pulse
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json (new, was v1)
+   ├─ reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
+   └─ alarms: 3 in all, 3 new
+      ├─ M1.1.1B review-owed: pull #42 at c0a57a1
+      │  └─ act: first-pass the pull against its task and seams; then it is the sponsor's
+      ├─ M1.1.1B release-late: no buffer left
+      │  └─ act: run \`rhx roadmap.progress.get\`, and send its ask
+      └─ M1.1.2F start-late: off the live day path
+         └─ act: run \`rhx roadmap.progress.get\`, and send its ask
+"
+`;
+
+exports[`roadmap.pulse.sh given: [case13] a crew whose local tree is not whole, beside a task that runs late when: [t1] git refuses to read its clone then: its task is named, and each late task still alarms 1`] = `
+"🦫 dam fine
+
+🏮 roadmap.pulse --all
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json (unchanged)
+   ├─ 🟡 M1.1.1B: read faulted, prior read kept
+   │  └─ beav/feat-lesson-reminders: its local tree went unread, {GIT_FAULT}
+   ├─ reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
+   └─ alarms: 3 in all, 0 new
       ├─ M1.1.1B review-owed: pull #42 at c0a57a1
       │  └─ act: first-pass the pull against its task and seams; then it is the sponsor's
       ├─ M1.1.1B release-late: no buffer left
