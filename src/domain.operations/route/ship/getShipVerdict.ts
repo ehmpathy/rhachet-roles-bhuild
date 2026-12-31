@@ -323,7 +323,8 @@ const judgeDispatched = async (input: {
     if (/^dropped\b/i.test(task) && !/^dropped\.\s*\S/i.test(task))
       problems.push(`${cascade.name}: dropped with no why`);
     // a drop is never sent, so it owes no repo
-    if (!cascade.repo && !/^dropped\b/i.test(task)) problems.push(`${cascade.name}: no repo in its head`);
+    if (!cascade.repo && !/^dropped\b/i.test(task))
+      problems.push(`${cascade.name}: no repo in its head`);
     if (cascade.task !== null && !/^dropped\b/i.test(task)) {
       const read = readTask({ task, repo: input.repo });
       // a task in another repo than the cascade names is no send of this cascade
