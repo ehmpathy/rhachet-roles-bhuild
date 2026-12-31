@@ -61,7 +61,16 @@ export const cliRouteShipJudge = async (): Promise<void> => {
     });
   } catch (error) {
     if (!(error instanceof ConstraintError)) throw error;
-    verdict = { passed: false, reason: error.message, lines: [] };
+    // a refusal that names its fix prints the fix alone on its line
+    const metadata = (error.metadata ?? {}) as Record<string, unknown>;
+    const fix = [metadata.upgrade, metadata.fix].find(
+      (value): value is string => typeof value === 'string',
+    );
+    verdict = {
+      passed: false,
+      reason: error.message,
+      lines: fix ? ['', fix] : [],
+    };
   }
   console.log(asShipVerdictOutput({ mechanism: named.mechanism, verdict }));
   process.exitCode = verdict.passed ? 0 : 2;
