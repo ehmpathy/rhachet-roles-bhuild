@@ -282,7 +282,7 @@ reviews:
 
     - slug: enroll-verif-snapshot-coverage
       run: $rhx enroll claude --model 'claude-opus-5-6[1m]' --roles reviewer,behaver,ergonomist,mechanic -p 'review the diff for snapshot coverage on contract endpoints and acceptance test user journey coverage. read the prior peer-review conversation at $conversation to catch up on context.'
-      budget: 4
+      budget: 5
       level: 3
 
     - slug: enroll-verif-snapshot-blemishes
