@@ -9,12 +9,12 @@ exports[`roadmap skills acceptance (as consumer) given: [case1] a consumer with 
    ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json (new: starts from the default)
    ├─ colors
    │  ├─ header: #E9DAC6 (default)
-   │  ├─ ink: #2B4916 ✨ was #523A34 (default)
+   │  ├─ ink: #2B4916 ✨ was #453A2E (default)
    │  ├─ critipath: #2F5233 (default)
    │  ├─ alert: #A9572F (default)
    │  ├─ screen: #F0D9B8 (default)
    │  ├─ backend: #E8E6E1 (default)
-   │  ├─ quiet: #7D6A66 (default)
+   │  ├─ quiet: #736A5D (default)
    │  └─ paper: #FCF9F6 (default)
    ├─ fonts
    │  ├─ head: Winky Sans (default)

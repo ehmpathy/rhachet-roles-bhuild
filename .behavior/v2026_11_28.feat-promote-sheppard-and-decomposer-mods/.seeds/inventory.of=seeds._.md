@@ -88,5 +88,6 @@
 | `S84-the-critical-path-is-deep-kelp` | the critical path is deep kelp; a smooth slant, a plain live day, a gap between stacked boxes | F52 |
 | `S85-a-size-is-code-days-and-ship-days` | a size is code days, then ship days | |
 | `S86-a-content-version-is-its-day-and-iteration` | a content version is `v<year>.<month>.<day>.n<iteration>`; on a dark box the critical path chip keeps its fill, with an outline; words on the path color are sand | F54 |
+| `S87-the-dark-is-peat-and-no-line-crosses-a-word` | the dark color is peat (refines S80); no line crosses a word, and no stripe is covered for one | |
 
 a seed's `.landed` cites a brief or skill by the path it had then; S73 nested the dirs, and each file kept its name.

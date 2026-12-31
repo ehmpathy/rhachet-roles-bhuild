@@ -80,7 +80,7 @@ describe('roadmap.brand.set.sh', () => {
 
       then('it shows the move, and writes naught', () => {
         expect(result.run.exitCode).toEqual(0);
-        expect(result.run.stdout).toContain('was #523A34 (default)');
+        expect(result.run.stdout).toContain('was #453A2E (default)');
         expect(result.file).toEqual(null);
         expect(result.run.stdout).toMatchSnapshot();
       });

@@ -56,7 +56,7 @@ describe('roadmap.brand.get.sh', () => {
 
       then('it shows every default, and writes naught', () => {
         expect(result.run.exitCode).toEqual(0);
-        expect(result.run.stdout).toContain('ink: #523A34 (default)');
+        expect(result.run.stdout).toContain('ink: #453A2E (default)');
         expect(result.run.stdout).toContain('logo: beaver (default)');
         expect(result.file).toEqual(null);
         expect(result.run.stdout).toMatchSnapshot();

@@ -63,12 +63,12 @@ exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t2] a c
    ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json (new: starts from the default)
    ├─ colors
    │  ├─ header: #E9DAC6 (default)
-   │  ├─ ink: #2B4916 ✨ was #523A34 (default)
+   │  ├─ ink: #2B4916 ✨ was #453A2E (default)
    │  ├─ critipath: #2F5233 (default)
    │  ├─ alert: #A9572F (default)
    │  ├─ screen: #F0D9B8 (default)
    │  ├─ backend: #E8E6E1 (default)
-   │  ├─ quiet: #7D6A66 (default)
+   │  ├─ quiet: #736A5D (default)
    │  └─ paper: #FCF9F6 (default)
    ├─ fonts
    │  ├─ head: Winky Sans (default)
@@ -84,12 +84,12 @@ exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t3] a f
 "{
   "colors": {
     "header": "#E9DAC6",
-    "ink": "#523A34",
+    "ink": "#453A2E",
     "critipath": "#2F5233",
     "alert": "#A9572F",
     "screen": "#F0D9B8",
     "backend": "#E8E6E1",
-    "quiet": "#7D6A66",
+    "quiet": "#736A5D",
     "paper": "#FCF9F6"
   },
   "fonts": {
@@ -110,12 +110,12 @@ exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t3] a f
    ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json (new: starts from the default)
    ├─ colors
    │  ├─ header: #E9DAC6 (default)
-   │  ├─ ink: #523A34 (default)
+   │  ├─ ink: #453A2E (default)
    │  ├─ critipath: #2F5233 (default)
    │  ├─ alert: #A9572F (default)
    │  ├─ screen: #F0D9B8 (default)
    │  ├─ backend: #E8E6E1 (default)
-   │  ├─ quiet: #7D6A66 (default)
+   │  ├─ quiet: #736A5D (default)
    │  └─ paper: #FCF9F6 (default)
    ├─ fonts
    │  ├─ head: Pacifico ✨ was Winky Sans (default)
@@ -134,12 +134,12 @@ exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t4] a f
    ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json (new: starts from the default)
    ├─ colors
    │  ├─ header: #E9DAC6 (default)
-   │  ├─ ink: #523A34 (default)
+   │  ├─ ink: #453A2E (default)
    │  ├─ critipath: #2F5233 (default)
    │  ├─ alert: #A9572F (default)
    │  ├─ screen: #F0D9B8 (default)
    │  ├─ backend: #E8E6E1 (default)
-   │  ├─ quiet: #7D6A66 (default)
+   │  ├─ quiet: #736A5D (default)
    │  └─ paper: #FCF9F6 (default)
    ├─ fonts
    │  ├─ head: Pacifico ✨ was Winky Sans (default)
@@ -164,7 +164,7 @@ exports[`roadmap.brand.set.sh given: [case2] a repo that declares a brand when: 
    │  ├─ alert: #C6704F
    │  ├─ screen: #F0D9B8 (default)
    │  ├─ backend: #E8E6E1 (default)
-   │  ├─ quiet: #7D6A66 (default)
+   │  ├─ quiet: #736A5D (default)
    │  └─ paper: #FCF9F6 (default)
    ├─ fonts
    │  ├─ head: Winky Sans (default)

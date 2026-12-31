@@ -582,12 +582,12 @@ exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own b
 "{
   "colors": {
     "header": "#E9DAC6",
-    "ink": "#523A34",
+    "ink": "#453A2E",
     "critipath": "#2F5233",
     "alert": "#A9572F",
     "screen": "#F0D9B8",
     "backend": "#E8E6E1",
-    "quiet": "#7D6A66",
+    "quiet": "#736A5D",
     "paper": "#FCF9F6"
   },
   "fonts": {
@@ -604,7 +604,7 @@ exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own b
 exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own brand when: [t0] it declares none then: the page wears the whole default 1`] = `
 "
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Winky+Sans:wght@500;600;700&amp;family=Nunito+Sans:wght@400;600;700&amp;family=Fira+Code:wght@400;600&amp;display=swap">
-<style>:root { --header: #E9DAC6; --ink: #523A34; --critipath: #2F5233; --alert: #A9572F; --screen: #F0D9B8; --backend: #E8E6E1; --quiet: #7D6A66; --paper: #FCF9F6; --head: "Winky Sans", var(--system); --body: "Nunito Sans", var(--system); --mono: "Fira Code", var(--system-mono); }"
+<style>:root { --header: #E9DAC6; --ink: #453A2E; --critipath: #2F5233; --alert: #A9572F; --screen: #F0D9B8; --backend: #E8E6E1; --quiet: #736A5D; --paper: #FCF9F6; --head: "Winky Sans", var(--system); --body: "Nunito Sans", var(--system); --mono: "Fira Code", var(--system-mono); }"
 `;
 
 exports[`roadmap.render.set.sh given: [case10] a repo that may declare its own brand when: [t1] it declares every color, every font, and a logo then: the page wears them, each font with a system fallback 1`] = `

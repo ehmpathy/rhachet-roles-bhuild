@@ -39,12 +39,12 @@ exports[`roadmap.brand.get.sh given: [case1] a repo with no brand when: [t1] it 
    ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json (not yet written: the first render writes the default)
    ├─ colors
    │  ├─ header: #E9DAC6 (default)
-   │  ├─ ink: #523A34 (default)
+   │  ├─ ink: #453A2E (default)
    │  ├─ critipath: #2F5233 (default)
    │  ├─ alert: #A9572F (default)
    │  ├─ screen: #F0D9B8 (default)
    │  ├─ backend: #E8E6E1 (default)
-   │  ├─ quiet: #7D6A66 (default)
+   │  ├─ quiet: #736A5D (default)
    │  └─ paper: #FCF9F6 (default)
    ├─ fonts
    │  ├─ head: Winky Sans (default)
@@ -69,7 +69,7 @@ exports[`roadmap.brand.get.sh given: [case2] a repo that declares a brand when: 
    │  ├─ alert: #A9572F (default)
    │  ├─ screen: #F0D9B8 (default)
    │  ├─ backend: #E8E6E1 (default)
-   │  ├─ quiet: #7D6A66 (default)
+   │  ├─ quiet: #736A5D (default)
    │  └─ paper: #FCF9F6 (default)
    ├─ fonts
    │  ├─ head: Winky Sans (default)

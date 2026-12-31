@@ -20,12 +20,12 @@ const LOGO_SHIPPED = 'beaver';
 const BRAND_DEFAULT = {
   colors: {
     header: '#E9DAC6',
-    ink: '#523A34',
+    ink: '#453A2E',
     critipath: '#2F5233',
     alert: '#A9572F',
     screen: '#F0D9B8',
     backend: '#E8E6E1',
-    quiet: '#7D6A66',
+    quiet: '#736A5D',
     paper: '#FCF9F6',
   },
   fonts: {
