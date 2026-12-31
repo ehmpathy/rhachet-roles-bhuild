@@ -1810,7 +1810,7 @@ rule.require.verdicts-have-one-sense.md
 #         computed, never eyeballed
 #
 # usage:
-#   rhx roadmap.progress.get                          # the latest roadmap content of the one route with one
+#   rhx roadmap.progress.get                          # the newest content, of the one route with any
 #   rhx roadmap.progress.get --content <roadmap.content.vN.json>
 #   rhx roadmap.progress.get --now 2026-12-03   # pin now; default: this clock
 #   rhx roadmap.progress.get --as checkin             # one phone-ready check-in for the coordinator
@@ -1826,12 +1826,12 @@ rule.require.verdicts-have-one-sense.md
 #   stale           the progress post (meta.asOf) is a day or more old
 #
 # guarantee:
-#   - reads only; writes naught, sends naught
+#   - reads only
 #   - the schedule matches roadmap.template.html
+#   - a slipped live day prints as the best day left, with the days lost
 #   - exit 0 = on time · exit 2 = a flag to chase, or a stale post, or bad
 #     input · --when hook.onStop always exits 0
-#   - --as checkin is text for a phone, so it exits 0 even with a flag:
-#     read the text for what is behind, never the exit code
+#   - --as checkin exits 0 even with a flag: read its text for what is behind
 ######################################################################
 
 # [implementation hidden - use skill to execute]
@@ -1856,7 +1856,7 @@ rule.require.verdicts-have-one-sense.md
 #
 # per task with a \`tree: { repo, branch }\`:
 #   - a local worktree or mirror of the branch, under <clones>/<org>/<repo>,
-#     is read first (freshest); else the branch on origin, via a gh GET
+#     is read first (freshest); else the branch on origin, via git
 #   - its bound route is found by the bind flag; its stones by *.stone;
 #     the stone it is at is the first one passage.jsonl has not passed
 #   - its seat line is bhrain's own route status line render, run on the
@@ -1869,8 +1869,9 @@ rule.require.verdicts-have-one-sense.md
 # guarantee:
 #   - --from trees is the default, and the only source so far
 #   - reads trees only; writes naught outside this repo
-#   - plan by default; apply writes a new content version, never overwrites one
-#   - apply writes only when a route status changed
+#   - plan by default; apply writes a new content version, only when a task
+#     moved, and never overwrites one
+#   - a read that faults, even in part, is named, never posted, and retried
 #   - exit 0 = read ok · exit 2 = bad input
 ######################################################################
 
@@ -1927,8 +1928,8 @@ rule.require.verdicts-have-one-sense.md
 #     repo; a head unmoved since the last pulse is never fetched again
 #   - posts a new version only when a route or pull moved; renders the newest
 #     version whenever its page is absent; overwrites naught
-#   - a failed render, a kept read, or an unread review is named (🟡) and
-#     silences no other alarm, so a github outage never quiets a late task
+#   - a failed render, a kept read, an unread seat line or review is named (🟡)
+#     and silences no other alarm, so an outage never quiets a late task
 #   - needs \`rhx\` on the PATH, for the render
 #   - sends naught: each alarm names the act, the shepherd sends it
 #   - the alarm keys of each pulse are kept in the os temp dir, so an

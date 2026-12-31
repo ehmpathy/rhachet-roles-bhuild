@@ -9,7 +9,7 @@ exports[`roadmap.progress.get.sh given: [case1] the skill is asked for help when
         computed, never eyeballed
 
 usage:
-  rhx roadmap.progress.get                          # the latest roadmap content of the one route with one
+  rhx roadmap.progress.get                          # the newest content, of the one route with any
   rhx roadmap.progress.get --content <roadmap.content.vN.json>
   rhx roadmap.progress.get --now 2026-12-03   # pin now; default: this clock
   rhx roadmap.progress.get --as checkin             # one phone-ready check-in for the coordinator
@@ -25,14 +25,12 @@ and one, for the whole file:
   stale           the progress post (meta.asOf) is a day or more old
 
 guarantee:
-  - reads only; writes naught, sends naught
+  - reads only
   - the schedule matches roadmap.template.html
-  - a live day that slipped is never printed as it was laid: the best day
-    left is, with the days lost
+  - a slipped live day prints as the best day left, with the days lost
   - exit 0 = on time · exit 2 = a flag to chase, or a stale post, or bad
     input · --when hook.onStop always exits 0
-  - --as checkin is text for a phone, so it exits 0 even with a flag:
-    read the text for what is behind, never the exit code
+  - --as checkin exits 0 even with a flag: read its text for what is behind
 "
 `;
 

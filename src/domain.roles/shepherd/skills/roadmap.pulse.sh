@@ -47,9 +47,8 @@
 #     repo; a head unmoved since the last pulse is never fetched again
 #   - posts a new version only when a route or pull moved; renders the newest
 #     version whenever its page is absent; overwrites naught
-#   - a failed render, a kept read, an unread seat line, or an unread review
-#     is named (🟡) and silences no other alarm, so a github outage never
-#     quiets a late task
+#   - a failed render, a kept read, an unread seat line or review is named (🟡)
+#     and silences no other alarm, so an outage never quiets a late task
 #   - needs `rhx` on the PATH, for the render
 #   - sends naught: each alarm names the act, the shepherd sends it
 #   - the alarm keys of each pulse are kept in the os temp dir, so an

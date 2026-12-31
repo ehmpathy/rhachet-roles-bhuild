@@ -30,10 +30,9 @@ per task with a \`tree: { repo, branch }\`:
 guarantee:
   - --from trees is the default, and the only source so far
   - reads trees only; writes naught outside this repo
-  - plan by default; apply writes a new content version, never overwrites one
-  - apply writes only when a route status changed
-  - a read that faults, whole or in part, is named, and the prior read
-    is kept: it is never posted as progress, and the next pull retries it
+  - plan by default; apply writes a new content version, only when a task
+    moved, and never overwrites one
+  - a read that faults, even in part, is named, never posted, and retried
   - exit 0 = read ok · exit 2 = bad input
 "
 `;
