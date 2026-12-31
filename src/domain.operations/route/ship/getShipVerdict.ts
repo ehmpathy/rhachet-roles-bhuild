@@ -19,12 +19,22 @@ export type ShipMechanism =
   | 'dispatched?'
   | 'fellable?';
 
+/**
+ * .what = run one command, and report its exit, stdout, and stderr
+ * .note = stdout keeps its lead space, since a porcelain line of ` M path` owns it
+ * .note = a spawn fault (absent binary, timeout) reads as a failed run with its own text
+ */
 const run = (input: { cmd: string; args: string[]; cwd: string }) => {
-  const result = spawnSync(input.cmd, input.args, { cwd: input.cwd });
+  const result = spawnSync(input.cmd, input.args, {
+    cwd: input.cwd,
+    timeout: 60_000,
+  });
   return {
     ok: result.status === 0,
-    out: (result.stdout ?? '').toString().trim(),
-    err: (result.stderr ?? '').toString().trim(),
+    out: (result.stdout ?? '').toString().trimEnd(),
+    err:
+      (result.stderr ?? '').toString().trim() ||
+      (result.error ? `${input.cmd}: ${result.error.message}` : ''),
   };
 };
 
@@ -158,7 +168,7 @@ const judgeFlagged = async (input: {
   const links: string[] = [];
   for (const id of absent) {
     const file = (existsSync(dir) ? readdirSync(dir) : []).find((name) =>
-      name.includes(`case=${id}`),
+      name.includes(`case=${id}-`),
     );
     const title = file
       ? (
@@ -328,7 +338,9 @@ const judgeDispatched = async (input: {
     ...getProblemsOfAnswersAboutCascades({ route: input.route, readers }),
   );
   if ((input.readQueue ?? isRadioQueueNotEmpty)({ repo: input.repo }))
-    problems.push('a push waits in the radio queue');
+    problems.push(
+      'a push waits in the radio queue; see it with: rhx radio.task.queue get',
+    );
   if (!problems.length)
     return {
       passed: true,
@@ -392,12 +404,20 @@ const getProblemsOfAnswersAboutCascades = (input: {
       if (!existsSync(join(input.route, '.cascades', name)))
         problems.push(`.cascades/${name} is gone, and an answer names it`);
       if (file.includes('/.fulcrums/') && name.startsWith('CR'))
-        (cited[name] ??= []).push(file);
+        cited[name] = [...(cited[name] ?? []), file];
     }
   }
   for (const [name, files] of Object.entries(cited)) {
     const unique = files.filter((f, i, all) => all.indexOf(f) === i);
     if (unique.length < 2) continue;
+    // only a CR that is dropped waits on its disputes; a CR that is sent has its own task
+    const cascadeFile = join(input.route, '.cascades', name);
+    const cascadeHead = existsSync(cascadeFile)
+      ? input.readers.asDocWithHead({
+          text: readFileSync(cascadeFile, 'utf-8'),
+        }).head
+      : null;
+    if (!/^dropped\b/i.test(String(cascadeHead?.task ?? ''))) continue;
     const notOverturned = unique.filter((file) => {
       const { head } = input.readers.asDocWithHead({
         text: readFileSync(file, 'utf-8'),
@@ -440,7 +460,10 @@ const judgeFellable = (input: {
     cwd: input.repo,
   });
   // only a branch with no upstream reads as "never pushed"; any other fault fails closed
-  if (!unpushed.ok && !/no upstream|unknown revision|no such branch/i.test(unpushed.err))
+  if (
+    !unpushed.ok &&
+    !/no upstream|unknown revision|no such branch/i.test(unpushed.err)
+  )
     throw new ConstraintError('git log could not be read', {
       fix: 'run this judge inside the git worktree of the route',
       detail: unpushed.err,

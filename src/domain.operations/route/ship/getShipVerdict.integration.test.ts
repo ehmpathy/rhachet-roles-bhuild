@@ -239,6 +239,33 @@ describe('getShipVerdict', () => {
     });
   });
 
+  given(
+    '[case5d] a tree whose only dirt is a tracked file of the own .route/',
+    () => {
+      const scene = genRepo({ withBhrain: false });
+      const remote = mkdtempSync(join(tmpdir(), 'ship-remote-'));
+      execSync('git init -q --bare', { cwd: remote });
+      mkdirSync(join(scene.route, '.route'), { recursive: true });
+      writeFileSync(join(scene.route, '.route', 'passage.jsonl'), 'a\n');
+      execSync('git add -A && git commit -q -m first', { cwd: scene.repo });
+      execSync(`git remote add origin ${remote}`, { cwd: scene.repo });
+      execSync('git push -q -u origin HEAD', { cwd: scene.repo });
+      // the first porcelain line starts with a space: ` M path`
+      writeFileSync(join(scene.route, '.route', 'passage.jsonl'), 'a\nb\n');
+
+      when('[t0] fellable? judges it', () => {
+        then('it passes, since the own .route/ is passed over', async () => {
+          const verdict = await getShipVerdict({
+            mechanism: 'fellable?',
+            readQueue: () => false,
+            ...scene,
+          });
+          expect(verdict.passed).toEqual(true);
+        });
+      });
+    },
+  );
+
   given('[case5c] a branch that was never pushed', () => {
     const scene = genRepo({ withBhrain: false });
     writeFileSync(join(scene.repo, 'a.txt'), 'x');
@@ -302,12 +329,44 @@ describe('getShipVerdict', () => {
     });
   });
 
-  given('[case8] answers that name cascade files', () => {
+  given('[case8b] a sent CR that two upheld disputes cite', () => {
     const scene = genRepo({ withBhrain: true });
     mkdirSync(join(scene.route, '.fulcrums'));
     writeFileSync(
       join(scene.route, '.cascades', 'CR001-owner.md'),
       cascade({ repo: 'sandpine/svc-lessons', task: 'sandpine/svc-lessons#4' }),
+    );
+    writeFileSync(
+      join(scene.route, '.fulcrums', 'inventory.of=fulcrums.case=F001-a.md'),
+      '---\nverdict: null\n---\n- orphaned: no. .cascades/CR001-owner.md\n',
+    );
+    writeFileSync(
+      join(scene.route, '.fulcrums', 'inventory.of=fulcrums.case=F002-b.md'),
+      '---\nverdict: null\n---\n- orphaned: no. .cascades/CR001-owner.md\n',
+    );
+
+    when('[t0] dispatched? judges it', () => {
+      then('it passes, since a sent CR waits on no dispute', async () => {
+        const verdict = await getShipVerdict({
+          mechanism: 'dispatched?',
+          readQueue: () => false,
+          ...scene,
+          readTask: () => 'found',
+        });
+        expect(verdict.passed).toEqual(true);
+      });
+    });
+  });
+
+  given('[case8] answers that name cascade files', () => {
+    const scene = genRepo({ withBhrain: true });
+    mkdirSync(join(scene.route, '.fulcrums'));
+    writeFileSync(
+      join(scene.route, '.cascades', 'CR001-owner.md'),
+      cascade({
+        repo: 'sandpine/svc-lessons',
+        task: 'dropped. the disputes fell',
+      }),
     );
     writeFileSync(
       join(scene.route, '.fulcrums', 'inventory.of=fulcrums.case=F001-a.md'),

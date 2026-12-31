@@ -62,7 +62,7 @@ import { withFaultNotice } from '@src/infra/cli/withFaultNotice';
 import { isGitRepoAt } from '@src/infra/git/isGitRepoAt';
 import { shx } from '@src/infra/shell/shx';
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 // ────────────────────────────────────────────────────────────────────
 // arg readers
@@ -191,6 +191,18 @@ export const cliRadioTaskPush = async (): Promise<void> => {
   // --from: the cascade file is the push; a file already sent is found, never sent twice
   const fromPath = named.from ?? null;
   if (fromPath) {
+    // the file is the only source: a flag beside it would send what the file does not say
+    const clash = (['into', 'title', 'description', 'exid'] as const).filter(
+      (flag) => named[flag],
+    );
+    if (clash.length)
+      throw new ConstraintError(
+        `--from takes its repo, title, and body from the file; drop --${clash.join(', --')}`,
+      );
+    if (!existsSync(fromPath))
+      throw new ConstraintError(
+        `--from names a file that is absent: ${fromPath}; name a cascade file under .cascades/`,
+      );
     const text = readFileSync(fromPath, 'utf-8');
     const cascade = asPushFromCascadeFile({ text, path: fromPath });
     if (cascade.task) {
