@@ -93,6 +93,7 @@ pushed_at: 2026-10-08
 ## .see also
 
 - `.husky/check.timestamps.sh` — the gate, adopted whole from declapract-typescript-ehmpathy;
-  `.husky/check.timestamps.lock.sh` halts a commit if this repo's copy differs from the practice
+  `.husky/check.timestamps.lock.sh` halts a commit if this repo's copy differs from the practice.
+  `.husky/check.timestamps.hint.sh`, this repo's own, names the fix after a refusal
 - `rule.forbid.any-time` (mechanic) — represent time with iso-time types inside code
 - `rule.require.snapshots` (mechanic) — snapshots must be stable to be useful

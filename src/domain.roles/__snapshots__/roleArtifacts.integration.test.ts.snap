@@ -413,10 +413,10 @@ peer: \`rule.require.task-title-carries-its-slug\`
 # rule.forbid.endpoints-found-at-frontend-build
 no endpoint a screen needs may surface for the first time once the frontend crew builds it: every read a likely screen shows is named, and in the blueprint, before the tasktree is approved. forbid peer of \`rule.require.screen-options-census-their-endpoints\`.
 why: an endpoint found at frontend build is a new backend pull, review, and release on the critical path after every backend task shipped; the frontend crew waits, or works around it with client math over the wrong read, or a mock that ships.
-forbidden → instead: a frontend task with no options drawn → two or three per screen, drawn apart · one option per screen → two or three; one hides the fields its peers need · options with no census → datum · options that show it · read · in the blueprint? · a common datum with no read, tasktree approved → add the read to the blueprint and the owner task's \`how\` before approval · a gap left to "the frontend crew will ask" → close it, or cut it as an outlier · a widget-shaped read → the domain fact (events with date, kind, amount); the client derives the widget · an endpoint for one outlier datum → cut from the baseline · options treated as the design → options prove the endpoints; the frontend crew owns the design · a flow screen with no options → every screen the flow reaches, unless another org owns it (a hosted payment page)
+forbidden → instead: a frontend task with no options drawn → two or three per screen, drawn apart · one option per screen → two or three; one hides the fields its peers need · options with no census → datum · options that show it · read · in the blueprint? · a common datum with no read, tasktree approved → add the read to the blueprint and the owner task's \`how\` before approval · a gap left to "the frontend crew will ask" → close it, or cut it as an outlier · a widget-shaped read → the domain fact (events with date, kind, amount); the client derives the widget · an endpoint for one outlier datum → cut from the baseline · options treated as the design → options prove the endpoints; the frontend crew owns the design · a flow screen with no options → every screen the flow reaches, unless another org owns it (a hosted payment page) · screens with no root page → \`appendix/catalog.of=screen._.html\`: the flow, each screen's census, a thumbnail per option
 test: name a datum a likely design would show that no blueprint read supplies. can → not ready; close the gap or cut the datum. cannot, and the census proves it → conforms.
 case: a pack-balance screen census found five gaps in a blueprint that had passed review; each would have surfaced after its backend shipped; the census closed them before the roadmap was approved.
-blocker: a frontend task with no options · options with no census · a tasktree approved over a common datum with no read. nitpick: a widget-shaped read · an outlier endpoint.
+blocker: a frontend task with no options · options with no census · a tasktree approved over a common datum with no read. nitpick: a widget-shaped read · an outlier endpoint · no root page, or one with no thumbnail per option.
 peer: \`rule.require.screen-options-census-their-endpoints\` · \`howto.draw-screen-options-and-census-their-endpoints\` · \`rule.require.every-task-earns-its-place\`
 
 </brief.say>
@@ -524,22 +524,6 @@ peer: \`rule.forbid.over-entaskment\` · \`rule.forbid.unearned-tasks\` · \`rul
 
 </brief.say>
 
-<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.require.screen-options-census-their-endpoints.md.min">
-# rule.require.screen-options-census-their-endpoints
-a tasktree with a frontend task ships with visual options per screen, plus a census: per datum each option shows → the read that supplies it → in the blueprint? no endpoint may surface first in the frontend crew's tree.
-options prove the endpoints, never the design; the frontend crew owns the design; the decomposer owns the reads that design will need, before the backend tasks ship.
-why: an endpoint found at frontend build is a new backend pull, review, and release on the critical path; one option hides the fields its peers need, so draw two or three apart on purpose; the census turns "the screen can be built" from a hope into a checked list.
-sort each entry: shown by most options + read supplied → baseline ships · most options + no read → 🔴 add the read before approval · one outlier option → cut from the baseline.
-one root page, \`appendix/catalog.of=screen._.html\`: every screen as a card (what the person does there, its census verdict), the flow between them, a live thumbnail of each option (a scaled iframe in a link), and a link to each screen's options and census.
-how: \`howto.draw-screen-options-and-census-their-endpoints\`. forbid peer: \`rule.forbid.endpoints-found-at-frontend-build\`.
-simplify: no endpoint for a field one option shows. generalize: shape a read as the domain fact (events with date, kind, amount), never as one widget's figure. good baseline: every option buildable with client-side math alone.
-test: for each datum on each option, name the read that supplies it. every entry named, or cut as an outlier → conforms; a common datum with no read → the blueprint is not done.
-case: five options for a pack-balance screen; the sponsor named one closest and left the design to the frontend crew; the census ran before the roadmap was approved.
-blocker: a frontend task with no options drawn · options with no census · a common datum with no read, tasktree approved. nitpick: no root catalog · a card with no thumbnail of each option · a widget-shaped read where a fact read serves · an endpoint for an outlier datum.
-peer: \`rule.require.every-task-earns-its-place\` · \`howto.decompose-into-a-tasktree\`
-
-</brief.say>
-
 <briefs.ref base="src/domain.roles/decomposer/briefs/">
 decompose/rule.require.contexts.bounded.md
 decompose/rule.require.dependencies.directional.md
@@ -561,6 +545,7 @@ entask/rule.require.decompose-by-release-and-benefit.md
 entask/rule.require.directional-work-marked-and-undispatched.md
 entask/rule.require.freeze-a-task-slug-once-dispatched.md
 entask/rule.require.max-concurrency.md
+entask/rule.require.screen-options-census-their-endpoints.md
 entask/rule.require.task-slugs-by-milestone.md
 entask/rule.require.task-title-carries-its-slug.md
 review/rule.require.context.threshold.md
@@ -608,8 +593,6 @@ exports[`roleArtifacts given: [case5] each declared boot, against the budget it 
 </brief.say>
 <brief.say path="src/domain.roles/decomposer/briefs/entask/rule.require.every-task-earns-its-place.md.min">
 </brief.say>
-<brief.say path="src/domain.roles/decomposer/briefs/entask/rule.require.screen-options-census-their-endpoints.md.min">
-</brief.say>
 <briefs.ref base="src/domain.roles/decomposer/briefs/">
 decompose/rule.require.contexts.bounded.md
 decompose/rule.require.dependencies.directional.md
@@ -631,6 +614,7 @@ entask/rule.require.decompose-by-release-and-benefit.md
 entask/rule.require.directional-work-marked-and-undispatched.md
 entask/rule.require.freeze-a-task-slug-once-dispatched.md
 entask/rule.require.max-concurrency.md
+entask/rule.require.screen-options-census-their-endpoints.md
 entask/rule.require.task-slugs-by-milestone.md
 entask/rule.require.task-title-carries-its-slug.md
 review/rule.require.context.threshold.md
@@ -1869,8 +1853,8 @@ rule.require.verdicts-have-one-sense.md
 # guarantee:
 #   - --from trees is the default, and the only source so far
 #   - reads trees only; writes naught outside this repo
-#   - plan by default; apply writes a new content version, only when a task
-#     moved, and never overwrites one
+#   - plan by default; apply writes a new content version when a task
+#     moved, else once a day, and never overwrites one
 #   - a read that faults, even in part, is named, never posted, and retried
 #   - exit 0 = read ok · exit 2 = bad input
 ######################################################################
@@ -1926,8 +1910,8 @@ rule.require.verdicts-have-one-sense.md
 # guarantee:
 #   - reads trees at the git server: one ls-remote and one pull list per
 #     repo; a head unmoved since the last pulse is never fetched again
-#   - posts a new version only when a route or pull moved; renders the newest
-#     version whenever its page is absent; overwrites naught
+#   - posts a new version when a route or pull moved, else once a day;
+#     renders the newest if its page is absent; overwrites naught
 #   - a failed render, a kept read, an unread seat line or review is named (🟡)
 #     and silences no other alarm, so an outage never quiets a late task
 #   - needs \`rhx\` on the PATH, for the render

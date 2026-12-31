@@ -46,8 +46,8 @@ order of the least buffer left, then off the live day path:
 guarantee:
   - reads trees at the git server: one ls-remote and one pull list per
     repo; a head unmoved since the last pulse is never fetched again
-  - posts a new version only when a route or pull moved; renders the newest
-    version whenever its page is absent; overwrites naught
+  - posts a new version when a route or pull moved, else once a day;
+    renders the newest if its page is absent; overwrites naught
   - a failed render, a kept read, an unread seat line or review is named (🟡)
     and silences no other alarm, so an outage never quiets a late task
   - needs \`rhx\` on the PATH, for the render

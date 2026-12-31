@@ -25,6 +25,7 @@ works around it with client math over the wrong read, or with a mock that ships.
 | an endpoint built for a datum one outlier option shows | cut from the baseline; the frontend crew may ask later |
 | options treated as the design | options prove the endpoints; the frontend crew owns the design |
 | a screen reached in the flow with no options drawn | every screen the flow reaches, unless another org owns it (a hosted payment page) |
+| screens with options, and no root page that links them | `appendix/catalog.of=screen._.html`: the flow, each screen's census, a thumbnail per option |
 
 ## .the test
 
@@ -48,6 +49,7 @@ blueprint before the roadmap was approved.
 - a tasktree approved with a common datum that has no read = **blocker**
 - a widget-shaped read where a domain-fact read serves = **nitpick**
 - an endpoint for an outlier datum = **nitpick**
+- screens with no root page, or one with no thumbnail per option = **nitpick**
 
 ## .see also
 

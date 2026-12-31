@@ -29,8 +29,8 @@
 # guarantee:
 #   - --from trees is the default, and the only source so far
 #   - reads trees only; writes naught outside this repo
-#   - plan by default; apply writes a new content version, only when a task
-#     moved, and never overwrites one
+#   - plan by default; apply writes a new content version when a task
+#     moved, else once a day, and never overwrites one
 #   - a read that faults, even in part, is named, never posted, and retried
 #   - exit 0 = read ok · exit 2 = bad input
 ######################################################################
@@ -81,7 +81,7 @@ node - "$SKILL_DIR" "$REPO_ROOT" "$CONTENT" "$MODE" "$CLONES" <<'NODE'
 const fs = require('fs');
 const path = require('path');
 const [skillDir, repoRoot, contentArg, mode, clones] = process.argv.slice(2);
-const { asMetaPosted, isSeatLineFault, asSeatLineFault, getRepoHeads, getRepoPulls, getTreeRouteStatus, getTreeStatusLine, getTreePullStatus } = require(path.join(skillDir, 'roadmap.progress.set.js'));
+const { asMetaPosted, isDayPostDue, isSeatLineFault, asSeatLineFault, getRepoHeads, getRepoPulls, getTreeRouteStatus, getTreeStatusLine, getTreePullStatus } = require(path.join(skillDir, 'roadmap.progress.set.js'));
 const asErrorLine = (e) => (String((e && e.stderr) || '').trim() || String((e && e.message) || e).trim()).split('\n')[0];
 (async () => {
 const fail = (msg, fix) => {
@@ -211,8 +211,13 @@ fs.renameSync(cacheTmp, cacheFile);
 const unmoved = results.filter((r) => r.unmoved).length;
 lines.push('', `🌱 reads: ${repos.length} ${repos.length === 1 ? 'repo' : 'repos'} (one ls-remote and one pull list each); ${fetched} ${fetched === 1 ? 'head' : 'heads'} fetched, ${unmoved} unmoved and kept`);
 
-// apply: a new version, only when a route or a pull moved
-if (mode === 'apply' && moved.length) {
+// the day of this read, by the local clock, the one roadmap.progress.get counts days by
+const at = new Date();
+const today = [at.getFullYear(), String(at.getMonth() + 1).padStart(2, '0'), String(at.getDate()).padStart(2, '0')].join('-');
+const isDayDue = !moved.length && isDayPostDue({ meta: content.meta, results, today });
+
+// apply: a new version when a route or a pull moved, or on the first whole read of a day
+if (mode === 'apply' && (moved.length || isDayDue)) {
   const m = /\.v(\d+)\.json$/.exec(contentPath);
   const next = contentPath.replace(/\.v\d+\.json$/, `.v${Number(m[1]) + 1}.json`);
   if (fs.existsSync(next)) fail(`next version already exists: ${path.relative(repoRoot, next)}`, 'pass --content at the newest version');
@@ -221,24 +226,21 @@ if (mode === 'apply' && moved.length) {
     if (!r || !r.moved) return [...acc, t];
     return [...acc, { ...t, progress: { ...(t.progress || {}), route: r.route, pull: r.pull } }];
   }, []);
-  // the version in the page header follows the file's version; the post is as of the day of the read,
-  // by the local clock, the one roadmap.progress.get counts days by
-  const at = new Date();
-  const today = [at.getFullYear(), String(at.getMonth() + 1).padStart(2, '0'), String(at.getDate()).padStart(2, '0')].join('-');
+  // the version in the page header follows the file's version; the post is as of the day of the read
   const meta = asMetaPosted({ meta: content.meta, version: Number(m[1]) + 1, today });
   // 'wx' makes the check and the write one step: a concurrent apply that lost the race refuses, and never clobbers
   try { fs.writeFileSync(next, `${JSON.stringify({ ...content, meta, tasks }, null, 2)}\n`, { flag: 'wx' }); } catch (e) {
     if (e && e.code === 'EEXIST') fail(`next version already exists: ${path.relative(repoRoot, next)}`, 'pass --content at the newest version');
     throw e;
   }
-  lines.push('', `🌊 posted: ${path.relative(repoRoot, next)} (${moved.length} moved)`);
+  lines.push('', `🌊 posted: ${path.relative(repoRoot, next)} (${moved.length ? `${moved.length} moved` : 'naught moved; the first read of the day'})`);
 }
 // a tree that went unread may have moved, so "naught moved" is said only when every read landed
-if (mode === 'apply' && !moved.length) lines.push('', results.some((r) => r.fault) ? '🌊 naught new in what could be read; no new version' : '🌊 naught moved; no new version');
+if (mode === 'apply' && !moved.length && !isDayDue) lines.push('', results.some((r) => r.fault) ? '🌊 naught new in what could be read; no new version' : '🌊 naught moved; no new version');
 // the apply it names reads the same content and the same clones as this plan
 const asArg = (value) => (/^[\w@%+=:,./-]+$/.test(value) ? value : `'${value.split(`'`).join(`'\\''`)}'`);
 const flagsGiven = `${contentArg ? ` --content ${asArg(contentArg)}` : ''}${clones !== path.join(process.env.HOME || '', 'git') ? ` --clones ${asArg(clones)}` : ''}`;
-if (mode === 'plan' && moved.length) lines.push('', `🥥 ${moved.length} moved; to post: rhx roadmap.progress.set${flagsGiven} --mode apply`);
+if (mode === 'plan' && (moved.length || isDayDue)) lines.push('', `🥥 ${moved.length ? `${moved.length} moved` : 'naught moved; the first read of the day'}; to post: rhx roadmap.progress.set${flagsGiven} --mode apply`);
 console.log(lines.join('\n'));
 })().catch((e) => { process.stderr.write(`💥 MalfunctionError: ${asErrorLine(e)}\n`); process.exit(1); });
 NODE

@@ -53,6 +53,7 @@ const runCommitOnStaged = (input: {
     'pre-commit',
     'check.yalc.sh',
     'check.timestamps.lock.sh',
+    'check.timestamps.hint.sh',
     'check.timestamps.sh',
     'check.secrets.sh',
   ].forEach((name) => {
@@ -264,6 +265,28 @@ describe('check.timestamps', () => {
         );
       });
 
+      then('it names the fix: a plain date passes', () => {
+        expect(result.stderr).toContain(
+          'fix: cut it to a datestamp (YYYY-MM-DD)',
+        );
+      });
+
+      then('the brief its rule: line names is on disk in this repo', () => {
+        const rule = result.stderr.match(/rule: (\S+\.md)/)?.[1];
+        expect(rule).toEqual(
+          '.agent/repo=.this/role=any/briefs/rule.forbid.timestamps-in-tracked-files.md',
+        );
+        expect(fs.existsSync(path.join(__dirname, '..', rule!))).toBe(true);
+      });
+
+      then('the words a committer reads are pinned', () => {
+        // snap from the gate's header on: an earlier hook may print a notice of what the box lacks
+        const words = result.stderr.slice(
+          result.stderr.indexOf('✋ ConstraintError:'),
+        );
+        expect(asMaskedClock({ text: words })).toMatchSnapshot();
+      });
+
       then('the file stays staged, uncommitted', () => {
         expect(result.staged).toEqual('lessons.md');
       });
@@ -281,6 +304,24 @@ describe('check.timestamps', () => {
       then('the commit succeeds, and naught is left staged', () => {
         expect(result.status).toEqual(0);
         expect(result.staged).toEqual('');
+        expect(result.stderr).not.toContain('datestamp');
+      });
+    });
+
+    when('[t2] a later check refuses the commit', () => {
+      const result = useThen('the commit is refused', async () =>
+        runCommitOnStaged({
+          slug: 'check-timestamps-commit-secret',
+          file: 'lessons.md',
+          // the example key aws prints in its own docs, joined so this file can be committed
+          content: `# sandpine lessons\n\n${['AKIA', 'IOSFODNN7EXAMPLE'].join('')}\n`,
+        }),
+      );
+
+      then('it wears its own words, and never the timestamp hint', () => {
+        expect(result.status).not.toEqual(0);
+        expect(result.stderr).toContain('a secret key shape is staged');
+        expect(result.stderr).not.toContain('datestamp');
       });
     });
   });

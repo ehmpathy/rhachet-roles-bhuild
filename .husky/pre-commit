@@ -9,6 +9,9 @@ fi
 
 . "$(dirname -- "$0")/check.timestamps.lock.sh"
 
+# repo-local: the hint wraps the gate alone, so no later check wears its words
+. "$(dirname -- "$0")/check.timestamps.hint.sh"
 . "$(dirname -- "$0")/check.timestamps.sh"
+trap - EXIT
 
 . "$(dirname -- "$0")/check.secrets.sh"

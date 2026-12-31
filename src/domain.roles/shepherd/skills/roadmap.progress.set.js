@@ -379,4 +379,12 @@ const asMetaPosted = ({ meta, version, today }) => {
   return { ...meta, version: label, asOf: today };
 };
 
-module.exports = { isChildFault, isSeatLineFault, asSeatLineFault, isTransientReadFault, asMetaPosted, asBindFlagName, asRouteStatus, asHeadsFromLsRemote, asRetiredCites, getRepoHeads, getRepoPulls, getTreeRouteStatus, getTreeStatusLine, asPullStatus, getTreePullStatus };
+/**
+ * .what = whether a read with no move still owes a post: the first whole read of a new day
+ * .why = a fleet read today and found the same is not a fleet left unread; with no post, its asOf stays on
+ *        the day of the last move, and roadmap.progress.get calls a true record stale, with no act to clear it
+ * .note = a fault leaves the prior day in place, so a stale post always means a read that did not land
+ */
+const isDayPostDue = ({ meta, results, today }) => Boolean(meta.asOf) && meta.asOf < today && results.some((r) => r.route) && !results.some((r) => r.fault);
+
+module.exports = { isChildFault, isSeatLineFault, asSeatLineFault, isTransientReadFault, isDayPostDue, asMetaPosted, asBindFlagName, asRouteStatus, asHeadsFromLsRemote, asRetiredCites, getRepoHeads, getRepoPulls, getTreeRouteStatus, getTreeStatusLine, asPullStatus, getTreePullStatus };

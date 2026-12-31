@@ -14,6 +14,17 @@ exports[`check.timestamps given: [case4] a staged file whose blob git cannot rea
 "
 `;
 
+exports[`check.timestamps given: [case6] a real git commit, through this repo pre-commit when: [t0] the staged file holds a timestamp then: the words a committer reads are pinned 1`] = `
+"✋ ConstraintError: timestamps are forbidden in tracked files, prose and docs included. remove them, zero exceptions
+   ├─ why: a timestamp is a privacy leak, and churns every diff
+   └─ lessons.md:3:book-a-lesson reminder sent 2026-09-29THH:MM:SSZ
+
+🥥 a plain date passes this gate
+   ├─ fix: cut it to a datestamp (YYYY-MM-DD), or mask the time (THH:MM:SSZ); then stage again
+   └─ rule: .agent/repo=.this/role=any/briefs/rule.forbid.timestamps-in-tracked-files.md
+"
+`;
+
 exports[`check.timestamps given: [case7] a gate that someone softened, under its lock when: [t0] a commit with no timestamp is tried then: the lock says what changed, why it halts, and the fix 1`] = `
 "✋ ConstraintError: .husky/check.timestamps.sh was changed. revert the hook, zero exceptions — remove all timestamps
    ├─ why: the timestamp hook never takes an exemption. a timestamp is a privacy leak

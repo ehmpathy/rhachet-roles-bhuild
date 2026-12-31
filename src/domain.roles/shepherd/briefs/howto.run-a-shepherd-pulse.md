@@ -27,7 +27,7 @@ start it the pulse delivery starts; end it once the charter's term ends. a runne
    - reads each task's `tree: { repo, branch }` at the git server: one `ls-remote` and one pull list
      per repo; a head unmoved since the last pulse is kept, never fetched again
    - posts a new roadmap content version when a stone, a seat line, a pull status, or a cite of a retired
-     slug moved, and renders that version alone
+     slug moved, or on the first whole read of a day, and renders that version alone
    - alarms on each task that owes the shepherd an act. each alarm is one noun and its status:
      - the shepherd's own move: `approval-owed` · `review-owed` · `feedback-unread` (a new item on a
        pull from the sponsor or any reviewer; bots and the logins in env `SHEPHERD_CREW_LOGINS`
@@ -71,7 +71,8 @@ start it the pulse delivery starts; end it once the charter's term ends. a runne
    whatever its buffer: ask again, with what changed or "naught moved". any other alarm already
    raised with no new fact gets no new ask;
    `rhx roadmap.pulse --all` shows the whole list when a full read is owed
-5. **check.** a stale post (`rhx roadmap.progress.get`) means step 2 faulted, or that naught moved since the last post (a quiet fleet posts no version): read the 🟡 lines of the pulse for a fault first
+5. **check.** a stale post (`rhx roadmap.progress.get`) means a read of step 2 did not land, never a quiet fleet: a day whose reads all land is posted, moved
+   or not. read the 🟡 lines of the pulse for the fault
 6. **check in, always.** `rhx roadmap.progress.get --as checkin` prints one text: the live day,
    where the critical path stands, what runs behind, and an ask for any status the shepherd lacks.
    send it to the coordinator every pulse, flagged or not

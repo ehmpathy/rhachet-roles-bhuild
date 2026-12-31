@@ -241,6 +241,33 @@ describe('roadmap.progress.set.sh', () => {
         expect(fs.readFileSync(pathOfVersion(2), 'utf8')).toEqual(before.text);
       });
     });
+
+    when('[t4] a day went by since the last post, and naught moved', () => {
+      const getPosted = (version: number) =>
+        JSON.parse(fs.readFileSync(pathOfVersion(version), 'utf8'));
+      const result = useThen('the skill runs twice', () => {
+        const posted = getPosted(2);
+        const meta = { ...posted.meta, asOf: '2026-12-01' };
+        fs.writeFileSync(pathOfVersion(2), JSON.stringify({ ...posted, meta }));
+        return { first: runSet('apply'), second: runSet('apply') };
+      });
+
+      then(
+        'the first read of the day is posted, so it never reads stale',
+        () => {
+          expect(result.first).toMatchObject({ exitCode: 0, stderr: '' });
+          expect(result.first.stdout).toMatchSnapshot();
+          expect(getPosted(3).meta.asOf > '2026-12-01').toEqual(true);
+          expect(getPosted(3).tasks).toEqual(getPosted(2).tasks);
+        },
+      );
+
+      then('the next read of that day posts no more', () => {
+        expect(result.second).toMatchObject({ exitCode: 0, stderr: '' });
+        expect(result.second.stdout).toContain('naught moved; no new version');
+        expect(fs.existsSync(pathOfVersion(4))).toEqual(false);
+      });
+    });
   });
 
   given('[case7] a crew with no local clone here, read from origin', () => {

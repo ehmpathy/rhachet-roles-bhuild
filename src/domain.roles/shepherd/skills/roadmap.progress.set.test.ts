@@ -421,4 +421,43 @@ describe('roadmap.progress.set.js', () => {
       });
     });
   });
+
+  given('[case6] a read where naught moved', () => {
+    const READ = { route: { stone: '1.vision' } };
+    const SKIPPED = { skip: 'no tree declared' };
+    const FAULTED = { route: { stone: '1.vision' }, fault: 'heads unread' };
+    const isDue = (input: { asOf?: string; results: object[] }): boolean =>
+      progressSet.isDayPostDue({
+        meta: { asOf: input.asOf },
+        results: input.results,
+        today: '2026-12-04',
+      });
+
+    when('[t0] its last post is of a prior day', () => {
+      then('a post is due, so a quiet fleet never reads as stale', () => {
+        expect(isDue({ asOf: '2026-12-03', results: [READ, SKIPPED] })).toEqual(
+          true,
+        );
+      });
+
+      then('none is due over a fault, so a stale post stays true', () => {
+        expect(isDue({ asOf: '2026-12-03', results: [READ, FAULTED] })).toEqual(
+          false,
+        );
+      });
+
+      then('none is due where no tree was read', () => {
+        expect(isDue({ asOf: '2026-12-03', results: [SKIPPED] })).toEqual(
+          false,
+        );
+      });
+    });
+
+    when('[t1] its last post is of today, or never was', () => {
+      then('none is due', () => {
+        expect(isDue({ asOf: '2026-12-04', results: [READ] })).toEqual(false);
+        expect(isDue({ results: [READ] })).toEqual(false);
+      });
+    });
+  });
 });
