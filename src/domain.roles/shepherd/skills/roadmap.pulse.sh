@@ -110,7 +110,7 @@ const getNewestContent = () => {
     }
   }
   const routes = new Set(found.reduce((acc, f) => [...acc, f.route], []));
-  if (routes.size === 0) fail('no roadmap.content.vN.json found in any route appendix', 'render one with rhx roadmap.render');
+  if (routes.size === 0) fail('no roadmap.content.vN.json found in any route appendix', 'write the first one; its shape is in howto.render-a-roadmap (role shepherd)');
   if (routes.size > 1) fail(`roadmap content found in ${routes.size} routes`, 'keep roadmap content in one route per repo');
   return found.sort((a, b) => b.version - a.version)[0];
 };
@@ -146,7 +146,7 @@ if (!fs.existsSync(page)) {
 let contentText;
 try { contentText = fs.readFileSync(after.file, 'utf8'); } catch (e) { asMalfunction(`content file unreadable: ${path.relative(repoRoot, after.file)} (${e.code || e.message})`); }
 let content;
-try { content = JSON.parse(contentText); } catch (e) { fail(`content is not json: ${path.relative(repoRoot, after.file)}: ${e.message}`, 'repair the content file, or pass a valid version to rhx roadmap.progress.set'); }
+try { content = JSON.parse(contentText); } catch (e) { fail(`content is not json: ${e.message}`, `repair ${path.relative(repoRoot, after.file)}; its shape is in howto.render-a-roadmap (role shepherd)`); }
 const { getProgressFlags, getContentFault, asNowDay } = require(path.join(skillDir, 'roadmap.progress.get.js'));
 // the one boundary every shepherd skill shares: the same file draws the same refusal from each
 const contentFault = getContentFault({ content });

@@ -97,7 +97,7 @@ const findContent = () => {
     }
   }
   const routes = new Set(found.reduce((acc, f) => [...acc, f.route], []));
-  if (routes.size === 0) fail('no roadmap.content.v*.json found under .behavior/*/appendix/', 'pass --content <file>');
+  if (routes.size === 0) fail('no roadmap.content.v*.json found under .behavior/*/appendix/', 'write the first one; its shape is in howto.render-a-roadmap (role shepherd). or pass --content <file>');
   if (routes.size > 1) fail(`roadmap content found in ${routes.size} routes: ${[...routes].join(', ')}`, 'pass --content <file>');
   return found.sort((a, b) => b.version - a.version)[0].file;
 };
@@ -107,7 +107,7 @@ if (!fs.existsSync(contentPath)) fail(`content file not found: ${path.relative(r
 let contentText;
 try { contentText = fs.readFileSync(contentPath, 'utf8'); } catch (e) { fail(`content file unreadable: ${contentPath} (${e.code || e.message})`, 'check the file is a readable file'); }
 let content;
-try { content = JSON.parse(contentText); } catch (e) { fail(`content is not json: ${e.message}`, 'pass --content <roadmap.content.vN.json>'); }
+try { content = JSON.parse(contentText); } catch (e) { fail(`content is not json: ${e.message}`, `repair ${path.relative(repoRoot, contentPath)}; its shape is in howto.render-a-roadmap (role shepherd)`); }
 // the one boundary every shepherd skill shares: a stale schema is a refusal (and a quiet stop hook), never a raw stack
 const contentFault = getContentFault({ content });
 if (contentFault) fail(contentFault.msg, contentFault.fix);

@@ -51,7 +51,7 @@ exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: no roadmap.content.vN.json found in any route appendix
-   fix: render one with rhx roadmap.render, or pass --content <file>
+   fix: write the first one; its shape is in howto.render-a-roadmap (role shepherd). or pass --content <file>
 ",
   "stdout": "",
 }
@@ -61,7 +61,7 @@ exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content is not json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
-   fix: pass --content <roadmap.content.vN.json>
+   fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v1.json; its shape is in howto.render-a-roadmap (role shepherd)
 ",
   "stdout": "",
 }
@@ -71,7 +71,7 @@ exports[`roadmap.progress.set.sh given: [case4] input the skill must refuse when
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content lacks meta or tasks
-   fix: pass --content <roadmap.content.vN.json>
+   fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v1.json; its shape is in howto.render-a-roadmap (role shepherd)
 ",
   "stdout": "",
 }

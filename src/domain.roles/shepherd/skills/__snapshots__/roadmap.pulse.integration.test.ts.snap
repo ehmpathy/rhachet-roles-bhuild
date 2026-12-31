@@ -75,7 +75,7 @@ exports[`roadmap.pulse.sh given: [case5] input the skill must refuse when: [t0] 
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: no roadmap.content.vN.json found in any route appendix
-   fix: render one with rhx roadmap.render
+   fix: write the first one; its shape is in howto.render-a-roadmap (role shepherd)
 ",
   "stdout": "",
 }
@@ -85,7 +85,7 @@ exports[`roadmap.pulse.sh given: [case5] input the skill must refuse when: [t1] 
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content is not json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
-   fix: pass --content <roadmap.content.vN.json>
+   fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v1.json; its shape is in howto.render-a-roadmap (role shepherd)
 ",
   "stdout": "",
 }
@@ -116,6 +116,26 @@ exports[`roadmap.pulse.sh given: [case5] input the skill must refuse when: [t4] 
   "exitCode": 2,
   "stderr": "✋ ConstraintError: --idle-days must be a positive number, got: 0
    fix: --idle-days 2
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.pulse.sh given: [case5] input the skill must refuse when: [t5] a content file with no tasks then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: content lacks meta or tasks
+   fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v1.json; its shape is in howto.render-a-roadmap (role shepherd)
+",
+  "stdout": "",
+}
+`;
+
+exports[`roadmap.pulse.sh given: [case5] input the skill must refuse when: [t6] a content file with no day 0 then: it refuses with exit 2, and the message is snapped 1`] = `
+{
+  "exitCode": 2,
+  "stderr": "✋ ConstraintError: content.meta.day0 is absent or no string
+   fix: repair the content file; its shape is in howto.render-a-roadmap (role shepherd)
 ",
   "stdout": "",
 }

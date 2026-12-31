@@ -92,7 +92,7 @@ const findContent = () => {
     }
   }
   const routes = new Set(found.reduce((acc, f) => [...acc, f.route], []));
-  if (routes.size === 0) fail('no roadmap.content.vN.json found in any route appendix', 'render one with rhx roadmap.render, or pass --content <file>');
+  if (routes.size === 0) fail('no roadmap.content.vN.json found in any route appendix', 'write the first one; its shape is in howto.render-a-roadmap (role shepherd). or pass --content <file>');
   if (routes.size > 1) fail(`roadmap content found in ${routes.size} routes`, 'pass --content <file>');
   return found.sort((a, b) => b.version - a.version)[0].file;
 };
@@ -101,8 +101,10 @@ if (!fs.existsSync(contentPath)) fail(`content file not found: ${path.relative(r
 if (mode === 'apply' && !/\.v\d+\.json$/.test(contentPath)) fail(`apply needs a versioned content file, got: ${path.basename(contentPath)}`, 'pass --content <roadmap.content.vN.json>');
 const contentText = String(fs.readFileSync(contentPath));
 let content;
-try { content = JSON.parse(contentText); } catch (e) { fail(`content is not json: ${e.message}`, 'pass --content <roadmap.content.vN.json>'); }
-if (!content || !content.meta || !Array.isArray(content.tasks)) fail('content lacks meta or tasks', 'pass --content <roadmap.content.vN.json>');
+// roadmap.pulse prints these two as its own, and takes no --content, so neither fix may name that flag
+const fixOfContent = `repair ${path.relative(repoRoot, contentPath)}; its shape is in howto.render-a-roadmap (role shepherd)`;
+try { content = JSON.parse(contentText); } catch (e) { fail(`content is not json: ${e.message}`, fixOfContent); }
+if (!content || !content.meta || !Array.isArray(content.tasks)) fail('content lacks meta or tasks', fixOfContent);
 
 // the slugs the roadmap retired: a route that still cites one owes a sweep
 const { asRetiredSlugs } = require(path.join(skillDir, 'roadmap.pulse.alarm.js'));

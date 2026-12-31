@@ -250,7 +250,8 @@ const getOldKeyFault = ({ content }) => {
  *        for each of them: a stale schema is a refusal with a fix, never a raw stack
  */
 const getContentFault = ({ content }) => {
-  const FIX = 'pass --content <roadmap.content.vN.json>; see rhx roadmap.render --help';
+  // the pulse prints this fix too, and takes no --content, so it names the repair and no flag
+  const FIX = 'repair the content file; its shape is in howto.render-a-roadmap (role shepherd)';
   if (!content || typeof content !== 'object') return { msg: 'content is no object', fix: FIX };
   for (const key of ['meta', 'tasks']) if (!(key in content)) return { msg: `content lacks key: ${key}`, fix: FIX };
   if (typeof content.meta.day0 !== 'string') return { msg: 'content.meta.day0 is absent or no string', fix: FIX };

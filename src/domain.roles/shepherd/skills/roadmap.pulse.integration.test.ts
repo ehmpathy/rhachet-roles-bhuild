@@ -121,17 +121,21 @@ describe('roadmap.pulse.sh', () => {
       const none = mk('pulse-case5-none');
       const bad = mk('pulse-case5-bad');
       const two = mk('pulse-case5-two');
+      const bare = mk('pulse-case5-bare');
+      const undated = mk('pulse-case5-undated');
       const v = 'roadmap.content.v1.json';
       put(bad, '.behavior/v2026_12_01.a', v, '{ not json');
       put(two, '.behavior/v2026_12_01.a', v, '{}');
       put(two, '.behavior/v2026_12_01.b', v, '{}');
+      put(bare, '.behavior/v2026_12_01.a', v, '{}');
+      put(undated, '.behavior/v2026_12_01.a', v, '{"meta":{},"tasks":[]}');
       const tmp = genTempDir({ slug: 'pulse-case5-tmp' });
-      return { none, bad, two, tmp };
+      return { none, bad, two, bare, undated, tmp };
     });
 
     const REFUSALS: {
       name: string;
-      dir: 'none' | 'bad' | 'two';
+      dir: 'none' | 'bad' | 'two' | 'bare' | 'undated';
       args: string[];
     }[] = [
       { name: 'no roadmap content at all', dir: 'none', args: [] },
@@ -139,6 +143,8 @@ describe('roadmap.pulse.sh', () => {
       { name: 'roadmap content in two routes', dir: 'two', args: [] },
       { name: 'an unknown option', dir: 'none', args: ['--nonesuch'] },
       { name: 'a bad idle window', dir: 'none', args: ['--idle-days', '0'] },
+      { name: 'a content file with no tasks', dir: 'bare', args: [] },
+      { name: 'a content file with no day 0', dir: 'undated', args: [] },
     ];
     REFUSALS.forEach((refusal, i) =>
       when(`[t${i}] ${refusal.name}`, () => {
@@ -155,6 +161,10 @@ describe('roadmap.pulse.sh', () => {
           expect(result.exitCode).toEqual(2);
           expect(result.stderr).toContain('fix:');
           expect(result).toMatchSnapshot();
+        });
+
+        then('its fix names no flag the pulse would refuse', () => {
+          expect(result.stderr).not.toContain('--content');
         });
       }),
     );
