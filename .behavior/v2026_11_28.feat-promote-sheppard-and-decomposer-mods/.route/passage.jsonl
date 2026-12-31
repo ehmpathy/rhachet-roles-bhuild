@@ -390,3 +390,5 @@
 {"stone":"5.3.verification","status":"conceded","reviewer":"enroll-verif-snapshot-coverage","about":"nitpick.1","given":"5.3.verification._.review.i004.4bc0d82f5be52e78ea.r010._.given.by_peer.enroll-verif-snapshot-coverage.md","severity":"better","reason":"conceded review.peer: enroll-verif-snapshot-coverage nitpick.1 (better)"}
 {"stone":"5.3.verification","status":"conceded","reviewer":"enroll-verif-snapshot-coverage","about":"nitpick.2","given":"5.3.verification._.review.i004.4bc0d82f5be52e78ea.r010._.given.by_peer.enroll-verif-snapshot-coverage.md","severity":"better","reason":"conceded review.peer: enroll-verif-snapshot-coverage nitpick.2 (better)"}
 {"stone":"5.3.verification","status":"absorbed","reason":"absorbed review.peer: enroll-verif-snapshot-coverage"}
+{"stone":"5.3.verification","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.3.verification","status":"passed"}
