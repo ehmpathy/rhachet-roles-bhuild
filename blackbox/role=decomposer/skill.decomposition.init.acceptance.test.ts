@@ -1,0 +1,107 @@
+import { execFileSync } from 'child_process';
+import fs from 'fs';
+import path from 'path';
+import { given, then, useBeforeAll, useThen, when } from 'test-fns';
+
+import { genConsumerRepo, runRhachetSkill } from '../.test/infra';
+import { asSnapshotStable } from '../role=behaver/.test/skill.init.behavior.utils';
+
+const MARKER = '<!-- behavior.upgrade.for.shepherd -->';
+
+/**
+ * .what = the one route of a repo, and the stones it has
+ * .why = a second run must add no stone, so both runs are read the same way
+ */
+const getRouteOfRepo = (input: { repoDir: string }) => {
+  const dirBehavior = path.join(input.repoDir, '.behavior');
+  const routes = fs
+    .readdirSync(dirBehavior)
+    .filter((name) => name.endsWith('.lesson-reminders'));
+  expect(routes).toHaveLength(1);
+  const dir = path.join(dirBehavior, routes[0]!);
+  return {
+    dir,
+    stones: fs
+      .readdirSync(dir)
+      .filter((name) => name.endsWith('.stone'))
+      .sort(),
+  };
+};
+
+/**
+ * .why = the skill composes two others through rhachet: init.behavior (role behaver) and
+ *        behavior.upgrade.for.shepherd (role shepherd). only a consumer with all three roles
+ *        linked proves the whole; the refusals are proven beside the skill
+ * .note = [t0] is the clamp on the args the skill proxies: rhachet hands each skill its own
+ *         --repo, --role, and --skill, and to pass them on would make the run call itself
+ */
+describe('decomposition.init acceptance (as consumer)', () => {
+  given('[case1] a branch with no route', () => {
+    const scene = useBeforeAll(async () => {
+      const consumer = genConsumerRepo({
+        prefix: 'decomposition-init',
+        branchName: 'feat/lesson-reminders',
+      });
+      execFileSync(
+        'npx',
+        ['rhachet', 'roles', 'link', '--repo', 'bhuild', '--role', 'shepherd'],
+        { cwd: consumer.repoDir, stdio: 'pipe' },
+      );
+      return consumer;
+    });
+
+    const runInit = () =>
+      runRhachetSkill({
+        repo: 'bhuild',
+        role: 'decomposer',
+        skill: 'decomposition.init',
+        args: '--via shepherd --name lesson-reminders',
+        repoDir: scene.repoDir,
+      });
+
+    when('[t0] it runs with --via shepherd', () => {
+      const result = useThen('the skill runs', () => runInit());
+
+      then('it makes the route, then upgrades it for the shepherd', () => {
+        // stderr sits in the comparison, so a refusal shows its own words
+        expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+        expect(result.stdout).toContain(
+          'shepherded: this route sees the whole',
+        );
+        expect(asSnapshotStable(result.stdout)).toMatchSnapshot();
+      });
+
+      then('the vision, blueprint, and roadmap each carry one block', () => {
+        const route = getRouteOfRepo({ repoDir: scene.repoDir });
+        for (const name of [
+          '1.vision.stone',
+          '3.3.1.blueprint.product.stone',
+          '4.1.roadmap.stone',
+        ]) {
+          const text = fs.readFileSync(path.join(route.dir, name), 'utf8');
+          expect(text.split(MARKER)).toHaveLength(2);
+        }
+      });
+    });
+
+    when('[t1] it runs again on the same branch', () => {
+      const before = useThen('the stones are read', () =>
+        getRouteOfRepo({ repoDir: scene.repoDir }),
+      );
+      const result = useThen('the skill runs', () => runInit());
+
+      then('it finds the prior route, and leaves it as it was', () => {
+        // stderr sits in the comparison, so a refusal shows its own words
+        expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+        expect(result.stdout).toContain('init.behavior skipped');
+        expect(result.stdout).toContain('already shepherded');
+        expect(asSnapshotStable(result.stdout)).toMatchSnapshot();
+      });
+
+      then('no stone is added', () => {
+        const after = getRouteOfRepo({ repoDir: scene.repoDir });
+        expect(after.stones).toEqual(before.stones);
+      });
+    });
+  });
+});

@@ -8,7 +8,8 @@ const SKILL = path.join(__dirname, 'decomposition.init.sh');
 /**
  * .note = a full run calls init.behavior and the upgrade skill through rhachet, so this
  *         test covers the offline paths: the help, and the refusals that fire before any
- *         route is made
+ *         route is made. the full run is proven as a consumer runs it, in
+ *         blackbox/role=decomposer/skill.decomposition.init.acceptance.test.ts
  */
 describe('decomposition.init.sh', () => {
   given('[case1] the skill is asked for help', () => {
@@ -35,11 +36,13 @@ describe('decomposition.init.sh', () => {
         }),
       );
 
-      then('it refuses with exit 2, and names both vias', () => {
+      then('it refuses with exit 2, names both vias, and names the fix', () => {
         expect(result.exitCode).toEqual(2);
         expect(result.stderr).toContain('--via must be shepherd or marathon');
         expect(result.stderr).toContain('shepherd:');
         expect(result.stderr).toContain('marathon:');
+        expect(result.stderr).toContain('└─ fix: ');
+        expect(result.stderr).toMatchSnapshot();
       });
     });
 
@@ -51,9 +54,11 @@ describe('decomposition.init.sh', () => {
         }),
       );
 
-      then('it refuses with exit 2', () => {
+      then('it refuses with exit 2, and names the fix', () => {
         expect(result.exitCode).toEqual(2);
         expect(result.stderr).toContain("got 'parade'");
+        expect(result.stderr).toContain('└─ fix: ');
+        expect(result.stderr).toMatchSnapshot();
       });
     });
   });
@@ -71,6 +76,7 @@ describe('decomposition.init.sh', () => {
         expect(result.exitCode).toEqual(2);
         expect(result.stderr).toContain('behavior.upgrade.for.marathon');
         expect(result.stderr).toContain('use --via shepherd');
+        expect(result.stderr).toMatchSnapshot();
       });
     });
   });

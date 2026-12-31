@@ -1,0 +1,92 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`decomposition.init acceptance (as consumer) given: [case1] a branch with no route when: [t0] it runs with --via shepherd then: it makes the route, then upgrades it for the shepherd 1`] = `
+"🪨 run solid skill repo=bhuild/role=decomposer/skill=decomposition.init
+
+
+🪨 run solid skill repo=bhuild/role=behaver/skill=init.behavior
+
+🦫 oh, behave!
+   ├─ + 0.wish.md
+   ├─ + 1.vision.guard
+   ├─ + 1.vision.stone
+   ├─ + 2.1.criteria.blackbox.stone
+   ├─ + 2.2.criteria.blackbox.matrix.stone
+   ├─ + 2.3.criteria.blueprint.stone
+   ├─ + 3.1.1.research.external.product.access._.stone
+   ├─ + 3.1.1.research.external.product.claims._.stone
+   ├─ + 3.1.1.research.external.product.flagged._.stone
+   ├─ + 3.1.3.research.internal.product.code.prod._.stone
+   ├─ + 3.1.3.research.internal.product.code.test._.stone
+   ├─ + 3.1.5.research.reflection.product.audience._.stone
+   ├─ + 3.1.5.research.reflection.product.premortem._.stone
+   ├─ + 3.1.5.research.reflection.product.rootcause._.stone
+   ├─ + 3.2.distill.repros.experience._.guard
+   ├─ + 3.2.distill.repros.experience._.stone
+   ├─ + 3.3.1.blueprint.product.guard
+   ├─ + 3.3.1.blueprint.product.stone
+   ├─ + 4.1.roadmap.guard
+   ├─ + 4.1.roadmap.stone
+   ├─ + 5.1.execution.phase0_to_phaseN.guard
+   ├─ + 5.1.execution.phase0_to_phaseN.stone
+   ├─ + 5.2.evaluation.guard
+   ├─ + 5.2.evaluation.stone
+   ├─ + 5.3.verification.guard
+   ├─ + 5.3.verification.stone
+   ├─ + 5.5.playtest.guard
+   ├─ + 5.5.playtest.stone
+   ├─ + 6.preship.guard
+   ├─ + 6.preship.stone
+   ├─ + 7.1.reflect.guard
+   ├─ + 7.1.reflect.stone
+   ├─ + 7.3.release.guard
+   ├─ + 7.3.release.stone
+   └─ + refs/template.[feedback].v1.[given].by_human.md
+
+🌲 go on then,
+   ├─ .behavior/v{DATE}.lesson-reminders/0.wish.md
+   └─ tip: use --open to open the wish automatically
+
+🍄 we'll remember,
+   ├─ branch feat/lesson-reminders <-> behavior v{DATE}.lesson-reminders
+   ├─ branch bound to behavior, to boot via hooks
+   └─ branch bound to route, to drive via hooks
+
+🪨 run solid skill repo=bhuild/role=shepherd/skill=behavior.upgrade.for.shepherd
+
+🦫 oh, behave!
+
+🏮 behavior.upgrade.for.shepherd --mode apply
+   ├─ route: .behavior/v{DATE}.lesson-reminders
+   ├─ changes
+   │  ├─ 1.vision.stone: = the shepherd block for vision
+   │  ├─ 3.3.1.blueprint.product.stone: = the shepherd block for blueprint
+   │  ├─ 4.1.roadmap.stone: = the shepherd block for roadmap
+   │  ├─ 4.1.roadmap.guard: = drives on opus
+   │  ├─ 5.1.execution.phase0_to_phaseN.guard: = drives on opus
+   │  ├─ 5.2.evaluation.guard: = drives on opus
+   │  ├─ 5.3.verification.guard: = drives on opus
+   │  ├─ 5.5.playtest.guard: = drives on opus
+   │  ├─ 6.preship.guard: = drives on opus
+   │  ├─ 7.3.release.guard: = drives on opus
+   │  └─ 4.1.roadmap.guard: + the approved? judge, so a sponsor approves the roadmap
+   └─ shepherded: this route sees the whole and decomposes it for other crews
+      ├─ a sponsor approves the roadmap: rhx route.stone.set --stone 4.1.roadmap --as approved
+      ├─ the coordinator sprouts each roadmap task as its own behavior
+      └─ see define.decomposition-via (role=decomposer)"
+`;
+
+exports[`decomposition.init acceptance (as consumer) given: [case1] a branch with no route when: [t1] it runs again on the same branch then: it finds the prior route, and leaves it as it was 1`] = `
+"🪨 run solid skill repo=bhuild/role=decomposer/skill=decomposition.init
+
+🍄 found prior route .behavior/v{DATE}.lesson-reminders; init.behavior skipped, so no stone is added
+
+
+🪨 run solid skill repo=bhuild/role=shepherd/skill=behavior.upgrade.for.shepherd
+
+🦫 oh, behave!
+
+🏮 behavior.upgrade.for.shepherd --mode apply
+   ├─ route: .behavior/v{DATE}.lesson-reminders
+   └─ already shepherded: vision, blueprint, and roadmap carry their blocks; naught to do"
+`;

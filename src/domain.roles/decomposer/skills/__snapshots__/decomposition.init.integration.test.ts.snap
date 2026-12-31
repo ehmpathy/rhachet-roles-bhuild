@@ -37,3 +37,25 @@ guarantee:
   - exit 0 = done, 1 = malfunction, 2 = constraint
 "
 `;
+
+exports[`decomposition.init.sh given: [case2] no --via, or an unknown one when: [t0] it runs with no --via then: it refuses with exit 2, names both vias, and names the fix 1`] = `
+"✋ ConstraintError: --via must be shepherd or marathon, got ''
+   ├─ shepherd: many crews ship the tasks in parallel; this actor guides them
+   ├─ marathon: this crew stacks a subbehavior per task and drives each in series (not yet paved)
+   └─ fix: decomposition.init --via shepherd --name <name>
+"
+`;
+
+exports[`decomposition.init.sh given: [case2] no --via, or an unknown one when: [t1] it runs with --via parade then: it refuses with exit 2, and names the fix 1`] = `
+"✋ ConstraintError: --via must be shepherd or marathon, got 'parade'
+   ├─ shepherd: many crews ship the tasks in parallel; this actor guides them
+   ├─ marathon: this crew stacks a subbehavior per task and drives each in series (not yet paved)
+   └─ fix: decomposition.init --via shepherd --name <name>
+"
+`;
+
+exports[`decomposition.init.sh given: [case3] --via marathon, whose upgrade is not yet paved when: [t0] it runs then: it refuses with exit 2, and names the fix 1`] = `
+"✋ ConstraintError: --via marathon needs behavior.upgrade.for.marathon, which is not yet paved
+   └─ fix: use --via shepherd, or pave behavior.upgrade.for.marathon (role=shepherd skills)
+"
+`;

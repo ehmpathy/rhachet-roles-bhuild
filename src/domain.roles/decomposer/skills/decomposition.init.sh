@@ -54,6 +54,9 @@ ARGS=()
 IN=( "$@" )
 for (( i = 0; i < ${#IN[@]}; i++ )); do
   if [[ "${IN[$i]}" == "--via" ]]; then VIA="${IN[$((i + 1))]:-}"; i=$((i + 1)); continue; fi
+  # drop the args rhachet passes to every skill: proxied on, --skill would name this skill
+  # to the init.behavior run, which would then call this one again
+  case "${IN[$i]}" in --skill|-s|--repo|--role) i=$((i + 1)); continue ;; esac
   if [[ "${IN[$i]}" == "--dir" ]]; then DIR="${IN[$((i + 1))]:-.}"; fi
   if [[ "${IN[$i]}" == "--name" ]]; then NAME="${IN[$((i + 1))]:-}"; fi
   ARGS+=( "${IN[$i]}" )
@@ -63,7 +66,8 @@ done
 if [[ "$VIA" != "shepherd" && "$VIA" != "marathon" ]]; then
   echo "✋ ConstraintError: --via must be shepherd or marathon, got '${VIA}'" >&2
   echo "   ├─ shepherd: many crews ship the tasks in parallel; this actor guides them" >&2
-  echo "   └─ marathon: this crew stacks a subbehavior per task and drives each in series" >&2
+  echo "   ├─ marathon: this crew stacks a subbehavior per task and drives each in series (not yet paved)" >&2
+  echo "   └─ fix: decomposition.init --via shepherd --name <name>" >&2
   exit 2
 fi
 

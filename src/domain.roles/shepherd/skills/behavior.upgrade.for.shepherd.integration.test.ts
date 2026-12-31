@@ -1,3 +1,4 @@
+import { execFileSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
@@ -42,60 +43,103 @@ describe('behavior.upgrade.for.shepherd.sh', () => {
   });
 
   given('[case2] input the skill must refuse', () => {
-    const scene = useBeforeAll(async () => ({
-      noRoadmap: genRoute({
+    // the branch is named, since a refusal prints it and git's default differs per host
+    const BRANCH = 'feat/lesson-reminders';
+    const setBranch = (dir: string) =>
+      execFileSync('git', ['checkout', '-q', '-B', BRANCH], { cwd: dir });
+
+    // one bind flag per route, as rhx route.bind.set writes it
+    const setBind = (dir: string, route: string) => {
+      const routeDir = path.join(dir, route, '.route');
+      fs.mkdirSync(routeDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(routeDir, '.bind.feat.lesson-reminders.flag'),
+        '',
+      );
+    };
+
+    const scene = useBeforeAll(async () => {
+      const noRoadmap = genRoute({
         slug: 'upgrade-shepherd-case2-none',
         stones: { '1.vision.stone': 'vision\n' },
-      }),
-      unbound: genTempDir({
+      });
+      const unbound = genTempDir({
         slug: 'upgrade-shepherd-case2-unbound',
         git: true,
+      });
+      setBranch(unbound);
+      const boundTwice = genTempDir({
+        slug: 'upgrade-shepherd-case2-twice',
+        git: true,
+      });
+      setBranch(boundTwice);
+      setBind(boundTwice, ROUTE);
+      setBind(boundTwice, '.behavior/v2026_12_02.feat-board-rentals');
+      return { noRoadmap, unbound, boundTwice };
+    });
+
+    const REFUSALS: {
+      name: string;
+      args: string[];
+      at: 'noRoadmap' | 'unbound' | 'boundTwice';
+      says: string;
+    }[] = [
+      {
+        name: 'the route has no roadmap stone',
+        args: ['--route', ROUTE],
+        at: 'noRoadmap',
+        says: 'ConstraintError: no roadmap stone',
+      },
+      {
+        name: 'no route is named, and none is bound',
+        args: [],
+        at: 'unbound',
+        says: 'no route is bound',
+      },
+      {
+        name: 'the mode is unknown',
+        args: ['--mode', 'now'],
+        at: 'unbound',
+        says: '--mode must be plan or apply',
+      },
+      {
+        name: 'no route is named, and two are bound',
+        args: [],
+        at: 'boundTwice',
+        says: 'more than one route is bound',
+      },
+      {
+        name: 'the named route does not exist',
+        args: ['--route', '.behavior/v2026_12_01.feat-absent'],
+        at: 'unbound',
+        says: 'route not found',
+      },
+      {
+        name: 'an arg is unknown',
+        args: ['--parade'],
+        at: 'unbound',
+        says: 'unknown arg --parade',
+      },
+    ];
+
+    REFUSALS.forEach((thisCase, i) =>
+      when(`[t${i}] ${thisCase.name}`, () => {
+        const result = useThen('the skill runs', () =>
+          invokeSkillViaBash({
+            skill: SKILL,
+            args: thisCase.args,
+            cwd: scene[thisCase.at],
+          }),
+        );
+
+        then('it refuses with exit 2, says why, and names the fix', () => {
+          expect(result.exitCode).toEqual(2);
+          expect(result.stderr).toContain(thisCase.says);
+          expect(result.stderr).toContain('└─ fix: ');
+          expect(result.stderr).toMatchSnapshot();
+        });
       }),
-    }));
-
-    when('[t0] the route has no roadmap stone', () => {
-      const result = useThen('the skill runs', () =>
-        invokeSkillViaBash({
-          skill: SKILL,
-          args: ['--route', ROUTE],
-          cwd: scene.noRoadmap,
-        }),
-      );
-
-      then('it refuses with exit 2, and says why', () => {
-        expect(result.exitCode).toEqual(2);
-        expect(result.stderr).toContain('ConstraintError: no roadmap stone');
-        expect(result.stderr).toContain('└─ fix: ');
-      });
-    });
-
-    when('[t1] no route is named, and none is bound', () => {
-      const result = useThen('the skill runs', () =>
-        invokeSkillViaBash({ skill: SKILL, args: [], cwd: scene.unbound }),
-      );
-
-      then('it refuses with exit 2, and names the fix', () => {
-        expect(result.exitCode).toEqual(2);
-        expect(result.stderr).toContain('no route is bound');
-        expect(result.stderr).toContain('--route <dir>');
-      });
-    });
-
-    when('[t2] the mode is unknown', () => {
-      const result = useThen('the skill runs', () =>
-        invokeSkillViaBash({
-          skill: SKILL,
-          args: ['--mode', 'now'],
-          cwd: scene.unbound,
-        }),
-      );
-
-      then('it refuses with exit 2', () => {
-        expect(result.exitCode).toEqual(2);
-        expect(result.stderr).toContain('--mode must be plan or apply');
-        expect(result.stderr).toContain('└─ fix: ');
-      });
-    });
+    );
   });
 
   given('[case3] a plain route, and a stone a prior version marked', () => {
@@ -147,6 +191,7 @@ describe('behavior.upgrade.for.shepherd.sh', () => {
         expect(result.stdout).toContain(
           'shepherded: this route sees the whole',
         );
+        expect(result.stdout).toMatchSnapshot();
       });
 
       then('the vision, blueprint, and roadmap each carry one block', () => {
@@ -205,6 +250,7 @@ describe('behavior.upgrade.for.shepherd.sh', () => {
       then('it finds naught to do, and changes no file', () => {
         expect(result.exitCode).toEqual(0);
         expect(result.stdout).toContain('already shepherded');
+        expect(result.stdout).toMatchSnapshot();
         expect(read(scene.dir, '1.vision.stone')).toEqual(before.vision);
         expect(read(scene.dir, '4.1.roadmap.guard')).toEqual(before.guard);
       });
