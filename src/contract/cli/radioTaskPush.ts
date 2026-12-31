@@ -32,7 +32,13 @@
  */
 
 import { ConstraintError } from 'helpful-errors';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
+
+import {
+  asCascadeTextWithTask,
+  asPushFromCascadeFile,
+} from '@src/domain.operations/radio/cli/asPushFromCascadeFile';
 
 import { IdempotencyMode } from '@src/domain.objects/IdempotencyMode';
 import { RadioChannel } from '@src/domain.objects/RadioChannel';
@@ -101,6 +107,9 @@ export const schemaOfArgs = z.object({
     description: z.string().optional(),
     status: z.nativeEnum(RadioTaskStatus).optional(),
 
+    // optional: a cascade file; its title, body, and repo are the push, and `task:` is written back
+    from: z.string().optional(),
+
     // optional: idempotency mode
     idem: z.nativeEnum(IdempotencyMode).optional(),
 
@@ -153,6 +162,7 @@ const HELP_TEXT = `
       ├─ --into        target: @this (current repo) or owner/repo (required)
       ├─ --title       task title (required for new tasks)
       ├─ --description task description (required for new tasks; supports @stdin)
+      ├─ --from        a cascade file: its title, body, and repo are the push; task is written back
       ├─ --exid        external id for updates
       ├─ --status      status: QUEUED, CLAIMED, DELIVERED
       ├─ --idem        idempotency: findsert or upsert
@@ -169,12 +179,30 @@ const HELP_TEXT = `
 `.trim();
 
 export const cliRadioTaskPush = async (): Promise<void> => {
-  const { named } = getCliArgs({ schema: schemaOfArgs });
+  const parsed = getCliArgs({ schema: schemaOfArgs });
+  const named = { ...parsed.named };
 
   // handle --help flag
   if (named.help || named.h) {
     console.log(HELP_TEXT);
     process.exit(0);
+  }
+
+  // --from: the cascade file is the push; a file already sent is found, never sent twice
+  const fromPath = named.from ?? null;
+  if (fromPath) {
+    const text = readFileSync(fromPath, 'utf-8');
+    const cascade = asPushFromCascadeFile({ text, path: fromPath });
+    if (cascade.task) {
+      console.log(
+        `🎙️ radio.task.push --from ${fromPath}\n   └─ found: already sent as ${cascade.task}`,
+      );
+      return;
+    }
+    named.via = named.via ?? RadioChannel.GH_ISSUES;
+    named.into = named.into ?? cascade.repo;
+    named.title = cascade.title;
+    named.description = cascade.body;
   }
 
   // validate required --via arg (not validated by schema to allow --help without it)
@@ -299,6 +327,18 @@ export const cliRadioTaskPush = async (): Promise<void> => {
     }),
   );
 
-  // exit 2 unless this push landed: a held or refused push was not delivered
+  // write the task back into the cascade file, so a second push finds the first
+  if (fromPath && pushed.fate === 'delivered') {
+    const sent = `${repo.owner}/${repo.name}#${pushed.task.exid}`;
+    writeFileSync(
+      fromPath,
+      asCascadeTextWithTask({
+        text: readFileSync(fromPath, 'utf-8'),
+        task: sent,
+      }),
+    );
+  }
+
+  // exit 2 unless this push landed: a queued or refused push was not delivered
   if (!isRadioPushDelivered({ pushed })) process.exitCode = 2;
 };
