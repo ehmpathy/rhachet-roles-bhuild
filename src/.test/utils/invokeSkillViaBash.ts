@@ -7,6 +7,8 @@ import { MalfunctionError } from 'helpful-errors';
  *        the exit code and both streams, so a refusal is read as plainly as a pass
  * .note = the zone is pinned to UTC unless a caller names one: a skill that reads a day
  *         from a clock must give the same answer on every host (rule.require.hermetic-tests)
+ * .note = color is off, by one order alone: jest sets FORCE_COLOR, and a node child given that
+ *         beside NO_COLOR warns on stderr, which a test would read as the skill's own words
  * .note = a run that never began, or was ended by a signal, throws a MalfunctionError:
  *         it never reads as a skill that exited 1 on its own
  */
@@ -18,7 +20,13 @@ export const invokeSkillViaBash = (input: {
 }): { stdout: string; stderr: string; exitCode: number } => {
   const result = spawnSync('bash', [input.skill, ...input.args], {
     cwd: input.cwd,
-    env: { ...process.env, NO_COLOR: '1', TZ: 'UTC', ...input.env },
+    env: {
+      ...process.env,
+      FORCE_COLOR: undefined,
+      NO_COLOR: '1',
+      TZ: 'UTC',
+      ...input.env,
+    },
   });
   if (result.error)
     throw new MalfunctionError('invokeSkillViaBash: spawn failed', {
