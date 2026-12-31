@@ -199,6 +199,10 @@ export const cliRadioTaskPush = async (): Promise<void> => {
       throw new ConstraintError(
         `--from takes its repo, title, and body from the file; drop --${clash.join(', --')}`,
       );
+    if (!/(^|\/)C[LR]\d+-[^/]+\.md$/.test(fromPath))
+      throw new ConstraintError(
+        `--from takes a cascade file, named CL<nnn>-<slug>.md or CR<nnn>-<slug>.md; ${fromPath} is not`,
+      );
     if (!existsSync(fromPath))
       throw new ConstraintError(
         `--from names a file that is absent: ${fromPath}; name a cascade file under .cascades/`,

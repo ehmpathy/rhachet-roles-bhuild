@@ -329,6 +329,25 @@ describe('getShipVerdict', () => {
     });
   });
 
+  given('[case2d] a dropped cascade with a why and no repo', () => {
+    const scene = genRepo({ withBhrain: true });
+    writeFileSync(
+      join(scene.route, '.cascades', 'CL001-reminder-twice.md'),
+      cascade({ repo: null, task: 'dropped. the reminder was cut' }),
+    );
+
+    when('[t0] dispatched? judges it', () => {
+      then('it passes, since a drop is never sent', async () => {
+        const verdict = await getShipVerdict({
+          mechanism: 'dispatched?',
+          readQueue: () => false,
+          ...scene,
+        });
+        expect(verdict.passed).toEqual(true);
+      });
+    });
+  });
+
   given('[case8b] a sent CR that two upheld disputes cite', () => {
     const scene = genRepo({ withBhrain: true });
     mkdirSync(join(scene.route, '.fulcrums'));

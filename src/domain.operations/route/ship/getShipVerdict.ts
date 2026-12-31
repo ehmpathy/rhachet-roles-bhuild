@@ -313,7 +313,8 @@ const judgeDispatched = async (input: {
       problems.push(`${cascade.name}: task is null; not sent`);
     if (/^dropped\b/i.test(task) && !/^dropped\.\s*\S/i.test(task))
       problems.push(`${cascade.name}: dropped with no why`);
-    if (!cascade.repo) problems.push(`${cascade.name}: no repo in its head`);
+    // a drop is never sent, so it owes no repo
+    if (!cascade.repo && !/^dropped\b/i.test(task)) problems.push(`${cascade.name}: no repo in its head`);
     if (cascade.task !== null && !/^dropped\b/i.test(task)) {
       const read = readTask({ task, repo: input.repo });
       // a task in another repo than the cascade names is no send of this cascade
@@ -398,7 +399,7 @@ const getProblemsOfAnswersAboutCascades = (input: {
   const cited: Record<string, string[]> = {};
   for (const { file, text } of texts) {
     for (const ref of text.matchAll(
-      /\.cascades\/(C[LR]\d+-[a-z0-9.-]+\.md)/g,
+      /\.cascades\/(C[LR]\d+-[A-Za-z0-9._-]+\.md)/g,
     )) {
       const name = ref[1]!;
       if (!existsSync(join(input.route, '.cascades', name)))

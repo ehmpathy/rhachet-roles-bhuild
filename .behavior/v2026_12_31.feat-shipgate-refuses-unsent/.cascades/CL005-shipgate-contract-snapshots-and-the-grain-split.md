@@ -18,5 +18,8 @@ from the route `feat-shipgate-refuses-unsent`, of `ehmpathy/rhachet-roles-bhuild
 - **the drops**: `dispatched?` lists the dropped cascades on a pass, and a gone file names the concern it was owed for
 - **the cures**: each refusal prints its own cure (a repo, a why for a drop, a `git push` line, an "and N more" after ten paths, the reason an approval did not count), and a `task:` of a bad format reads as a bad format
 - **the head of origin**: `fellable?` reads `git log @{u}..HEAD`; the wish says the head is the head of origin, and a branch cut from `origin/main` may carry `origin/main` as its upstream until `push -u` ran. the judge reads the upstream by `git rev-parse --abbrev-ref @{u}` and refuses an upstream that is not the branch of the same name
+- **the last branch of the tree**: `asShipVerdictOutput` ends the tree with a bare `└─`; the vision and the snapshots show it, so a change of it follows the snapshots
+- **the width**: the vision's own samples of a 404 and of a problem line pass 100 columns, and `asWrappedLines` counts a 3-space indent that `asTreeLines` swaps for 6
+- **the faults of a read**: a bad json read or a throw that is no `ConstraintError` prints a stack with no `passed:` line, and a bad `task:` format reads as access trouble
 - **the repo root**: the judge reads the root of the worktree by `git rev-parse --show-toplevel`, and not `process.cwd()`
 - **why it is not done here**: each is a change of the shape of the build the sponsor approved, or of the dispatcher role; the route would need a new vision to carry it
