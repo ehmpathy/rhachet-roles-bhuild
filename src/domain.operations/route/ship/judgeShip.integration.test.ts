@@ -68,13 +68,39 @@ describe('judgeShip', () => {
       cascade({ repo: 'sandpine/svc-lessons', task: 'sandpine/svc-lessons#4' }),
     );
 
-    when('[t0] dispatched? judges it', () => {
+    when('[t0] dispatched? judges it and the task is found', () => {
       then('it passes', async () => {
         const verdict = await judgeShip({
           mechanism: 'dispatched?',
           ...scene,
+          readTask: () => 'found',
         });
         expect(verdict.passed).toEqual(true);
+      });
+    });
+
+    when('[t1] the task reads as 404', () => {
+      then('it says not found, or not visible to the login', async () => {
+        const verdict = await judgeShip({
+          mechanism: 'dispatched?',
+          ...scene,
+          readTask: () => 'absent',
+        });
+        expect(verdict.passed).toEqual(false);
+        expect(verdict.reason).toContain('not found, or not visible to');
+      });
+    });
+
+    when('[t2] github faults on the read', () => {
+      then('it names the fault apart from a 404', async () => {
+        const verdict = await judgeShip({
+          mechanism: 'dispatched?',
+          ...scene,
+          readTask: () => 'fault',
+        });
+        expect(verdict.passed).toEqual(false);
+        expect(verdict.reason).toContain('github faulted');
+        expect(verdict.reason).not.toContain('not found');
       });
     });
   });

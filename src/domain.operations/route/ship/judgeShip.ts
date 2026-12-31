@@ -28,7 +28,20 @@ const run = (input: { cmd: string; args: string[]; cwd: string }) => {
   };
 };
 
-const getPullOfBranch = (input: { repo: string }) => {
+/**
+ * .what = whether the radio queue of the repo has a task that waits
+ * .note = the queue says `naught` where it is empty; any other output names a task
+ */
+const isRadioQueueNotEmpty = (input: { repo: string }): boolean => {
+  const queue = run({
+    cmd: 'rhx',
+    args: ['radio.task.queue', 'get'],
+    cwd: input.repo,
+  });
+  return queue.ok && queue.out !== '' && !/naught/.test(queue.out);
+};
+
+const getPullOfBranch =(input: { repo: string }) => {
   const got = run({
     cmd: 'gh',
     args: ['pr', 'view', '--json', 'number,body'],
@@ -189,10 +202,36 @@ const judgeApproved = async (input: {
   };
 };
 
+export type TaskRead = 'found' | 'absent' | 'fault';
+
+/**
+ * .what = reads a sent task of the form owner/repo#N from github
+ * .why = a task in a private repo reads as 404 too, so `absent` means not found, or not visible;
+ *        any other fault of github is its own result
+ */
+const readTaskViaGh = (input: { task: string; repo: string }): TaskRead => {
+  const found = /^([^#\s]+)#(\d+)$/.exec(input.task);
+  if (!found) return 'absent';
+  const got = run({
+    cmd: 'gh',
+    args: ['issue', 'view', found[2]!, '-R', found[1]!, '--json', 'number'],
+    cwd: input.repo,
+  });
+  if (got.ok) return 'found';
+  return /Could not find|404|not found/i.test(got.err) ? 'absent' : 'fault';
+};
+
 const judgeDispatched = async (input: {
   route: string;
   repo: string;
+  readTask?: (input: { task: string; repo: string }) => TaskRead;
 }): Promise<ShipVerdict> => {
+  const readTask = input.readTask ?? readTaskViaGh;
+  const login = run({
+    cmd: 'gh',
+    args: ['api', 'user', '--jq', '.login'],
+    cwd: input.repo,
+  }).out;
   const readers = getBhrainReaders({ repo: input.repo });
   const cascades = await readers.getAllCascades({ route: input.route });
   const problems: string[] = [];
@@ -203,13 +242,19 @@ const judgeDispatched = async (input: {
     else if (/^dropped\b/i.test(task) && !/^dropped\.\s*\S/i.test(task))
       problems.push(`${cascade.name}: dropped with no why`);
     if (!cascade.repo) problems.push(`${cascade.name}: no repo in its head`);
+    if (cascade.task !== null && !/^dropped\b/i.test(task)) {
+      const read = readTask({ task, repo: input.repo });
+      if (read === 'absent')
+        problems.push(
+          `${cascade.name}: ${task} not found, or not visible to ${login || 'this login'}`,
+        );
+      if (read === 'fault')
+        problems.push(
+          `${cascade.name}: ${task} could not be read; github faulted, so run it again`,
+        );
+    }
   }
-  const queue = run({
-    cmd: 'rhx',
-    args: ['radio.task.queue', 'get'],
-    cwd: input.repo,
-  });
-  if (queue.ok && /\bQUEUED\b/.test(queue.out))
+  if (isRadioQueueNotEmpty({ repo: input.repo }))
     problems.push('a push waits in the radio queue');
   if (!problems.length)
     return {
@@ -242,6 +287,9 @@ const judgeFellable = (input: { repo: string }): ShipVerdict => {
   const problems = [
     ...(dirty.length ? [`${dirty.length} path(s) uncommitted`] : []),
     ...(unpushed.ok && unpushed.out ? ['a commit is unpushed'] : []),
+    ...(isRadioQueueNotEmpty({ repo: input.repo })
+      ? ['a task waits in the radio queue']
+      : []),
   ];
   if (!problems.length)
     return {
@@ -260,6 +308,7 @@ export const judgeShip = async (input: {
   mechanism: ShipMechanism;
   route: string;
   repo: string;
+  readTask?: (input: { task: string; repo: string }) => TaskRead;
 }): Promise<ShipVerdict> => {
   if (input.mechanism === 'flagged?') return judgeFlagged(input);
   if (input.mechanism === 'pull-approved?') return judgeApproved(input);
