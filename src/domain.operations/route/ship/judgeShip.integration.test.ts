@@ -196,6 +196,40 @@ describe('judgeShip', () => {
     });
   });
 
+  given('[case8] answers that name cascade files', () => {
+    const scene = genRepo({ withBhrain: true });
+    mkdirSync(join(scene.route, '.fulcrums'));
+    writeFileSync(
+      join(scene.route, '.cascades', 'CR001-owner.md'),
+      cascade({ repo: 'sandpine/svc-lessons', task: 'sandpine/svc-lessons#4' }),
+    );
+    writeFileSync(
+      join(scene.route, '.fulcrums', 'inventory.of=fulcrums.case=F001-a.md'),
+      '---\nverdict: null\n---\n- orphaned: no. .cascades/CR001-owner.md\n',
+    );
+    writeFileSync(
+      join(scene.route, '.fulcrums', 'inventory.of=fulcrums.case=F002-b.md'),
+      '---\nverdict: overturned\n---\n- orphaned: no. .cascades/CR001-owner.md\n- also .cascades/CL009-gone.md\n',
+    );
+
+    when(
+      '[t0] one answer names a file that is gone, and a CR is cited twice',
+      () => {
+        then('dispatched? names both problems', async () => {
+          const verdict = await judgeShip({
+            mechanism: 'dispatched?',
+            ...scene,
+            readTask: () => 'found',
+          });
+          expect(verdict.passed).toEqual(false);
+          const text = [verdict.reason, ...verdict.lines].join('\n');
+          expect(text).toContain('CL009-gone.md is gone');
+          expect(text).toContain('CR001-owner.md is named by 2 disputes');
+        });
+      },
+    );
+  });
+
   given('[case6] a verdict', () => {
     when('[t0] it is rendered', () => {
       then('reason follows passed, and no line overflows', () => {

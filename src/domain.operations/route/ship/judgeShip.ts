@@ -259,6 +259,9 @@ const judgeDispatched = async (input: {
         );
     }
   }
+  problems.push(
+    ...getProblemsOfAnswersAboutCascades({ route: input.route, readers }),
+  );
   if (isRadioQueueNotEmpty({ repo: input.repo }))
     problems.push('a push waits in the radio queue');
   if (!problems.length)
@@ -267,11 +270,78 @@ const judgeDispatched = async (input: {
       reason: 'each cascade is sent or dropped with a why',
       lines: [],
     };
+  const sendLines: string[] = [];
+  for (const cascade of cascades)
+    if (cascade.task === null && cascade.repo)
+      sendLines.push(
+        `rhx radio.task.push --from ${join(input.route, '.cascades', cascade.name).replace(`${input.repo}/`, '')}`,
+      );
   return {
     passed: false,
     reason: problems[0]!,
-    lines: ['', ...problems.map((problem) => `   ├─ ${problem}`)],
+    lines: [
+      '',
+      ...problems.map((problem) => `   ├─ ${problem}`),
+      ...(sendLines.length
+        ? ['', '   send each, one per line:', ...sendLines]
+        : []),
+    ],
   };
+};
+
+/**
+ * .what = the answers of a route that name a cascade file that is gone, and a CR that
+ *         several disputes name where not all are overturned
+ * .why = an answer that names a file must name a file that stands; a CR a driver cites for many
+ *        disputes is owed only once all are overturned
+ */
+const getProblemsOfAnswersAboutCascades = (input: {
+  route: string;
+  readers: ReturnType<typeof getBhrainReaders>;
+}): string[] => {
+  const problems: string[] = [];
+  const texts: { file: string; text: string }[] = [];
+  const walk = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === 'node_modules' || entry.name === '.cascades') continue;
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (
+        entry.name.endsWith('.md') &&
+        (path.includes('/.fulcrums/') || entry.name.includes('.taken'))
+      )
+        texts.push({ file: path, text: readFileSync(path, 'utf-8') });
+    }
+  };
+  if (existsSync(input.route)) walk(input.route);
+
+  const cited: Record<string, string[]> = {};
+  for (const { file, text } of texts) {
+    for (const ref of text.matchAll(
+      /\.cascades\/(C[LR]\d+-[a-z0-9.-]+\.md)/g,
+    )) {
+      const name = ref[1]!;
+      if (!existsSync(join(input.route, '.cascades', name)))
+        problems.push(`.cascades/${name} is gone, and an answer names it`);
+      if (file.includes('/.fulcrums/') && name.startsWith('CR'))
+        (cited[name] ??= []).push(file);
+    }
+  }
+  for (const [name, files] of Object.entries(cited)) {
+    const unique = files.filter((f, i, all) => all.indexOf(f) === i);
+    if (unique.length < 2) continue;
+    const notOverturned = unique.filter((file) => {
+      const { head } = input.readers.asDocWithHead({
+        text: readFileSync(file, 'utf-8'),
+      });
+      return head.verdict !== 'overturned';
+    });
+    if (notOverturned.length)
+      problems.push(
+        `${name} is named by ${unique.length} disputes; not all are overturned`,
+      );
+  }
+  return problems.filter((p, i, all) => all.indexOf(p) === i);
 };
 
 const judgeFellable = (input: { repo: string }): ShipVerdict => {
