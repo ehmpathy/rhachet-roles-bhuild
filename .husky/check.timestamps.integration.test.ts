@@ -36,7 +36,13 @@ const runCommitOnStaged = (input: {
   slug: string;
   file: string;
   content: string;
-}): { status: number | null; stderr: string; staged: string } => {
+  before?: (args: { cwd: string }) => void;
+}): {
+  cwd: string;
+  status: number | null;
+  stderr: string;
+  staged: string;
+} => {
   const cwd = genTempDir({ slug: input.slug, git: true });
 
   // wire the real hooks in; husky's own loader is a stub, as an installed husky leaves it
@@ -58,6 +64,7 @@ const runCommitOnStaged = (input: {
   // stage the one file under test, then commit it as a human would
   fs.writeFileSync(path.join(cwd, input.file), input.content);
   execSync(`git add ${input.file}`, { cwd });
+  input.before?.({ cwd });
   const run = spawnSync(
     'git',
     [
@@ -72,6 +79,7 @@ const runCommitOnStaged = (input: {
     { cwd },
   );
   return {
+    cwd,
     status: run.status,
     stderr: run.stderr.toString('utf-8'),
     staged: execSync('git diff --cached --name-only', { cwd })
@@ -273,6 +281,44 @@ describe('check.timestamps', () => {
       then('the commit succeeds, and naught is left staged', () => {
         expect(result.status).toEqual(0);
         expect(result.staged).toEqual('');
+      });
+    });
+  });
+
+  given('[case7] a gate that someone softened, under its lock', () => {
+    when('[t0] a commit with no timestamp is tried', () => {
+      const result = useThen('the commit is refused', async () =>
+        runCommitOnStaged({
+          slug: 'check-timestamps-lock',
+          file: 'lessons.md',
+          content: '# sandpine lessons\n\npushed_at: 2026-09-29\n',
+          before: ({ cwd }) =>
+            fs.appendFileSync(
+              path.join(cwd, '.husky', 'check.timestamps.sh'),
+              '\n# exempt lessons.md\n',
+            ),
+        }),
+      );
+
+      then('the commit fails, though its file is clean', () => {
+        expect(result.status).not.toEqual(0);
+        expect(result.staged).toEqual('lessons.md');
+      });
+
+      then('the lock says what changed, why it halts, and the fix', () => {
+        expect(result.stderr).toContain('✋ ConstraintError:');
+        expect(result.stderr).toContain('fix:');
+        // the id found is the blob of the softened gate, so it moves with each upgrade of the gate
+        expect(
+          result.stderr.replace(/found: [0-9a-f]{40}/, 'found: {BLOB}'),
+        ).toMatchSnapshot();
+      });
+
+      then('the lock itself exits 2, a constraint', () => {
+        const run = spawnSync('sh', ['.husky/check.timestamps.lock.sh'], {
+          cwd: result.cwd,
+        });
+        expect(run.status).toEqual(2);
       });
     });
   });

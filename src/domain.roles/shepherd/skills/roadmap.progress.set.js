@@ -60,7 +60,8 @@ const asRouteStatus = ({ files, readFile, branch }) => {
     found: true,
     route: route.split('/')[1],
     stone: current,
-    status: current ? asStatus(current) : 'route complete',
+    // a route with no stone yet has passed naught, so it never reads as complete
+    status: current ? asStatus(current) : stones.length ? 'route complete' : 'no stone in its route yet',
     passed,
     total: stones.length,
     lastEvent: last ? `${last.stone}: ${last.status}` : null,
@@ -78,6 +79,27 @@ const run = (cmd, args) => String(execFileSync(cmd, args, { stdio: ['ignore', 'p
 const asErrorText = (e) => (String((e && e.stderr) || '').trim() || String((e && e.message) || e).trim()).split('\n')[0];
 // whether a throw came from a child call or the system (it carries an exit status, a signal, or a code); any other is a defect of ours
 const isChildFault = (e) => Boolean(e && (typeof e.status === 'number' || e.signal || typeof e.code === 'string'));
+
+/**
+ * .what = whether a throw from the seat line render says one crew's route could not be read
+ * .why = a torn record costs that crew its own seat line; were it thrown on, it would end the pull, and
+ *        no other task would alarm until that crew's file was repaired
+ * .note = an allowlist: a child or system fault, a line that is not json, and the error bhrain throws by
+ *         design (helpful-errors keeps its first words at `original.message`). any other throw is a defect
+ */
+const isSeatLineFault = (e) => isChildFault(e) || e instanceof SyntaxError || typeof ((e && e.original) || {}).message === 'string';
+
+// a fault this file names itself: its string code tells it from a defect
+const asCodedFault = (code, msg) => Object.assign(new Error(msg), { code });
+
+// a seat line fault in words: what went unread, where in the crew's tree, and the fix
+const asSeatLineFault = ({ e, dir }) => {
+  const { message, metadata } = (e && e.original) || {};
+  if (!message) return asErrorText(e).split(`${dir}/`).join('');
+  const { passagePath, lineNumber } = metadata || {};
+  if (!passagePath) return `${message}. fix: ask its crew to repair the route's record`;
+  return `${message}. fix: ask its crew to repair line ${lineNumber} of ${path.relative(dir, passagePath)}`;
+};
 
 // a local worktree of the branch, if any: a clone at <clones>/<org>/<repo> lists its worktrees and mirrors
 const getLocalWorktree = ({ clones, repo, branch }) => {
@@ -233,10 +255,11 @@ const getTreeRouteStatus = ({ clones, repo, branch, heads, headsFault, prior, pu
  *         export list names only its cli entries
  */
 const getTreeStatusLine = async ({ repoRoot, dir, route, source, pushedAtIso }) => {
-  const { stepRouteStatusLine } = require(path.join(repoRoot, 'node_modules/rhachet-roles-bhrain/dist/domain.operations/route/stepRouteStatusLine.js'));
-  const routeDir = path.join(dir, '.behavior', route);
-  const rendered = await stepRouteStatusLine({ route: routeDir });
-  if (!rendered.line) throw new Error(`bhrain rendered a blank line for ${routeDir}`);
+  const renderAt = path.join(repoRoot, 'node_modules/rhachet-roles-bhrain/dist/domain.operations/route/stepRouteStatusLine.js');
+  if (!fs.existsSync(renderAt)) throw asCodedFault('SEAT_LINE_RENDER_ABSENT', 'this repo has no rhachet-roles-bhrain that renders one. fix: add its latest version to devDependencies, and install');
+  const { stepRouteStatusLine } = require(renderAt);
+  const rendered = await stepRouteStatusLine({ route: path.join(dir, '.behavior', route) });
+  if (!rendered.line) throw asCodedFault('SEAT_LINE_BLANK', `bhrain rendered a blank line for .behavior/${route}`);
   // the date of the commit the line was read at: a crew pushes only at its gates, so origin can lag its tree by days
   const pushedAt = source === 'local' ? null : String(pushedAtIso || '').slice(0, 10) || null;
   return { line: rendered.line, pushedAt };
@@ -333,4 +356,4 @@ const asMetaPosted = ({ meta, version, today }) => {
   return { ...meta, version: label, asOf: today };
 };
 
-module.exports = { isChildFault, isTransientReadFault, asMetaPosted, asBindFlagName, asRouteStatus, asHeadsFromLsRemote, asRetiredCites, getRepoHeads, getRepoPulls, getTreeRouteStatus, getTreeStatusLine, asPullStatus, getTreePullStatus };
+module.exports = { isChildFault, isSeatLineFault, asSeatLineFault, isTransientReadFault, asMetaPosted, asBindFlagName, asRouteStatus, asHeadsFromLsRemote, asRetiredCites, getRepoHeads, getRepoPulls, getTreeRouteStatus, getTreeStatusLine, asPullStatus, getTreePullStatus };

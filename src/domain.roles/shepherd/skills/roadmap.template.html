@@ -288,6 +288,7 @@
   const asStoneText = (route) => {
     if (!route.stone && route.total > 0) return `route done, ${route.total} of ${route.total} stones (${route.source})`;
     if (!route.stone && /Not Found|404/.test(route.status || '')) return 'route unread: its branch is not on origin yet';
+    if (!route.stone && /^no stone/.test(route.status || '')) return `${route.status} (${route.source})`;
     if (!route.stone) return `route unread (${route.source})`;
     const status = route.status.replace(/^blocked: wait for human approval$/, 'awaits approval');
     return `stone ${route.passed + 1} of ${route.total}, ${route.stone.replace(/^[\d.]+/, '')}: ${status} (${route.source})`;

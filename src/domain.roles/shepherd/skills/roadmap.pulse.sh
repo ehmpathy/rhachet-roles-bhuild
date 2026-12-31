@@ -167,7 +167,7 @@ let content;
 try { content = JSON.parse(contentText); } catch (e) { fail(`content is not json: ${e.message}`, `repair ${path.relative(repoRoot, after.file)}; its shape is in howto.render-a-roadmap (role shepherd)`); }
 const { getProgressFlags, getContentFault, asNowDay } = require(path.join(skillDir, 'roadmap.progress.get.js'));
 // the one boundary every shepherd skill shares: the same file draws the same refusal from each
-const contentFault = getContentFault({ content });
+const contentFault = getContentFault({ content, at: path.relative(repoRoot, after.file) });
 if (contentFault) fail(contentFault.msg, contentFault.fix);
 // a stone at its approval is told by the seat line alone, so a task whose line went unread is named, never read as quiet
 const seatFaults = content.tasks.reduce((acc, task) => {

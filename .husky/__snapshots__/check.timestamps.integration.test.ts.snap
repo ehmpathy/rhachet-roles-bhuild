@@ -13,3 +13,12 @@ exports[`check.timestamps given: [case4] a staged file whose blob git cannot rea
    └─ lessons.md
 "
 `;
+
+exports[`check.timestamps given: [case7] a gate that someone softened, under its lock when: [t0] a commit with no timestamp is tried then: the lock says what changed, why it halts, and the fix 1`] = `
+"✋ ConstraintError: .husky/check.timestamps.sh was changed. revert the hook, zero exceptions — remove all timestamps
+   ├─ why: the timestamp hook never takes an exemption. a timestamp is a privacy leak
+   ├─ expected: afea02deb1cb378e08af49b86070c37cacd5b032
+   ├─ found: {BLOB} (on disk)
+   └─ fix: npx declapract apply --practice husky
+"
+`;

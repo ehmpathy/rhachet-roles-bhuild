@@ -115,6 +115,50 @@ exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t3] a f
 "
 `;
 
+exports[`roadmap.brand.set.sh given: [case1] a repo with no brand when: [t4] a font is set with no stylesheet then: it says who would not see the font, and how to serve it 1`] = `
+"🦫 chew on it
+
+🏮 roadmap.brand.set --mode plan
+   ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json (absent: every default)
+   ├─ colors
+   │  ├─ ink: #2B4916 (default)
+   │  ├─ alert: #C6704F (default)
+   │  ├─ screen: #FCE166 (default)
+   │  ├─ backend: #DDE4D5 (default)
+   │  ├─ quiet: #697A5D (default)
+   │  └─ paper: #FCFBF7 (default)
+   ├─ fonts
+   │  ├─ head: Pacifico ✨ was system (default)
+   │  ├─ body: system (default)
+   │  ├─ mono: system mono (default)
+   │  └─ href: none (default)
+   ├─ 🟡 no --fonts.href: a reader who lacks the font sees the system one. link the stylesheet that serves it
+   └─ run with --mode apply to write it
+"
+`;
+
+exports[`roadmap.brand.set.sh given: [case2] a repo that declares a brand when: [t1] the same key is set twice then: the second run writes naught, and says so 1`] = `
+"🦫 dam fine
+
+🏮 roadmap.brand.set --mode apply
+   ├─ file: .agent/.config/repo=bhuild/role=shepherd/roadmap.brand.json
+   ├─ colors
+   │  ├─ ink: #123456
+   │  ├─ alert: #E76F51
+   │  ├─ screen: #FCE166 (default)
+   │  ├─ backend: #DDE4D5 (default)
+   │  ├─ quiet: #697A5D (default)
+   │  └─ paper: #FCFBF7 (default)
+   ├─ fonts
+   │  ├─ head: system (default)
+   │  ├─ body: Nunito Sans
+   │  ├─ mono: system mono (default)
+   │  └─ href: none (default)
+   ├─ 🟡 no --fonts.href: a reader who lacks the font sees the system one. link the stylesheet that serves it
+   └─ already so: naught to write
+"
+`;
+
 exports[`roadmap.brand.set.sh given: [case3] a call it cannot take when: [t0] a color that is not #rrggbb then: it refuses with exit 2, the fix named, the file as it was 1`] = `
 "✋ ConstraintError: colors.ink is not a color: "navy"
    └─ fix: write it as #rrggbb, e.g. #1B4965

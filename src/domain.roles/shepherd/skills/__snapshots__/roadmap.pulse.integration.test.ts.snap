@@ -135,7 +135,7 @@ exports[`roadmap.pulse.sh given: [case5] input the skill must refuse when: [t6] 
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content.meta.day0 is absent or no string
-   └─ fix: repair the content file; its shape is in howto.render-a-roadmap (role shepherd)
+   └─ fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v1.json; its shape is in howto.render-a-roadmap (role shepherd)
 ",
   "stdout": "",
 }
@@ -269,7 +269,7 @@ exports[`roadmap.pulse.sh given: [case11] a repo that lacks bhrain, so no seat l
 🏮 roadmap.pulse
    ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json (new, was v1)
    ├─ 🟡 M1.1.1B: its seat line went unread, so a stone that waits at its approval raises no alarm
-   │  └─ Cannot find module 'node_modules/rhachet-roles-bhrain/dist/domain.operations/route/stepRouteStatusLine.js'
+   │  └─ this repo has no rhachet-roles-bhrain that renders one. fix: add its latest version to devDependencies, and install
    ├─ reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
    └─ alarms: 1 in all, 1 new
       └─ M1.1.1B review-owed: pull #42 at c0a57a1
@@ -283,10 +283,28 @@ exports[`roadmap.pulse.sh given: [case11] a repo that lacks bhrain, so no seat l
 🏮 roadmap.pulse
    ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json (unchanged)
    ├─ 🟡 M1.1.1B: its seat line went unread, so a stone that waits at its approval raises no alarm
-   │  └─ Cannot find module 'node_modules/rhachet-roles-bhrain/dist/domain.operations/route/stepRouteStatusLine.js'
+   │  └─ this repo has no rhachet-roles-bhrain that renders one. fix: add its latest version to devDependencies, and install
    ├─ reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
    └─ alarms: 1 in all, 0 new
       ├─ naught new in what could be read
       └─ 1 seen before: rhx roadmap.pulse --all
+"
+`;
+
+exports[`roadmap.pulse.sh given: [case12] a crew whose passage record is torn, beside a task that runs late when: [t0] a pulse runs then: it names the torn line, whose it is, and the fix 1`] = `
+"🦫 tail slap
+
+🏮 roadmap.pulse
+   ├─ content: .behavior/v2026_12_01.feat-lesson-reminders/appendix/roadmap.content.v2.json (new, was v1)
+   ├─ 🟡 M1.1.1B: its seat line went unread, so a stone that waits at its approval raises no alarm
+   │  └─ passage.jsonl has a torn/unparseable line — cannot read route status. fix: ask its crew to repair line 2 of .behavior/v2026_12_01.feat-lesson-reminders/.route/passage.jsonl
+   ├─ reads: 1 repo (one ls-remote and one pull list each); 0 heads fetched, 0 unmoved and kept
+   └─ alarms: 3 in all, 3 new
+      ├─ M1.1.1B review-owed: pull #42 at c0a57a1
+      │  └─ act: first-pass the pull against its task and seams; then it is the sponsor's
+      ├─ M1.1.1B release-late: no buffer left
+      │  └─ act: run \`rhx roadmap.progress.get\`, and send its ask
+      └─ M1.1.2F start-late: off the live day path
+         └─ act: run \`rhx roadmap.progress.get\`, and send its ask
 "
 `;

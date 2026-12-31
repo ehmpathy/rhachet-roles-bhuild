@@ -160,8 +160,16 @@ describe('roadmap.progress.set.sh', () => {
       then('it names what moved and how to post it, and writes naught', () => {
         expect(result).toMatchObject({ exitCode: 0, stderr: '' });
         expect(result.stdout).toContain('✨ moved');
-        expect(result.stdout).toMatchSnapshot();
+        expect(
+          result.stdout.split(scene.crew.clones).join('{CLONES}'),
+        ).toMatchSnapshot();
         expect(fs.existsSync(pathOfVersion(2))).toEqual(false);
+      });
+
+      then('the apply it names reads the same clones as this plan', () => {
+        expect(result.stdout).toContain(
+          `rhx roadmap.progress.set --clones ${scene.crew.clones} --mode apply`,
+        );
       });
     });
 
@@ -344,6 +352,57 @@ describe('roadmap.progress.set.sh', () => {
           passed: 2,
           source: 'origin',
         });
+      });
+    });
+  });
+
+  given('[case8] a crew whose route is bound, with no stone in it yet', () => {
+    const CONTENT = '.behavior/v2026_12_01.feat-lesson-reminders/appendix';
+    const FILE = `${CONTENT}/roadmap.content.v1.json`;
+
+    const scene = useBeforeAll(async () => {
+      const dir = genTempDir({
+        slug: 'pull-case9',
+        git: true,
+        symlink: [{ at: 'node_modules', to: 'node_modules' }],
+      });
+      const crew = genCrewTreeOnDisk({ slug: 'pull-case9' });
+      crew.setStonesUnlaid();
+      const tmp = genTempDir({ slug: 'pull-case9-tmp' });
+      fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, FILE),
+        JSON.stringify({
+          meta: { title: 'sandpine lesson reminders', day0: '2026-12-01' },
+          tasks: [
+            {
+              slug: 'M1.1.1B',
+              title: 'reminder sends on schedule',
+              tree: crew.tree,
+            },
+          ],
+        }),
+      );
+      return { dir, crew, tmp };
+    });
+
+    when('[t0] it runs in plan mode, on a content file it is given', () => {
+      const result = useThen('the skill runs', () =>
+        invokeSkillViaBash({
+          skill: SKILL,
+          args: ['--content', FILE, '--clones', scene.crew.clones],
+          cwd: scene.dir,
+          env: { ...scene.crew.env, TMPDIR: scene.tmp },
+        }),
+      );
+
+      then('it says no stone is there, and never reads as complete', () => {
+        expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+        expect(result.stdout).toContain('no stone in its route yet');
+        expect(result.stdout).not.toContain('route complete');
+        expect(
+          result.stdout.split(scene.crew.clones).join('{CLONES}'),
+        ).toMatchSnapshot();
       });
     });
   });

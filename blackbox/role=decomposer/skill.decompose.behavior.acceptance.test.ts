@@ -84,6 +84,12 @@ describe('decomposer.decompose acceptance (as consumer)', () => {
       then('output mentions criteria requirement', () => {
         expect(result.output).toContain('criteria');
       });
+
+      then('output says the skill is deprecated, and what to run instead', () => {
+        expect(result.output).toContain(
+          '🌙 decompose.behavior is deprecated; use: rhx decomposition.init --via shepherd --name <name>',
+        );
+      });
     });
   });
 

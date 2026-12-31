@@ -20,7 +20,7 @@ interface Flag {
   by: number;
   due: number;
   buffer: number | null;
-  review: { pull: number } | null;
+  review: { pull: number; shippable: boolean; stone: string | null } | null;
 }
 interface Progress {
   laid: Record<string, { start: number; end: number }>;
@@ -368,8 +368,35 @@ describe('roadmap.progress.get.js', () => {
         expect(out.flags[0]).toMatchObject({
           slug: 'A',
           kind: 'release-late',
-          review: { pull: 9 },
+          review: { pull: 9, shippable: true, stone: null },
         });
+      });
+    });
+
+    when('[t2] its pull is up, yet its route is not done', () => {
+      const getReview = (pullStatus: string) =>
+        getProgress({
+          tasks: asTasks({
+            A: {
+              ...STARTED,
+              route: { stone: '4.1.roadmap', status: 'not begun', passed: 1 },
+              pull: { number: 9, status: pullStatus },
+            },
+            D: RELEASED,
+          }),
+          nowDay: 3.5,
+        }).flags[0]?.review;
+
+      then('a ready pull names the review, and the stone still owed', () => {
+        expect(getReview('ready for review')).toEqual({
+          pull: 9,
+          shippable: false,
+          stone: '4.1.roadmap',
+        });
+      });
+
+      then('a draft pull waits on no reviewer', () => {
+        expect(getReview('draft')).toEqual(null);
       });
     });
   });

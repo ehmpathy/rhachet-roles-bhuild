@@ -1128,6 +1128,7 @@ describe('ecowork.db', () => {
         expect(said.status).toEqual(2);
         expect(said.stderr).toContain(`--sponsor-until '${until}'`);
         expect(said.stderr).toContain('YYYY-MM-DD');
+        expect(said.stderr).toMatchSnapshot();
       }
     });
   });

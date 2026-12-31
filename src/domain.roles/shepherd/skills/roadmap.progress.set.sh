@@ -81,7 +81,7 @@ node - "$SKILL_DIR" "$REPO_ROOT" "$CONTENT" "$MODE" "$CLONES" <<'NODE'
 const fs = require('fs');
 const path = require('path');
 const [skillDir, repoRoot, contentArg, mode, clones] = process.argv.slice(2);
-const { asMetaPosted, isChildFault, getRepoHeads, getRepoPulls, getTreeRouteStatus, getTreeStatusLine, getTreePullStatus } = require(path.join(skillDir, 'roadmap.progress.set.js'));
+const { asMetaPosted, isSeatLineFault, asSeatLineFault, getRepoHeads, getRepoPulls, getTreeRouteStatus, getTreeStatusLine, getTreePullStatus } = require(path.join(skillDir, 'roadmap.progress.set.js'));
 const asErrorLine = (e) => (String((e && e.stderr) || '').trim() || String((e && e.message) || e).trim()).split('\n')[0];
 (async () => {
 const fail = (msg, fix) => {
@@ -169,11 +169,12 @@ for (const task of content.tasks) {
   let line = null;
   let lineWhy = null;
   let pushedAt = null;
-  if (got.found) {
+  // a route with no stone yet has no line to show, on the seat or here
+  if (got.found && got.total > 0) {
     try { const seat = await getTreeStatusLine({ repoRoot, dir: got.dir, route: got.route, source: got.source, pushedAtIso: got.pushedAtIso }); line = seat.line || null; pushedAt = seat.pushedAt || null; } catch (e) {
-      // allowlist: only a failed child call or system call is named and kept; every other throw is ours and reaches the top-level catch
-      if (!isChildFault(e)) throw e;
-      lineWhy = `status line unread: ${asErrorLine(e).split(`${repoRoot}/`).join('')}`;
+      // allowlist: a route that could not be read is named and kept to its own task; every other throw is ours and reaches the top-level catch
+      if (!isSeatLineFault(e)) throw e;
+      lineWhy = `status line unread: ${asSeatLineFault({ e, dir: got.dir })}`;
     }
   }
   const route = got.found ? { stone: got.stone, status: got.status, passed: got.passed, total: got.total, source: got.source, lastEvent: got.lastEvent, line, lineWhy, pushedAt, retiredCites: got.retiredCites || [] } : { stone: null, status: got.why, passed: 0, total: 0, source: got.source, lastEvent: null, line: null, lineWhy: null, pushedAt: null, retiredCites: [] };
@@ -230,7 +231,10 @@ if (mode === 'apply' && moved.length) {
 }
 // a tree that went unread may have moved, so "naught moved" is said only when every read landed
 if (mode === 'apply' && !moved.length) lines.push('', results.some((r) => r.fault) ? '🌊 naught new in what could be read; no new version' : '🌊 naught moved; no new version');
-if (mode === 'plan' && moved.length) lines.push('', `🥥 ${moved.length} moved; to post: rhx roadmap.progress.set --mode apply`);
+// the apply it names reads the same content and the same clones as this plan
+const asArg = (value) => (/^[\w@%+=:,./-]+$/.test(value) ? value : `'${value.split(`'`).join(`'\\''`)}'`);
+const flagsGiven = `${contentArg ? ` --content ${asArg(contentArg)}` : ''}${clones !== path.join(process.env.HOME || '', 'git') ? ` --clones ${asArg(clones)}` : ''}`;
+if (mode === 'plan' && moved.length) lines.push('', `🥥 ${moved.length} moved; to post: rhx roadmap.progress.set${flagsGiven} --mode apply`);
 console.log(lines.join('\n'));
 })().catch((e) => { process.stderr.write(`💥 MalfunctionError: ${asErrorLine(e)}\n`); process.exit(1); });
 NODE

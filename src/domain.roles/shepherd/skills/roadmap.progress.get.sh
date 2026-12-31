@@ -119,7 +119,7 @@ try { contentText = fs.readFileSync(contentPath, 'utf8'); } catch (e) { fail(`co
 let content;
 try { content = JSON.parse(contentText); } catch (e) { fail(`content is not json: ${e.message}`, `repair ${path.relative(repoRoot, contentPath)}; its shape is in howto.render-a-roadmap (role shepherd)`); }
 // the one boundary every shepherd skill shares: a stale schema is a refusal (and a quiet stop hook), never a raw stack
-const contentFault = getContentFault({ content });
+const contentFault = getContentFault({ content, at: path.relative(repoRoot, contentPath) });
 if (contentFault) fail(contentFault.msg, contentFault.fix);
 
 // now, as a fractional day from day 0 at local midnight (the same clock the view's now line reads)
@@ -178,10 +178,14 @@ const asKindText = (f) => ({
   'shippable-late': `its code ran past its code days (to ${asDayLabel(f.due)}), not yet shippable`,
   'start-late': `not begun, ${f.by.toFixed(1)}d past the last day its code could begin and still release on time (${asDayLabel(f.due)})`,
 })[f.kind];
-// a task in review waits on its reviewer, so its ask names the review, never its code
-const asAsk = (f) => (f.review
-  ? `${f.slug} ${f.title} runs behind: ${asKindText(f)}; ${asBufferText(f)}. it is shippable, and its pull #${f.review.pull} waits on review. who reviews it, and by when?`
-  : `${f.slug} ${f.title} runs behind: ${asKindText(f)}; ${asBufferText(f)}. what blocks it, and when does it land?`);
+// a task in review waits on its reviewer, so its ask names the review
+// a pull can be ready while its route is not done: the ask then names both, since each has its own owner
+const asAskEnd = ({ review }) => {
+  if (!review) return 'what blocks it, and when does it land?';
+  if (review.shippable) return `it is shippable, and its pull #${review.pull} waits on review. who reviews it, and by when?`;
+  return `its pull #${review.pull} is ready for review, yet its route is ${review.stone ? `at ${review.stone}` : 'not done'}. who reviews it, and what does its route still owe?`;
+};
+const asAsk = (f) => `${f.slug} ${f.title} runs behind: ${asKindText(f)}; ${asBufferText(f)}. ${asAskEnd(f)}`;
 // the cutover, or, in a sliced rollout, the last dispatched release
 const cutover = getCutover({ content, laid: out.laid });
 const live = out.laid[cutover].end;

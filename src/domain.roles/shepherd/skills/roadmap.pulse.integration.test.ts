@@ -716,4 +716,74 @@ describe('roadmap.pulse.sh', () => {
       });
     },
   );
+
+  given(
+    '[case12] a crew whose passage record is torn, beside a task that runs late',
+    () => {
+      const CONTENT = '.behavior/v2026_12_01.feat-lesson-reminders/appendix';
+      const scene = useBeforeAll(async () => {
+        // the seat line is bhrain's own render, read from this repo's node_modules
+        const dir = genTempDir({
+          slug: 'pulse-case12',
+          git: true,
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        const crew = genCrewTreeOnDisk({ slug: 'pulse-case12' });
+        crew.setPassageTorn();
+        const tmp = genTempDir({ slug: 'pulse-case12-tmp' });
+        fs.mkdirSync(path.join(dir, CONTENT), { recursive: true });
+        const task = { size: [3, 1], waits: [], calls: [] };
+        fs.writeFileSync(
+          path.join(dir, CONTENT, 'roadmap.content.v1.json'),
+          JSON.stringify({
+            meta: {
+              title: 'sandpine lesson reminders',
+              day0: '2020-01-01',
+              rollout: { cutover: 'M1.1.1B' },
+              critPath: ['M1.1.1B'],
+            },
+            tasks: [
+              {
+                ...task,
+                slug: 'M1.1.1B',
+                title: 'reminder sends on schedule',
+                tree: crew.tree,
+              },
+              {
+                ...task,
+                slug: 'M1.1.2F',
+                title: 'lesson page shows the reminder opt-in',
+              },
+            ],
+          }),
+        );
+        // each page is present, so no pulse here renders
+        for (const page of ['roadmap.v1.html', 'roadmap.v2.html'])
+          fs.writeFileSync(path.join(dir, CONTENT, page), '<html/>');
+        return { dir, crew, tmp };
+      });
+
+      when('[t0] a pulse runs', () => {
+        const result = useThen('the skill runs', () =>
+          invokeSkillViaBash({
+            skill: SKILL,
+            args: ['--clones', scene.crew.clones],
+            cwd: scene.dir,
+            env: { ...scene.crew.env, TMPDIR: scene.tmp },
+          }),
+        );
+
+        then('the late task beside it still alarms', () => {
+          expect(result).toMatchObject({ exitCode: 2, stderr: '' });
+          expect(result.stdout).toContain('M1.1.2F start-late');
+        });
+
+        then('it names the torn line, whose it is, and the fix', () => {
+          expect(result.stdout).toContain('M1.1.1B: its seat line went unread');
+          expect(result.stdout).toContain('repair line 2 of .behavior/');
+          expect(asDaysMasked(result.stdout)).toMatchSnapshot();
+        });
+      });
+    },
+  );
 });

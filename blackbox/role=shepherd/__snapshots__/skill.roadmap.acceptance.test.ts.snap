@@ -68,9 +68,9 @@ exports[`roadmap skills acceptance (as consumer) given: [case1] a consumer with 
    ├─ live: day 10, sat jan 11 at best, at the end of M1.1.1B
    │  └─ slipped 6d from day 4, sun jan 5 as laid: a re-cut is owed
    ├─ behind: 1
-   │  └─ M1.1.1B release-late, no buffer: each day it slips moves the live day
+   │  └─ M1.1.1B release-late, in review (pull #42), no buffer: each day it slips moves the live day
    │     ├─ laid: day 0, wed jan 1 to day 4, sun jan 5
-   │     └─ ask: M1.1.1B reminder sends on schedule runs behind: 5.0d past its end (day 4, sun jan 5); no buffer: each day it slips moves the live day. what blocks it, and when does it land?
+   │     └─ ask: M1.1.1B reminder sends on schedule runs behind: 5.0d past its end (day 4, sun jan 5); no buffer: each day it slips moves the live day. its pull #42 is ready for review, yet its route is at 4.1.roadmap. who reviews it, and what does its route still owe?
    │
    └─ chase: one text per ask, to the coordinator
       └─ ✋ no coordinator address: charter.granted.shepherd.md is absent from .behavior/v{DATE}.lesson-reminders/

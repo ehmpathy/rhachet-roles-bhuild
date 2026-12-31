@@ -1,0 +1,19 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`ecowork.db given: [case62] a csv whose stamps carry a time of day then: [t5] a --sponsor-until that is no date is refused 1`] = `
+"--sponsor-until 'next friday' is not a date.
+  fix: give the day as YYYY-MM-DD, e.g. --sponsor-until '2027-01-01'
+"
+`;
+
+exports[`ecowork.db given: [case62] a csv whose stamps carry a time of day then: [t5] a --sponsor-until that is no date is refused 2`] = `
+"--sponsor-until '2026-02-31' is not a date.
+  fix: give the day as YYYY-MM-DD, e.g. --sponsor-until '2027-01-01'
+"
+`;
+
+exports[`ecowork.db given: [case62] a csv whose stamps carry a time of day then: [t5] a --sponsor-until that is no date is refused 3`] = `
+"--sponsor-until '2027-01' is not a date.
+  fix: give the day as YYYY-MM-DD, e.g. --sponsor-until '2027-01-01'
+"
+`;

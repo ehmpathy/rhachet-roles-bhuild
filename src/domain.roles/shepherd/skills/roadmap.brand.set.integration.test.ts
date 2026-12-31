@@ -121,6 +121,7 @@ describe('roadmap.brand.set.sh', () => {
       then('it says who would not see the font, and how to serve it', () => {
         expect(result.run.exitCode).toEqual(0);
         expect(result.run.stdout).toContain('no --fonts.href');
+        expect(result.run.stdout).toMatchSnapshot();
       });
     });
   });
@@ -159,6 +160,7 @@ describe('roadmap.brand.set.sh', () => {
       then('the second run writes naught, and says so', () => {
         expect(result.run.exitCode).toEqual(0);
         expect(result.run.stdout).toContain('already so');
+        expect(result.run.stdout).toMatchSnapshot();
       });
     });
   });

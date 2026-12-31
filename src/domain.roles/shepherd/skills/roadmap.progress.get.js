@@ -148,13 +148,20 @@ const getTaskStatus = (task) => {
 };
 
 /**
- * .what = whether a task is shippable and its pull waits on review at the shipgate, unmerged
- * .why = a task in review runs behind on its reviewer, never on its code, so its ask must name the
- *        review, not ask what blocks its code
+ * .what = whether a task's pull waits on review, unmerged: it is ready for review, or the task is shippable
+ * .why = a task in review runs behind on its reviewer, never on its code alone, so its ask must name the
+ *        review. the pulse calls a ready pull review-owed, and the check must name the same move
  */
 const isInReview = (task) => {
   const pull = (task.progress || {}).pull || {};
-  return isShippable(task) && Boolean(pull.number) && pull.status !== 'merged';
+  if (!pull.number || pull.status === 'merged') return false;
+  return isShippable(task) || pull.status === 'ready for review';
+};
+
+// the review a late task waits on: its pull, and the stone its route is still at where the task is not yet shippable
+const asReviewOwed = (task) => {
+  const { pull, route } = task.progress;
+  return { pull: pull.number, shippable: isShippable(task), stone: (route || {}).stone || null };
 };
 
 // whether a task sits under a major marked directional: it anchors where the work goes next, and is never dispatched
@@ -224,7 +231,7 @@ const getProgressFlags = ({ content, nowDay }) => {
   for (const task of tasks) {
     const p = task.progress || {};
     const l = laid[task.slug];
-    const base = { slug: task.slug, title: task.title, laid: l, buffer: buffer[task.slug], bufferLeft: bufferLeft[task.slug], note: p.note || null, review: isInReview(task) ? { pull: p.pull.number } : null };
+    const base = { slug: task.slug, title: task.title, laid: l, buffer: buffer[task.slug], bufferLeft: bufferLeft[task.slug], note: p.note || null, review: isInReview(task) ? asReviewOwed(task) : null };
     // released or directional work is no chase: directional work is never dispatched
     if (getTaskStatus(task) === 'released' || isDirectional({ content, slug: task.slug })) continue;
     const latestStart = l.relStart - task.size[0];
@@ -273,9 +280,10 @@ const getOldKeyFault = ({ content }) => {
  * .why = every shepherd skill reads the same file, so one boundary names each fault the same way
  *        for each of them: a stale schema is a refusal with a fix, never a raw stack
  */
-const getContentFault = ({ content }) => {
+const getContentFault = ({ content, at = 'the content file' }) => {
+  // `at` is the path the caller read: each skill picks the newest version itself, so the human must be told which
   // the pulse prints this fix too, and takes no --content, so it names the repair and no flag
-  const FIX = 'repair the content file; its shape is in howto.render-a-roadmap (role shepherd)';
+  const FIX = `repair ${at}; its shape is in howto.render-a-roadmap (role shepherd)`;
   if (!content || typeof content !== 'object') return { msg: 'content is no object', fix: FIX };
   for (const key of ['meta', 'tasks']) if (!(key in content)) return { msg: `content lacks key: ${key}`, fix: FIX };
   if (typeof content.meta.day0 !== 'string') return { msg: 'content.meta.day0 is absent or no string', fix: FIX };

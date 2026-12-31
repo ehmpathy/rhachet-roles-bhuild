@@ -165,6 +165,20 @@ describe('roadmap.progress.set.js', () => {
       });
     });
 
+    when('[t6] the route has no stone yet', () => {
+      then('it says so, and never reads as complete', () => {
+        const files = FILES.filter(
+          (f) => !f.endsWith('.stone') || f.includes('/appendix/'),
+        );
+        expect(getRouteStatus({ files })).toMatchObject({
+          stone: null,
+          status: 'no stone in its route yet',
+          passed: 0,
+          total: 0,
+        });
+      });
+    });
+
     when('[t5] it is listed, yet its read is refused', () => {
       const readFile = () => {
         throw new Error('fatal: could not fetch from promisor remote');
@@ -304,6 +318,69 @@ describe('roadmap.progress.set.js', () => {
           main: 'a'.repeat(40),
           'beav/feat-board-rentals': 'b'.repeat(40),
         });
+      });
+    });
+  });
+
+  given('[case6] a throw from the render of a seat line', () => {
+    const DIR = '/tmp/lessons';
+    // as helpful-errors shapes it: the first words and the metadata sit at `original`
+    const asDesignedError = (metadata: Record<string, unknown>) =>
+      Object.assign(new Error('its record is torn\n\n{}'), {
+        original: { message: 'its record is torn', metadata },
+      });
+
+    when('[t0] it is sorted: one route unread, or a defect of ours', () => {
+      const TEST_CASES = [
+        {
+          of: 'an error bhrain designed',
+          error: asDesignedError({}),
+          is: true,
+        },
+        { of: 'a line that is no json', error: new SyntaxError('x'), is: true },
+        {
+          of: 'a refused file read',
+          error: Object.assign(new Error('x'), { code: 'EACCES' }),
+          is: true,
+        },
+        { of: 'a type error', error: new TypeError('x'), is: false },
+        { of: 'a bare error', error: new Error('x'), is: false },
+      ];
+      for (const thisCase of TEST_CASES)
+        then(`${thisCase.of} reads as ${thisCase.is}`, () => {
+          expect(progressSet.isSeatLineFault(thisCase.error)).toEqual(
+            thisCase.is,
+          );
+        });
+    });
+
+    when('[t1] it is put in words', () => {
+      const asWords = (e: Error): string =>
+        progressSet.asSeatLineFault({ e, dir: DIR });
+
+      then('a torn record names its line, its file, and the fix', () => {
+        expect(
+          asWords(
+            asDesignedError({
+              passagePath: `${DIR}/${ROUTE}/.route/passage.jsonl`,
+              lineNumber: 7,
+            }),
+          ),
+        ).toEqual(
+          `its record is torn. fix: ask its crew to repair line 7 of ${ROUTE}/.route/passage.jsonl`,
+        );
+      });
+
+      then('a designed error with no file still names a fix', () => {
+        expect(asWords(asDesignedError({}))).toEqual(
+          "its record is torn. fix: ask its crew to repair the route's record",
+        );
+      });
+
+      then('any other names its path within the tree of the crew', () => {
+        expect(
+          asWords(new Error(`EACCES: open '${DIR}/${ROUTE}/1.vision.stone'`)),
+        ).toEqual(`EACCES: open '${ROUTE}/1.vision.stone'`);
       });
     });
   });

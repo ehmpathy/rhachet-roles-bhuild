@@ -211,7 +211,7 @@ exports[`roadmap.progress.get.sh given: [case4] a content file the skill must re
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content lacks key: tasks
-   └─ fix: repair the content file; its shape is in howto.render-a-roadmap (role shepherd)
+   └─ fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v1.json; its shape is in howto.render-a-roadmap (role shepherd)
 ",
   "stdout": "",
 }
@@ -231,7 +231,7 @@ exports[`roadmap.progress.get.sh given: [case4] a content file the skill must re
 {
   "exitCode": 2,
   "stderr": "✋ ConstraintError: content.meta.day0 is absent or no string
-   └─ fix: repair the content file; its shape is in howto.render-a-roadmap (role shepherd)
+   └─ fix: repair .behavior/v2026_12_01.a/appendix/roadmap.content.v1.json; its shape is in howto.render-a-roadmap (role shepherd)
 ",
   "stdout": "",
 }

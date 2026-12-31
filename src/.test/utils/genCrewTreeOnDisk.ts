@@ -20,6 +20,8 @@ const PASSAGE = `${ROUTE}/.route/passage.jsonl`;
  * .note = `setStonePassed` is the crew at work: it passes a stone and commits, so the head moves.
  *         `setPassageServed` withholds the one file that records it: git hands a partial clone each
  *         file on its own, so a head can arrive and a file of it be refused, as on a real outage
+ * .note = `setPassageTorn` leaves a merge conflict marker in that record, as a rebase cut short does.
+ *         `setStonesUnlaid` takes the crew back to the moment its route is bound, with no stone in it
  */
 export const genCrewTreeOnDisk = (input: {
   slug: string;
@@ -31,13 +33,16 @@ export const genCrewTreeOnDisk = (input: {
   setGithub: (input: { down: boolean; comments: object[] }) => void;
   setStonePassed: (input: { stone: string }) => void;
   setPassageServed: (input: { served: boolean }) => void;
+  setPassageTorn: () => void;
+  setStonesUnlaid: () => void;
 } => {
   const clones = genTempDir({ slug: `${input.slug}-clones` });
   const clone = path.join(clones, REPO);
   fs.mkdirSync(path.join(clone, ROUTE, '.route'), { recursive: true });
 
   // a route of three stones
-  for (const stone of ['1.vision', '4.1.roadmap', '5.1.execution'])
+  const stones = ['1.vision', '4.1.roadmap', '5.1.execution'];
+  for (const stone of stones)
     fs.writeFileSync(path.join(clone, ROUTE, `${stone}.stone`), `${stone}\n`);
 
   // the clone, on the crew's branch, and its `.git` where a read of github.com lands
@@ -85,6 +90,17 @@ export const genCrewTreeOnDisk = (input: {
     );
     if (next.served) fs.renameSync(`${file}.withheld`, file);
     if (!next.served) fs.renameSync(file, `${file}.withheld`);
+  };
+
+  // a line of the passage record that is no json, on disk alone
+  const setPassageTorn = (): void =>
+    fs.appendFileSync(path.join(clone, PASSAGE), '<<<<<<< HEAD\n');
+
+  // the route as its bind leaves it: its dir on disk, with no stone and no record
+  const setStonesUnlaid = (): void => {
+    for (const stone of stones)
+      fs.rmSync(path.join(clone, ROUTE, `${stone}.stone`));
+    fs.writeFileSync(path.join(clone, PASSAGE), '');
   };
 
   // the pull the crew opened
@@ -138,6 +154,8 @@ export const genCrewTreeOnDisk = (input: {
     setGithub,
     setStonePassed,
     setPassageServed,
+    setPassageTorn,
+    setStonesUnlaid,
     tree: { repo: REPO, branch: BRANCH },
     clones,
     bin,
