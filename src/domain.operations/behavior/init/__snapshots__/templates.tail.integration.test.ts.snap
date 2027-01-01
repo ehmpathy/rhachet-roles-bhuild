@@ -17,6 +17,8 @@ all of the work, says what it is for, and is proven by cicd.
 3. push, and see that the pull is whole for its reader:
    - it has no conflict with main
    - its title and description say what we gain, why we care, and each call you were unsure of
+   - its description opens with \`## what we gain\`, then \`## why we care\`, each a tree of bullets in plain words,
+     and no paragraph. no line leans on a stone, a route, an id, or another pull the reader was never given
    - the vision, and each doc the work touched, is true of the work as it stands
    - each comment on it is answered, on its thread
 4. once no work is left, ask cicd to prove it; the push tells you how. red → repair the cause, and go again.
@@ -55,6 +57,9 @@ reviews:
           the old one into the route's \`.archive/\` first, under its own name (\`.1\`, then \`.2\`, on a clash)
         - does either still name a stone, a step, or a call the diff no longer has?
         - could a reader who opens only these two learn what happened here?
+        - does the pull description open with \`## what we gain\` and \`## why we care\`, each a tree of bullets, in plain words?
+        - does any line lean on a stone, a route, an id, or another pull the reader was never given?
+        - do the first two sections need a prior: a word only insiders know (route, stone, gate, blocker, driver, fulcrum), or a new word used before it is explained?
 
   peer: []
 "
@@ -143,8 +148,11 @@ work goes to prod.
      second look in a comment on the pull, and wait
 3. send each file in \`$BEHAVIOR_DIR_REL/.cascades/\` still at \`task: null\`, via \`rhx radio.task.push --via gh.issues\`,
    and write its number at \`task:\`.
-4. make the pull whole for its reader again. list each task in \`$BEHAVIOR_DIR_REL/7.3.release.yield.md\`, and pass
-   this stone. then commit all changes and push, so naught is left on this tree alone.
+4. make the pull whole for its reader again. its description opens with \`## what we gain\`, then
+   \`## why we care\`, each a tree of bullets in plain words and no paragraph, and leans on no stone,
+   route, or id the reader was never given.
+   list each task in \`$BEHAVIOR_DIR_REL/7.3.release.yield.md\`, and pass this stone. then commit all
+   changes and push, so naught is left on this tree alone.
 5. release it: \`rhx git.release --into prod --mode apply --watch\`.
    - a repo with no release by tag, or a sponsor who asked for main alone → \`--into main\`
 
@@ -179,6 +187,9 @@ reviews:
           the old one into the route's \`.archive/\` first, under its own name (\`.1\`, then \`.2\`, on a clash)
         - does either still name a stone, a step, or a call the diff no longer has?
         - could a reader who opens only these two learn what happened here?
+        - does the pull description still open with \`## what we gain\` and \`## why we care\`, each a tree of bullets, in plain words?
+        - does any line lean on a stone, a route, an id, or another pull the reader was never given?
+        - do the first two sections need a prior: a word only insiders know (route, stone, gate, blocker, driver, fulcrum), or a new word used before it is explained?
 
   peer: []
 "

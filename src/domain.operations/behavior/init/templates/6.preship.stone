@@ -14,6 +14,8 @@ all of the work, says what it is for, and is proven by cicd.
 3. push, and see that the pull is whole for its reader:
    - it has no conflict with main
    - its title and description say what we gain, why we care, and each call you were unsure of
+   - its description opens with `## what we gain`, then `## why we care`, each a tree of bullets in plain words,
+     and no paragraph. no line leans on a stone, a route, an id, or another pull the reader was never given
    - the vision, and each doc the work touched, is true of the work as it stands
    - each comment on it is answered, on its thread
 4. once no work is left, ask cicd to prove it; the push tells you how. red → repair the cause, and go again.

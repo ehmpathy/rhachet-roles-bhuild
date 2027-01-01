@@ -1,5 +1,6 @@
 import { execSync } from 'child_process';
 import fs from 'fs';
+import { MalfunctionError } from 'helpful-errors';
 import path from 'path';
 import { parseReviewArgs } from 'rhachet-roles-bhrain/cli/review';
 import { getAllStones } from 'rhachet-roles-bhrain/sdk/route';
@@ -154,7 +155,7 @@ describe('initBehaviorDir.visionScope', () => {
         const lanes =
           stones.find((stone) => stone.name === '1.vision')?.guard?.reviews
             .peer ?? [];
-        const scopes = await Promise.all(
+        const walks = await Promise.all(
           lanes.map(async (lane) => {
             const logDir = path.join(repoDir, '.log', lane.slug);
             fs.mkdirSync(logDir, { recursive: true });
@@ -195,33 +196,64 @@ describe('initBehaviorDir.visionScope', () => {
             return {
               slug: lane.slug,
               files: [...scope.targets.files].sort(),
+              rules: options.rules ?? [],
+              refs: options.refs ?? [],
             };
           }),
         );
-        return { scopes };
+        const scopes = walks.map(({ slug, files }) => ({ slug, files }));
+        const slugGain = 'gain-and-care-at-head';
+        const scopesExperience = scopes.filter(
+          (scope) => scope.slug !== slugGain,
+        );
+        const walkGain = walks.find((walk) => walk.slug === slugGain);
+        if (!walkGain)
+          throw new MalfunctionError('the gain-and-care lane is absent', {
+            scopes,
+            hint: `does templates/1.vision.guard (light and heavy) declare the ${slugGain} peer review?`,
+          });
+        const stone = fs.readFileSync(
+          path.join(repoDir, ROUTE_REL, '1.vision.stone'),
+          'utf-8',
+        );
+        return { scopes, scopesExperience, walkGain, stone };
       });
 
       when('[t0] each vision peer lane scope is walked by bhrain', () => {
         then('both experience lanes are present', () => {
-          expect(scene.scopes.map((scope) => scope.slug).sort()).toEqual([
-            'dimensional-decomposition',
-            'experience-coverage',
-          ]);
+          expect(
+            scene.scopesExperience.map((scope) => scope.slug).sort(),
+          ).toEqual(['dimensional-decomposition', 'experience-coverage']);
         });
 
-        then('every lane holds the dimensions file and the inventory', () => {
-          scene.scopes.forEach((scope) => {
-            expect(scope.files).toContain(
-              `${ROUTE_REL}/1.vision.experience.dimensions.md`,
-            );
-            expect(scope.files).toContain(
-              `${ROUTE_REL}/1.vision.experience.case=_.md`,
-            );
-          });
+        then('the gain-and-care lane reads the yield alone', () => {
+          expect(scene.walkGain.files).toContain(
+            `${ROUTE_REL}/1.vision.yield.md`,
+          );
+          expect(scene.walkGain.files).not.toContain(
+            `${ROUTE_REL}/1.vision.experience.dimensions.md`,
+          );
+          expect(scene.walkGain.files).not.toContain(
+            `${ROUTE_REL}/1.vision.experience.case=1.book-a-lesson.md`,
+          );
         });
 
-        then('every lane holds the yield and each demo', () => {
-          scene.scopes.forEach((scope) => {
+        then(
+          'every experience lane has the dimensions file and the inventory',
+          () => {
+            scene.scopesExperience.forEach((scope) => {
+              expect(scope.files).toContain(
+                `${ROUTE_REL}/1.vision.experience.dimensions.md`,
+              );
+              expect(scope.files).toContain(
+                `${ROUTE_REL}/1.vision.experience.case=_.md`,
+              );
+            });
+          },
+        );
+
+        then('every experience lane holds the yield and each demo', () => {
+          scene.scopesExperience.forEach((scope) => {
             expect(scope.files).toContain(`${ROUTE_REL}/1.vision.yield.md`);
             expect(scope.files).toContain(
               `${ROUTE_REL}/1.vision.experience.case=1.book-a-lesson.md`,
@@ -229,9 +261,135 @@ describe('initBehaviorDir.visionScope', () => {
           });
         });
 
+        then('the gain-and-care lane grades the three new rules', () => {
+          const endsWith = (suffix: string) => (file: string) =>
+            file.endsWith(suffix);
+          expect(
+            scene.walkGain.rules.some(
+              endsWith('/rule.require.gain-and-care-at-head.md'),
+            ),
+          ).toBe(true);
+          expect(
+            scene.walkGain.rules.some(
+              endsWith('/rule.forbid.implicit-background.md'),
+            ),
+          ).toBe(true);
+          expect(
+            scene.walkGain.rules.some(
+              endsWith('/rule.forbid.insider-priors.md'),
+            ),
+          ).toBe(true);
+          expect(scene.walkGain.refs.some(endsWith('/0.wish.md'))).toBe(true);
+          expect(
+            scene.walkGain.refs.some(
+              endsWith('/1.vision.experience.case=_.md'),
+            ),
+          ).toBe(true);
+          expect(
+            scene.walkGain.refs.some(endsWith('/rule.forbid.riddles.md')),
+          ).toBe(false);
+        });
+
         then('the scopes match the snapshot', () => {
           expect(scene.scopes).toMatchSnapshot();
         });
+      });
+
+      when('[t1] the vision stone is read', () => {
+        then('its first two headings are the two heads', () => {
+          const headings = scene.stone
+            .split('\n')
+            .filter((line) => line.startsWith('## '));
+          expect(headings[0]).toEqual('## what we gain');
+          expect(headings[1]).toEqual('## why we care');
+          expect(headings).toContain('## the outcome world');
+        });
+
+        then('its first lines are snapped', () => {
+          expect(
+            scene.stone.split('\n').slice(0, 26).join('\n'),
+          ).toMatchSnapshot();
+        });
+
+        then(
+          'it asks for each of the two as a tree of bullets, and no paragraph',
+          () => {
+            expect(scene.stone.replace(/\s+/g, ' ')).toContain(
+              'each of the two is a tree of bullets, and no paragraph',
+            );
+          },
+        );
+      });
+
+      when('[t2] the rule of the two heads is read', () => {
+        const brief = fs
+          .readFileSync(
+            path.join(
+              __dirname,
+              '../../../domain.roles/behaver/briefs/practices/behavior.vision/rule.require.gain-and-care-at-head.md',
+            ),
+            'utf-8',
+          )
+          .replace(/\s+/g, ' ');
+
+        then('a later `what this builds` section is no concern', () => {
+          expect(brief).toContain(
+            '| the two present first, and `what this builds` below | no concern |',
+          );
+        });
+
+        then('an old header in their place is a nitpick', () => {
+          expect(brief).toContain(
+            '| an old header (`what this builds`, `why we want <x>`) in their place | nitpick |',
+          );
+        });
+
+        then(
+          'a prior in the opener of a vision is a blocker, and a peer links both ways',
+          () => {
+            const readBrief = (name: string) =>
+              fs
+                .readFileSync(
+                  path.join(
+                    __dirname,
+                    `../../../domain.roles/behaver/briefs/practices/behavior.vision/${name}`,
+                  ),
+                  'utf-8',
+                )
+                .replace(/\s+/g, ' ');
+            const insider = readBrief('rule.forbid.insider-priors.md');
+            const insiderMin = readBrief('rule.forbid.insider-priors.md.min');
+            const implicit = readBrief('rule.forbid.implicit-background.md');
+            const implicitMin = readBrief(
+              'rule.forbid.implicit-background.md.min',
+            );
+            expect(insider).toContain(
+              '| a prior in the opener of a vision or a pull description | blocker |',
+            );
+            expect(insider).toContain(
+              '`route`, `stone`, `gate`, `blocker`, `driver`, `fulcrum`',
+            );
+            expect(insider).toContain('`rule.forbid.implicit-background`');
+            expect(insiderMin).toContain('`rule.forbid.implicit-background`');
+            expect(implicit).toContain('`rule.forbid.insider-priors`');
+            expect(implicitMin).toContain('`rule.forbid.insider-priors`');
+            expect(implicit).toContain(
+              'below them only, a word that the roles of the route define',
+            );
+          },
+        );
+
+        then(
+          'a paragraph in place of the tree is a blocker, and a run-on bullet a nitpick',
+          () => {
+            expect(brief).toContain(
+              '| a paragraph in place of the tree of bullets, in either of the two | blocker |',
+            );
+            expect(brief).toContain(
+              '| a run-on bullet: one bullet with a second "and", "so" or "which" | nitpick |',
+            );
+          },
+        );
       });
     }),
   );

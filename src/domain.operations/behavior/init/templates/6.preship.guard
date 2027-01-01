@@ -21,5 +21,8 @@ reviews:
           the old one into the route's `.archive/` first, under its own name (`.1`, then `.2`, on a clash)
         - does either still name a stone, a step, or a call the diff no longer has?
         - could a reader who opens only these two learn what happened here?
+        - does the pull description open with `## what we gain` and `## why we care`, each a tree of bullets, in plain words?
+        - does any line lean on a stone, a route, an id, or another pull the reader was never given?
+        - do the first two sections need a prior: a word only insiders know (route, stone, gate, blocker, driver, fulcrum), or a new word used before it is explained?
 
   peer: []

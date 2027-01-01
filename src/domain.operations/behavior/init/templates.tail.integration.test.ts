@@ -330,6 +330,12 @@ describe('templates.tail', () => {
           '- its title and description say what we gain, why we care, and each call you were unsure of',
         );
         expect(scene.flat).toContain(
+          '- its description opens with `## what we gain`, then `## why we care`, each a tree of bullets in plain words, and no paragraph',
+        );
+        expect(scene.flat).toContain(
+          'no line leans on a stone, a route, an id, or another pull the reader was never given',
+        );
+        expect(scene.flat).toContain(
           '- the vision, and each doc the work touched, is true of the work as it stands',
         );
         expect(scene.flat).toContain(
@@ -389,6 +395,22 @@ describe('templates.tail', () => {
           expect(slugs).toEqual(['has-fresh-vision-and-pull']);
           expect(scene.guard).toContain(
             "read the vision and the pull's description again, against the diff as it stands.",
+          );
+        },
+      );
+
+      then(
+        'it asks the two fail-safe questions: the heads, and the lean on what the reader lacks',
+        () => {
+          const flat = asProseFlat({ text: scene.guard });
+          expect(flat).toContain(
+            'does the pull description open with `## what we gain` and `## why we care`, each a tree of bullets, in plain words?',
+          );
+          expect(flat).toContain(
+            'does any line lean on a stone, a route, an id, or another pull the reader was never given?',
+          );
+          expect(flat).toContain(
+            'do the first two sections need a prior: a word only insiders know (route, stone, gate, blocker, driver, fulcrum), or a new word used before it is explained?',
           );
         },
       );
@@ -570,6 +592,15 @@ describe('templates.tail', () => {
       );
 
       then(
+        'the pull opens with the two heads and leans on naught the reader lacks (S008)',
+        () => {
+          expect(scene.flat).toContain(
+            'its description opens with `## what we gain`, then `## why we care`, each a tree of bullets in plain words and no paragraph, and leans on no stone, route, or id the reader was never given.',
+          );
+        },
+      );
+
+      then(
         'the order is: approval, asks, cascades, fresh vision, pass, commit and push, release (S001, S008)',
         () => {
           const steps = [
@@ -630,6 +661,22 @@ describe('templates.tail', () => {
           expect(slugs).toEqual(['has-fresh-vision-and-pull']);
           expect(asProseFlat({ text: scene.guard })).toContain(
             "now that the approval's asks are met.",
+          );
+        },
+      );
+
+      then(
+        'it asks the two fail-safe questions: the heads, and the lean on what the reader lacks',
+        () => {
+          const flat = asProseFlat({ text: scene.guard });
+          expect(flat).toContain(
+            'does the pull description still open with `## what we gain` and `## why we care`, each a tree of bullets, in plain words?',
+          );
+          expect(flat).toContain(
+            'does any line lean on a stone, a route, an id, or another pull the reader was never given?',
+          );
+          expect(flat).toContain(
+            'do the first two sections need a prior: a word only insiders know (route, stone, gate, blocker, driver, fulcrum), or a new word used before it is explained?',
           );
         },
       );

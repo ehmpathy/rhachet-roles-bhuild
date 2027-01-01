@@ -1,0 +1,10 @@
+# rule.require.gain-and-care-at-head
+
+> **open with what we gain, then why we care.**
+
+a vision and a pull description open with `## what we gain` (the benefit), then `## why we care` (the cost today, or the case that showed it): first, above every other section, plain to a reader with zero context. no list of parts, no coined term.
+form: each is a tree of bullets, told as to a friend, short version first. one bullet, one point, one short line; its detail, "so" and "because" go in a bullet below. a second "and", "so" or "which": split it. parent: `rule.require.bulletize` (bhrain telepath)
+a wish that asks a vision to lead with another section yields: the two heads come first, and that section follows.
+test: hand both to a stranger; can they say what changes and why, with no question?
+blocker: neither, or one of the two, absent · a paragraph in place of the tree · nitpick: a run-on bullet · the two below other sections · an old header (`what this builds`, `why we want <x>`) in their place · no concern: the two first, and `what this builds` below
+full: rule.require.gain-and-care-at-head.md

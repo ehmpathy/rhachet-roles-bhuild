@@ -170,6 +170,36 @@ zero tolerance. zero exceptions. that's the price of trust.
 
 </brief.say>
 
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.forbid.implicit-background.md.min">
+# rule.forbid.implicit-background
+
+> **write for a reader who never saw the work.**
+
+text a reader outside the work reads (vision, pull description, reply, comment, report, task) must not lean on what that reader was never given. child of \`rule.forbid.riddles\`, \`rule.forbid.decode-friction\` (bhrain telepath, if enrolled)
+scope: a vision binds in \`## what we gain\`, \`## why we care\`, \`## promise\`; below them, a nitpick. any other text, whole
+blocker: a sentence whose sense rests on an unread file, route, stone, conversation, or pull · a bare id or code word undefined at first use (\`M2.3.2B\`, \`case=5\`)
+no defect: a citation for depth · an id beside its definition · below the first sections only, a word the route roles define
+peer: \`rule.forbid.insider-priors\`, linked both ways: that one needs no prior at all; this one gives what the reader lacks
+test: hand it to a stranger; can they say what changed, why, and what is asked, with no question?
+full: rule.forbid.implicit-background.md
+
+</brief.say>
+
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.forbid.insider-priors.md.min">
+# rule.forbid.insider-priors
+
+> **an opener needs no prior at all.**
+
+peer of \`rule.forbid.implicit-background\`, linked both ways: that one gives what the reader lacks; this one needs none
+why: a reviewer reads hundreds of pulls a day; a reader without the prior researches it, one with it reloads it
+reach: \`## what we gain\`, \`## why we care\`, \`## promise\` of a vision; the first two of a pull description. a prior there: blocker; below: no grade
+prior: a word only insiders know (\`route\`, \`stone\`, \`gate\`, \`blocker\`, \`driver\`, \`fulcrum\`) · a word used before it is explained · a coined term, id, or step name
+test: hand the opener alone to a stranger: can they say what gets better, and why, with no question?
+telepath: the lane also reads \`rule.forbid.riddles\`, \`rule.forbid.decode-friction\`, \`rule.require.bulletize\`, \`rule.forbid.narration\`: blocker in the opener, no grade below
+no concern: a new word explained right there, before it is used
+
+</brief.say>
+
 <brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.forbid.stale-visions.md.min">
 # rule.forbid.stale-visions
 
@@ -209,6 +239,20 @@ bound: outside the wish's scope → flag it to the wisher, never force-fit
 
 blocker: a new critipath absent from the inventory or undemoed as the stage passes · an experience demoed or tested outside the catalog · a critipath with no real test once verification passes
 nitpick: an alterpath left un-itemized
+
+</brief.say>
+
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.require.gain-and-care-at-head.md.min">
+# rule.require.gain-and-care-at-head
+
+> **open with what we gain, then why we care.**
+
+a vision and a pull description open with \`## what we gain\` (the benefit), then \`## why we care\` (the cost today, or the case that showed it): first, above every other section, plain to a reader with zero context. no list of parts, no coined term.
+form: each is a tree of bullets, told as to a friend, short version first. one bullet, one point, one short line; its detail, "so" and "because" go in a bullet below. a second "and", "so" or "which": split it. parent: \`rule.require.bulletize\` (bhrain telepath)
+a wish that asks a vision to lead with another section yields: the two heads come first, and that section follows.
+test: hand both to a stranger; can they say what changes and why, with no question?
+blocker: neither, or one of the two, absent · a paragraph in place of the tree · nitpick: a run-on bullet · the two below other sections · an old header (\`what this builds\`, \`why we want <x>\`) in their place · no concern: the two first, and \`what this builds\` below
+full: rule.require.gain-and-care-at-head.md
 
 </brief.say>
 
@@ -296,9 +340,15 @@ exports[`roleArtifacts given: [case5] each declared boot, against the budget it 
 </brief.say>
 <brief.say path="src/domain.roles/behaver/briefs/practices/behavior.verification/philosophy.verification-strictness.md.min">
 </brief.say>
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.forbid.implicit-background.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.forbid.insider-priors.md.min">
+</brief.say>
 <brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.forbid.stale-visions.md.min">
 </brief.say>
 <brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.require.experience-catalog-evolution.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.require.gain-and-care-at-head.md.min">
 </brief.say>
 <briefs.ref base="src/domain.roles/behaver/briefs/practices/">
 behavior.blueprint/rule.require.criteria-satisfied.md

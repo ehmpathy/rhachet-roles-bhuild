@@ -1,0 +1,11 @@
+# rule.forbid.implicit-background
+
+> **write for a reader who never saw the work.**
+
+text a reader outside the work reads (vision, pull description, reply, comment, report, task) must not lean on what that reader was never given. child of `rule.forbid.riddles`, `rule.forbid.decode-friction` (bhrain telepath, if enrolled)
+scope: a vision binds in `## what we gain`, `## why we care`, `## promise`; below them, a nitpick. any other text, whole
+blocker: a sentence whose sense rests on an unread file, route, stone, conversation, or pull · a bare id or code word undefined at first use (`M2.3.2B`, `case=5`)
+no defect: a citation for depth · an id beside its definition · below the first sections only, a word the route roles define
+peer: `rule.forbid.insider-priors`, linked both ways: that one needs no prior at all; this one gives what the reader lacks
+test: hand it to a stranger; can they say what changed, why, and what is asked, with no question?
+full: rule.forbid.implicit-background.md

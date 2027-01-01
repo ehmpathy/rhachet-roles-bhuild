@@ -14,8 +14,11 @@ work goes to prod.
      second look in a comment on the pull, and wait
 3. send each file in `$BEHAVIOR_DIR_REL/.cascades/` still at `task: null`, via `rhx radio.task.push --via gh.issues`,
    and write its number at `task:`.
-4. make the pull whole for its reader again. list each task in `$BEHAVIOR_DIR_REL/7.3.release.yield.md`, and pass
-   this stone. then commit all changes and push, so naught is left on this tree alone.
+4. make the pull whole for its reader again. its description opens with `## what we gain`, then
+   `## why we care`, each a tree of bullets in plain words and no paragraph, and leans on no stone,
+   route, or id the reader was never given.
+   list each task in `$BEHAVIOR_DIR_REL/7.3.release.yield.md`, and pass this stone. then commit all
+   changes and push, so naught is left on this tree alone.
 5. release it: `rhx git.release --into prod --mode apply --watch`.
    - a repo with no release by tag, or a sponsor who asked for main alone → `--into main`
 
