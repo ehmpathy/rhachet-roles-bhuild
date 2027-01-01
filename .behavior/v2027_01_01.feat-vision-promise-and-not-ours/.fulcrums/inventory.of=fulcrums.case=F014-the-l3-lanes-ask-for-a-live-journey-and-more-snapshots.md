@@ -21,4 +21,6 @@ verdict: null
 
 - baseless: no. the guards journeys, the `templates.promise` clamp, and the real-brain suite were read and run in this round
 - reckless: no. a wrong call leaves the chain proved in pieces, and a later journey can be added with no edit of what exists
+- the fix line of cases 7, 9, and 10: rational: no. the brain varies it from run to run, so an assertion of it flakes; cases 1, 2, and 4 assert it where the wish's done check sits (`enroll-verif-snapshot-coverage/i005/nitpick.1`)
+
 - orphaned: no. none, because no leftover exists: each item is a part of the proof that already runs
