@@ -15,4 +15,4 @@ where: the link step of `rhachet roles link` and `roles init`, in `ehmpathy/rhac
 
 why not here: the link step is upstream code. this repo only runs it, in parallel suites.
 
-the shape of the repair: make the link idempotent. on `EEXIST`, read the target; when it points where it should, carry on, and fail only when it points elsewhere.
+a small idea, to be skepticized: make the link idempotent. on `EEXIST`, read the target; when it points where it should, carry on, and fail only when it points elsewhere.

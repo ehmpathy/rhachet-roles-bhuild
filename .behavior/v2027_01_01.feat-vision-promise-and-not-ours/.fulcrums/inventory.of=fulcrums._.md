@@ -15,4 +15,4 @@
 | F011 | the matrix, roadmap, and distill stones have no lane | clean | two-way | ruled: stands | 82% |
 | F012 | the real-brain test covers the five paths of the wish | clean | two-way | ruled: stands | 78% |
 | F013 | the red radio suites wait on a credential only a human grants | clean | two-way | ruled: stands | 84% |
-| F014 | the l3 lanes ask for a live journey of a refusal, and for more in the snapshots | clean | two-way | open | 78% |
+| F014 | the l3 lanes ask for a live journey of a refusal, and for more in the snapshots | clean | two-way | ruled: stands | 78% |

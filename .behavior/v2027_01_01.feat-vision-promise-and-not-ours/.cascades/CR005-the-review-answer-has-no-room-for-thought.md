@@ -19,9 +19,9 @@ the answer a review lane asks of a brain has a shape with no room for thought be
 ## the gap
 
 - a rule cannot draw out thought: the answer has no field before the verdict, and a json answer takes no text before it. a line per promise word, asked in a rule, has nowhere to go
-- an `effort` is not sent on a review ask, so a host that can think is not asked to
+- an `effort` is not sent on a review ask, so a host that can think is not asked to. in bhrain 0.46.0, `getOneReviewAnswerOfBrain.js:54` asks with `schema: { output: schemaOfReviewOutput }` and names no `effort`
 
-## the shape of the repair
+## a small idea, to be skepticized
 
 - the schema of the answer gets a first field for thought (a line per rule and per target part), so the verdict follows the look
 - or the review asks with an `effort` budget, to a host that lists thought

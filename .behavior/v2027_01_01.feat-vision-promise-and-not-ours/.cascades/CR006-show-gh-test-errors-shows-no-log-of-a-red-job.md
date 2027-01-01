@@ -17,7 +17,7 @@ task: null
 
 ## the layer that should have caught it
 
-the skill `show.gh.test.errors`, and its wrapped `show.gh.action.logs`. the refusal names a flag that the skill does not take, so its fix cannot be run.
+the skill `show.gh.test.errors`, and its wrapped `show.gh.action.logs`: the one call a caller makes to read a red job. the notice names a flag that the skill does not take, so its fix cannot be run. which tool under the skill prints the notice was not traced here; that is the owner's read.
 
 ## a small idea, to be skepticized
 

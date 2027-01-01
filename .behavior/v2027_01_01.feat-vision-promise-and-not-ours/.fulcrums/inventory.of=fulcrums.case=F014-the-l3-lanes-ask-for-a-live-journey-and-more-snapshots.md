@@ -3,7 +3,7 @@ rework: clean
 revoke: two-way
 disputes: enroll-verif-snapshot-coverage/i004/blocker.1, enroll-verif-snapshot-coverage/i004/nitpick.1, enroll-verif-snapshot-coverage/i004/nitpick.2, enroll-verif-snapshot-blemishes/i004/blocker.2, enroll-verif-snapshot-blemishes/i004/nitpick.1, enroll-verif-snapshot-blemishes/i004/nitpick.2, enroll-verif-snapshot-blemishes/i004/nitpick.3, enroll-verif-snapshot-coverage/i006/blocker.1, enroll-verif-snapshot-coverage/i006/blocker.2, enroll-verif-snapshot-coverage/i006/nitpick.1, enroll-verif-snapshot-coverage/i006/nitpick.2
 confidence: 78%
-verdict: null
+verdict: stands, ruled by the shepherd
 ---
 # F014 — the l3 lanes ask for a live journey of a refusal, and for more in the snapshots
 
