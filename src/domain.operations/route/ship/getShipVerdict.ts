@@ -311,7 +311,13 @@ const judgeApproved = async (input: {
     reason: approval.changesBy.length
       ? `changes are requested by ${approval.changesBy.join(', ')}`
       : 'no approval that counts stands on the pull',
-    lines: [],
+    // the fix names no one: who may approve is a choice of the repo, never of this judge
+    lines: [
+      '',
+      approval.changesBy.length
+        ? '   answer each change asked for, ask for a second look, then run this judge again'
+        : '   ask for a review of the pull, then run this judge again',
+    ],
   };
 };
 
@@ -566,7 +572,12 @@ const judgeFellable = (input: {
   return {
     passed: false,
     reason: problems.join('; '),
-    lines: ['', ...dirty.slice(0, 10).map((line) => `   ├─ ${line.trim()}`)],
+    lines: [
+      '',
+      ...dirty.slice(0, 10).flatMap((line) => [`   ├─ ${line.trim()}`]),
+      '',
+      '   commit what is owed and push the branch, then run this judge again',
+    ],
   };
 };
 

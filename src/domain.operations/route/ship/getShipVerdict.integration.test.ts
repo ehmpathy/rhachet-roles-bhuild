@@ -185,6 +185,17 @@ describe('getShipVerdict', () => {
         expect(verdict.passed).toEqual(false);
         expect(asVerdictText(verdict)).toContain('uncommitted');
       });
+
+      then('it names the fix: commit what is owed and push', async () => {
+        const verdict = await getShipVerdict({
+          mechanism: 'fellable?',
+          readQueue: () => false,
+          ...scene,
+        });
+        expect(asVerdictText(verdict)).toContain(
+          'commit what is owed and push the branch, then run this judge again',
+        );
+      });
     });
   });
 

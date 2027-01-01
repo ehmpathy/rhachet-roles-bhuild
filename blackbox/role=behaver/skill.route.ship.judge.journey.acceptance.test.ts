@@ -197,6 +197,9 @@ describe('skill.route.ship.judge.journey', () => {
         expect(
           asStreamsOutput({ call: scene.releaseRefusedUnapproved }),
         ).toContain('no approval that counts');
+        expect(
+          asStreamsOutput({ call: scene.releaseRefusedUnapproved }),
+        ).toContain('ask for a review of the pull, then run this judge again');
       });
 
       then('dispatched? refuses a cascade that is not sent', () => {
