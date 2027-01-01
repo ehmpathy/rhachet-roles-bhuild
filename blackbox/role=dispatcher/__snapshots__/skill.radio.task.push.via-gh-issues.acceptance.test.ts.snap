@@ -126,6 +126,7 @@ exports[`radio.task.push via gh.issues — usage contract given: [case9] --help 
       ├─ --into        target: @this (current repo) or owner/repo (required)
       ├─ --title       task title (required for new tasks)
       ├─ --description task description (required for new tasks; supports @stdin)
+      ├─ --from        a cascade file: its title, body, and repo are the push; task is written back
       ├─ --exid        external id for updates
       ├─ --status      status: QUEUED, CLAIMED, DELIVERED
       ├─ --idem        idempotency: findsert or upsert
