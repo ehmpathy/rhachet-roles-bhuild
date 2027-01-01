@@ -19,8 +19,8 @@ import { genShipStandIns } from './.test/skill.route.ship.standins';
  * .mock = gh
  * .why = a real pull needs a github token, which the test keyrack lacks, and the answers must be
  *        fixed to make each refusal repeatable
- * .real = none yet: a run of the judge against a real pull is owed, and waits on a github token
- *         in the test keyrack (5.3.verification.yield.md, the wall section)
+ * .real = getShipVerdict.github.integration.test.ts reads the real github for each of
+ *         dispatched?, pull-approved?, and flagged?; cicd runs it, since it has the token
  */
 
 const ROUTE = '.behavior/v2026_01_01.sample';
