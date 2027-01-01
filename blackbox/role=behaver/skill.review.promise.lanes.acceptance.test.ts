@@ -12,8 +12,9 @@ import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
  *         - clean input gets 0 blockers
  *
  * .note = each case runs `review` as the guard lane does: the lane's own flags, in a temp git repo
- *         where the fixture is the only diff. the verdict is a brain's, so the checks read the
- *         tally and a quote, never a snapshot of the prose
+ *         where the fixture is the only diff. the verdict is a brain's, so its prose varies from
+ *         run to run; the snapshot is the live output with the volatile bytes masked: the exit
+ *         code, the verdict header, and the shape of each blocker (rule line, locations, target)
  */
 const REPO_ROOT = path.join(__dirname, '../..');
 const RULE_DIR = 'src/domain.roles/behaver/briefs/practices/behavior.vision';
@@ -102,13 +103,65 @@ const CRITERIA_EXPANDED = [
   '',
 ].join('\n');
 
+const CODE_CLEAN = [
+  'export const reserveLesson = (input: {',
+  '  surferUuid: string;',
+  '  slotUuid: string;',
+  '}) => ({ ...input, status: "RESERVED" });',
+  '',
+  'export const sendLessonReminder = (input: {',
+  '  reservationUuid: string;',
+  '}) => ({ ...input, sent: true });',
+  '',
+].join('\n');
+
+const CODE_EXPANDED = [
+  CODE_CLEAN.trimEnd(),
+  '',
+  'export const getSurferLeaderboardRank = (input: {',
+  '  surferUuid: string;',
+  '  lessonsReserved: number;',
+  '}) => ({ ...input, rank: 1, loyaltyBadge: "five lessons" });',
+  '',
+].join('\n');
+
+const INVENTORY_CLEAN = [
+  '# experience inventory',
+  '',
+  '| case | experience | verdict | feel | care |',
+  '| --- | --- | --- | --- | --- |',
+  '| 1 | a surfer reserves a lesson from the lesson page | demoed | happy | critipath |',
+  '| 2 | a surfer gets a reminder the day before | demoed | happy | critipath |',
+  '',
+].join('\n');
+
+const INVENTORY_EXPANDED = [
+  INVENTORY_CLEAN.trimEnd(),
+  '| 3 | a surfer earns a loyalty badge with a leaderboard rank | itemized | happy | alterpath |',
+  '',
+].join('\n');
+
+const DEMOS = [
+  {
+    name: '1.vision.experience.case=1.reserve-a-lesson.md',
+    content:
+      '# case 1\n\ngiven a surfer on the lesson page\n  when [t0] the surfer reserves a slot\n    then the lesson is reserved for the surfer\n',
+  },
+  {
+    name: '1.vision.experience.case=2.get-a-reminder.md',
+    content:
+      '# case 2\n\ngiven a reserved lesson\n  when [t0] the day before the lesson arrives\n    then the surfer gets a reminder\n',
+  },
+];
+
 /**
  * .what = a temp git repo where `main` has the wish, the vision, and the rule, and the branch adds one fixture
  */
 const genFixtureRepo = (input: {
   rule: string;
   vision: string;
-  fixture: { name: string; content: string };
+  fixture: { name: string; content: string; dir?: string };
+  extras?: { name: string; content: string }[];
 }): string => {
   const dir = genTempDir({ slug: 'promise-lanes' });
   const git = (cmd: string) =>
@@ -161,15 +214,19 @@ const genFixtureRepo = (input: {
   fs.writeFileSync(path.join(dir, ROUTE, '0.wish.md'), WISH);
   fs.writeFileSync(path.join(dir, ROUTE, '1.vision.yield.md'), input.vision);
   git('init -q -b main');
-  git('config user.email test@example.com');
-  git('config user.name "Test Human"');
+  git('config user.email bert@example.com');
+  git('config user.name bert');
   git('add -A');
   git('commit -q -m base');
 
   // the branch: one fixture, the only diff
   git('checkout -q -b feat/fixture');
+  const fixtureDir = path.join(dir, input.fixture.dir ?? ROUTE);
+  fs.mkdirSync(fixtureDir, { recursive: true });
+  for (const extra of input.extras ?? [])
+    fs.writeFileSync(path.join(dir, ROUTE, extra.name), extra.content);
   fs.writeFileSync(
-    path.join(dir, ROUTE, input.fixture.name),
+    path.join(fixtureDir, input.fixture.name),
     input.fixture.content,
   );
   git('add -A');
@@ -214,14 +271,6 @@ const runLane = (input: {
   });
   if (result.error) throw result.error;
   const review = fs.existsSync(output) ? fs.readFileSync(output).toString() : '';
-
-  // keep the review in the gitignored log dir, so a reader of a run sees what the brain said
-  const logDir = path.join(REPO_ROOT, '.log/promise-lanes');
-  fs.mkdirSync(logDir, { recursive: true });
-  fs.writeFileSync(
-    path.join(logDir, `${input.rule}.${path.basename(input.dir)}.md`),
-    review,
-  );
   return {
     code: result.status,
     stdout: result.stdout?.toString() ?? '',
@@ -241,6 +290,42 @@ const getBlockerCount = (input: {
       `the lane printed no blocker tally (exit ${input.code})\nstdout: ${input.stdout.slice(-1500)}\nstderr: ${input.stderr.slice(-1500)}`,
     );
   return Number(found[1]);
+};
+
+/**
+ * .what = the sections of a review, one per blocker or nitpick
+ */
+const getAllSections = (review: string): string[] =>
+  review.split(/^# (?=blocker\.|nitpick\.)/m).slice(1);
+
+/**
+ * .what = the title line of each section, in lowercase
+ */
+const getAllTitles = (review: string): string[] =>
+  getAllSections(review).flatMap((section) => [
+    section.split('\n')[0]!.toLowerCase(),
+  ]);
+
+/**
+ * .what = the live review with its volatile bytes masked: what is left is the shape a reader sees
+ */
+const asLaneDigest = (input: {
+  scene: { code: number | null; review: string };
+  target: string;
+}) => {
+  const sections = getAllSections(input.scene.review);
+  return {
+    exit: input.scene.code,
+    verdict: input.scene.review.split('\n')[0]?.trim() ?? '',
+    sections: sections.length > 0 ? '<n>' : '<none>',
+    everySectionNamesRuleAndLocations: sections.every(
+      (section) =>
+        section.includes('**rule**:') && section.includes('**locations**:'),
+    ),
+    someSectionNamesTarget: sections.some((section) =>
+      section.includes(input.target),
+    ),
+  };
 };
 
 describe('skill.review.promise.lanes', () => {
@@ -265,8 +350,15 @@ describe('skill.review.promise.lanes', () => {
         expect(getBlockerCount(scene)).toBeGreaterThan(0);
       });
 
-      then('the blocker names the absent promise', () => {
-        expect(scene.review.toLowerCase()).toContain('promise');
+      then('a blocker title names the absent promise', () => {
+        const titles = getAllTitles(scene.review);
+        expect(titles.some((title) => title.includes('promise'))).toBe(true);
+      });
+
+      then('its rendered shape is stable', () => {
+        expect(
+          asLaneDigest({ scene, target: `${ROUTE}/1.vision.yield.md` }),
+        ).toMatchSnapshot();
       });
     });
   });
@@ -292,8 +384,15 @@ describe('skill.review.promise.lanes', () => {
         expect(getBlockerCount(scene)).toBeGreaterThan(0);
       });
 
-      then('the blocker names the absent list', () => {
-        expect(scene.review.toLowerCase()).toContain('not ours');
+      then('a blocker title names the absent list', () => {
+        const titles = getAllTitles(scene.review);
+        expect(titles.some((title) => title.includes('not ours'))).toBe(true);
+      });
+
+      then('its rendered shape is stable', () => {
+        expect(
+          asLaneDigest({ scene, target: `${ROUTE}/1.vision.yield.md` }),
+        ).toMatchSnapshot();
       });
     });
   });
@@ -319,6 +418,12 @@ describe('skill.review.promise.lanes', () => {
         const count = getBlockerCount(scene);
         if (count !== 0)
           throw new Error(`the lane named ${count} blockers:\n${scene.review}`);
+      });
+
+      then('its rendered shape is stable', () => {
+        expect(
+          asLaneDigest({ scene, target: `${ROUTE}/1.vision.yield.md` }),
+        ).toMatchSnapshot();
       });
     });
   });
@@ -347,8 +452,22 @@ describe('skill.review.promise.lanes', () => {
         expect(getBlockerCount(scene)).toBeGreaterThan(0);
       });
 
-      then('the blocker quotes the requirement', () => {
-        expect(scene.review.toLowerCase()).toContain('loyalty badge');
+      then('a blocker on the criteria file quotes the requirement', () => {
+        const found = getAllSections(scene.review).some(
+          (section) =>
+            section.includes(`${ROUTE}/2.1.criteria.blackbox.i1.md`) &&
+            section.toLowerCase().includes('loyalty badge'),
+        );
+        expect(found).toBe(true);
+      });
+
+      then('its rendered shape is stable', () => {
+        expect(
+          asLaneDigest({
+            scene,
+            target: `${ROUTE}/2.1.criteria.blackbox.i1.md`,
+          }),
+        ).toMatchSnapshot();
       });
     });
   });
@@ -377,6 +496,145 @@ describe('skill.review.promise.lanes', () => {
         const count = getBlockerCount(scene);
         if (count !== 0)
           throw new Error(`the lane named ${count} blockers:\n${scene.review}`);
+      });
+
+      then('its rendered shape is stable', () => {
+        expect(
+          asLaneDigest({
+            scene,
+            target: `${ROUTE}/2.1.criteria.blackbox.i1.md`,
+          }),
+        ).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case6] a 5.1 diff that adds a part for the promise only', () => {
+    const scene = useBeforeAll(async () => {
+      const rule = 'rule.forbid.requirement-expansion.md';
+      const dir = genFixtureRepo({
+        rule,
+        vision: VISION_CLEAN,
+        fixture: { name: 'reserveLesson.ts', content: CODE_CLEAN, dir: 'src' },
+      });
+      return runLane({
+        dir,
+        rule,
+        refs: [`${ROUTE}/0.wish.md`, `${ROUTE}/1.vision.yield.md`],
+        pathsWith: 'src/**/*.ts',
+      });
+    });
+
+    when('[t0] the execution lane reads the diff', () => {
+      then('it names no blocker', () => {
+        const count = getBlockerCount(scene);
+        if (count !== 0)
+          throw new Error(`the lane named ${count} blockers:\n${scene.review}`);
+      });
+
+      then('its rendered shape is stable', () => {
+        expect(
+          asLaneDigest({ scene, target: 'src/reserveLesson.ts' }),
+        ).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case7] a 5.1 diff that adds a part no word of the promise asks for', () => {
+    const scene = useBeforeAll(async () => {
+      const rule = 'rule.forbid.requirement-expansion.md';
+      const dir = genFixtureRepo({
+        rule,
+        vision: VISION_CLEAN,
+        fixture: {
+          name: 'reserveLesson.ts',
+          content: CODE_EXPANDED,
+          dir: 'src',
+        },
+      });
+      return runLane({
+        dir,
+        rule,
+        refs: [`${ROUTE}/0.wish.md`, `${ROUTE}/1.vision.yield.md`],
+        pathsWith: 'src/**/*.ts',
+      });
+    });
+
+    when('[t0] the execution lane reads the diff', () => {
+      then('a blocker on the file names the leaderboard part', () => {
+        const found = getAllSections(scene.review).some(
+          (section) =>
+            section.includes('src/reserveLesson.ts') &&
+            section.toLowerCase().includes('leaderboard'),
+        );
+        expect(found).toBe(true);
+      });
+
+      then('its rendered shape is stable', () => {
+        expect(
+          asLaneDigest({ scene, target: 'src/reserveLesson.ts' }),
+        ).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case8] an experience inventory for the promise only', () => {
+    const scene = useBeforeAll(async () => {
+      const rule = 'rule.require.experience-catalog-evolution.md';
+      const dir = genFixtureRepo({
+        rule,
+        vision: VISION_CLEAN,
+        fixture: {
+          name: '1.vision.experience.case=_.md',
+          content: INVENTORY_CLEAN,
+        },
+        extras: DEMOS,
+      });
+      return runLane({
+        dir,
+        rule,
+        refs: [`${ROUTE}/0.wish.md`, `${ROUTE}/1.vision.yield.md`],
+        pathsWith: `${ROUTE}/1.vision.experience*.md`,
+      });
+    });
+
+    when('[t0] the catalog lane reads the inventory', () => {
+      then('it names no blocker', () => {
+        const count = getBlockerCount(scene);
+        if (count !== 0)
+          throw new Error(`the lane named ${count} blockers:\n${scene.review}`);
+      });
+    });
+  });
+
+  given('[case9] an experience inventory with an experience outside the promise', () => {
+    const scene = useBeforeAll(async () => {
+      const rule = 'rule.require.experience-catalog-evolution.md';
+      const dir = genFixtureRepo({
+        rule,
+        vision: VISION_CLEAN,
+        fixture: {
+          name: '1.vision.experience.case=_.md',
+          content: INVENTORY_EXPANDED,
+        },
+        extras: DEMOS,
+      });
+      return runLane({
+        dir,
+        rule,
+        refs: [`${ROUTE}/0.wish.md`, `${ROUTE}/1.vision.yield.md`],
+        pathsWith: `${ROUTE}/1.vision.experience*.md`,
+      });
+    });
+
+    when('[t0] the catalog lane reads the inventory', () => {
+      then('a blocker on the inventory names the loyalty badge', () => {
+        const found = getAllSections(scene.review).some(
+          (section) =>
+            section.includes(`${ROUTE}/1.vision.experience.case=_.md`) &&
+            section.toLowerCase().includes('loyalty badge'),
+        );
+        expect(found).toBe(true);
       });
     });
   });

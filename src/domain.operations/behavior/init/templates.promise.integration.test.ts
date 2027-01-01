@@ -166,8 +166,8 @@ const getOneJudgesSectionRequired = (input: {
 describe('templates.promise', () => {
   given('[case1] the vision guards', () => {
     const VARIANTS = ['1.vision.guard.light', '1.vision.guard.heavy'] as const;
-    VARIANTS.forEach((name) => {
-      when(`[t0] ${name} is read`, () => {
+    VARIANTS.forEach((name, index) => {
+      when(`[t${index}] ${name} is read`, () => {
         const scene = useBeforeAll(async () => ({
           text: getOneTemplateContentRequired({ name }),
         }));
@@ -222,8 +222,8 @@ describe('templates.promise', () => {
       '3.3.1.blueprint.product.guard.light',
       '3.3.1.blueprint.product.guard.heavy',
     ] as const;
-    VARIANTS.forEach((name) => {
-      when(`[t0] ${name} is read`, () => {
+    VARIANTS.forEach((name, index) => {
+      when(`[t${index}] ${name} is read`, () => {
         const scene = useBeforeAll(async () => ({
           text: getOneTemplateContentRequired({ name }),
         }));
@@ -272,8 +272,8 @@ describe('templates.promise', () => {
       '5.1.execution.from_vision.guard',
       '5.1.execution.phase0_to_phaseN.guard',
     ] as const;
-    VARIANTS.forEach((name) => {
-      when(`[t0] ${name} is read`, () => {
+    VARIANTS.forEach((name, index) => {
+      when(`[t${index}] ${name} is read`, () => {
         const scene = useBeforeAll(async () => ({
           text: getOneTemplateContentRequired({ name }),
         }));
@@ -346,8 +346,8 @@ describe('templates.promise', () => {
       '5.1.execution.from_vision.guard',
       '5.1.execution.phase0_to_phaseN.guard',
     ] as const;
-    GUARDS.forEach((name) => {
-      when(`[t0] ${name} is read`, () => {
+    GUARDS.forEach((name, index) => {
+      when(`[t${index}] ${name} is read`, () => {
         const scene = useBeforeAll(async () => ({
           paths: getAllBehaverRulePaths({
             text: getOneTemplateContentRequired({ name }),
@@ -380,8 +380,8 @@ describe('templates.promise', () => {
         "which words of the vision's promise does this component serve?",
       ],
     ] as const;
-    QUESTIONS.forEach(([name, question]) => {
-      when(`[t0] ${name} is read`, () => {
+    QUESTIONS.forEach(([name, question], index) => {
+      when(`[t${index}] ${name} is read`, () => {
         const scene = useBeforeAll(async () => ({
           text: getOneTemplateContentRequired({ name }),
         }));
@@ -401,8 +401,8 @@ describe('templates.promise', () => {
       ['3.3.1.blueprint.product.guard.light', 'requirement-expansion'],
       ['3.3.1.blueprint.product.guard.heavy', 'requirement-expansion'],
     ] as const;
-    LANES.forEach(([name, slug]) => {
-      when(`[t0] the ${slug} lane of ${name} is read`, () => {
+    LANES.forEach(([name, slug], index) => {
+      when(`[t${index}] the ${slug} lane of ${name} is read`, () => {
         const scene = useBeforeAll(async () => ({
           globs: getAllRoutePathGlobs({
             run: getOneLaneRunRequired({
@@ -447,8 +447,8 @@ describe('templates.promise', () => {
   });
 
   given('[case11] the promise lane of the vision guards', () => {
-    ['1.vision.guard.light', '1.vision.guard.heavy'].forEach((name) => {
-      when(`[t0] ${name} is read`, () => {
+    ['1.vision.guard.light', '1.vision.guard.heavy'].forEach((name, index) => {
+      when(`[t${index}] ${name} is read`, () => {
         const scene = useBeforeAll(async () => ({
           run: getOneLaneRunRequired({
             name,
@@ -469,15 +469,15 @@ describe('templates.promise', () => {
     });
   });
 
-  given('[case5] the behaver rules the lanes name', () => {
+  given('[case12] the behaver rules the lanes name', () => {
     const FILES = [
       'rule.require.requirement-collapse.md',
       'rule.require.requirement-collapse.md.min',
       'rule.forbid.requirement-expansion.md',
       'rule.forbid.requirement-expansion.md.min',
     ] as const;
-    FILES.forEach((file) => {
-      when(`[t0] ${file} is sought`, () => {
+    FILES.forEach((file, index) => {
+      when(`[t${index}] ${file} is sought`, () => {
         then('it ships in the behaver role', () => {
           expect(existsSync(path.join(RULES_DIR, file))).toBe(true);
         });
