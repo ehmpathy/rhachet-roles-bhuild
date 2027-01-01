@@ -187,4 +187,85 @@ describe('radio.task.push --from a cascade file', () => {
       });
     });
   });
+
+  /**
+   * .mock = gh
+   * .why = the promise gate reads the visibility of the repo with `gh repo view`; a test cannot
+   *        make a public repo on demand, and must not send text into one
+   * .real = src/access/daos/daoRadioTask/getOneGhRepoVisibility.integration.test.ts reads the real
+   *         visibility of a real repo
+   */
+  given('[case2] a cascade that names a public repo, and no promise', () => {
+    const scene = useBeforeAll(async () => {
+      const consumer = await genConsumerRepo({ prefix: 'radio-from-public-' });
+      const homeDir = path.join(consumer.repoDir, '.home');
+      fs.mkdirSync(homeDir);
+      runRhachetSkill({
+        repo: 'bhuild',
+        role: 'dispatcher',
+        skill: 'radio.uses',
+        args: '--org @all allow',
+        repoDir: consumer.repoDir,
+        env: { __I_AM_HUMAN: 'true', HOME: homeDir },
+        timeout: 30000,
+      });
+      const standInDir = fs.mkdtempSync(path.join(consumer.repoDir, '.standin-'));
+      fs.writeFileSync(
+        path.join(standInDir, 'gh'),
+        [
+          '#!/usr/bin/env bash',
+          'case "$*" in',
+          '  "repo view"*) echo \'{"visibility":"PUBLIC"}\' ;;',
+          '  *) echo "stand-in gh: no answer for: $*" >&2; exit 1 ;;',
+          'esac',
+          '',
+        ].join('\n'),
+        { mode: 0o755 },
+      );
+      const cascadeDir = path.join(consumer.repoDir, '.cascades');
+      fs.mkdirSync(cascadeDir);
+      const cascadeFile = path.join(cascadeDir, 'CL001-reminder-twice.md');
+      fs.writeFileSync(
+        cascadeFile,
+        asCascadeFile({ repo: `${OWNER}/public-repo`, task: 'null' }),
+      );
+      return { consumer, homeDir, standInDir, cascadeFile };
+    });
+
+    when('[t0] the cascade is pushed with no promise', () => {
+      const result = useBeforeAll(async () =>
+        runRhachetSkill({
+          repo: 'bhuild',
+          role: 'dispatcher',
+          skill: 'radio.task.push',
+          args: "--via gh.issues --auth 'as-robot:env(GH_TOKEN_STANDIN)' --from .cascades/CL001-reminder-twice.md",
+          repoDir: scene.consumer.repoDir,
+          env: {
+            HOME: scene.homeDir,
+            GH_TOKEN_STANDIN: 'not-a-real-token',
+            PATH: `${scene.standInDir}:${process.env.PATH}`,
+          },
+          timeout: 30000,
+        }),
+      );
+
+      then('it sends naught, and prints a re-run that keeps --from and adds --promise', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.output).toContain(
+          '--from .cascades/CL001-reminder-twice.md',
+        );
+        expect(result.output).toContain(
+          '--promise task-to-public-repo-is-anonymized',
+        );
+        expect(result.output).not.toContain('--into');
+        expect(asSnappable(result)).toMatchSnapshot();
+      });
+
+      then('the file keeps its task at null', () => {
+        expect(fs.readFileSync(scene.cascadeFile, 'utf-8')).toContain(
+          'task: null',
+        );
+      });
+    });
+  });
 });

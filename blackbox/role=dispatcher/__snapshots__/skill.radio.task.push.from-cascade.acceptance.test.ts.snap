@@ -57,3 +57,30 @@ exports[`radio.task.push --from a cascade file given: [case1] a consumer repo wi
    └─ found: already sent as test-owner/test-repo-from-<run>#<exid>",
 }
 `;
+
+exports[`radio.task.push --from a cascade file given: [case2] a cascade that names a public repo, and no promise when: [t0] the cascade is pushed with no promise then: it sends naught, and prints a re-run that keeps --from and adds --promise 1`] = `
+{
+  "stderr": "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
+   └─ ✋ blocked by constraints",
+  "stdout": "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
+
+🦫 hold up — this task goes out on an open channel
+   ├─ repo: test-owner/public-repo (public)
+   ├─ this record carries a body from an earlier push, at .behavior/.radio/record.f6476df9fc63dcde.json
+   │  └─ a --promise here cannot vouch it; that body is dropped now
+   ├─ to send the body too: check it, then re-pipe it into the command below
+   ├─ anyone can tune in, so keep what's private off the air
+   │  ├─ e.g., secret sauce, domain distillates, or whatever else only our own should know
+   │  └─ do say where it came from (e.g., tree xyz of svc abc), so our own can look it up
+   └─ this push: naught sent, naught queued
+
+🪵 did you know?
+   ├─ you can recast a private example as one from a seaturtle surf school, or a beaver camp getaway
+   └─ e.g., "a customer books a job" → "a surfer books a lesson"
+
+🌲 go on then, once it's safe to air
+   └─ re-pipe the checked body into the command below
+
+rhx radio.task.push --via gh.issues --from .cascades/CL001-reminder-twice.md --description @stdin --auth 'as-robot:env(GH_TOKEN_STANDIN)' --promise task-to-public-repo-is-anonymized",
+}
+`;
