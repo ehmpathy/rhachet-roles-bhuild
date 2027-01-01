@@ -1,5 +1,6 @@
 import { spawnSync } from 'child_process';
 import fs from 'fs';
+import { MalfunctionError } from 'helpful-errors';
 import { homedir, hostname } from 'os';
 import path, { basename } from 'path';
 import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
@@ -90,6 +91,24 @@ const runPhoneSkill = (input: {
     env: { RHACHET_CLONE_SERIAL: '', __I_AM_HUMAN: '', ...input.env },
     timeout: 90000,
   });
+
+/**
+ * .what = temp dirs for the forest, the spool, and the exchange, so a journey never reads the
+ *         host's ~/.git.forest and never tethers a real grove
+ * .note = the forest names no grove, so `phone.daemon set` starts no exchange (F24)
+ */
+const genIsolatedPhoneDirs = (input: { slug: string }) => {
+  const root = genTempDir({ slug: input.slug });
+  const forestDir = path.join(root, 'forest');
+  fs.mkdirSync(path.join(forestDir, 'groves'), { recursive: true });
+  return {
+    env: {
+      GIT_FOREST_DIR: forestDir,
+      PHONE_SPOOL_DIR: path.join(root, 'spool'),
+      PHONE_EXCHANGE_DIR: path.join(root, 'exchange'),
+    },
+  };
+};
 
 /**
  * .what = the sanitized outputs of several runs, joined into one snapshot body
@@ -284,15 +303,15 @@ describe('phone skills', () => {
   });
 
   given('[case4] the phone.daemon, started and stopped by a human', () => {
+    const isolated = useBeforeAll(async () => genIsolatedPhoneDirs({ slug: 'phone-daemon-dirs' }));
+    const run = (args: string) =>
+      runPhoneSkill({ repoDir: scene.repoDir, skill: 'phone.daemon', args, env: isolated.env });
+
     // a backstop: the journey stops its own daemon, but a failed step must not leave one live
-    afterAll(() =>
-      runPhoneSkill({ repoDir: scene.repoDir, skill: 'phone.daemon', args: 'del' }),
-    );
+    afterAll(() => run('del'));
 
     when('[t0] it is started twice, read, stopped, and read again', () => {
       const result = useThen('each step settles as expected', async () => {
-        const run = (args: string) =>
-          runPhoneSkill({ repoDir: scene.repoDir, skill: 'phone.daemon', args });
         const started = run('set');
         const again = run('set');
         const live = run('get');
@@ -1117,10 +1136,12 @@ describe('phone skills', () => {
         expect(result.toOtherGrove.output).not.toContain('no river');
       });
 
-      then('a peer on an unknown grove is refused, exit 2, and names the grove list', () => {
+      then('a peer on an unknown grove is refused, exit 2, and names both cures (E3)', () => {
         expect(result.toUnknownGrove.exitCode).toEqual(2);
         expect(result.toUnknownGrove.output).toContain('no grove grove-nope is known');
-        expect(result.toUnknownGrove.output).toContain('rhx git.grove.list');
+        expect(result.toUnknownGrove.output).toContain('so on grove-nope');
+        expect(result.toUnknownGrove.output).toContain('start or reconcile its exchange: rhx phone.daemon set');
+        expect(result.toUnknownGrove.output).toContain('rhx git.grove.wake grove-nope');
       });
 
       then('a grant to a tree not on this grove is refused, exit 2', () => {
@@ -1306,6 +1327,7 @@ describe('phone skills', () => {
         { serial: SERIAL_REFLECTOR, slug: 'reflector' },
       ],
     });
+    const isolated = useBeforeAll(async () => genIsolatedPhoneDirs({ slug: 'phone-skills-sharp-dirs' }));
     const stub = useBeforeAll(async () =>
       genRhachetStubBin({
         slug: 'phone-stub-rhachet-sharp',
@@ -1326,6 +1348,7 @@ describe('phone skills', () => {
         repoDir: repo.repoDir,
         env: {
           ...stub.env,
+          ...isolated.env,
           PHONE_GROVE: 'bert-laptop',
           RHACHET_CLONE_SERIAL: input.serial ?? SERIAL_MECHANIC,
           __I_AM_HUMAN: input.isHuman ? 'true' : '',
@@ -2129,7 +2152,8 @@ describe('phone skills', () => {
           path.join(forestDir, 'groves', `${input.peer.name}.json`),
           `${JSON.stringify({ name: input.peer.name, sshAlias: input.peer.alias })}\n`,
         );
-        return { gitRoot, forestDir };
+        const spoolDir = genTempDir({ slug: `${input.slug}-phone-spool` });
+        return { gitRoot, forestDir, spoolDir };
       };
       const groveDirector = asGrove({
         slug: 'phone-grove-a',
@@ -2150,10 +2174,12 @@ describe('phone skills', () => {
         sshBin,
         [
           '#!/usr/bin/env bash',
+          // a pull leads with its ssh options; the stub takes none of them
+          'while [ "$1" = "-o" ]; do shift 2; done',
           'alias="$1"; shift',
           'case "$alias" in',
-          `  alias-a) export PHONE_GROVE=bert-laptop PHONE_GIT_ROOT='${groveDirector.gitRoot}' GIT_FOREST_DIR='${groveDirector.forestDir}' ;;`,
-          `  alias-b) export PHONE_GROVE='${GROVE_OTHER}' PHONE_GIT_ROOT='${groveCrew.gitRoot}' GIT_FOREST_DIR='${groveCrew.forestDir}' ;;`,
+          `  alias-a) export PHONE_GROVE=bert-laptop PHONE_GIT_ROOT='${groveDirector.gitRoot}' GIT_FOREST_DIR='${groveDirector.forestDir}' PHONE_SPOOL_DIR='${groveDirector.spoolDir}' ;;`,
+          `  alias-b) export PHONE_GROVE='${GROVE_OTHER}' PHONE_GIT_ROOT='${groveCrew.gitRoot}' GIT_FOREST_DIR='${groveCrew.forestDir}' PHONE_SPOOL_DIR='${groveCrew.spoolDir}' ;;`,
           '  *) echo "ssh: no host named $alias" >&2; exit 255 ;;',
           'esac',
           'export RHACHET_CLONE_SERIAL=',
@@ -2209,6 +2235,7 @@ describe('phone skills', () => {
           PHONE_GROVE: input.side === 'director' ? 'bert-laptop' : GROVE_OTHER,
           PHONE_GIT_ROOT: grove.gitRoot,
           GIT_FOREST_DIR: grove.forestDir,
+          PHONE_SPOOL_DIR: grove.spoolDir,
           PHONE_SSH_BIN: groves.sshBin,
           RHACHET_CLONE_SERIAL: input.side === 'director' ? SERIAL_DIRECTOR : SERIAL_MECHANIC,
           __I_AM_HUMAN: input.isHuman ? 'true' : '',
@@ -2336,6 +2363,631 @@ describe('phone skills', () => {
                 .join('$TREE_CREW')
                 .split(groves.directorTree)
                 .join('$TREE_DIRECTOR'),
+            ),
+          }),
+        ).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case15] a director on a laptop no grove can reach, and a crew on a grove its exchange tethers', () => {
+    // the laptop's forest names the crew grove; the crew grove's forest names no laptop. the stub
+    // ssh carries only laptop → grove calls, as a laptop with no inbound port would. the text
+    // rides the laptop's exchange down one tether, never a poll
+    const groves = useBeforeAll(async () => {
+      const crew = genConsumerRepo({ prefix: 'phone-pull-crew', branchName: 'main' });
+      const director = genConsumerRepo({ prefix: 'phone-pull-director', branchName: 'main' });
+      const asGrove = (input: { slug: string; repoDir: string; peer: { name: string; alias: string } | null }) => {
+        const gitRoot = genTempDir({ slug: `${input.slug}-git-root` });
+        fs.mkdirSync(path.join(gitRoot, 'sandpine'), { recursive: true });
+        fs.symlinkSync(input.repoDir, path.join(gitRoot, 'sandpine', basename(input.repoDir)));
+        const forestDir = genTempDir({ slug: `${input.slug}-git-forest` });
+        fs.mkdirSync(path.join(forestDir, 'groves'), { recursive: true });
+        if (input.peer)
+          fs.writeFileSync(
+            path.join(forestDir, 'groves', `${input.peer.name}.json`),
+            `${JSON.stringify({ name: input.peer.name, sshAlias: input.peer.alias })}\n`,
+          );
+        const spoolDir = genTempDir({ slug: `${input.slug}-phone-spool` });
+        // the exchange's lock and log, one per grove, so no other suite's exchange is found
+        const exchangeDir = genTempDir({ slug: `${input.slug}-phone-exchange` });
+        return { gitRoot, forestDir, spoolDir, exchangeDir };
+      };
+      const groveLaptop = asGrove({
+        slug: 'phone-pull-laptop',
+        repoDir: director.repoDir,
+        peer: { name: GROVE_OTHER, alias: 'alias-b' },
+      });
+      const groveCrew = asGrove({ slug: 'phone-pull-grove', repoDir: crew.repoDir, peer: null });
+
+      // the stub ssh: reaches the crew grove only; a call or a tether leads with options it skips
+      const binDir = genTempDir({ slug: 'phone-pull-stub-ssh' });
+      const sshBin = path.join(binDir, 'ssh');
+      fs.writeFileSync(
+        sshBin,
+        [
+          '#!/usr/bin/env bash',
+          'while [ "$1" = "-o" ]; do shift 2; done',
+          'alias="$1"; shift',
+          'case "$alias" in',
+          `  alias-b) export PHONE_GROVE='${GROVE_OTHER}' PHONE_GIT_ROOT='${groveCrew.gitRoot}' GIT_FOREST_DIR='${groveCrew.forestDir}' PHONE_SPOOL_DIR='${groveCrew.spoolDir}' ;;`,
+          '  *) echo "ssh: connect to host $alias port 22: Connection refused" >&2; exit 255 ;;',
+          'esac',
+          'export RHACHET_CLONE_SERIAL=',
+          'errfile="$(mktemp)"',
+          'bash -c "$1" 2>"$errfile"',
+          'code=$?',
+          'cat "$errfile" >&2',
+          'rm -f "$errfile"',
+          'exit "$code"',
+          '',
+        ].join('\n'),
+      );
+      fs.chmodSync(sshBin, 0o755);
+      return {
+        sshBin,
+        groveLaptop,
+        groveCrew,
+        crewDir: crew.repoDir,
+        crewTree: basename(crew.repoDir),
+        directorDir: director.repoDir,
+        directorTree: basename(director.repoDir),
+      };
+    });
+    const stub = useBeforeAll(async () =>
+      genRhachetStubBin({
+        slug: 'phone-stub-rhachet-pull',
+        rosters: {
+          [groves.crewTree]: [{ serial: SERIAL_MECHANIC, slug: 'mechanic' }],
+          [groves.directorTree]: [{ serial: SERIAL_DIRECTOR, slug: 'director' }],
+        },
+      }),
+    );
+    const runOn = (input: {
+      side: 'director' | 'crew';
+      args: string;
+      isHuman?: boolean;
+      env?: Record<string, string>;
+    }) => {
+      const grove = input.side === 'director' ? groves.groveLaptop : groves.groveCrew;
+      return runPhoneCli({
+        repo: 'bhuild',
+        role: 'dispatcher',
+        skill: input.args.split(' ')[0]!,
+        args: input.args.split(' ').slice(1).join(' '),
+        repoDir: input.side === 'director' ? groves.directorDir : groves.crewDir,
+        env: {
+          ...stub.env,
+          PHONE_GROVE: input.side === 'director' ? 'pop-os' : GROVE_OTHER,
+          PHONE_GIT_ROOT: grove.gitRoot,
+          GIT_FOREST_DIR: grove.forestDir,
+          PHONE_SPOOL_DIR: grove.spoolDir,
+          PHONE_EXCHANGE_DIR: grove.exchangeDir,
+          PHONE_SSH_BIN: groves.sshBin,
+          RHACHET_CLONE_SERIAL: input.side === 'director' ? SERIAL_DIRECTOR : SERIAL_MECHANIC,
+          __I_AM_HUMAN: input.isHuman ? 'true' : '',
+          ...input.env,
+        },
+        timeout: 90000,
+      });
+    };
+
+    /**
+     * .what = the pid the laptop exchange's lock names, or null when no lock is there
+     */
+    const getExchangePid = (): number | null => {
+      const lockPath = path.join(groves.groveLaptop.exchangeDir, 'exchange.lock');
+      if (!fs.existsSync(lockPath)) return null;
+      const pid = Number(/^(\d+)/.exec(fs.readFileSync(lockPath, 'utf8'))?.[1] ?? 'NaN');
+      return Number.isInteger(pid) ? pid : null;
+    };
+
+    /**
+     * .what = stops the laptop's exchange, as a laptop that sleeps has none live
+     * .note = the exchange serves every tree on the laptop, so no one tree's `phone.daemon del`
+     *         stops it; a signal to the pid its lock names does, and its tethers close with it
+     */
+    const delExchange = async (): Promise<void> => {
+      const lockPath = path.join(groves.groveLaptop.exchangeDir, 'exchange.lock');
+      if (!fs.existsSync(lockPath)) return;
+      const pid = Number(/^(\d+)/.exec(fs.readFileSync(lockPath, 'utf8'))?.[1] ?? 'NaN');
+      if (!Number.isInteger(pid)) return;
+      const isAlive = (): boolean => {
+        try {
+          process.kill(pid, 0);
+          return true;
+        } catch (error) {
+          // duck-typed: node's own errors come from another realm than jest's, so instanceof misses them
+          const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : null;
+          if (code === 'ESRCH') return false;
+          throw error;
+        }
+      };
+      if (!isAlive()) return;
+      // a frozen exchange acts on no SIGTERM until it runs again, so thaw it first
+      process.kill(pid, 'SIGCONT');
+      process.kill(pid, 'SIGTERM');
+      for (let attempt = 0; attempt < 100 && isAlive(); attempt++)
+        await new Promise((done) => setTimeout(done, 100));
+      if (isAlive())
+        throw new MalfunctionError('the exchange outlived its SIGTERM by 10s', {
+          pid,
+          lockPath,
+          hint: `stop it by hand: kill -9 ${pid}; then rerun the suite`,
+        });
+    };
+
+    // the exchange outlives every tree's daemon; stop all three, however it ends
+    afterAll(async () => {
+      runOn({ side: 'director', args: 'phone.daemon del' });
+      runOn({ side: 'crew', args: 'phone.daemon del' });
+      await delExchange();
+    });
+
+    when('[t0] the crew texts the laptop before and after its exchange first reaches the grove, and the director replies', () => {
+      const result = useThen('the text rides the tether, is said, and is answered over push', async () => {
+        const director = `phone://grove=pop-os/tree=${groves.directorTree}/clone=director`;
+
+        // the laptop's forest first names some other grove, never the crew's: its exchange is LIVE,
+        // yet no tether reaches the crew grove, and get names each tether it has (r10 b1)
+        const forestGroves = path.join(groves.groveLaptop.forestDir, 'groves');
+        const recordCrew = path.join(forestGroves, `${GROVE_OTHER}.json`);
+        const recordCrewBytes = fs.readFileSync(recordCrew, 'utf8');
+        const recordElsewhere = path.join(forestGroves, 'grove-elsewhere.json');
+        fs.rmSync(recordCrew);
+        fs.writeFileSync(
+          recordElsewhere,
+          `${JSON.stringify({ name: 'grove-elsewhere', sshAlias: 'alias-elsewhere' })}\n`,
+        );
+        const daemonForestLacks = runOn({ side: 'director', args: 'phone.daemon set' });
+        const getForestLacks = await getThreadWhen({
+          run: () => runOn({ side: 'director', args: 'phone.daemon get' }),
+          has: 'grove-elsewhere: no answer',
+        });
+
+        // before first contact: no route from the grove to the laptop, and the cure names the
+        // laptop's forest (E3)
+        const beforeContact = runOn({
+          side: 'crew',
+          args: `phone.text set --into ${director} --what 'are you there?'`,
+        });
+
+        // the director names the crew grove in its forest, as `git.grove.wake` would, and sets its
+        // phone up; its exchange tethers the grove, and the grove reader marks the laptop as one
+        // that reaches it (E12)
+        fs.rmSync(recordElsewhere);
+        fs.writeFileSync(recordCrew, recordCrewBytes);
+        const daemon = runOn({ side: 'director', args: 'phone.daemon set' });
+        const markerPath = path.join(groves.groveCrew.spoolDir, 'grove=pop-os', '.puller');
+        for (let attempt = 0; attempt < 100 && !fs.existsSync(markerPath); attempt++)
+          await new Promise((done) => setTimeout(done, 100));
+        const getTethered = await getThreadWhen({
+          run: () => runOn({ side: 'director', args: 'phone.daemon get' }),
+          has: `${GROVE_OTHER}: tether open`,
+        });
+
+        // after first contact: the laptop is a known peer, so a human grants it
+        const granted = runOn({
+          side: 'crew',
+          args: `phone.contacts set --address ${director}`,
+          isHuman: true,
+        });
+
+        // the laptop sleeps: its exchange and its daemon stop, and the send spools and waits, never
+        // FAULTED (E4)
+        await delExchange();
+        runOn({ side: 'director', args: 'phone.daemon del' });
+        await getThreadWhen({
+          run: () => runOn({ side: 'director', args: 'phone.daemon get' }),
+          has: 'state: DOWN',
+        });
+        const sent = runOn({
+          side: 'crew',
+          args: `phone.text set --into ${director} --what 'pr is green'`,
+        });
+        const threadAsleep = runOn({ side: 'crew', args: 'phone.text get' });
+
+        // the laptop wakes: its exchange tethers again, takes the text down, and its daemon says it,
+        // once (E1, E4)
+        const woken = runOn({ side: 'director', args: 'phone.daemon set' });
+        const alias = sent.output.match(/text: ([0-9a-f]{8})/)?.[1] ?? null;
+        const asJourneyState = () =>
+          [
+            `before contact:\n${beforeContact.output}`,
+            `daemon:\n${daemon.output}`,
+            `granted:\n${granted.output}`,
+            `sent:\n${sent.output}`,
+            `thread asleep:\n${threadAsleep.output}`,
+            `woken:\n${woken.output}`,
+            `crew thread:\n${runOn({ side: 'crew', args: 'phone.text get' }).output}`,
+          ].join('\n');
+        await getSaidOfWhen({ stub, has: 'pr is green', context: asJourneyState });
+        const threadDelivered = await getThreadWhen({
+          run: () => runOn({ side: 'crew', args: 'phone.text get' }),
+          has: 'DELIVERED',
+        });
+
+        // the director replies over push, to the grove it pulls from (E2)
+        const replied = runOn({
+          side: 'director',
+          args: `phone.text set --into phone://grove=${GROVE_OTHER}/tree=${groves.crewTree}/clone=mechanic --re ${alias} --what 'nice, ship it'`,
+        });
+        await getSaidOfWhen({
+          stub,
+          has: 'nice, ship it',
+          context: () => [`replied:\n${replied.output}`, asJourneyState()].join('\n'),
+        });
+        return {
+          daemonForestLacks,
+          getForestLacks,
+          getTethered,
+          beforeContact,
+          daemon,
+          granted,
+          sent,
+          threadAsleep,
+          woken,
+          threadDelivered,
+          replied,
+          isMarked: fs.existsSync(markerPath),
+          said: stub.getAllSaid(),
+        };
+      });
+
+      then('a forest that lacks the crew grove reads LIVE, yet get names each tether, and the crew grove is not one (r10 b1)', () => {
+        expect(result.daemonForestLacks.exitCode).toEqual(0);
+        expect(result.daemonForestLacks.stdout).toContain('exchange: LIVE');
+        expect(result.getForestLacks.stdout).toContain('grove-elsewhere: no answer');
+        expect(result.getForestLacks.stdout).not.toContain(`${GROVE_OTHER}:`);
+        expect(result.getForestLacks.stdout).toContain(
+          'a grove not named here is not in this forest; to tether it: rhx git.grove.wake <grove>, then rhx phone.daemon set',
+        );
+      });
+
+      then('before the laptop ever reaches the grove, the send is refused with each cure, the forest first (E3)', () => {
+        expect(result.beforeContact.exitCode).toEqual(2);
+        expect(result.beforeContact.output).toContain('no grove pop-os is known');
+        expect(result.beforeContact.output).toContain(`name this grove in its forest: rhx git.grove.wake ${GROVE_OTHER}`);
+        expect(result.beforeContact.output).toContain('start or reconcile its exchange: rhx phone.daemon set');
+      });
+
+      then('once the forest names the crew grove, get shows its tether open', () => {
+        expect(result.getTethered.stdout).toContain(`${GROVE_OTHER}: tether open`);
+      });
+
+      then('the laptop starts its exchange, which marks the laptop on the grove; the crew may grant it (E12)', () => {
+        expect(result.daemon.exitCode).toEqual(0);
+        expect(result.daemon.stdout).toContain('exchange: LIVE');
+        expect(result.isMarked).toBe(true);
+        expect(result.granted.exitCode).toEqual(0);
+      });
+
+      then('while the laptop sleeps, the send spools and waits QUEUED, never FAULTED (E4)', () => {
+        expect(result.sent.exitCode).toEqual(0);
+        expect(result.sent.output).toContain('status: QUEUED → spooled for pop-os');
+        expect(result.threadAsleep.output).toContain('QUEUED · spooled for pop-os');
+        expect(result.threadAsleep.output).not.toContain('FAULTED');
+      });
+
+      then("the sender's thread names how long ago the laptop last reached the grove (case=4)", () => {
+        expect(result.threadAsleep.output).toMatch(/pop-os last reached this grove \d+s ago/);
+      });
+
+      then('once the laptop wakes, its exchange takes the text down and its daemon says it, once (E1, E4)', () => {
+        expect(result.woken.exitCode).toEqual(0);
+        expect(result.woken.stdout).toContain('exchange: LIVE');
+        const saidGreen = result.said.filter((one) => one.what.includes('pr is green'));
+        expect(saidGreen).toHaveLength(1);
+        expect(saidGreen[0]?.to).toEqual('director');
+        expect(saidGreen[0]?.cwd).toEqual(groves.directorTree);
+      });
+
+      then("the laptop's settle mirrors back onto the crew's thread", () => {
+        expect(result.threadDelivered.stdout).toContain('DELIVERED');
+      });
+
+      then('the director reply crosses by push, and the crew hears it (E2)', () => {
+        expect(result.replied.exitCode).toEqual(0);
+        const saidReply = result.said.find((one) => one.what.includes('nice, ship it'));
+        expect(saidReply?.to).toEqual('mechanic');
+        expect(saidReply?.cwd).toEqual(groves.crewTree);
+      });
+
+      then('every output of the journey and every said text matches its snapshot', () => {
+        const saidOfJourney = Array.from(
+          result.said.filter((one) => one.what.includes('pr is green') || one.what.includes('nice, ship it')),
+          (one) => one.what,
+        );
+        const outputs = [
+          result.daemonForestLacks.output,
+          result.getForestLacks.output,
+          result.beforeContact.output,
+          result.daemon.output,
+          result.getTethered.output,
+          result.granted.output,
+          result.sent.output,
+          result.threadAsleep.output,
+          result.woken.output,
+          result.threadDelivered.output,
+          result.replied.output,
+          ...saidOfJourney,
+        ];
+        expect(
+          asSnapOfStepsWithTextRefs({
+            outputs: Array.from(outputs, (output) =>
+              asMaskedOfJourney({
+                output: sanitizeOutput(output)
+                  .split(groves.crewTree)
+                  .join('$TREE_CREW')
+                  .split(groves.directorTree)
+                  .join('$TREE_DIRECTOR'),
+              }),
+            ),
+          }),
+        ).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] the tether meets a torn entry, a seat at a modal, a ghost clone, and a grove that is down', () => {
+      const result = useThen('each sharp edge is named, and the texts after it still flow', async () => {
+        const director = `phone://grove=pop-os/tree=${groves.directorTree}/clone=director`;
+        const ghost = `phone://grove=pop-os/tree=${groves.directorTree}/clone=ghost`;
+        const logPath = path.join(groves.groveLaptop.exchangeDir, 'exchange.log');
+        const readLog = (): string => (fs.existsSync(logPath) ? fs.readFileSync(logPath, 'utf8') : '');
+        const rosterOf = (input: { directorSay: 'withheld' | null }) => ({
+          [groves.crewTree]: [{ serial: SERIAL_MECHANIC, slug: 'mechanic' }],
+          [groves.directorTree]: [
+            input.directorSay
+              ? { serial: SERIAL_DIRECTOR, slug: 'director', say: input.directorSay }
+              : { serial: SERIAL_DIRECTOR, slug: 'director' },
+          ],
+        });
+        const asJourneyState = () =>
+          [`exchange log:\n${readLog()}`, `crew thread:\n${runOn({ side: 'crew', args: 'phone.text get' }).output}`].join(
+            '\n',
+          );
+
+        // a torn entry in the crew spool stays put and is logged; the next text still flows (E14)
+        const spoolOfDirector = path.join(groves.groveCrew.spoolDir, 'grove=pop-os', `tree=${groves.directorTree}`);
+        fs.mkdirSync(spoolOfDirector, { recursive: true });
+        fs.writeFileSync(path.join(spoolOfDirector, 'torn-entry.json'), '{"to":');
+        const sentAfterTear = runOn({
+          side: 'crew',
+          args: `phone.text set --into ${director} --what 'after the tear'`,
+        });
+        await getSaidOfWhen({ stub, has: 'after the tear', context: asJourneyState });
+        await getLogWhen({ logPath, has: 'torn-entry' });
+        const tornLeft = fs
+          .readdirSync(spoolOfDirector)
+          .filter((name) => name.startsWith('torn-entry'));
+
+        // the director sits at a modal: the text is taken, so it can no longer be withdrawn (i006)
+        stub.setRosters(rosterOf({ directorSay: 'withheld' }));
+        const sentAtModal = runOn({
+          side: 'crew',
+          args: `phone.text set --into ${director} --what 'pause the release'`,
+        });
+        const aliasAtModal = sentAtModal.output.match(/text: ([0-9a-f]{8})/)?.[1] ?? null;
+        await getWithheldWhen({ stub, count: 1 });
+        // the laptop's daemon mirrors its modal wait onto the crew's copy, so the thread reads that
+        const threadTaken = await getThreadWhen({
+          run: () => runOn({ side: 'crew', args: `phone.text get --text ${aliasAtModal}` }),
+          has: 'peer at a modal',
+        });
+        const withdrawn = runOn({ side: 'crew', args: `phone.text del --text ${aliasAtModal}` });
+
+        // the modal clears; the taken text lands, once
+        stub.setRosters(rosterOf({ directorSay: null }));
+        await getSaidOfWhen({ stub, has: 'pause the release', context: asJourneyState });
+
+        // a text to a clone the director tree does not have is refused, and the crew reads why (E6, E29)
+        const grantedGhost = runOn({ side: 'crew', args: `phone.contacts set --address ${ghost}`, isHuman: true });
+        const sentGhost = runOn({ side: 'crew', args: `phone.text set --into ${ghost} --what 'anyone home?'` });
+        const aliasGhost = sentGhost.output.match(/text: ([0-9a-f]{8})/)?.[1] ?? null;
+        const threadGhost = await getThreadWhen({
+          run: () => runOn({ side: 'crew', args: `phone.text get --text ${aliasGhost}` }),
+          has: 'REFUSED',
+        });
+
+        // a grove that is down joins the forest: the exchange logs it, and the live tether flows on (E13)
+        fs.writeFileSync(
+          path.join(groves.groveLaptop.forestDir, 'groves', 'grove-down.json'),
+          `${JSON.stringify({ name: 'grove-down', sshAlias: 'alias-down' })}\n`,
+        );
+        const reconciled = runOn({ side: 'director', args: 'phone.daemon set' });
+        await getLogWhen({ logPath, has: 'grove-down: no answer' });
+        const sentAfterDown = runOn({
+          side: 'crew',
+          args: `phone.text set --into ${director} --what 'still flows'`,
+        });
+        await getSaidOfWhen({ stub, has: 'still flows', context: asJourneyState });
+        return {
+          sentAfterTear,
+          tornLeft,
+          sentAtModal,
+          threadTaken,
+          withdrawn,
+          grantedGhost,
+          sentGhost,
+          threadGhost,
+          reconciled,
+          sentAfterDown,
+          log: readLog(),
+          said: stub.getAllSaid(),
+        };
+      });
+
+      then('a torn entry stays in the grove spool, the log names it, and the next text is said (E14)', () => {
+        expect(result.sentAfterTear.exitCode).toEqual(0);
+        expect(result.tornLeft).toHaveLength(1);
+        expect(result.log).toContain('torn-entry');
+        expect(result.log).toContain('remove it on');
+        expect(result.said.filter((one) => one.what.includes('after the tear'))).toHaveLength(1);
+      });
+
+      then('a text the laptop took cannot be withdrawn, and the thread names the modal it waits on (i006)', () => {
+        expect(result.threadTaken.output).toContain('peer at a modal');
+        expect(result.withdrawn.exitCode).toEqual(2);
+        expect(result.withdrawn.output).toContain('was already taken by pop-os');
+      });
+
+      then('once the modal clears, the taken text is said once', () => {
+        expect(result.said.filter((one) => one.what.includes('pause the release'))).toHaveLength(1);
+      });
+
+      then('a text to a ghost clone is refused, and the crew thread reads REFUSED (E6, E29)', () => {
+        expect(result.grantedGhost.exitCode).toEqual(0);
+        expect(result.sentGhost.exitCode).toEqual(0);
+        expect(result.threadGhost.output).toContain('REFUSED');
+        expect(result.said.filter((one) => one.what.includes('anyone home?'))).toHaveLength(0);
+      });
+
+      then('a grove that is down is logged as no answer, and the live tether still carries texts (E13)', () => {
+        expect(result.reconciled.exitCode).toEqual(0);
+        expect(result.log).toContain('grove-down: no answer');
+        expect(result.said.filter((one) => one.what.includes('still flows'))).toHaveLength(1);
+      });
+
+      then('every human-read output of the edges matches its snapshot', () => {
+        const outputs = [
+          result.threadTaken.output,
+          result.withdrawn.output,
+          result.threadGhost.output,
+          result.reconciled.output,
+        ];
+        expect(
+          asSnapOfStepsWithTextRefs({
+            outputs: Array.from(outputs, (output) =>
+              asMaskedOfJourney({
+                output: sanitizeOutput(output)
+                  .split(groves.crewTree)
+                  .join('$TREE_CREW')
+                  .split(groves.directorTree)
+                  .join('$TREE_DIRECTOR'),
+              }),
+            ),
+          }),
+        ).toMatchSnapshot();
+      });
+    });
+
+    when('[t2] the laptop freezes with its tether open, a text waits on it, then the laptop thaws', () => {
+      const result = useThen('the grove lets the half-open tether go, the sender reads why, and the seat hears it once', async () => {
+        const director = `phone://grove=pop-os/tree=${groves.directorTree}/clone=director`;
+        const logPath = path.join(groves.groveLaptop.exchangeDir, 'exchange.log');
+        const readLog = (): string => (fs.existsSync(logPath) ? fs.readFileSync(logPath, 'utf8') : '');
+        const BEAT_SECONDS = 3;
+
+        // the exchange restarts at a 3s beat, so three silent beats pass in seconds rather than 90s
+        await delExchange();
+        const logAtStart = readLog().length;
+        const restarted = runOn({
+          side: 'director',
+          args: 'phone.daemon set',
+          env: { PHONE_EXCHANGE_HEARTBEAT_MS: String(BEAT_SECONDS * 1000) },
+        });
+        await getLogWhen({ logPath, has: `${GROVE_OTHER}: tether open`, since: logAtStart });
+
+        // the laptop freezes: its ssh stays up, but no beat goes up the tether, a half-open (i009)
+        const pid = getExchangePid();
+        if (pid === null) throw new MalfunctionError('the restarted exchange left no lock', { logPath });
+        process.kill(pid, 'SIGSTOP');
+        const sentFrozen = runOn({
+          side: 'crew',
+          args: `phone.text set --into ${director} --what 'while it froze'`,
+        });
+        const alias = sentFrozen.output.match(/text: ([0-9a-f]{8})/)?.[1] ?? null;
+
+        // the grove reader hears no beat for three spans and exits, so it no longer touches the reach
+        // marker: an age past two beats is one no live reader could leave
+        const threadQuiet = await getThreadOfReachAgeWhen({
+          run: () => runOn({ side: 'crew', args: `phone.text get --text ${alias}` }),
+          secondsMin: 2 * BEAT_SECONDS + 1,
+        });
+        const withdrawn = runOn({ side: 'crew', args: `phone.text del --text ${alias}` });
+
+        // the laptop thaws: it takes the offer its frozen tether still carries, and the ack it sends
+        // goes to a reader that left; the redial's scan offers the text again, and the take of it
+        // finds it already landed, so the seat hears it once (E5)
+        const logAtThaw = readLog().length;
+        process.kill(pid, 'SIGCONT');
+        await getSaidOfWhen({ stub, has: 'while it froze', context: readLog });
+        await getLogWhen({ logPath, has: `${GROVE_OTHER}: tether open`, since: logAtThaw });
+        const threadThawed = await getThreadWhen({
+          run: () => runOn({ side: 'crew', args: `phone.text get --text ${alias}` }),
+          has: 'DELIVERED',
+        });
+        return {
+          alias,
+          restarted,
+          sentFrozen,
+          threadQuiet,
+          withdrawn,
+          threadThawed,
+          logOfThaw: readLog().slice(logAtThaw),
+          said: stub.getAllSaid(),
+        };
+      });
+
+      then('the exchange restarts at the beat its env names', () => {
+        expect(result.restarted.exitCode).toEqual(0);
+        expect(result.restarted.stdout).toContain('exchange: LIVE');
+      });
+
+      then('a text sent while the laptop is frozen spools and waits QUEUED, never FAULTED', () => {
+        expect(result.sentFrozen.exitCode).toEqual(0);
+        expect(result.sentFrozen.output).toContain('spooled for pop-os');
+        expect(result.threadQuiet.output).toContain('QUEUED');
+        expect(result.threadQuiet.output).not.toContain('FAULTED');
+      });
+
+      then("once the grove reader lets the half-open tether go, the sender's thread ages past the beats", () => {
+        expect(result.threadQuiet.output).toMatch(/pop-os last reached this grove \d+s ago/);
+      });
+
+      then('a withdraw of the text offered to the frozen laptop is refused as not yet answered, never as taken', () => {
+        expect(result.withdrawn.exitCode).toEqual(2);
+        expect(result.withdrawn.output).toContain('was offered to pop-os, which has not answered yet');
+        expect(result.withdrawn.output).not.toContain('taken');
+      });
+
+      then('once the laptop thaws, it takes the offer its frozen tether carried, before it redials (E5)', () => {
+        const takenAt = result.logOfThaw.search(
+          new RegExp(`${GROVE_OTHER}: text ${result.alias}[0-9a-f-]* kept for`),
+        );
+        const reopenedAt = result.logOfThaw.indexOf(`${GROVE_OTHER}: tether open`);
+        expect(takenAt).toBeGreaterThanOrEqual(0);
+        expect(reopenedAt).toBeGreaterThan(takenAt);
+      });
+
+      then("the take's ack went to a reader that left, so the redial's scan offers the text again, and it is kept again", () => {
+        expect(result.logOfThaw.slice(result.logOfThaw.indexOf(`${GROVE_OTHER}: tether open`))).toMatch(
+          /tether open; scan found \d+ entr(y|ies): 1 kept/,
+        );
+      });
+
+      then('the seat hears the text once, and the sender reads it DELIVERED (E5)', () => {
+        expect(result.said.filter((one) => one.what.includes('while it froze'))).toHaveLength(1);
+        expect(result.threadThawed.output).toContain('DELIVERED');
+      });
+
+      then('every human-read output of the freeze matches its snapshot', () => {
+        const outputs = [
+          result.sentFrozen.output,
+          result.threadQuiet.output,
+          result.withdrawn.output,
+          result.threadThawed.output,
+        ];
+        expect(
+          asSnapOfStepsWithTextRefs({
+            outputs: Array.from(outputs, (output) =>
+              asMaskedOfJourney({
+                output: sanitizeOutput(output)
+                  .split(groves.crewTree)
+                  .join('$TREE_CREW')
+                  .split(groves.directorTree)
+                  .join('$TREE_DIRECTOR'),
+              }),
             ),
           }),
         ).toMatchSnapshot();
@@ -2479,7 +3131,40 @@ const getThreadWhen = async (input: {
     if (thread.output.includes(input.has)) return thread;
     await new Promise((done) => setTimeout(done, 1000));
   }
-  throw new Error(`the thread never read '${input.has}' within 60s`);
+  throw new Error(`the thread never read '${input.has}' within 60s; it last read:\n${input.run().output}`);
+};
+
+/**
+ * .what = reads a log file until it contains `has`, or fails loud with what it last read
+ * .why = the exchange appends its lines on its own beat, a moment after the act that caused them
+ */
+const getLogWhen = async (input: { logPath: string; has: string; since?: number }): Promise<string> => {
+  const readLog = (): string =>
+    fs.existsSync(input.logPath) ? fs.readFileSync(input.logPath, 'utf8').slice(input.since ?? 0) : '';
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const log = readLog();
+    if (log.includes(input.has)) return log;
+    await new Promise((done) => setTimeout(done, 1000));
+  }
+  throw new Error(`the log never read '${input.has}' within 60s; it last read:\n${readLog()}`);
+};
+
+/**
+ * .what = reads a thread until the laptop's reach age it names is at least `secondsMin`, or fails loud
+ * .why = the grove reader touches its reach marker each beat while it lives; an age past that is
+ *        the trace that it has left
+ */
+const getThreadOfReachAgeWhen = async (input: {
+  run: () => ReturnType<typeof runRhachetSkill>;
+  secondsMin: number;
+}): Promise<ReturnType<typeof runRhachetSkill>> => {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const thread = input.run();
+    const seconds = Number(/last reached this grove (\d+)s ago/.exec(thread.output)?.[1] ?? 'NaN');
+    if (seconds >= input.secondsMin) return thread;
+    await new Promise((done) => setTimeout(done, 1000));
+  }
+  throw new Error(`the reach age never passed ${input.secondsMin}s within 60s; it last read:\n${input.run().output}`);
 };
 
 /**
@@ -2530,6 +3215,22 @@ const getSaidWhen = async (input: {
  */
 const asMaskedOfTree = (input: { output: string; repoDir: string }): string =>
   input.output.split(basename(input.repoDir)).join('$TREE');
+
+/**
+ * .what = the output of a spool journey with its per-run values masked: each pid as <pid>, the
+ *         laptop's reach age and a take's age as <age>, and each temp dir path as <tempdir>
+ * .why = a pid and an age differ on every run and a temp dir carries a clock stamp; the words and
+ *        the shape around them are what the snapshot pins
+ * .note = a grove that does not answer redials with a backoff that doubles each miss, so how far
+ *         it has grown when a `get` reads the log is a race; the snapshot pins the line, not the span
+ */
+const asMaskedOfJourney = (input: { output: string }): string =>
+  input.output
+    .replace(/\bpid:? \d+\b/g, (found) => found.replace(/\d+/, '<pid>'))
+    .replace(/redial in \d+s/g, 'redial in <span>')
+    .replace(/last reached this grove \d+s ago/g, 'last reached this grove <age> ago')
+    .replace(/(already taken by \S+), \S+ ago/g, '$1, <age> ago')
+    .replace(/\/\S*\/\.temp\/\S+/g, '<tempdir>');
 
 /**
  * .what = the outputs of several steps, joined into one snapshot body, with each text's eight-hex

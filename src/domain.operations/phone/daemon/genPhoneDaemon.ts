@@ -6,8 +6,7 @@ import {
 } from '@src/access/daos/daoPhoneDaemon';
 import { genPhoneCacheDir } from '@src/access/daos/genPhoneCacheDir';
 import { genProcessDetached } from '@src/infra/process/genProcessDetached';
-
-import { getOnePollCount } from './getOnePollCount';
+import { getOnePollCount } from '@src/infra/process/getOnePollCount';
 
 /**
  * .what = how long a start waits to see the new daemon's lock, and how often it looks

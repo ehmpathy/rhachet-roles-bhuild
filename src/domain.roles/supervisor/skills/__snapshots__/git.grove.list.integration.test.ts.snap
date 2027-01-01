@@ -104,6 +104,39 @@ exports[`git.grove.list given: [case1] a forest of a hetzner row, an ec2 row, a 
 ]
 `;
 
+exports[`git.grove.list given: [case1] a forest of a hetzner row, an ec2 row, a relic, and a corrupt row when: [t3] it is listed as json, with no probe then: the json list reads as a snapshot 1`] = `
+[
+  {
+    "name": "grove-sandpine-corrupt",
+    "row": "unreadable",
+  },
+  {
+    "host": "127.0.0.2",
+    "name": "grove-sandpine-hetzner-v20261022",
+    "port": 1,
+  },
+  {
+    "host": "grove-sandpine-hetzner-v20261023.invalid",
+    "name": "grove-sandpine-hetzner-v20261023",
+  },
+  {
+    "name": "grove-sandpine-nameless",
+  },
+  {
+    "account": "000000000000",
+    "exid": "grove-sandpine-v20250101.invalid",
+    "host": "localhost",
+    "name": "grove-sandpine-v20250101",
+    "port": 36903,
+  },
+  {
+    "account": "000000000000",
+    "host": "grove-sandpine-v20260901.invalid",
+    "name": "grove-sandpine-v20260901",
+  },
+]
+`;
+
 exports[`git.grove.list given: [case2] a forest whose only row is corrupt when: [t0] it is listed with the probe then: the render reads as a snapshot 1`] = `
 "🌲 forest
    └─ 🌳 grove-sandpine-corrupt → 🟡 row unreadable — not json
