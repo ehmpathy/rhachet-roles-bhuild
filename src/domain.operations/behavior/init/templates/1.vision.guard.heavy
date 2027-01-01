@@ -126,6 +126,9 @@ reviews:
         - what if we didn't do this — what would happen?
         - is the scope too large, too small, or misdirected?
         - could we achieve the goal in a simpler way?
+        - is there a one-sentence promise, and which words of it does this requirement serve?
+        - does the promise break without it? if not, it is a "not ours" entry with an owner
+        - was a word of the wish dropped with no word from the sponsor?
 
         challenge each requirement and justify why it belongs.
 
@@ -226,6 +229,14 @@ reviews:
     # critipaths a free-list would miss, and closes the self-authored-yardstick gap.
     - slug: dimensional-decomposition
       run: $rhx review --repo bhrain --mode hard --rules '.agent/repo=bhuild/role=behaver/briefs/practices/behavior.vision/rule.require.dimensional-decomposition.md' --refs '.agent/repo=bhuild/role=behaver/briefs/practices/behavior.vision/howto.experience.decompose.md' --refs '.agent/repo=bhuild/role=behaver/briefs/practices/behavior.vision/define.experience.md' --refs '.agent/repo=bhuild/role=behaver/briefs/practices/behavior.vision/define.experience._.axis=care.path=criti-vs-alter.md' --refs '.agent/repo=ehmpathy/role=architect/briefs/practices/domain.discovery/howto.dimensional-decomposition.md' --refs '$route/0.wish.md' --diffs since-main --paths-with '$route/1.vision.*.md' --paths-with '$route/1.vision.experience.*.md' --join intersect --conversation $conversation --output "$output"
+      budget: 3
+      level: 1
+
+    # requirement collapse — the refusal: a vision with no one-sentence promise, no "not ours" list
+    # with owners, a requirement that serves no words of the promise, or a dropped word of the wish.
+    # a self review cannot refuse; this peer lane's blocker stops the stone under `reviewed?`.
+    - slug: requirement-collapse
+      run: $rhx review --repo bhrain --mode hard --rules '.agent/repo=bhuild/role=behaver/briefs/practices/behavior.vision/rule.require.requirement-collapse.md' --refs '$route/0.wish.md' --diffs since-main --paths-with '$route/1.vision.*.md' --join intersect --conversation $conversation --output "$output"
       budget: 3
       level: 1
 

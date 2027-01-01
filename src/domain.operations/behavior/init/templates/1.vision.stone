@@ -10,6 +10,20 @@ testdrive the contract we propose via realworld examples
 
 specifically,
 
+## promise
+
+one sentence: what this behavior does, in the words of the wish. every later requirement names the words of it that it serves. never drop a word of the wish without the sponsor.
+
+→ see `rule.require.requirement-collapse`
+
+## not ours
+
+what the promise does not cover, each with its owner. a concern that is real yet stands outside the promise is an entry here, and no part of it is built.
+
+| what | whose |
+|---|---|
+| ... | ... |
+
 ## the outcome world
 
 - what does a day-in-the-life look like with this in place?
