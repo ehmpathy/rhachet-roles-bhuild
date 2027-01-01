@@ -1,0 +1,14 @@
+slug: 'pull-watch-token-refill'
+source: 'peer:human'
+status:
+  choice: 'blocked'
+  reason: 'unlock done; token expired; only a human can refill: rhx keyrack fill --owner ehmpath --env prep --key EHMPATHY_SEATURTLE_GITHUB_TOKEN --refresh'
+why:
+  ask: 'the pull watch on 894 is paused: github token locked, then expired'
+  purpose: 'the watch tells the clone of each review or ci change on the pull'
+  benefit: 'comments and approval reach this clone without a poll'
+what:
+  outcome: 'the watch on 894 reads again'
+how:
+  task: 'unlock the token; if expired, a human refills it via keyrack fill --refresh'
+  gate: 'git.pull.watch get shows 894 not paused'

@@ -1,0 +1,14 @@
+slug: 'take-out-the-stone-snapshot'
+source: 'peer:human'
+status:
+  choice: 'fulfilled'
+  reason: 'restored and pushed; description set; scaffold 3 passed; ci green'
+why:
+  ask: 'take out case3b of the scaffold acceptance test and its snapshot; cite the decision at the reviewer; fit the two lines of the description; lead why we care with the ask'
+  purpose: 'a whole-stone snapshot makes every later stone edit renew it, and 875 edits a stone now'
+  benefit: 'no renewal cost on the critical path'
+what:
+  outcome: 'test and snap match main; decision cited; description fit'
+how:
+  task: 'restore both files, seed S003, cite in the r002 take, rewrite the yields and the pull'
+  gate: 'blackbox diff vs main empty, scaffold acceptance green, description set'

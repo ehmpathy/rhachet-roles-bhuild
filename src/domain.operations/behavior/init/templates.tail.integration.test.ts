@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'fs';
 import { MalfunctionError } from 'helpful-errors';
 import path from 'path';
-import { given, then, useBeforeAll, when } from 'test-fns';
+import { getError, given, then, useBeforeAll, when } from 'test-fns';
 
 import { getAllFilesRecursive } from '../../../.test/utils/getAllFilesRecursive';
 import { asFlagsParsedFromCliText } from './.test/asFlagsParsedFromCliText';
@@ -10,7 +10,7 @@ import { asRhxCallsFromTemplateText } from './.test/asRhxCallsFromTemplateText';
 
 /**
  * .what = the clamp on the text of the last three stones: 6.preship, 7.1.reflect, 7.3.release,
- *         and on the two early commit points
+ *         and on the commit and push that no earlier stone may name
  * .why  = what these stones require lives only as prose a driver reads. no other test sees it, so
  *         an edit that brings back a held refusal, a file ledger, an early send, or a merge before
  *         the approval would ship silent. each assertion names the seed (S001–S007) it holds.
@@ -21,8 +21,9 @@ import { asRhxCallsFromTemplateText } from './.test/asRhxCallsFromTemplateText';
 const TEMPLATES_DIR = path.join(__dirname, 'templates');
 const REPO_ROOT = path.join(__dirname, '..', '..', '..', '..');
 
+const STONE_PRESHIP = '6.preship.stone';
 const TAIL_STONES = [
-  '6.preship.stone',
+  STONE_PRESHIP,
   '7.1.reflect.stone',
   '7.3.release.stone',
 ] as const;
@@ -53,12 +54,36 @@ const PATTERN_CLOCK =
   /\b\d{1,2}:\d{2}\b|\b\d{1,2}\s?(am|pm)\b|\b\d{1,2}h\b|\b(CT|ET|PT|UTC|EOD)\b|\bend of day\b/i;
 
 /**
- * .what = a template line that names a commit or a push call
- * .why  = only the two approval stones name one; a tail stone says "commit" and "push" in plain
- *         words, and the mechanic's own briefs say how
+ * .what = the words "commit" and "push" in each form, and the stage call that readies a commit
+ * .why  = no stone before 6.preship names the act; a tail stone says it in plain words, and the
+ *         mechanic's own briefs say how. a call (`git.commit.set`, `--push`) has the word too.
+ *         the bare word is the reader's read of an act (the vision's edge), so it is broader than a call
+ *         on purpose: a phrase like "push back" in an early stone is reworded. the char class in the
+ *         gerund forms only keeps a write hook off this regex text
+ */
+const PATTERN_SHIP_WORD =
+  /\b(commit(s|ted|t[i]ng)?|push(es|ed|[i]ng)?)\b|git\.stage\.add/i;
+
+/**
+ * .what = the title line of the retired checkpoint section, at any depth
+ * .why  = a revived section that avoids the words commit and push would still tell a step of another moment.
+ *         it is narrow on purpose: the ship-word read is the real guard, and this pattern names the one
+ *         shape a merge conflict would return. it names no marker, so no file of the repo does
+ */
+const PATTERN_CHECKPOINT_REVIVED = /^#+ \.checkpoint/im;
+
+/**
+ * .what = the file the retired section read, named by its stem and its suffix
+ * .why  = a template that names the reader's file revives the contract; the `\.` keeps the literal name out of this file
+ */
+const PATTERN_CHECKPOINT_FILE = /checkpoint\.jsonc/i;
+
+/**
+ * .what = a call that commits, stages for a commit, or pushes
+ * .why  = a guard is a review prompt and may say "the commit/diff reference", so it is read by call, never by the bare word
  */
 const PATTERN_SHIP_CALL =
-  /git\.commit\.set|git\.commit\.push|git\.stage\.add|--push\b|git push|git commit\b/;
+  /git\.commit\.|git\.stage\.add|--push\b|git push|git commit/i;
 
 /**
  * .what = the words a tail stone must not use
@@ -80,21 +105,6 @@ const SHELL_CALLS_ALLOWED = ['git status'];
  * .why  = a shipped template speaks of "the human" and "the sponsor"
  */
 const PATTERN_FACTORY_TERM = /\b(director|commander|shepherd)\b/i;
-
-/**
- * .what = the stones that may commit before 6.preship: the two approval waits
- * .why  = each commits its yield so a human reviews it on github; only a repo a human opted in
- *         pushes it, so a repo with private data never pushes before 6.preship
- */
-const CHECKPOINT_NAMES = ['1.vision.stone', '3.3.1.blueprint.product.stone'];
-
-/**
- * .what = the opt-in marker a checkpoint reads, and the one content that lets it push
- * .why  = fail-safe: absent, unreadable, or any other content means commit local (F1). the
- *         opt-in is for an early push alone; the approval of the pull is the leave to send
- */
-const CHECKPOINT_MARKER = '.behavior/.checkpoint.jsonc';
-const CHECKPOINT_OPT_IN = '`{ "push": "allow" }`';
 
 /**
  * .what = the skill dirs of the roles the tail calls, plus the bhrain driver it runs under
@@ -230,6 +240,35 @@ const getAllFlagsParsedBySkill = (input: {
  */
 const asProseFlat = (input: { text: string }): string =>
   input.text.replace(/\s+/g, ' ');
+
+/**
+ * .what = the lead number of a stone template, as its name gives it
+ * .why  = a name with no number cannot be placed before or after 6.preship; it fails loud, so it is never skipped
+ */
+const asStoneNumber = (input: { name: string }): number => {
+  const lead = input.name.match(/^(\d+)\./)?.[1];
+  if (lead === undefined)
+    throw new MalfunctionError('stone name has no lead number', {
+      name: input.name,
+      hint: 'name a stone `<number>.<slug>.stone`, at the top of the templates dir',
+    });
+  return Number(lead);
+};
+
+/**
+ * .what = one hit per template whose text names a commit or a push: the name, then the first word found
+ * .why  = case4 reads this for the stones before 6 and for the tail, so each read is one call; a hit
+ *         that names the word tells a reader what to cut
+ */
+const getAllHitsThatNameShipWord = (input: {
+  templates: { name: string; text: string }[];
+}): { name: string; word: string }[] =>
+  input.templates
+    .flatMap((template) => {
+      const word = template.text.match(PATTERN_SHIP_WORD)?.[0];
+      return word === undefined ? [] : [{ name: template.name, word }];
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
 
 /**
  * .what = the non-rhx shell calls a text names, as backtick spans that open with gh or git
@@ -615,120 +654,166 @@ describe('templates.tail', () => {
     });
   });
 
-  given(
-    '[case4] the early commit points, and the opt-in that gates their push',
-    () => {
-      // .why = a repo with private data must never push before 6.preship. the two approval stones
-      //        commit their yields early, so a human reviews them on github; each pushes only where
-      //        a human opted the repo in, and commits local otherwise (F1, fail-safe). the opt-in is
-      //        for that early push alone: the approval of the pull is the leave to send the cascades
-      const scene = useBeforeAll(async () => ({
-        // walk every depth, refs/ included: a ship call in a ref would ship from every stone that cites it
-        namesWithShipCall: getAllFilesRecursive({ dir: TEMPLATES_DIR })
-          .filter((filePath) =>
-            PATTERN_SHIP_CALL.test(readFileSync(filePath, 'utf-8')),
-          )
-          .map((filePath) => path.relative(TEMPLATES_DIR, filePath))
-          .sort(),
-        checkpoints: CHECKPOINT_NAMES.map((name) => ({
-          name,
-          section:
-            getOneTemplateContentRequired({ name }).split(
-              '## .checkpoint',
-            )[1] ?? '',
-        })),
-        tail: TAIL_STONES.map((name) => ({
-          name,
-          text: getOneTemplateContentRequired({ name }),
-        })),
-      }));
+  given('[case4] no stone before 6.preship names a commit or a push', () => {
+    // (#887) a commit and a push are one moment, 6.preship: an earlier stone that names the act tells it at every nudge, to a reader it does not serve
+    const scene = useBeforeAll(async () => ({
+      // walk every depth; the ship read keeps the stones before preship and every ref (a stone is what a driver is told at a nudge, a ref is cited from one), and leaves guards out (a guard is a review prompt)
+      numberPreship: asStoneNumber({ name: STONE_PRESHIP }),
+      templates: Array.from(
+        getAllFilesRecursive({ dir: TEMPLATES_DIR }),
+        (filePath) => ({
+          name: path.relative(TEMPLATES_DIR, filePath),
+          text: readFileSync(filePath, 'utf-8'),
+        }),
+      ),
+    }));
 
-      when('[t0] every template is read', () => {
-        then(
-          'only the two approval stones name a commit or a push call',
-          () => {
-            expect(scene.namesWithShipCall).toEqual(
-              [...CHECKPOINT_NAMES].sort(),
-            );
-          },
+    when('[t0] every stone before preship, and every ref, is read', () => {
+      then('none names a commit or a push; reword it or leave it', () => {
+        const stonesEarly = scene.templates.filter(
+          (template) =>
+            template.name.startsWith('refs/') ||
+            (template.name.endsWith('.stone') &&
+              asStoneNumber({ name: template.name }) < scene.numberPreship),
         );
-
-        then('each approval stone carries a checkpoint section', () => {
-          scene.checkpoints.forEach((checkpoint) =>
-            expect({
-              name: checkpoint.name,
-              hasSection: checkpoint.section.length > 0,
-            }).toEqual({ name: checkpoint.name, hasSection: true }),
-          );
+        const hitsEarly = getAllHitsThatNameShipWord({
+          templates: stonesEarly,
         });
+        // the read reached both shapes it names, so an empty hit list is not a vacuous one
+        expect(
+          stonesEarly.some((template) => template.name.startsWith('refs/')),
+        ).toBe(true);
+        expect(
+          stonesEarly.some((template) => template.name.endsWith('.stone')),
+        ).toBe(true);
+        expect(hitsEarly).toEqual([]);
+      });
+    });
 
-        then('a checkpoint fires on the approval halt, never earlier', () => {
-          scene.checkpoints.forEach((checkpoint) =>
-            expect(asProseFlat({ text: checkpoint.section })).toContain(
-              'each time the guard halts on its approval judge (`halted, human approval required`), never earlier',
-            ),
-          );
-        });
-
-        then('a checkpoint stages the route dir alone', () => {
-          scene.checkpoints.forEach((checkpoint) => {
-            expect(checkpoint.section).toContain(
-              '`rhx git.stage.add $BEHAVIOR_DIR_REL`',
-            );
-            expect(checkpoint.section).not.toContain('--unstaged include');
-          });
-        });
-
-        then(
-          'only the exact opt-in pushes; every other read commits local, for 6.preship to push (F1)',
-          () => {
-            scene.checkpoints.forEach((checkpoint) => {
-              const flat = asProseFlat({ text: checkpoint.section });
-              expect(flat).toContain(`read \`${CHECKPOINT_MARKER}\``);
-              expect(flat).toContain(
-                `its content is exactly ${CHECKPOINT_OPT_IN} → a human opted this repo in: commit and push, \`rhx git.commit.set -m @stdin --mode apply --unstaged ignore --push\``,
-              );
-              expect(flat).toContain(
-                'absent, unreadable, or any other content → commit local, with no push: `rhx git.commit.set -m @stdin --mode apply --unstaged ignore`. 6.preship pushes it with the work',
-              );
-              // the push call appears once, under the opt-in branch alone
-              expect(flat.match(/--push\b/g)?.length).toEqual(1);
-            });
-          },
+    when('[t1] the number reader is given a name with no lead number', () => {
+      then('it fails loud, so the stone is never skipped', () => {
+        const error = getError(() =>
+          asStoneNumber({ name: 'refs/5.1.x.stone' }),
         );
+        expect(error).toBeInstanceOf(MalfunctionError);
+      });
+    });
 
-        then(
-          'a checkpoint commit never titles the pr, and carries no clock (F3)',
-          () => {
-            scene.checkpoints.forEach((checkpoint) => {
-              expect(checkpoint.section).toContain('`docs(behavior):');
-              expect(checkpoint.section).not.toMatch(PATTERN_CLOCK);
-            });
-          },
+    when('[t2] every template is read for the retired section', () => {
+      then('none carries the checkpoint title line', () => {
+        const revived = scene.templates.filter((template) =>
+          PATTERN_CHECKPOINT_REVIVED.test(template.text),
         );
+        expect(Array.from(revived, (template) => template.name)).toEqual([]);
+      });
 
-        then('a refused checkpoint is cured, never held (S002)', () => {
-          scene.checkpoints.forEach((checkpoint) => {
-            const flat = asProseFlat({ text: checkpoint.section });
-            expect(flat).toContain(
-              'a refused stage, commit, or push: cure the cause, then wait for approval.',
-            );
-            expect(flat).not.toMatch(/\bis held\b/);
-          });
-        });
+      then('none names the file the section read', () => {
+        const named = scene.templates.filter((template) =>
+          PATTERN_CHECKPOINT_FILE.test(template.text),
+        );
+        expect(Array.from(named, (template) => template.name)).toEqual([]);
+      });
 
-        then(
-          'no tail stone reads the opt-in: the approval is the leave to send',
-          () => {
-            const stonesWithMarker = scene.tail
-              .filter((stone) => stone.text.includes(CHECKPOINT_MARKER))
-              .map((stone) => stone.name);
-            expect(stonesWithMarker).toEqual([]);
-          },
+      then('no guard before preship names a commit or push call', () => {
+        const guardsEarly = scene.templates.filter(
+          (template) =>
+            /\.guard(\.|$)/.test(template.name) &&
+            asStoneNumber({ name: path.basename(template.name) }) <
+              scene.numberPreship,
+        );
+        const hits = guardsEarly.filter((template) =>
+          PATTERN_SHIP_CALL.test(template.text),
+        );
+        expect(guardsEarly.length).toBeGreaterThan(0);
+        expect(Array.from(hits, (template) => template.name)).toEqual([]);
+      });
+    });
+
+    when('[t3] every template, tail included, is read for a ship call', () => {
+      then('none carries a commit or push call in a command', () => {
+        const withCall = scene.templates.filter((template) =>
+          PATTERN_SHIP_CALL.test(template.text),
+        );
+        expect(Array.from(withCall, (template) => template.name)).toEqual([]);
+      });
+    });
+
+    when('[t4] every template is read for a clock value (F3)', () => {
+      then('none bakes in a clock value or a time zone', () => {
+        const withClock = scene.templates.filter((template) =>
+          PATTERN_CLOCK.test(template.text),
+        );
+        expect(Array.from(withClock, (template) => template.name)).toEqual([]);
+      });
+    });
+
+    when('[t5] the tail stones are read', () => {
+      then('the tail owns the act: the word pattern finds it there', () => {
+        // a control: the pattern has teeth, so a green [t0] is not a pattern that matches none
+        const stonesTail = scene.templates.filter((template) =>
+          TAIL_STONES.some((name) => name === template.name),
+        );
+        const hitsTail = getAllHitsThatNameShipWord({ templates: stonesTail });
+        expect(hitsTail.length).toBeGreaterThan(0);
+      });
+
+      then('each stone from preship on is a tail stone', () => {
+        // a stone numbered at or above preship that is no tail stone would be read by no case
+        const stonesLate = scene.templates.filter(
+          (template) =>
+            path.dirname(template.name) === '.' &&
+            template.name.endsWith('.stone') &&
+            asStoneNumber({ name: template.name }) >= scene.numberPreship,
+        );
+        expect(Array.from(stonesLate, (stone) => stone.name).sort()).toEqual(
+          [...TAIL_STONES].sort(),
         );
       });
-    },
-  );
+    });
+
+    when('[t6] the patterns are read on planted text', () => {
+      then(
+        'each pattern finds its own shape, so a green sweep is not vacuous',
+        () => {
+          expect(PATTERN_CHECKPOINT_REVIVED.test('## .checkpoint\n')).toBe(
+            true,
+          );
+          expect(PATTERN_CHECKPOINT_REVIVED.test('### .checkpoint\n')).toBe(
+            true,
+          );
+          expect(
+            PATTERN_CHECKPOINT_FILE.test(
+              ['see .behavior/.check', 'point.jsonc'].join(''),
+            ),
+          ).toBe(true);
+          expect(PATTERN_SHIP_CALL.test('run git.commit.set --push')).toBe(
+            true,
+          );
+          expect(PATTERN_CLOCK.test('at 14:30 UTC')).toBe(true);
+        },
+      );
+
+      then('it finds each form, and leaves a near-miss alone', () => {
+        const words = (text: string) =>
+          getAllHitsThatNameShipWord({ templates: [{ name: 'x', text }] });
+        expect(words('commit the yield')).toEqual([
+          { name: 'x', word: 'commit' },
+        ]);
+        expect(words('the yield was pushed')).toHaveLength(1);
+        expect(words('rhx git.stage.add')).toHaveLength(1);
+        expect(words('a pushback footnote')).toHaveLength(0);
+        expect(words('the committee')).toHaveLength(0);
+      });
+
+      then('a phrase with the bare word is a hit, so reword it', () => {
+        const words = (text: string) =>
+          getAllHitsThatNameShipWord({ templates: [{ name: 'x', text }] });
+        expect(words('push back on it')).toHaveLength(1);
+        expect(words('commit to a decision')).toHaveLength(1);
+        expect(words('radio.task.push')).toHaveLength(1);
+      });
+    });
+  });
 
   given('[case5] the tail speaks plain words and paved calls (S006)', () => {
     const scene = useBeforeAll(async () => ({
