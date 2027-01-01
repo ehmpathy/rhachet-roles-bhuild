@@ -2,11 +2,20 @@
 
 > **text a reader outside the work reads must not lean on what that reader was never given.**
 
-child of `rule.forbid.riddles` and `rule.forbid.decode-friction` (bhrain, telepath, if enrolled), which forbid riddles and undeclared terms in any prose. a vision here is its yield: an id is no defect where the vision's own catalog defines it (`case=N`, `[tn]`). this rule adds the case their examples miss: a sentence whose sense rests on another artifact the reader has not read.
+child of `rule.forbid.riddles` and `rule.forbid.decode-friction` (bhrain, telepath, if enrolled), which forbid riddles and undeclared terms in any prose. this rule adds the case their examples miss: a sentence whose sense rests on another artifact the reader has not read.
 
 ## .the set
 
 a vision, a pull description, a review reply, a comment, a report, a dispatched task.
+
+## .how strict, by text
+
+| text | where the rule binds as a blocker |
+|---|---|
+| a vision | the sections a stranger reads first: `## what we gain`, `## why we care`, and `## promise` once it is there |
+| a pull description, a reply, a comment, a report, a task | the whole text. each is short, and a stranger reads all of it |
+
+below those sections a vision cites files, pulls and terms as its evidence. a lean there is a nitpick at most. a word that the roles of the route define, and an id beside its own catalog entry (`case=N`, `[tn]`), is no defect at all.
 
 ## .the forbidden shapes
 
@@ -32,8 +41,9 @@ hand the text to a reader with zero context. can they say what changed, why, and
 
 ## .grades
 
-blocker: a sentence whose sense rests on an unread artifact · a bare id or code word, undefined at first use.
-false positive: a citation for depth · an id beside its definition.
+blocker: a sentence whose sense rests on an unread artifact · a bare id or code word, undefined at first use. in a vision, only in the sections named above.
+nitpick: the same lean, below those sections of a vision.
+false positive: a citation for depth · an id beside its definition · a word the roles of the route define.
 
 ## .limit
 
