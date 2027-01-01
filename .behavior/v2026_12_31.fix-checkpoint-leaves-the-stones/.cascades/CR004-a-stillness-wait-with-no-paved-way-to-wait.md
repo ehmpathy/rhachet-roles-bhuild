@@ -1,0 +1,20 @@
+---
+from: self
+repo: ehmpathy/rhachet-roles-bhrain
+task: null
+---
+# what is owed
+
+🟡 this text will be public, and what is sent cannot be taken back. never a private fact.
+
+## what happened
+
+at `6.preship` the driver wrote its self review and ran `--as promised` right after. the guard refused with "patience, friend — the pond barely rippled", since the review's trigger file was too fresh. the driver then tried to wait, and `sleep 90` was refused as an unpaved command. the only way on was to retry the same promise later, with no word on how long to wait or whether the wait was over.
+
+## the layer that should have caught it
+
+the stillness gate in `route.stone.set --as promised`. it knows the time it wants and the time left, yet it prints neither, and it gives the driver no paved way to wait. the driver can only guess and retry.
+
+## a small idea, to be skepticized
+
+print the seconds left in the refusal (`wait 47s more, then run the same command`), or offer a `--wait` flag that blocks until the stillness is met, so no shell sleep is needed.
