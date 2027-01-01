@@ -1,0 +1,15 @@
+slug: 'drive-vision-promise-route'
+source: 'peer:human'
+status:
+  choice: 'inflight'
+  reason: 'repair hazardous cascade CL001, then converge'
+updatedAt: '2027-01-01'
+why:
+  ask: 'hi, please drive'
+  purpose: 'the human wants the bound route delivered: requirement-collapse rules per issue 875'
+  benefit: 'behaver collapses asks before design; vision has a promise and a not-ours list'
+what:
+  outcome: 'route driven stone by stone to release gate'
+how:
+  task: 'write vision, then execute rules, verify, preship'
+  gate: 'each stone passes its guard; human approves vision and release'
