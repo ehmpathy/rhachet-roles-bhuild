@@ -11,6 +11,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { asCascadeTextWithTask } from '../../radio/cli/asPushFromCascadeFile';
 import { asShipVerdictOutput, LINE_WIDTH_MAX } from './asShipVerdictOutput';
 import { getShipVerdict } from './getShipVerdict';
 
@@ -128,6 +129,35 @@ describe('getShipVerdict', () => {
       });
     });
   });
+
+  given(
+    '[case2b] a cascade sent by the push, as its write-back wrote it',
+    () => {
+      const scene = genRepo({ withBhrain: true });
+      writeFileSync(
+        join(scene.route, '.cascades', 'CL001-reminder-twice.md'),
+        asCascadeTextWithTask({
+          text: cascade({ repo: 'sandpine/svc-lessons', task: null }),
+          task: 'sandpine/svc-lessons#12',
+        }),
+      );
+
+      when('[t0] dispatched? judges it and the task is found', () => {
+        const verdict = useThen('it judges once', async () =>
+          getShipVerdict({
+            mechanism: 'dispatched?',
+            readQueue: () => false,
+            ...scene,
+            readTask: () => 'found',
+          }),
+        );
+
+        then('it passes: the judge reads the task as the push wrote it', () => {
+          expect(verdict.passed).toEqual(true);
+        });
+      });
+    },
+  );
 
   given('[case3] a cascade with no repo in its head', () => {
     const scene = genRepo({ withBhrain: true });

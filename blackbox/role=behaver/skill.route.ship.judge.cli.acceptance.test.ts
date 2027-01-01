@@ -1,0 +1,188 @@
+import * as fs from 'fs';
+import * as path from 'path';
+
+import { given, then, useBeforeAll, when } from 'test-fns';
+
+import {
+  genConsumerRepo,
+  runRhachetSkill,
+  sanitizeOutput,
+} from '../.test/infra';
+import { genShipStandIns } from './.test/skill.route.ship.standins';
+
+/**
+ * .what = the route.ship.judge cli, as a peer reads it: help, each refusal, each pass, each argument error
+ * .why = the journey asserts fragments of a judge through the driver; this snaps what the judge
+ *        prints itself, so a reworded refusal or a glyph slip shows as a diff a reviewer reads
+ *
+ * .note = `gh` is a stand-in (genShipStandIns); the radio queue is real and empty
+ */
+
+const ROUTE = '.behavior/v2026_01_01.sample';
+
+const asCascadeFile = (input: { repo: string; task: string }): string =>
+  [
+    '---',
+    'from: self',
+    `repo: ${input.repo}`,
+    `task: ${input.task}`,
+    '---',
+    '# a reminder to send twice',
+    '',
+    'where · why not here · the shape of the repair',
+    '',
+  ].join('\n');
+
+/** each stream apart: rhachet frames each with its own banner */
+const asSnappable = (input: {
+  stdout: string;
+  stderr: string;
+}): { stdout: string; stderr: string } => ({
+  stdout: sanitizeOutput(input.stdout).trim(),
+  stderr: sanitizeOutput(input.stderr).trim(),
+});
+
+describe('skill.route.ship.judge cli', () => {
+  given('[case1] a consumer repo with a route and stand-ins for gh', () => {
+    const scene = useBeforeAll(async () => {
+      const consumer = await genConsumerRepo({ prefix: 'ship-judge-cli-' });
+      const standIns = genShipStandIns({ repoDir: consumer.repoDir });
+      const routeDir = path.join(consumer.repoDir, ROUTE);
+      fs.mkdirSync(path.join(routeDir, '.cascades'), { recursive: true });
+      const runJudge = (args: string) =>
+        runRhachetSkill({
+          repo: 'bhuild',
+          role: 'behaver',
+          skill: 'route.ship.judge',
+          args,
+          repoDir: consumer.repoDir,
+          env: { PATH: `${standIns.standInDir}:${process.env.PATH}` },
+          timeout: 60000,
+        });
+      return { consumer, standIns, routeDir, runJudge };
+    });
+
+    when('[t0] --help is asked', () => {
+      const result = useBeforeAll(async () => scene.runJudge('--help'));
+
+      then('it exits 0 and names each mechanism', () => {
+        expect(result.exitCode).toEqual(0);
+        expect(result.stdout).toContain(
+          'flagged? | pull-approved? | dispatched? | fellable?',
+        );
+        expect(asSnappable(result)).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] the mechanism is not one of the four', () => {
+      const result = useBeforeAll(async () =>
+        scene.runJudge(`--mechanism nonesuch --stone 7.3.release --route ${ROUTE}`),
+      );
+
+      then('it refuses with a constraint that lists the four', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.stderr).toContain('ConstraintError');
+        expect(result.stderr).toContain(
+          '--mechanism must be one of: flagged?, pull-approved?, dispatched?, fellable?',
+        );
+        expect(asSnappable(result)).toMatchSnapshot();
+      });
+    });
+
+    when('[t2] no route is named', () => {
+      const result = useBeforeAll(async () =>
+        scene.runJudge(`--mechanism 'dispatched?' --stone 7.3.release`),
+      );
+
+      then('it refuses with a constraint that names the flag', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.stderr).toContain('ConstraintError');
+        expect(result.stderr).toContain('--route');
+        expect(asSnappable(result)).toMatchSnapshot();
+      });
+    });
+
+    when('[t3] a cascade from a dispute and one from a deferral are unsent', () => {
+      const result = useBeforeAll(async () => {
+        fs.writeFileSync(
+          path.join(scene.routeDir, '.cascades', 'CL001-reminder-twice.md'),
+          asCascadeFile({ repo: 'sandpine/svc-lessons', task: 'null' }),
+        );
+        fs.writeFileSync(
+          path.join(scene.routeDir, '.cascades', 'CR002-board-count.md'),
+          asCascadeFile({ repo: 'sandpine/svc-lessons', task: 'null' }),
+        );
+        return scene.runJudge(
+          `--mechanism 'dispatched?' --stone 7.3.release --route ${ROUTE}`,
+        );
+      });
+
+      then('dispatched? refuses, names both, and names the send line', () => {
+        expect(result.exitCode).toEqual(2);
+        const output = result.output;
+        expect(output).toContain('CL001-reminder-twice');
+        expect(output).toContain('CR002-board-count');
+        expect(output).toContain('rhx radio.task.push --from');
+        expect(asSnappable(result)).toMatchSnapshot();
+      });
+    });
+
+    when('[t4] each cascade is dropped with a reason', () => {
+      const result = useBeforeAll(async () => {
+        ['CL001-reminder-twice.md', 'CR002-board-count.md'].forEach((name) =>
+          fs.writeFileSync(
+            path.join(scene.routeDir, '.cascades', name),
+            asCascadeFile({
+              repo: 'sandpine/svc-lessons',
+              task: 'dropped. the repair landed in this pull',
+            }),
+          ),
+        );
+        return scene.runJudge(
+          `--mechanism 'dispatched?' --stone 7.3.release --route ${ROUTE}`,
+        );
+      });
+
+      then('dispatched? passes and lists the drops', () => {
+        expect(result.exitCode).toEqual(0);
+        expect(result.stdout).toContain('passed: true');
+        expect(result.stdout).toContain('CL001-reminder-twice');
+        expect(asSnappable(result)).toMatchSnapshot();
+      });
+    });
+
+    when('[t5] no review stands on the pull', () => {
+      const result = useBeforeAll(async () =>
+        scene.runJudge(
+          `--mechanism 'pull-approved?' --stone 7.3.release --route ${ROUTE}`,
+        ),
+      );
+
+      then('pull-approved? refuses and names the fix', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.output).toContain('no approval that counts');
+        expect(result.output).toContain(
+          'ask for a review of the pull, then run this judge again',
+        );
+        expect(asSnappable(result)).toMatchSnapshot();
+      });
+    });
+
+    when('[t6] a member approves the pull', () => {
+      const result = useBeforeAll(async () => {
+        scene.standIns.setReviews([
+          { login: 'bert', verdict: 'APPROVED', association: 'MEMBER' },
+        ]);
+        return scene.runJudge(
+          `--mechanism 'pull-approved?' --stone 7.3.release --route ${ROUTE}`,
+        );
+      });
+
+      then('pull-approved? passes', () => {
+        expect(result.exitCode).toEqual(0);
+        expect(result.stdout).toContain('passed: true');
+        expect(asSnappable(result)).toMatchSnapshot();
+      });
+    });
+  });
+});

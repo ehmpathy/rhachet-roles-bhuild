@@ -1,0 +1,31 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`radio.task.push --from a cascade file given: [case1] a consumer repo with radio allowed when: [t0] a flag that the file already says is named beside it then: it refuses, and names the flag to drop 1`] = `
+{
+  "stderr": "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: --from takes its repo, title, and body from the file; drop --title",
+  "stdout": "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push",
+}
+`;
+
+exports[`radio.task.push --from a cascade file given: [case1] a consumer repo with radio allowed when: [t1] the file is not named as a cascade then: it refuses, and names the shape of a cascade file 1`] = `
+{
+  "stderr": "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: --from takes a cascade file, named CL<nnn>-<slug>.md or CR<nnn>-<slug>.md; .cascades/notes.md is not",
+  "stdout": "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push",
+}
+`;
+
+exports[`radio.task.push --from a cascade file given: [case1] a consumer repo with radio allowed when: [t2] the file is absent then: it refuses, and names the file 1`] = `
+{
+  "stderr": "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: --from names a file that is absent: .cascades/CL009-absent.md; name a cascade file under .cascades/",
+  "stdout": "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push",
+}
+`;

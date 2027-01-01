@@ -1,0 +1,106 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route and stand-ins for gh when: [t0] --help is asked then: it exits 0 and names each mechanism 1`] = `
+{
+  "stderr": "",
+  "stdout": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+
+🌲 route.ship.judge --mechanism <flagged?|pull-approved?|dispatched?|fellable?> --route <route>
+
+   what: judge a ship stone, and refuse what is unsent or unnamed
+   where: a judges line of a guard, as \`rhx route.ship.judge --mechanism 'flagged?' --stone $stone --route $route\`
+
+   ├─ --mechanism   flagged? | pull-approved? | dispatched? | fellable?
+   ├─ --route       the route dir (as $route in a guard)
+   ├─ --stone       the stone of the guard (read by the guard, not by the judge)
+   └─ --help        this text
+
+   exit: 0 on a pass, 2 on a refusal; the verdict prints passed: then reason:",
+}
+`;
+
+exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route and stand-ins for gh when: [t1] the mechanism is not one of the four then: it refuses with a constraint that lists the four 1`] = `
+{
+  "stderr": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: --mechanism must be one of: flagged?, pull-approved?, dispatched?, fellable?",
+  "stdout": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge",
+}
+`;
+
+exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route and stand-ins for gh when: [t2] no route is named then: it refuses with a constraint that names the flag 1`] = `
+{
+  "stderr": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: --route is required; pass the route dir, as \`--route $route\` in a guard",
+  "stdout": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge",
+}
+`;
+
+exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route and stand-ins for gh when: [t3] a cascade from a dispute and one from a deferral are unsent then: dispatched? refuses, names both, and names the send line 1`] = `
+{
+  "stderr": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+   └─ ✋ blocked by constraints",
+  "stdout": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+
+🦫 not yet...
+
+🌲 route.ship.judge --mechanism dispatched?
+   ├─ passed: false
+   ├─ reason: 2 problems with the cascades
+   │
+   │  ├─ CL001-reminder-twice: task is null; not sent
+   │  ├─ CR002-board-count: task is null; not sent
+   │
+   │  send each, one per line:
+   │  rhx radio.task.push --from .behavior/v2026_01_01.sample/.cascades/CL001-reminder-twice.md
+   └─ rhx radio.task.push --from .behavior/v2026_01_01.sample/.cascades/CR002-board-count.md",
+}
+`;
+
+exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route and stand-ins for gh when: [t4] each cascade is dropped with a reason then: dispatched? passes and lists the drops 1`] = `
+{
+  "stderr": "",
+  "stdout": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+
+🦫 all square
+
+🌲 route.ship.judge --mechanism dispatched?
+   ├─ passed: true
+   ├─ reason: each cascade is sent or dropped with a why
+   │
+   │  CL001-reminder-twice: dropped. the repair landed in this pull
+   └─ CR002-board-count: dropped. the repair landed in this pull",
+}
+`;
+
+exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route and stand-ins for gh when: [t5] no review stands on the pull then: pull-approved? refuses and names the fix 1`] = `
+{
+  "stderr": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+   └─ ✋ blocked by constraints",
+  "stdout": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+
+🦫 not yet...
+
+🌲 route.ship.judge --mechanism pull-approved?
+   ├─ passed: false
+   ├─ reason: no approval that counts stands on the pull
+   │
+   └─ ask for a review of the pull, then run this judge again",
+}
+`;
+
+exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route and stand-ins for gh when: [t6] a member approves the pull then: pull-approved? passes 1`] = `
+{
+  "stderr": "",
+  "stdout": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+
+🦫 all square
+
+🌲 route.ship.judge --mechanism pull-approved?
+   ├─ passed: true
+   └─ reason: approved by bert",
+}
+`;
