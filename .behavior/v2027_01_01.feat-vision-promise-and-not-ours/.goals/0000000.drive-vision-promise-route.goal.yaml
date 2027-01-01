@@ -1,8 +1,8 @@
 slug: 'drive-vision-promise-route'
 source: 'peer:human'
 status:
-  choice: 'inflight'
-  reason: 'repair hazardous cascade CL001, then converge'
+  choice: 'blocked'
+  reason: '1.vision converged (0/0 on both lanes), checkpoint committed; awaits human approval'
 updatedAt: '2027-01-01'
 why:
   ask: 'hi, please drive'
