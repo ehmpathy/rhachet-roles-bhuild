@@ -8,6 +8,10 @@ import { join } from 'node:path';
 import { asShipVerdictOutput, LINE_WIDTH_MAX } from './asShipVerdictOutput';
 import { getShipVerdict } from './getShipVerdict';
 
+/** the reason counts the problems and the lines name them, so a test reads both */
+const asVerdictText = (verdict: { reason: string; lines: string[] }): string =>
+  [verdict.reason, ...verdict.lines].join('\n');
+
 const genRepo = (input: { withBhrain: boolean }) => {
   const repo = mkdtempSync(join(tmpdir(), 'ship-judge-'));
   execSync('git init -q', { cwd: repo });
@@ -53,7 +57,7 @@ describe('getShipVerdict', () => {
           ...scene,
         });
         expect(verdict.passed).toEqual(false);
-        expect(verdict.reason).toContain('CL001-reminder-twice');
+        expect(asVerdictText(verdict)).toContain('CL001-reminder-twice');
       });
     });
   });
@@ -86,7 +90,9 @@ describe('getShipVerdict', () => {
           readTask: () => 'absent',
         });
         expect(verdict.passed).toEqual(false);
-        expect(verdict.reason).toContain('not found, or not visible to');
+        expect(asVerdictText(verdict)).toContain(
+          'not found, or not visible to',
+        );
       });
     });
 
@@ -99,8 +105,8 @@ describe('getShipVerdict', () => {
           readTask: () => 'fault',
         });
         expect(verdict.passed).toEqual(false);
-        expect(verdict.reason).toContain('github faulted');
-        expect(verdict.reason).not.toContain('not found');
+        expect(asVerdictText(verdict)).toContain('github faulted');
+        expect(asVerdictText(verdict)).not.toContain('not found');
       });
     });
   });
@@ -120,7 +126,7 @@ describe('getShipVerdict', () => {
           ...scene,
         });
         expect(verdict.passed).toEqual(false);
-        expect(verdict.reason).toContain('no repo');
+        expect(asVerdictText(verdict)).toContain('no repo');
       });
     });
   });
@@ -154,7 +160,7 @@ describe('getShipVerdict', () => {
           ...scene,
         });
         expect(verdict.passed).toEqual(false);
-        expect(verdict.reason).toContain('uncommitted');
+        expect(asVerdictText(verdict)).toContain('uncommitted');
       });
     });
   });
@@ -175,7 +181,7 @@ describe('getShipVerdict', () => {
           readTask: () => 'found',
         });
         expect(verdict.passed).toEqual(false);
-        expect(verdict.reason).toContain('sandpine/svc-lessons');
+        expect(asVerdictText(verdict)).toContain('sandpine/svc-lessons');
       });
     });
   });
@@ -196,7 +202,7 @@ describe('getShipVerdict', () => {
           readTask: () => 'found',
         });
         expect(verdict.passed).toEqual(false);
-        expect(verdict.reason).toContain('radio queue');
+        expect(asVerdictText(verdict)).toContain('radio queue');
       });
     });
 
@@ -234,7 +240,7 @@ describe('getShipVerdict', () => {
           ...scene,
         });
         expect(verdict.passed).toEqual(false);
-        expect(verdict.reason).toContain('unpushed');
+        expect(asVerdictText(verdict)).toContain('unpushed');
       });
     });
   });
@@ -279,7 +285,7 @@ describe('getShipVerdict', () => {
           ...scene,
         });
         expect(verdict.passed).toEqual(false);
-        expect(verdict.reason).toContain('no upstream');
+        expect(asVerdictText(verdict)).toContain('no upstream');
       });
     });
   });
@@ -306,7 +312,7 @@ describe('getShipVerdict', () => {
             readPull: () => ({ number: 891, body: '## what\n\nthe gain' }),
           });
           expect(verdict.passed).toEqual(false);
-          expect(verdict.reason).toContain('F012');
+          expect(asVerdictText(verdict)).toContain('F012');
           expect(verdict.lines).toContain(
             'rhx git.pull.description.set --which 891 --mode apply --from .behavior/v2026_01_01.sample/.route/6.preship.description.md',
           );

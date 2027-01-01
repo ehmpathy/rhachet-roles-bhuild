@@ -111,8 +111,8 @@ importers:
         specifier: 0.3.3
         version: 0.3.3(rhachet@1.55.2)
       rhachet-roles-bhrain:
-        specifier: 0.45.0
-        version: 0.45.0(@types/node@22.15.21)(rhachet-brains-openrouter@0.2.0(rhachet@1.55.2))(rhachet@1.55.2)(with-simple-cache@0.17.0)
+        specifier: 0.46.0
+        version: 0.46.0(@types/node@22.15.21)(rhachet-brains-openrouter@0.2.0(rhachet@1.55.2))(rhachet@1.55.2)(with-simple-cache@0.17.0)
       rhachet-roles-bhrowser:
         specifier: 0.3.1
         version: 0.3.1
@@ -4483,8 +4483,8 @@ packages:
     peerDependencies:
       rhachet: '>=1.21.4'
 
-  rhachet-roles-bhrain@0.45.0:
-    resolution: {integrity: sha512-PpxpKPgLGlF6mv2gMXrxvimqPUHOXI9INfHgTHrVPEZdcBRqjwyxwpVPi3s9+MFqCEkJaUGmwVIw9U30otdeoQ==}
+  rhachet-roles-bhrain@0.46.0:
+    resolution: {integrity: sha512-ezUTI2xVsi3NwdQaZSBZ9M2Lb7IEayCq9akz4ZPEHkL2d0o/j2rzKZU50NHb7TTNaHffv+k8lTT9f2o8Cwe9Gg==}
     engines: {node: '>=8.0.0'}
     peerDependencies:
       rhachet: '>=1.49.2'
@@ -11196,7 +11196,7 @@ snapshots:
     transitivePeerDependencies:
       - ws
 
-  rhachet-roles-bhrain@0.45.0(@types/node@22.15.21)(rhachet-brains-openrouter@0.2.0(rhachet@1.55.2))(rhachet@1.55.2)(with-simple-cache@0.17.0):
+  rhachet-roles-bhrain@0.46.0(@types/node@22.15.21)(rhachet-brains-openrouter@0.2.0(rhachet@1.55.2))(rhachet@1.55.2)(with-simple-cache@0.17.0):
     dependencies:
       '@ehmpathy/as-command': 1.0.3
       '@ehmpathy/uni-time': 1.8.1

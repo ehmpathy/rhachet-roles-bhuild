@@ -116,6 +116,18 @@ export const asLoginOfRobot = (input: { login: string }): boolean =>
   /seaturtle(\[bot\])?$/i.test(input.login);
 
 /**
+ * .what = how a call reads on a line of the pull: how sure, or one-way
+ * .why = a reader who checks the calls must see which are shaky and which cannot be taken back
+ */
+export const asCallNote = (input: {
+  head: { revoke?: unknown; confidence?: unknown; verdict?: unknown };
+}): string | null => {
+  if (input.head.revoke === 'one-way') return 'one-way';
+  const sure = /(\d+)\s*%/.exec(String(input.head.confidence ?? ''))?.[1];
+  return sure ? `${sure}%` : null;
+};
+
+/**
  * .what = the calls the pull must name: unsure disputes and unruled one-way calls
  */
 const getCallsOwed = async (input: { route: string; repo: string }) => {
@@ -212,7 +224,14 @@ const judgeFlagged = async (input: {
             .find((line) => /^# /.test(line)) ?? ''
         ).replace(/^# /, '')
       : id;
-    entries.push(`- [${id}] ${title}`);
+    const note = file
+      ? asCallNote({
+          head: getBhrainReaders({ repo: input.repo }).asDocWithHead({
+            text: readFileSync(join(dir, file), 'utf-8'),
+          }).head,
+        })
+      : null;
+    entries.push(`- [${id}] ${note ? `${note} · ` : ''}${title}`);
     if (file && repoUrl && pull.headRefOid) {
       const rel = relative(input.repo, join(input.route, '.fulcrums', file));
       links.push(`[${id}]: ${repoUrl}/blob/${pull.headRefOid}/${rel}`);
@@ -378,12 +397,19 @@ const judgeDispatched = async (input: {
     problems.push(
       'a push waits in the radio queue; see it with: rhx radio.task.queue get',
     );
-  if (!problems.length)
+  if (!problems.length) {
+    // each drop is listed with its why, so the driver sees what leaves unsent and for what cause
+    const drops = cascades.flatMap((cascade) =>
+      /^dropped\b/i.test(String(cascade.task ?? ''))
+        ? [`${cascade.name}: ${String(cascade.task)}`]
+        : [],
+    );
     return {
       passed: true,
       reason: 'each cascade is sent or dropped with a why',
-      lines: [],
+      lines: drops.length ? ['', ...drops] : [],
     };
+  }
   const sendLines: string[] = [];
   for (const cascade of cascades)
     if (cascade.task === null && cascade.repo)
@@ -392,10 +418,11 @@ const judgeDispatched = async (input: {
       );
   return {
     passed: false,
-    reason: problems[0]!,
+    // the reason counts the problems and the list names each, so none is printed twice
+    reason: `${problems.length} ${problems.length === 1 ? 'problem' : 'problems'} with the cascades`,
     lines: [
       '',
-      ...problems.map((problem) => `   ├─ ${problem}`),
+      ...problems.flatMap((problem) => [`├─ ${problem}`]),
       ...(sendLines.length
         ? ['', '   send each, one per line:', ...sendLines]
         : []),

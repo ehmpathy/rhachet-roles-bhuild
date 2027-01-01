@@ -46,9 +46,9 @@ describe('asShipVerdictOutput', () => {
         },
       );
 
-      then('the command sits alone on its line, behind the gutter', () => {
+      then('the command sits alone on the last branch', () => {
         expect(output).toContain(
-          '   │  rhx git.pull.description.set --which 891',
+          '   └─ rhx git.pull.description.set --which 891',
         );
       });
     });

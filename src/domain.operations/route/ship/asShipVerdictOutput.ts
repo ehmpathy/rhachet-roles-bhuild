@@ -15,26 +15,39 @@ export interface ShipVerdict {
 export const asShipVerdictOutput = (input: {
   mechanism: string;
   verdict: ShipVerdict;
-}): string =>
-  [
+}): string => {
+  const nested = asTreeLines({ lines: input.verdict.lines });
+  return [
     input.verdict.passed ? '🦫 all square' : '🦫 not yet...',
     '',
     `🌲 route.ship.judge --mechanism ${input.mechanism}`,
     `   ├─ passed: ${input.verdict.passed}`,
-    `   ${input.verdict.lines.length ? '├' : '└'}─ reason: ${input.verdict.reason}`,
-    ...asTreeLines({ lines: input.verdict.lines }),
+    `   ${nested.length ? '├' : '└'}─ reason: ${input.verdict.reason}`,
+    ...nested,
   ].join('\n');
+};
 
 /**
  * .what = nests the lines under the reason, in the tree the verdict is printed in
+ * .why = at most one blank `│` in a sequence, none at the end, and the last branch carries text
  */
 const asTreeLines = (input: { lines: string[] }): string[] => {
-  if (!input.lines.length) return [];
-  const nested: string[] = ['   │'];
-  for (const line of input.lines)
-    nested.push(line ? `   │  ${line.trimStart()}` : '   │');
-  nested.push('   └─');
-  return nested;
+  const kept: string[] = [];
+  for (const line of input.lines) {
+    const isBlank = !line.trim();
+    const prior = kept[kept.length - 1];
+    if (isBlank && (prior === undefined || prior === '')) continue;
+    kept.push(isBlank ? '' : line.trimStart());
+  }
+  while (kept.length && kept[kept.length - 1] === '') kept.pop();
+  if (!kept.length) return [];
+  const lastIndex = kept.length - 1;
+  const nested = kept.flatMap((line, index) => {
+    if (!line) return ['   │'];
+    if (index === lastIndex) return [`   └─ ${line.replace(/^[├└]─ /, '')}`];
+    return [`   │  ${line}`];
+  });
+  return ['   │', ...nested];
 };
 
 /**
