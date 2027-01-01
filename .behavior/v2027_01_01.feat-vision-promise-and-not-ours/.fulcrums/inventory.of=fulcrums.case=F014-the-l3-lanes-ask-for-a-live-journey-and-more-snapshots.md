@@ -15,10 +15,10 @@ verdict: null
 
 ## the three tests of a dispute
 
-- reachable: a guard could stop its block in production only if the guard text and the lane flags drift apart, and the clamp pins both
+- reachable: yes, in part. a guard could stop its block in production only if the guard text and the lane flags drift apart, and the clamp pins both
 - rational: no. a live journey spends ~90 driver calls for a stone, the cost that the rule forbids; the drift it would catch is already a red clamp
 - relevant: no for the nitpicks. the light and nano stones differ by the template read asserts; the words of a stone are a prose clamp by substring, and a snapshot of it is churn; the brain-prose digest is masked on purpose (a brain varies its words); nine of thirteen entries are the attempts of one case, and each is a run of a brain; the `pours 11 lanes` line and the renumber of lanes are output of the guard and of the driver, and the position of the promise lane at r2 is the design of the guard
 
 - baseless: no. the guards journeys, the `templates.promise` clamp, and the real-brain suite were read and run in this round
 - reckless: no. a wrong call leaves the chain proved in pieces, and a later journey can be added with no edit of what exists
-- orphaned: none, because no leftover exists: each item is a part of the proof that already runs
+- orphaned: no. none, because no leftover exists: each item is a part of the proof that already runs
