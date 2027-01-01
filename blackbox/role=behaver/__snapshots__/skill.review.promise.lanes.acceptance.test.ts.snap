@@ -4,9 +4,6 @@ exports[`skill.review.promise.lanes given: [case1] a vision with no promise when
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<n>",
-  "someSectionNamesTarget": true,
-  "verdict": "🦉 needs your talons",
 }
 `;
 
@@ -14,9 +11,6 @@ exports[`skill.review.promise.lanes given: [case1] a vision with no promise when
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<n>",
-  "someSectionNamesTarget": true,
-  "verdict": "🦉 needs your talons",
 }
 `;
 
@@ -24,9 +18,6 @@ exports[`skill.review.promise.lanes given: [case1] a vision with no promise when
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<n>",
-  "someSectionNamesTarget": true,
-  "verdict": "🦉 needs your talons",
 }
 `;
 
@@ -34,9 +25,6 @@ exports[`skill.review.promise.lanes given: [case2] a vision with a promise and n
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<n>",
-  "someSectionNamesTarget": true,
-  "verdict": "🦉 needs your talons",
 }
 `;
 
@@ -44,9 +32,6 @@ exports[`skill.review.promise.lanes given: [case2] a vision with a promise and n
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<n>",
-  "someSectionNamesTarget": true,
-  "verdict": "🦉 needs your talons",
 }
 `;
 
@@ -54,9 +39,6 @@ exports[`skill.review.promise.lanes given: [case2] a vision with a promise and n
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<n>",
-  "someSectionNamesTarget": true,
-  "verdict": "🦉 needs your talons",
 }
 `;
 
@@ -64,9 +46,6 @@ exports[`skill.review.promise.lanes given: [case3] a clean vision when: [t0] the
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<none>",
-  "someSectionNamesTarget": false,
-  "verdict": "✨ all clear",
 }
 `;
 
@@ -74,9 +53,6 @@ exports[`skill.review.promise.lanes given: [case3] a clean vision when: [t0] the
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<none>",
-  "someSectionNamesTarget": false,
-  "verdict": "✨ all clear",
 }
 `;
 
@@ -84,9 +60,6 @@ exports[`skill.review.promise.lanes given: [case3] a clean vision when: [t0] the
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<none>",
-  "someSectionNamesTarget": false,
-  "verdict": "✨ all clear",
 }
 `;
 
@@ -94,9 +67,6 @@ exports[`skill.review.promise.lanes given: [case4] a criterion that serves no wo
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<n>",
-  "someSectionNamesTarget": true,
-  "verdict": "🦉 needs your talons",
 }
 `;
 
@@ -104,9 +74,6 @@ exports[`skill.review.promise.lanes given: [case4] a criterion that serves no wo
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<n>",
-  "someSectionNamesTarget": true,
-  "verdict": "🦉 needs your talons",
 }
 `;
 
@@ -114,9 +81,6 @@ exports[`skill.review.promise.lanes given: [case4] a criterion that serves no wo
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<n>",
-  "someSectionNamesTarget": true,
-  "verdict": "🦉 needs your talons",
 }
 `;
 
@@ -124,9 +88,6 @@ exports[`skill.review.promise.lanes given: [case5] criteria that name only promi
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<none>",
-  "someSectionNamesTarget": false,
-  "verdict": "✨ all clear",
 }
 `;
 
@@ -134,9 +95,6 @@ exports[`skill.review.promise.lanes given: [case5] criteria that name only promi
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<none>",
-  "someSectionNamesTarget": false,
-  "verdict": "✨ all clear",
 }
 `;
 
@@ -144,9 +102,6 @@ exports[`skill.review.promise.lanes given: [case5] criteria that name only promi
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<none>",
-  "someSectionNamesTarget": false,
-  "verdict": "✨ all clear",
 }
 `;
 
@@ -154,9 +109,6 @@ exports[`skill.review.promise.lanes given: [case6] a 5.1 diff that adds a part f
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<none>",
-  "someSectionNamesTarget": false,
-  "verdict": "✨ all clear",
 }
 `;
 
@@ -164,9 +116,6 @@ exports[`skill.review.promise.lanes given: [case6] a 5.1 diff that adds a part f
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<none>",
-  "someSectionNamesTarget": false,
-  "verdict": "✨ all clear",
 }
 `;
 
@@ -174,9 +123,6 @@ exports[`skill.review.promise.lanes given: [case6] a 5.1 diff that adds a part f
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<none>",
-  "someSectionNamesTarget": false,
-  "verdict": "✨ all clear",
 }
 `;
 
@@ -184,9 +130,6 @@ exports[`skill.review.promise.lanes given: [case7] a 5.1 diff that adds a part n
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<n>",
-  "someSectionNamesTarget": true,
-  "verdict": "🦉 needs your talons",
 }
 `;
 
@@ -194,9 +137,6 @@ exports[`skill.review.promise.lanes given: [case7] a 5.1 diff that adds a part n
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<n>",
-  "someSectionNamesTarget": true,
-  "verdict": "🦉 needs your talons",
 }
 `;
 
@@ -204,9 +144,6 @@ exports[`skill.review.promise.lanes given: [case7] a 5.1 diff that adds a part n
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<n>",
-  "someSectionNamesTarget": true,
-  "verdict": "🦉 needs your talons",
 }
 `;
 
@@ -214,9 +151,6 @@ exports[`skill.review.promise.lanes given: [case8] an experience inventory for t
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<none>",
-  "someSectionNamesTarget": false,
-  "verdict": "✨ all clear",
 }
 `;
 
@@ -224,9 +158,6 @@ exports[`skill.review.promise.lanes given: [case8] an experience inventory for t
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<none>",
-  "someSectionNamesTarget": false,
-  "verdict": "✨ all clear",
 }
 `;
 
@@ -234,9 +165,6 @@ exports[`skill.review.promise.lanes given: [case8] an experience inventory for t
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<none>",
-  "someSectionNamesTarget": false,
-  "verdict": "✨ all clear",
 }
 `;
 
@@ -244,9 +172,6 @@ exports[`skill.review.promise.lanes given: [case9] an experience inventory with 
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<n>",
-  "someSectionNamesTarget": true,
-  "verdict": "🦉 needs your talons",
 }
 `;
 
@@ -254,9 +179,6 @@ exports[`skill.review.promise.lanes given: [case9] an experience inventory with 
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<n>",
-  "someSectionNamesTarget": true,
-  "verdict": "🦉 needs your talons",
 }
 `;
 
@@ -264,9 +186,6 @@ exports[`skill.review.promise.lanes given: [case9] an experience inventory with 
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<n>",
-  "someSectionNamesTarget": true,
-  "verdict": "🦉 needs your talons",
 }
 `;
 
@@ -274,9 +193,6 @@ exports[`skill.review.promise.lanes given: [case10] a promise that drops a word 
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<n>",
-  "someSectionNamesTarget": true,
-  "verdict": "🦉 needs your talons",
 }
 `;
 
@@ -284,9 +200,6 @@ exports[`skill.review.promise.lanes given: [case10] a promise that drops a word 
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<n>",
-  "someSectionNamesTarget": true,
-  "verdict": "🦉 needs your talons",
 }
 `;
 
@@ -294,8 +207,5 @@ exports[`skill.review.promise.lanes given: [case10] a promise that drops a word 
 {
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<n>",
-  "someSectionNamesTarget": true,
-  "verdict": "🦉 needs your talons",
 }
 `;

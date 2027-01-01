@@ -320,14 +320,9 @@ const asLaneDigest = (input: {
   const sections = getAllSections(input.scene.review);
   return {
     exit: input.scene.code,
-    verdict: input.scene.review.split('\n')[0]?.trim() ?? '',
-    sections: sections.length > 0 ? '<n>' : '<none>',
     everySectionNamesRuleAndLocations: sections.every(
       (section) =>
         section.includes('**rule**:') && section.includes('**locations**:'),
-    ),
-    someSectionNamesTarget: sections.some((section) =>
-      section.includes(input.target),
     ),
   };
 };
