@@ -131,7 +131,7 @@ describe('getShipVerdict', () => {
   });
 
   given(
-    '[case2b] a cascade sent by the push, as its write-back wrote it',
+    '[case3] a cascade sent by the push, as its write-back wrote it',
     () => {
       const scene = genRepo({ withBhrain: true });
       writeFileSync(
@@ -159,7 +159,7 @@ describe('getShipVerdict', () => {
     },
   );
 
-  given('[case3] a cascade with no repo in its head', () => {
+  given('[case4] a cascade with no repo in its head', () => {
     const scene = genRepo({ withBhrain: true });
     writeFileSync(
       join(scene.route, '.cascades', 'CL001-reminder-twice.md'),
@@ -179,7 +179,7 @@ describe('getShipVerdict', () => {
     });
   });
 
-  given('[case4] a repo whose bhrain lacks the readers', () => {
+  given('[case5] a repo whose bhrain lacks the readers', () => {
     const scene = genRepo({ withBhrain: false });
 
     when('[t0] any reader-bound judge runs', () => {
@@ -196,7 +196,7 @@ describe('getShipVerdict', () => {
     });
   });
 
-  given('[case5] a tree with an uncommitted path', () => {
+  given('[case6] a tree with an uncommitted path', () => {
     const scene = genRepo({ withBhrain: false });
     writeFileSync(join(scene.repo, 'a.txt'), 'x');
 
@@ -222,7 +222,7 @@ describe('getShipVerdict', () => {
     });
   });
 
-  given('[case2b] a cascade whose task is a task of another repo', () => {
+  given('[case7] a cascade whose task is a task of another repo', () => {
     const scene = genRepo({ withBhrain: true });
     writeFileSync(
       join(scene.route, '.cascades', 'CL001-reminder-twice.md'),
@@ -243,7 +243,7 @@ describe('getShipVerdict', () => {
     });
   });
 
-  given('[case2c] a sent cascade and a task that waits in the radio', () => {
+  given('[case8] a sent cascade and a task that waits in the radio', () => {
     const scene = genRepo({ withBhrain: true });
     writeFileSync(
       join(scene.route, '.cascades', 'CL001-reminder-twice.md'),
@@ -298,7 +298,7 @@ describe('getShipVerdict', () => {
     });
   });
 
-  given('[case5b] a tree with a commit its upstream lacks', () => {
+  given('[case10] a tree with a commit its upstream lacks', () => {
     const scene = genRepo({ withBhrain: false });
     const remote = mkdtempSync(join(tmpdir(), 'ship-remote-'));
     execSync('git init -q --bare', { cwd: remote });
@@ -323,7 +323,7 @@ describe('getShipVerdict', () => {
   });
 
   given(
-    '[case5d] a tree whose only dirt is a tracked file of the own .route/',
+    '[case11] a tree whose only dirt is a tracked file of the own .route/',
     () => {
       const scene = genRepo({ withBhrain: false });
       const remote = mkdtempSync(join(tmpdir(), 'ship-remote-'));
@@ -349,7 +349,7 @@ describe('getShipVerdict', () => {
     },
   );
 
-  given('[case5c] a branch that was never pushed', () => {
+  given('[case12] a branch that was never pushed', () => {
     const scene = genRepo({ withBhrain: false });
     writeFileSync(join(scene.repo, 'a.txt'), 'x');
     execSync('git add a.txt && git commit -q -m first', { cwd: scene.repo });
@@ -368,7 +368,7 @@ describe('getShipVerdict', () => {
   });
 
   given(
-    '[case5e] a branch cut from main that tracks main, and was pushed by its own name',
+    '[case13] a branch cut from main that tracks main, and was pushed by its own name',
     () => {
       const scene = genRepo({ withBhrain: false });
       const remote = mkdtempSync(join(tmpdir(), 'ship-remote-'));
@@ -426,7 +426,7 @@ describe('getShipVerdict', () => {
     },
   );
 
-  given('[case7] a route with an unruled one-way call', () => {
+  given('[case14] a route with an unruled one-way call', () => {
     const scene = genRepo({ withBhrain: true });
     mkdirSync(join(scene.route, '.fulcrums'));
     writeFileSync(
@@ -471,7 +471,7 @@ describe('getShipVerdict', () => {
     });
   });
 
-  given('[case2d] a dropped cascade with a why and no repo', () => {
+  given('[case15] a dropped cascade with a why and no repo', () => {
     const scene = genRepo({ withBhrain: true });
     writeFileSync(
       join(scene.route, '.cascades', 'CL001-reminder-twice.md'),
@@ -490,7 +490,7 @@ describe('getShipVerdict', () => {
     });
   });
 
-  given('[case8b] a sent CR that two upheld disputes cite', () => {
+  given('[case16] a sent CR that two upheld disputes cite', () => {
     const scene = genRepo({ withBhrain: true });
     mkdirSync(join(scene.route, '.fulcrums'));
     writeFileSync(
@@ -519,7 +519,7 @@ describe('getShipVerdict', () => {
     });
   });
 
-  given('[case8] answers that name cascade files', () => {
+  given('[case17] answers that name cascade files', () => {
     const scene = genRepo({ withBhrain: true });
     mkdirSync(join(scene.route, '.fulcrums'));
     writeFileSync(
@@ -557,7 +557,7 @@ describe('getShipVerdict', () => {
     );
   });
 
-  given('[case6] a verdict', () => {
+  given('[case18] a verdict', () => {
     when('[t0] it is rendered', () => {
       then('reason follows passed, and no line overflows', () => {
         const out = asShipVerdictOutput({

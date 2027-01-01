@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`getShipVerdict given: [case6] a verdict when: [t0] it is rendered then: the refusal with a command, and the pass, are snapped 1`] = `
+exports[`getShipVerdict given: [case18] a verdict when: [t0] it is rendered then: the refusal with a command, and the pass, are snapped 1`] = `
 "🦫 not yet...
 
 🌲 route.ship.judge --mechanism flagged?
@@ -10,7 +10,7 @@ exports[`getShipVerdict given: [case6] a verdict when: [t0] it is rendered then:
    └─ rhx git.pull.description.set --which 891 --mode apply --from .route/6.preship.description.md"
 `;
 
-exports[`getShipVerdict given: [case6] a verdict when: [t0] it is rendered then: the refusal with a command, and the pass, are snapped 2`] = `
+exports[`getShipVerdict given: [case18] a verdict when: [t0] it is rendered then: the refusal with a command, and the pass, are snapped 2`] = `
 "🦫 all square
 
 🌲 route.ship.judge --mechanism fellable?
