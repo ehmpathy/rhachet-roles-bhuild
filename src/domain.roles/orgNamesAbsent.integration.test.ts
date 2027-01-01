@@ -40,8 +40,7 @@ describe('orgNamesAbsent', () => {
     'caller-region',
     'marketplace-lead-capture',
     '10kpm',
-    // the private-data repos a route must never push early; init.behavior reads an opt-in
-    // marker instead of a list, so no template names them
+    // repos whose names no published template may carry
     'rhigh',
     'mhedic',
     'mhonie',

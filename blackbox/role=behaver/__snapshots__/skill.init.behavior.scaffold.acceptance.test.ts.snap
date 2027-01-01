@@ -100,6 +100,272 @@ exports[`init.behavior.scaffold given: [case3] direct: unbound branch when: [t0]
 
 exports[`init.behavior.scaffold given: [case3] direct: unbound branch when: [t0] init.behavior executed then: creates behavior directory with all scaffold files 2`] = `""`;
 
+exports[`init.behavior.scaffold given: [case3b] direct: the vision and blueprint stones are written when: [t0] init.behavior executed then: it exits clean, and its output is snapped 1`] = `
+"🦫 oh, behave!
+   ├─ + 0.wish.md
+   ├─ + 1.vision.guard
+   ├─ + 1.vision.stone
+   ├─ + 2.1.criteria.blackbox.stone
+   ├─ + 2.2.criteria.blackbox.matrix.stone
+   ├─ + 2.3.criteria.blueprint.stone
+   ├─ + 3.1.1.research.external.product.access._.stone
+   ├─ + 3.1.1.research.external.product.claims._.stone
+   ├─ + 3.1.1.research.external.product.flagged._.stone
+   ├─ + 3.1.3.research.internal.product.code.prod._.stone
+   ├─ + 3.1.3.research.internal.product.code.test._.stone
+   ├─ + 3.1.5.research.reflection.product.audience._.stone
+   ├─ + 3.1.5.research.reflection.product.premortem._.stone
+   ├─ + 3.1.5.research.reflection.product.rootcause._.stone
+   ├─ + 3.2.distill.repros.experience._.guard
+   ├─ + 3.2.distill.repros.experience._.stone
+   ├─ + 3.3.1.blueprint.product.guard
+   ├─ + 3.3.1.blueprint.product.stone
+   ├─ + 4.1.roadmap.guard
+   ├─ + 4.1.roadmap.stone
+   ├─ + 5.1.execution.phase0_to_phaseN.guard
+   ├─ + 5.1.execution.phase0_to_phaseN.stone
+   ├─ + 5.2.evaluation.guard
+   ├─ + 5.2.evaluation.stone
+   ├─ + 5.3.verification.guard
+   ├─ + 5.3.verification.stone
+   ├─ + 5.5.playtest.guard
+   ├─ + 5.5.playtest.stone
+   ├─ + 6.preship.guard
+   ├─ + 6.preship.stone
+   ├─ + 7.1.reflect.guard
+   ├─ + 7.1.reflect.stone
+   ├─ + 7.3.release.guard
+   ├─ + 7.3.release.stone
+   └─ + refs/template.[feedback].v1.[given].by_human.md
+
+🌲 go on then,
+   ├─ .behavior/v{DATE}.stones-cut/0.wish.md
+   └─ tip: use --open to open the wish automatically
+
+🍄 we'll remember,
+   ├─ branch feature/stones-cut <-> behavior v{DATE}.stones-cut
+   ├─ branch bound to behavior, to boot via hooks
+   └─ branch bound to route, to drive via hooks"
+`;
+
+exports[`init.behavior.scaffold given: [case3b] direct: the vision and blueprint stones are written when: [t0] init.behavior executed then: it exits clean, and its output is snapped 2`] = `""`;
+
+exports[`init.behavior.scaffold given: [case3b] direct: the vision and blueprint stones are written when: [t0] init.behavior executed then: the vision and blueprint stones are written with the cut 1`] = `
+"illustrate the vision implied in the wish .behavior/v{DATE}.stones-cut/0.wish.md
+
+emit into .behavior/v{DATE}.stones-cut/1.vision.yield.md
+
+---
+
+paint a picture of what the world looks like when this wish is fulfilled
+
+testdrive the contract we propose via realworld examples
+
+specifically,
+
+## the outcome world
+
+- what does a day-in-the-life look like with this in place?
+- what's the before/after contrast?
+- what's the "aha" moment where the value clicks?
+
+## the experiences
+
+**demonstrate every critipath the wish implies** — discover them first, do not free-list:
+
+- **decompose** — factor the experience space into orthogonal dimensions, walk the product
+- **itemize** — verdict every cell into the inventory; name each real experience's feel × care
+- **demonstrate** — a narrative + bdd \`[tn]\` sketch per critipath (+ chosen alterpaths)
+
+→ see \`howto.experience.demonstrate\` (the method, the artifacts to emit, why \`[tn]\` is a sketch)
+
+## mental model
+
+- how would users describe this to a friend?
+- what analogies or metaphors fit?
+- what terms would they use vs what terms would we use?
+
+## evaluation
+
+- how well does it solve the goals?
+- what are the pros? the cons?
+- what edgecases exist and how do our contracts keep users in a pit of success?
+
+## open questions & assumptions
+
+- what assumptions have we made?
+- what questions remain unanswered?
+- what must we validate with the wisher before we proceed?
+- what must we research externally?
+
+## groundwork
+
+sanity check the vision against reality. not exhaustive research — just enough to know the vision isn't built on false assumptions.
+
+### external research
+
+if the wish references external apis, services, or docs:
+- did you verify they exist and work the way you assume?
+- cite what you checked (links, key constraints noted)
+- if none referenced, say "none — no external dependencies"
+
+### internal research
+
+if the wish references extant behavior, patterns, or code:
+- did you verify what that behavior actually is?
+- contracts: interfaces, types, signatures to conform to
+- vocab: domain terms, name patterns to reuse
+- stdouts: cli output patterns, error formats to match
+- cite what you checked (file paths, line numbers)
+- if none referenced, say "none — no extant behavior extended"
+
+## what is awkward?
+
+- what feels off or forced?
+- where does the design fight the user's mental model?
+- what tradeoffs feel uncomfortable?
+"
+`;
+
+exports[`init.behavior.scaffold given: [case3b] direct: the vision and blueprint stones are written when: [t0] init.behavior executed then: the vision and blueprint stones are written with the cut 2`] = `
+"propose a blueprint for how we will implement the wish
+- in .behavior/v{DATE}.stones-cut/0.wish.md
+- with .behavior/v{DATE}.stones-cut/3.2.distill.domain.*.yield.md (if declared)
+- with .behavior/v{DATE}.stones-cut/3.2.distill.repros.experience.*.yield.md (if declared)
+
+.why = blueprint the code changes needed to deliver the product.
+- the product is the deliverable (spec + impl)
+- explicit blueprint declares what the execution will adhere to
+
+follow the patterns already present in this repo.
+
+---
+
+## summary
+
+state what will be built.
+
+---
+
+## filediff tree
+
+include a treestruct of filediffs.
+
+**legend:**
+- \`[+] create\` — file to create
+- \`[~] update\` — file to update
+- \`[-] delete\` — file to delete
+
+---
+
+## codepath tree
+
+include a treestruct of codepaths.
+
+**legend:**
+- \`[+]\` create — codepath to create
+- \`[~]\` update — codepath to update
+- \`[○]\` retain — codepath to retain
+- \`[-]\` delete — codepath to delete
+- \`[←]\` reuse — codepath to reuse from elsewhere
+- \`[→]\` eject — codepath to decompose for reuse
+
+---
+
+## test coverage
+
+test coverage is a MANDATORY requirement, equal weight to implementation.
+a blueprint without thorough test coverage is incomplete.
+
+### coverage by layer
+
+| layer | scope | test type |
+|-------|-------|-----------|
+| transformers | pure computation, format conversion | unit tests |
+| communicators | sdks, daos, service clients (i/o boundary) | integration tests |
+| orchestrators | composition of transformers + communicators | integration tests |
+| contracts | cli, api, sdk entry points | integration + acceptance tests |
+
+### coverage by case
+
+for each codepath, declare coverage across:
+
+| case type | what it covers |
+|-----------|----------------|
+| positive | expected inputs produce expected outputs |
+| negative | invalid inputs produce expected errors |
+| happy path | typical successful flow |
+| edge cases | boundary conditions, empty inputs, max limits |
+
+### snapshots
+
+acceptance tests MUST snapshot contract stdouts — exhaustive for positive and negative cases:
+- cli stdout/stderr formats (success + all error paths)
+- api response shapes (success + all error responses)
+- sdk return types (success + all thrown errors)
+
+snapshots enable visual review in PRs — verify outputs look correct.
+
+### test tree
+
+include a treestruct of test coverage for each codepath:
+
+\`\`\`
+src/domain.operations/myTransformer/
+├── myTransformer.ts
+└── myTransformer.test.ts              # unit: transformer (pure)
+
+src/domain.operations/myCommunicator/
+├── myCommunicator.ts
+└── myCommunicator.integration.test.ts # integration: communicator (i/o)
+
+src/domain.operations/myOrchestrator/
+├── myOrchestrator.ts
+└── myOrchestrator.integration.test.ts # integration: orchestrator
+
+src/contract/cli/myCommand.ts
+└── myCommand.integration.test.ts      # integration: contract (also an orchestrator)
+
+blackbox/cli/myCommand.acceptance.test.ts  # acceptance: contract (blackbox)
+\`\`\`
+
+**legend:**
+- \`[+]\` create — test to create
+- \`[~]\` update — test to update
+- \`[○]\` retain — test to retain
+
+---
+
+remember, the purpose of the blueprint is to declare what the execution will adhere to.
+
+we want to see:
+- what contracts will be used
+- how domain.objects and domain.operations are decomposed and recomposed
+- what the codepaths are, their ease of maintenance and readability
+
+---
+
+reference
+- .behavior/v{DATE}.stones-cut/0.wish.md
+- .behavior/v{DATE}.stones-cut/1.vision.md (if declared)
+- .behavior/v{DATE}.stones-cut/2.1.criteria.blackbox.md (if declared)
+- .behavior/v{DATE}.stones-cut/2.3.criteria.blueprint.md (if declared)
+- .behavior/v{DATE}.stones-cut/3.1.1.research.external.product.access.*.yield.md (if declared)
+- .behavior/v{DATE}.stones-cut/3.1.1.research.external.product.claims.*.yield.md (if declared)
+- .behavior/v{DATE}.stones-cut/3.1.1.research.external.product.domain.*.yield.md (if declared)
+- .behavior/v{DATE}.stones-cut/3.1.1.research.external.product.flagged.*.yield.md (if declared)
+- .behavior/v{DATE}.stones-cut/3.1.3.research.internal.product.code.prod.*.yield.md (if declared)
+- .behavior/v{DATE}.stones-cut/3.1.3.research.internal.product.code.test.*.yield.md (if declared)
+- .behavior/v{DATE}.stones-cut/3.2.distill.domain.*.yield.md (if declared)
+- .behavior/v{DATE}.stones-cut/3.2.distill.repros.experience.*.yield.md (if declared)
+- .behavior/v{DATE}.stones-cut/3.3.0.blueprint.factory.yield.md (if declared)
+
+---
+
+emit into .behavior/v{DATE}.stones-cut/3.3.1.blueprint.product.yield.md
+"
+`;
+
 exports[`init.behavior.scaffold given: [case4] direct: branch already bound to a behavior when: [t0] init.behavior executed then: fails fast with helpful error 1`] = `""`;
 
 exports[`init.behavior.scaffold given: [case4] direct: branch already bound to a behavior when: [t0] init.behavior executed then: fails fast with helpful error 2`] = `

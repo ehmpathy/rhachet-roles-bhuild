@@ -97,6 +97,54 @@ describe('init.behavior.scaffold', () => {
     });
   });
 
+  given('[case3b] direct: the vision and blueprint stones are written', () => {
+    // (#887) proves that init writes the stones with the cut; templates.tail.integration owns the pattern, and this copy matches it form for form
+    when('[t0] init.behavior executed', () => {
+      const scene = useBeforeAll(async () => {
+        const { repoDir } = genConsumerRepo({
+          branchName: 'feature/stones-cut',
+        });
+        const result = runInitBehaviorSkillDirect({
+          args: '--name stones-cut',
+          repoDir,
+        });
+        const behaviorRoot = path.join(repoDir, '.behavior');
+        const behaviorDir = path.join(
+          behaviorRoot,
+          fs.readdirSync(behaviorRoot)[0]!,
+        );
+        return { result, behaviorDir };
+      });
+
+      then('it exits clean, and its output is snapped', () => {
+        expect(scene.result.exitCode).toBe(0);
+
+        // snapshot for vibe-check
+        expect(asSnapshotStable(scene.result.stdout)).toMatchSnapshot();
+        expect(asSnapshotStable(scene.result.stderr)).toMatchSnapshot();
+      });
+
+      then('the vision and blueprint stones are written with the cut', () => {
+        ['1.vision.stone', '3.3.1.blueprint.product.stone'].forEach((name) => {
+          const text = fs.readFileSync(
+            path.join(scene.behaviorDir, name),
+            'utf-8',
+          );
+
+          // the cut contract output, locked so a later edit shows in review
+          expect(asSnapshotStable(text)).toMatchSnapshot();
+
+          const isClean =
+            text.trim() !== '' &&
+            !/^#+ \.checkpoint|\b(commit(s|ted|t[i]ng)?|push(es|ed|[i]ng)?)\b|checkpoint\.jsonc|git\.stage\.add/im.test(
+              text,
+            );
+          expect({ name, isClean }).toEqual({ name, isClean: true });
+        });
+      });
+    });
+  });
+
   given('[case4] direct: branch already bound to a behavior', () => {
     when('[t0] init.behavior executed', () => {
       const scene = useBeforeAll(async () => {
