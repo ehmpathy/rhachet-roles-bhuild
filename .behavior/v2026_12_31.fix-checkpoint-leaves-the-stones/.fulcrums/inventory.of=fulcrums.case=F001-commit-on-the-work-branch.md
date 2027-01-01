@@ -10,4 +10,4 @@ revoke: two-way
 - **revoke, two-way**: a pushed branch is ours; no public promise is made
 - **confidence 80%, why low**: a side ref keeps the pull's commit list free of checkpoint commits; the squash at merge merges them away, so the gain looks small, but the commander may weigh a clean commit list higher
 - **where**: `1.vision.yield.md` `.what this builds`
-- **verdict**: null
+- **verdict**: fell with the command, which F004 rules out

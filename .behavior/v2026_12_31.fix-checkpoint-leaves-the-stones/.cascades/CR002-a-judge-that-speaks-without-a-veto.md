@@ -1,7 +1,7 @@
 ---
 from: self
 repo: ehmpathy/rhachet-roles-bhrain
-task: null
+task: dropped. no command is built
 ---
 # what is owed
 

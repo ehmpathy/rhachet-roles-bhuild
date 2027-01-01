@@ -10,4 +10,4 @@ revoke: two-way
 - **revoke, two-way**: no record outlives the route
 - **confidence 75%, why low**: a sponsor who grants `--quant 1` for the preship commit may expect checkpoints to count against it
 - **where**: `1.vision.yield.md` `.fulcrums`
-- **verdict**: null
+- **verdict**: fell with the command, which F004 rules out

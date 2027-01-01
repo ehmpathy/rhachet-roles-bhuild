@@ -10,4 +10,4 @@ revoke: two-way
 - **revoke, two-way**: no record outlives the route
 - **confidence 85%, why low**: the issue asks that the tree with no grant "says so in one line"; here only `set`, run by hand, says it. a human who wonders why no github copy came must run `set`
 - **where**: `1.vision.yield.md` `.why it works`, `.pushback footnote`
-- **verdict**: null
+- **verdict**: fell with the command, which F004 rules out

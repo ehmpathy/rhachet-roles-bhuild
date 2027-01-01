@@ -11,4 +11,4 @@ revoke: two-way
 - **revoke, two-way**: a judge line is removed with no consumer to break
 - **confidence 70%, why low**: by the concept, playtest is the same moment; a reviewer who reads the concept, not the case, will ask why it is left out
 - **where**: `1.vision.yield.md` `.what this builds`
-- **verdict**: null
+- **verdict**: fell with the command, which F004 rules out

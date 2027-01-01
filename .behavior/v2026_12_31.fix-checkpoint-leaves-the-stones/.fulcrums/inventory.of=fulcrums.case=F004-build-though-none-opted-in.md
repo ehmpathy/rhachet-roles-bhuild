@@ -11,4 +11,4 @@ revoke: two-way
 - **revoke, two-way**: an unused skill is removed with no consumer to break
 - **confidence 80%, why low**: zero users today; a cut-only pull is half the size, and the opt-in could return with its first user
 - **where**: `1.vision.yield.md` `.evaluation`
-- **verdict**: null
+- **verdict**: ruled the other way, by the sponsor: cut the section, build no command and no judge. the early push never ran in any repo, and each push costs a full cicd run; a draft pull that starts no cicd serves the want better (#589)
