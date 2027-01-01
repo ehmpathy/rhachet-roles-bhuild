@@ -26,14 +26,14 @@ this rule is a peer of `rule.forbid.implicit-background`. the two are related, a
   - in a vision: `## what we gain`, `## why we care`, and `## promise` once it is there
   - in a pull description: `## what we gain` and `## why we care`
 - in the opener, one prior is a blocker
-- below the opener, it is a nitpick at most, and `rule.forbid.implicit-background` grades a lean on an unread file
+- below the opener, this rule grades naught at all, and `rule.forbid.implicit-background` grades a lean on an unread file
 
 ## .the reader rules of the telepath role
 
 - the reviewer of the opener reads these as well, each on how a text reads at once
   - `rule.forbid.riddles`, `rule.forbid.decode-friction`, `rule.require.bulletize`, `rule.forbid.narration` (bhrain, telepath)
 - each blocks in the opener alone
-  - below the opener, each is a nitpick at most, since those rules know of no vision
+  - below the opener, each grades naught at all, since those rules know of no vision, and a good vision would meet more nitpicks than its stone allows
 - a repo with no telepath role linked loses those four rules only, and the lane still runs
 
 ## .what is a prior
@@ -74,7 +74,7 @@ hand the opener alone to someone who never saw this repo.
 | when | grade |
 |---|---|
 | a prior in the opener of a vision or a pull description | blocker |
-| a prior below the opener | nitpick |
+| a prior below the opener | no grade |
 | a new word that is explained right there, before it is used | no concern |
 
 ## .see also
