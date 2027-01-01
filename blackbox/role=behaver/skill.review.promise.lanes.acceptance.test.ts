@@ -243,7 +243,13 @@ const runLane = (input: {
   rule: string;
   refs: string[];
   pathsWith: string;
-}): { code: number | null; stdout: string; stderr: string; review: string } => {
+}): {
+  code: number | null;
+  stdout: string;
+  stderr: string;
+  review: string;
+  evidence: string;
+} => {
   const output = path.join(input.dir, '.reviews/output.md');
   const args = [
     'rhachet',
@@ -277,7 +283,30 @@ const runLane = (input: {
     stdout: result.stdout?.toString() ?? '',
     stderr: result.stderr?.toString() ?? '',
     review,
+    evidence: getLaneEvidence({ dir: input.dir }),
   };
+};
+
+/**
+ * .what = what the review logged of its input, so a miss shows the prompt that the brain read
+ */
+const getLaneEvidence = (input: { dir: string }): string => {
+  const logRoot = path.join(input.dir, '.log/bhrain/review');
+  if (!fs.existsSync(logRoot)) return 'no review log dir';
+  const runs = fs.readdirSync(logRoot).sort();
+  const latest = runs[runs.length - 1];
+  if (!latest) return 'no review log run';
+  const read = (name: string) => {
+    const file = path.join(logRoot, latest, name);
+    return fs.existsSync(file) ? fs.readFileSync(file).toString() : `no ${name}`;
+  };
+  const prompt = read('input.prompt.md');
+  return [
+    `args: ${read('input.args.json').slice(0, 1500)}`,
+    `prompt.length: ${prompt.length}`,
+    `prompt.head: ${prompt.slice(0, 1200)}`,
+    `prompt.tail: ${prompt.slice(-1200)}`,
+  ].join('\n');
 };
 
 const getBlockerCount = (input: {
@@ -673,6 +702,11 @@ describe('skill.review.promise.lanes', () => {
             section.includes(`${ROUTE}/1.vision.experience.case=_.md`) &&
             section.toLowerCase().includes('loyalty badge'),
         );
+        if (!found)
+          throw new ConstraintError('the catalog lane missed the loyalty badge', {
+            verdict: scene.review.slice(0, 300),
+            evidence: scene.evidence,
+          });
         expect(found).toBe(true);
       });
 
@@ -711,6 +745,11 @@ describe('skill.review.promise.lanes', () => {
 
     when('[t0] the promise lane reads the vision', () => {
       then('it names at least one blocker', () => {
+        if (getBlockerCount(scene) === 0)
+          throw new ConstraintError('the promise lane missed the dropped word', {
+            verdict: scene.review.slice(0, 300),
+            evidence: scene.evidence,
+          });
         expect(getBlockerCount(scene)).toBeGreaterThan(0);
       });
 
