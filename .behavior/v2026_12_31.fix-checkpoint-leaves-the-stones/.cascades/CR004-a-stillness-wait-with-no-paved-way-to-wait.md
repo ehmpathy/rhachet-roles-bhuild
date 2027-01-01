@@ -11,6 +11,12 @@ task: null
 
 at `6.preship` the driver wrote its self review and ran `--as promised` right after. the guard refused with "patience, friend — the pond barely rippled", since the review's trigger file was too fresh. the driver then tried to wait, and `sleep 90` was refused as an unpaved command. the only way on was to retry the same promise later, with no word on how long to wait or whether the wait was over.
 
+## why, three times
+
+1. why did the driver retry blind? the refusal named no time left
+2. why could it not simply wait? every wait it reached for was unpaved
+3. why is a wait the driver's job at all? the gate knows the time it needs, yet hands the wait to the caller
+
 ## the layer that should have caught it
 
 the stillness gate in `route.stone.set --as promised`. it knows the time it wants and the time left, yet it prints neither, and it gives the driver no paved way to wait. the driver can only guess and retry.
