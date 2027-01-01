@@ -546,29 +546,33 @@ describe('getShipVerdict', () => {
       });
 
       then('the refusal with a command, and the pass, are snapped', () => {
-        expect(
-          asShipVerdictOutput({
-            mechanism: 'flagged?',
-            verdict: {
-              passed: false,
-              reason: 'the pull does not name: F012',
-              lines: [
-                '',
-                'rhx git.pull.description.set --which 891 --mode apply --from .route/6.preship.description.md',
-              ],
-            },
-          }),
-        ).toMatchSnapshot();
-        expect(
-          asShipVerdictOutput({
-            mechanism: 'fellable?',
-            verdict: {
-              passed: true,
-              reason: 'the tree is committed and pushed',
-              lines: [],
-            },
-          }),
-        ).toMatchSnapshot();
+        const refusal = asShipVerdictOutput({
+          mechanism: 'flagged?',
+          verdict: {
+            passed: false,
+            reason: 'the pull does not name: F012',
+            lines: [
+              '',
+              'rhx git.pull.description.set --which 891 --mode apply --from .route/6.preship.description.md',
+            ],
+          },
+        });
+        expect(refusal).toContain('passed: false');
+        expect(refusal).toContain('the pull does not name: F012');
+        expect(refusal).toContain('rhx git.pull.description.set --which 891');
+        expect(refusal).toMatchSnapshot();
+
+        const pass = asShipVerdictOutput({
+          mechanism: 'fellable?',
+          verdict: {
+            passed: true,
+            reason: 'the tree is committed and pushed',
+            lines: [],
+          },
+        });
+        expect(pass).toContain('passed: true');
+        expect(pass).toContain('the tree is committed and pushed');
+        expect(pass).toMatchSnapshot();
       });
     });
   });
