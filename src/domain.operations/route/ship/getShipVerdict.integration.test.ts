@@ -2,7 +2,13 @@ import { ConstraintError } from 'helpful-errors';
 import { getError, given, then, when } from 'test-fns';
 
 import { execSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { asShipVerdictOutput, LINE_WIDTH_MAX } from './asShipVerdictOutput';
@@ -59,6 +65,23 @@ describe('getShipVerdict', () => {
         expect(verdict.passed).toEqual(false);
         expect(asVerdictText(verdict)).toContain('CL001-reminder-twice');
       });
+
+      then(
+        'its send line names a file that --from takes, as written',
+        async () => {
+          const verdict = await getShipVerdict({
+            mechanism: 'dispatched?',
+            readQueue: () => false,
+            ...scene,
+          });
+          const line = verdict.lines.find((text) =>
+            text.startsWith('rhx radio.task.push --from '),
+          );
+          const path = (line ?? '').replace('rhx radio.task.push --from ', '');
+          expect(path).toMatch(/(^|\/)C[LR]\d+-[^/]+\.md$/);
+          expect(existsSync(join(scene.repo, path))).toEqual(true);
+        },
+      );
     });
   });
 
@@ -298,17 +321,76 @@ describe('getShipVerdict', () => {
     execSync('git add a.txt && git commit -q -m first', { cwd: scene.repo });
 
     when('[t0] fellable? judges it', () => {
-      then('it refuses, since the branch has no upstream', async () => {
+      then('it refuses, since the branch is not on its remote', async () => {
         const verdict = await getShipVerdict({
           mechanism: 'fellable?',
           readQueue: () => false,
           ...scene,
         });
         expect(verdict.passed).toEqual(false);
-        expect(asVerdictText(verdict)).toContain('no upstream');
+        expect(asVerdictText(verdict)).toContain('is not on origin yet');
       });
     });
   });
+
+  given(
+    '[case5e] a branch cut from main that tracks main, and was pushed by its own name',
+    () => {
+      const scene = genRepo({ withBhrain: false });
+      const remote = mkdtempSync(join(tmpdir(), 'ship-remote-'));
+      execSync('git init -q --bare', { cwd: remote });
+      writeFileSync(join(scene.repo, 'a.txt'), 'x');
+      execSync('git add a.txt && git commit -q -m first', { cwd: scene.repo });
+      const trunk = execSync('git rev-parse --abbrev-ref HEAD', {
+        cwd: scene.repo,
+      })
+        .toString()
+        .trim();
+      execSync(`git remote add origin ${remote}`, { cwd: scene.repo });
+      execSync('git push -q -u origin HEAD', { cwd: scene.repo });
+      execSync('git checkout -q -b feat-sample', { cwd: scene.repo });
+      writeFileSync(join(scene.repo, 'b.txt'), 'y');
+      execSync('git add b.txt && git commit -q -m second', { cwd: scene.repo });
+      // the push by ref of a commit tool: it sets no upstream, so the branch still tracks main
+      execSync('git push -q origin feat-sample', { cwd: scene.repo });
+      execSync(`git branch -q --set-upstream-to=origin/${trunk}`, {
+        cwd: scene.repo,
+      });
+
+      when('[t0] fellable? judges it', () => {
+        then(
+          'it passes, since the branch sits on its own remote name',
+          async () => {
+            const verdict = await getShipVerdict({
+              mechanism: 'fellable?',
+              readQueue: () => false,
+              ...scene,
+            });
+            expect(asVerdictText(verdict)).toContain(
+              'the tree is committed and pushed',
+            );
+            expect(verdict.passed).toEqual(true);
+          },
+        );
+      });
+
+      when('[t1] a commit follows that is not pushed', () => {
+        then('it refuses and names the unpushed commit', async () => {
+          writeFileSync(join(scene.repo, 'c.txt'), 'z');
+          execSync('git add c.txt && git commit -q -m third', {
+            cwd: scene.repo,
+          });
+          const verdict = await getShipVerdict({
+            mechanism: 'fellable?',
+            readQueue: () => false,
+            ...scene,
+          });
+          expect(verdict.passed).toEqual(false);
+          expect(asVerdictText(verdict)).toContain('unpushed');
+        });
+      });
+    },
+  );
 
   given('[case7] a route with an unruled one-way call', () => {
     const scene = genRepo({ withBhrain: true });

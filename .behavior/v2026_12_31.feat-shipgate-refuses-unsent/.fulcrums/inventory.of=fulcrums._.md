@@ -9,3 +9,4 @@
 | [F005](inventory.of=fulcrums.case=F005-robot-roster-is-a-login-prefix.md) | `pull-approved?` treats a login that ends in `seaturtle` as a robot, until ehmpathy exposes its roster | clean | two-way | open | 95% |
 | [F006](inventory.of=fulcrums.case=F006-flagged-names-a-call-by-its-id-alone.md) | `flagged?` checks that the pull names a call by its id, and not by its confidence | clean | two-way | open | 80% |
 | [F007](inventory.of=fulcrums.case=F007-guard-lines-use-rhx.md) | the judge lines of the guards read `rhx route.ship.judge`, and not `$rhachet run --repo bhuild` | clean | two-way | open | 85% |
+| [F008](inventory.of=fulcrums.case=F008-send-lines-stay-whole-past-the-width.md) | the send lines of `dispatched?` stay one whole line each, though a real route's path runs past 100 columns | clean | two-way | open | 75% |

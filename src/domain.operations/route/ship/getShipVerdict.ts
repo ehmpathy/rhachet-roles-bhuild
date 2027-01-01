@@ -414,7 +414,8 @@ const judgeDispatched = async (input: {
   for (const cascade of cascades)
     if (cascade.task === null && cascade.repo)
       sendLines.push(
-        `rhx radio.task.push --from ${join(input.route, '.cascades', cascade.name).replace(`${input.repo}/`, '')}`,
+        // the name is the file without its extension, and --from takes only the file
+        `rhx radio.task.push --from ${join(input.route, '.cascades', `${cascade.name}.md`).replace(`${input.repo}/`, '')}`,
       );
   return {
     passed: false,
@@ -518,16 +519,32 @@ const judgeFellable = (input: {
     .split('\n')
     .filter(Boolean)
     .filter((line) => !line.slice(3).startsWith(routeOwn));
-  const unpushed = run({
+  const branch = run({
     cmd: 'git',
-    args: ['log', '@{u}..HEAD', '--oneline'],
+    // reads a branch with no commit yet, and faults on a detached head
+    args: ['symbolic-ref', '--short', 'HEAD'],
     cwd: input.repo,
   });
-  // only a branch with no upstream reads as "never pushed"; any other fault fails closed
-  if (
-    !unpushed.ok &&
-    !/no upstream|unknown revision|no such branch/i.test(unpushed.err)
-  )
+  if (!branch.ok)
+    throw new ConstraintError('the branch of this tree could not be read', {
+      fix: 'check out the branch of the route, then run this judge again',
+      detail: branch.err,
+    });
+  // a branch cut from main tracks main, and a push by ref never moves that; so the tree is pushed
+  // where the branch's own name sits on its remote, and not where its upstream points
+  const remote =
+    run({
+      cmd: 'git',
+      args: ['config', '--get', `branch.${branch.out}.remote`],
+      cwd: input.repo,
+    }).out || 'origin';
+  const unpushed = run({
+    cmd: 'git',
+    args: ['log', `refs/remotes/${remote}/${branch.out}..HEAD`, '--oneline'],
+    cwd: input.repo,
+  });
+  // only a branch absent from its remote reads as "never pushed"; any other fault fails closed
+  if (!unpushed.ok && !/unknown revision|no such branch/i.test(unpushed.err))
     throw new ConstraintError('git log could not be read', {
       fix: 'run this judge inside the git worktree of the route',
       detail: unpushed.err,
@@ -535,7 +552,7 @@ const judgeFellable = (input: {
   const problems = [
     ...(dirty.length ? [`${dirty.length} path(s) uncommitted`] : []),
     ...(unpushed.ok && unpushed.out ? ['a commit is unpushed'] : []),
-    ...(!unpushed.ok ? ['the branch has no upstream; push it'] : []),
+    ...(!unpushed.ok ? [`the branch is not on ${remote} yet; push it`] : []),
     ...((input.readQueue ?? isRadioQueueNotEmpty)({ repo: input.repo })
       ? ['a task waits in the radio queue']
       : []),
