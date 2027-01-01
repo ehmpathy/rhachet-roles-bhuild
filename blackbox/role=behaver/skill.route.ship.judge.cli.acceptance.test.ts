@@ -16,6 +16,11 @@ import { genShipStandIns } from './.test/skill.route.ship.standins';
  *        prints itself, so a reworded refusal or a glyph slip shows as a diff a reviewer reads
  *
  * .note = `gh` is a stand-in (genShipStandIns); the radio queue is real and empty
+ * .mock = gh
+ * .why = a real pull needs a github token, which the test keyrack lacks, and the answers must be
+ *        fixed to make each refusal repeatable
+ * .real = none yet: a run of the judge against a real pull is owed, and waits on a github token
+ *         in the test keyrack (5.3.verification.yield.md, the wall section)
  */
 
 const ROUTE = '.behavior/v2026_01_01.sample';

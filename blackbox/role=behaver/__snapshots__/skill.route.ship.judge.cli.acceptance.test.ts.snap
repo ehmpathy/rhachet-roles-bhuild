@@ -49,14 +49,13 @@ exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route 
 
 🌲 route.ship.judge --mechanism dispatched?
    ├─ passed: false
-   ├─ reason: 2 problems with the cascades
-   │
-   │  ├─ CL001-reminder-twice: task is null; not sent
-   │  ├─ CR002-board-count: task is null; not sent
-   │
-   │  send each, one per line:
-   │  rhx radio.task.push --from .behavior/v2026_01_01.sample/.cascades/CL001-reminder-twice.md
-   └─ rhx radio.task.push --from .behavior/v2026_01_01.sample/.cascades/CR002-board-count.md",
+   └─ reason: 2 problems with the cascades
+      ├─ CL001-reminder-twice: task is null; not sent
+      ├─ CR002-board-count: task is null; not sent
+      │
+      ├─ send each, one per line:
+      ├─ rhx radio.task.push --from .behavior/v2026_01_01.sample/.cascades/CL001-reminder-twice.md
+      └─ rhx radio.task.push --from .behavior/v2026_01_01.sample/.cascades/CR002-board-count.md",
 }
 `;
 
@@ -69,10 +68,9 @@ exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route 
 
 🌲 route.ship.judge --mechanism dispatched?
    ├─ passed: true
-   ├─ reason: each cascade is sent or dropped with a why
-   │
-   │  CL001-reminder-twice: dropped. the repair landed in this pull
-   └─ CR002-board-count: dropped. the repair landed in this pull",
+   └─ reason: each cascade is sent or dropped with a why
+      ├─ CL001-reminder-twice: dropped. the repair landed in this pull
+      └─ CR002-board-count: dropped. the repair landed in this pull",
 }
 `;
 
@@ -86,9 +84,8 @@ exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route 
 
 🌲 route.ship.judge --mechanism pull-approved?
    ├─ passed: false
-   ├─ reason: no approval that counts stands on the pull
-   │
-   └─ ask for a review of the pull, then run this judge again",
+   └─ reason: no approval that counts stands on the pull
+      └─ ask for a review of the pull, then run this judge again",
 }
 `;
 

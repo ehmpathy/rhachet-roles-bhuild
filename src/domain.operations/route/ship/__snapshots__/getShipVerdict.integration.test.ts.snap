@@ -5,9 +5,8 @@ exports[`getShipVerdict given: [case18] a verdict when: [t0] it is rendered then
 
 🌲 route.ship.judge --mechanism flagged?
    ├─ passed: false
-   ├─ reason: the pull does not name: F012
-   │
-   └─ rhx git.pull.description.set --which 891 --mode apply --from .route/6.preship.description.md"
+   └─ reason: the pull does not name: F012
+      └─ rhx git.pull.description.set --which 891 --mode apply --from .route/6.preship.description.md"
 `;
 
 exports[`getShipVerdict given: [case18] a verdict when: [t0] it is rendered then: the refusal with a command, and the pass, are snapped 2`] = `

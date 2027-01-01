@@ -22,14 +22,16 @@ export const asShipVerdictOutput = (input: {
     '',
     `🌲 route.ship.judge --mechanism ${input.mechanism}`,
     `   ├─ passed: ${input.verdict.passed}`,
-    `   ${nested.length ? '├' : '└'}─ reason: ${input.verdict.reason}`,
+    `   └─ reason: ${input.verdict.reason}`,
     ...nested,
   ].join('\n');
 };
 
 /**
- * .what = nests the lines under the reason, in the tree the verdict is printed in
- * .why = at most one blank `│` in a sequence, none at the end, and the last branch carries text
+ * .what = nests the lines as branches under the reason, in the tree the verdict is printed in
+ * .why = the reason is the last branch of the verdict, so its children sit one level in; only the
+ *        last child closes with `└─`, at most one blank `│` sits in a sequence, and none sits at
+ *        the end
  */
 const asTreeLines = (input: { lines: string[] }): string[] => {
   const kept: string[] = [];
@@ -37,17 +39,16 @@ const asTreeLines = (input: { lines: string[] }): string[] => {
     const isBlank = !line.trim();
     const prior = kept[kept.length - 1];
     if (isBlank && (prior === undefined || prior === '')) continue;
-    kept.push(isBlank ? '' : line.trimStart());
+    kept.push(isBlank ? '' : line.trimStart().replace(/^[├└]─ /, ''));
   }
   while (kept.length && kept[kept.length - 1] === '') kept.pop();
   if (!kept.length) return [];
-  const lastIndex = kept.length - 1;
   const nested = kept.flatMap((line, index) => {
-    if (!line) return ['   │'];
-    if (index === lastIndex) return [`   └─ ${line.replace(/^[├└]─ /, '')}`];
-    return [`   │  ${line}`];
+    if (!line) return ['      │'];
+    const isLast = index === kept.length - 1;
+    return [`      ${isLast ? '└' : '├'}─ ${line}`];
   });
-  return ['   │', ...nested];
+  return nested;
 };
 
 /**
