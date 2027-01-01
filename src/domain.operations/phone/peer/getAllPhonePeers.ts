@@ -88,7 +88,7 @@ const getOnePeer = async (
       headline: `no tree ${address.tree} on ${context.groveSelf}`,
       nodes: [
         {
-          text: `searched: ${context.gitRoot}/*/_worktrees/ and ${context.gitRoot}/*/`,
+          text: `searched: ${context.gitRoot}/*/_worktrees/, ${context.gitRoot}/*/_mirrors/, and ${context.gitRoot}/*/`,
         },
         { text: 'see who you may reach: rhx phone.contacts get' },
       ],

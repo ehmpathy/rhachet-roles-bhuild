@@ -9,7 +9,7 @@ exports[`setPhoneContact given: [case1] a clone whose tree meter is unset when: 
 
 exports[`setPhoneContact given: [case3] a human, and a peer tree that does not exist when: [t0] the human grants a contact in an absent tree then: the refusal names the absent tree, and where it looked 1`] = `
 "✋ ConstraintError: no tree coachbook.beav.feat-slot-shape on bert-laptop
-   ├─ searched: $GIT_ROOT/*/_worktrees/ and $GIT_ROOT/*/
+   ├─ searched: $GIT_ROOT/*/_worktrees/, $GIT_ROOT/*/_mirrors/, and $GIT_ROOT/*/
    └─ see who you may reach: rhx phone.contacts get"
 `;
 
