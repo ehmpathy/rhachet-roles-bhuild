@@ -1,3 +1,5 @@
+import { given, then, when } from 'test-fns';
+
 import { asPullBodyWithCalls, asTaskReadFromGhError } from './getShipVerdict';
 
 const CASES_ABSENT = [
@@ -14,20 +16,35 @@ const CASES_FAULT = [
 ];
 
 describe('asTaskReadFromGhError', () => {
-  CASES_ABSENT.forEach((err) =>
-    test(`a real not-found text reads as absent: ${err.slice(0, 40)}`, () => {
-      expect(asTaskReadFromGhError({ err })).toEqual('absent');
-    }),
+  CASES_ABSENT.forEach((err, index) =>
+    given(
+      `[case${index + 1}] a real not-found text: ${err.slice(0, 40)}`,
+      () => {
+        when('[t0] it is read', () => {
+          then('it reads as absent', () => {
+            expect(asTaskReadFromGhError({ err })).toEqual('absent');
+          });
+        });
+      },
+    ),
   );
-  CASES_FAULT.forEach((err) =>
-    test(`any other text reads as a fault: ${err || '(empty)'}`, () => {
-      expect(asTaskReadFromGhError({ err })).toEqual('fault');
-    }),
+
+  CASES_FAULT.forEach((err, index) =>
+    given(
+      `[case${CASES_ABSENT.length + index + 1}] any other text: ${err || '(empty)'}`,
+      () => {
+        when('[t0] it is read', () => {
+          then('it reads as a fault', () => {
+            expect(asTaskReadFromGhError({ err })).toEqual('fault');
+          });
+        });
+      },
+    ),
   );
 });
 
 describe('asPullBodyWithCalls', () => {
-  test('a call already named stays; a new call joins; the footnote stays last', () => {
+  given('[case1] a body with a calls section and a footnote', () => {
     const body = [
       '## solution',
       '',
@@ -41,21 +58,33 @@ describe('asPullBodyWithCalls', () => {
       '',
       'tell us if it is wrong.',
     ].join('\n');
-    const out = asPullBodyWithCalls({
-      body,
-      entries: ['- [F014] a new call'],
-      links: ['[F014]: https://github.com/sandpine/svc-lessons/blob/abc/f.md'],
+
+    when('[t0] a new call joins', () => {
+      then(
+        'the call named stays, the new one joins, the footnote stays last',
+        () => {
+          const out = asPullBodyWithCalls({
+            body,
+            entries: ['- [F014] a new call'],
+            links: [
+              '[F014]: https://github.com/sandpine/svc-lessons/blob/abc/f.md',
+            ],
+          });
+          expect(out).toContain('- [F012] named by the driver, with prose');
+          expect(out).toContain('- [F014] a new call');
+          expect(out.indexOf('## calls to check')).toBeLessThan(
+            out.indexOf('## pushback footnote'),
+          );
+          expect(out.trimEnd().endsWith('tell us if it is wrong.')).toEqual(
+            true,
+          );
+          expect(out.match(/## calls to check/g)).toHaveLength(1);
+        },
+      );
     });
-    expect(out).toContain('- [F012] named by the driver, with prose');
-    expect(out).toContain('- [F014] a new call');
-    expect(out.indexOf('## calls to check')).toBeLessThan(
-      out.indexOf('## pushback footnote'),
-    );
-    expect(out.trimEnd().endsWith('tell us if it is wrong.')).toEqual(true);
-    expect(out.match(/## calls to check/g)).toHaveLength(1);
   });
 
-  test('a body with CRLF line ends keeps one section, and the call it named', () => {
+  given('[case2] a body with CRLF line ends', () => {
     const body = [
       '## solution',
       '',
@@ -69,22 +98,31 @@ describe('asPullBodyWithCalls', () => {
       '',
       'tell us.',
     ].join('\r\n');
-    const out = asPullBodyWithCalls({
-      body,
-      entries: ['- [F014] a new call'],
-      links: [],
+
+    when('[t0] a new call joins', () => {
+      then('it keeps one section, and the call it named', () => {
+        const out = asPullBodyWithCalls({
+          body,
+          entries: ['- [F014] a new call'],
+          links: [],
+        });
+        expect(out.match(/## calls to check/g)).toHaveLength(1);
+        expect(out).toContain('- [F012] named by the driver');
+        expect(out).toContain('- [F014] a new call');
+      });
     });
-    expect(out.match(/## calls to check/g)).toHaveLength(1);
-    expect(out).toContain('- [F012] named by the driver');
-    expect(out).toContain('- [F014] a new call');
   });
 
-  test('a body with no section gets one, at the end', () => {
-    const out = asPullBodyWithCalls({
-      body: '## solution\n\nit works.',
-      entries: ['- [F001] a call'],
-      links: [],
+  given('[case3] a body with no calls section', () => {
+    when('[t0] a call joins', () => {
+      then('the body gets a section, at the end', () => {
+        const out = asPullBodyWithCalls({
+          body: '## solution\n\nit works.',
+          entries: ['- [F001] a call'],
+          links: [],
+        });
+        expect(out.trimEnd().endsWith('- [F001] a call')).toEqual(true);
+      });
     });
-    expect(out.trimEnd().endsWith('- [F001] a call')).toEqual(true);
   });
 });

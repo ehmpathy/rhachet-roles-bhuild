@@ -18,7 +18,7 @@ const FILE = [
 ].join('\n');
 
 describe('asPushFromCascadeFile', () => {
-  given('a cascade file with a title and a repo', () => {
+  given('[case1] a cascade file with a title and a repo', () => {
     when('[t0] it is read', () => {
       then('the title, body, repo, and a null task come back', () => {
         const got = asPushFromCascadeFile({ text: FILE, path: 'CL001.md' });
@@ -43,7 +43,7 @@ describe('asPushFromCascadeFile', () => {
     });
   });
 
-  given('a cascade file that cannot be sent', () => {
+  given('[case2] a cascade file that cannot be sent', () => {
     const cases = [
       [
         'no repo',
@@ -62,8 +62,8 @@ describe('asPushFromCascadeFile', () => {
       ],
       ['no head', '# a title only', 'CL001.md is not a cascade file'],
     ] as const;
-    for (const [label, text, message] of cases)
-      when(`[t0] ${label}`, () => {
+    cases.forEach(([label, text, message], index) =>
+      when(`[t${index}] ${label}`, () => {
         then('it is refused with its own message', async () => {
           const error = await getError(() =>
             asPushFromCascadeFile({ text, path: 'CL001.md' }),
@@ -71,6 +71,7 @@ describe('asPushFromCascadeFile', () => {
           expect(error).toBeInstanceOf(ConstraintError);
           expect(error.message).toContain(message);
         });
-      });
+      }),
+    );
   });
 });

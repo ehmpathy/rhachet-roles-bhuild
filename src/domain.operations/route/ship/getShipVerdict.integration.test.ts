@@ -1,5 +1,5 @@
 import { ConstraintError } from 'helpful-errors';
-import { getError, given, then, when } from 'test-fns';
+import { getError, given, then, useThen, when } from 'test-fns';
 
 import { execSync } from 'node:child_process';
 import {
@@ -56,32 +56,27 @@ describe('getShipVerdict', () => {
     );
 
     when('[t0] dispatched? judges it', () => {
-      then('it refuses and names the cascade', async () => {
-        const verdict = await getShipVerdict({
+      const verdict = useThen('it judges once', async () =>
+        getShipVerdict({
           mechanism: 'dispatched?',
           readQueue: () => false,
           ...scene,
-        });
+        }),
+      );
+
+      then('it refuses and names the cascade', () => {
         expect(verdict.passed).toEqual(false);
         expect(asVerdictText(verdict)).toContain('CL001-reminder-twice');
       });
 
-      then(
-        'its send line names a file that --from takes, as written',
-        async () => {
-          const verdict = await getShipVerdict({
-            mechanism: 'dispatched?',
-            readQueue: () => false,
-            ...scene,
-          });
-          const line = verdict.lines.find((text) =>
-            text.startsWith('rhx radio.task.push --from '),
-          );
-          const path = (line ?? '').replace('rhx radio.task.push --from ', '');
-          expect(path).toMatch(/(^|\/)C[LR]\d+-[^/]+\.md$/);
-          expect(existsSync(join(scene.repo, path))).toEqual(true);
-        },
-      );
+      then('its send line names a file that --from takes, as written', () => {
+        const line = verdict.lines.find((text) =>
+          text.startsWith('rhx radio.task.push --from '),
+        );
+        const path = (line ?? '').replace('rhx radio.task.push --from ', '');
+        expect(path).toMatch(/(^|\/)C[LR]\d+-[^/]+\.md$/);
+        expect(existsSync(join(scene.repo, path))).toEqual(true);
+      });
     });
   });
 
@@ -176,22 +171,20 @@ describe('getShipVerdict', () => {
     writeFileSync(join(scene.repo, 'a.txt'), 'x');
 
     when('[t0] fellable? judges it', () => {
-      then('it refuses', async () => {
-        const verdict = await getShipVerdict({
+      const verdict = useThen('it judges once', async () =>
+        getShipVerdict({
           mechanism: 'fellable?',
           readQueue: () => false,
           ...scene,
-        });
+        }),
+      );
+
+      then('it refuses', () => {
         expect(verdict.passed).toEqual(false);
         expect(asVerdictText(verdict)).toContain('uncommitted');
       });
 
-      then('it names the fix: commit what is owed and push', async () => {
-        const verdict = await getShipVerdict({
-          mechanism: 'fellable?',
-          readQueue: () => false,
-          ...scene,
-        });
+      then('it names the fix: commit what is owed and push', () => {
         expect(asVerdictText(verdict)).toContain(
           'commit what is owed and push the branch, then run this judge again',
         );

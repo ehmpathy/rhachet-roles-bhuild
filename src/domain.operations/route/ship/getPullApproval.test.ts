@@ -13,7 +13,7 @@ const review = (
 });
 
 describe('getPullApproval', () => {
-  given('reviews on a pull', () => {
+  given('[case1] reviews on a pull', () => {
     when('[t0] a collaborator approved', () => {
       then('it is approved', () => {
         const got = getPullApproval({
