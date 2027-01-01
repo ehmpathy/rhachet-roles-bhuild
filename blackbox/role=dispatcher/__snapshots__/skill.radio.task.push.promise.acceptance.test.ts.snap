@@ -560,7 +560,8 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case9] refu
       ├─ --into        target: @this (current repo) or owner/repo (required)
       ├─ --title       task title (required for new tasks)
       ├─ --description task description (required for new tasks; supports @stdin)
-      ├─ --from        a cascade file: its title, body, and repo are the push; task is written back
+      ├─ --from        a cascade file: its title, body, and repo are the push
+      │  └─ its task:   written back into the file once sent
       ├─ --exid        external id for updates
       ├─ --status      status: QUEUED, CLAIMED, DELIVERED
       ├─ --idem        idempotency: findsert or upsert

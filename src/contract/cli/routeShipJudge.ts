@@ -45,7 +45,7 @@ export const HELP_TEXT: string = `
    ├─ flags
    │  ├─ --mechanism   flagged? | pull-approved? | dispatched? | fellable?
    │  ├─ --route       the route dir, as $route in a guard
-   │  ├─ --stone       the stone of the guard; the guard reads it, the judge does not
+   │  ├─ --stone       the stone of the guard, which the judge ignores
    │  └─ --help, -h    this text
    ├─ prints
    │  └─ passed: then reason:, which the guard reads

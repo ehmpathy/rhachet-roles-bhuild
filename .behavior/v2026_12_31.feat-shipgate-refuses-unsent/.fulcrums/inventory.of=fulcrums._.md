@@ -14,3 +14,4 @@
 | [F010](inventory.of=fulcrums.case=F010-the-tail-journey-stubs-the-ship-judges.md) | the tail journey stubs the ship judges, and the ship judge journey walks them live | clean | two-way | open | 80% |
 | [F011](inventory.of=fulcrums.case=F011-the-judge-journey-asserts-and-the-cli-snaps.md) | the judge journey asserts the gate, and the judge cli test snaps the text | clean | two-way | open | 70% |
 | [F012](inventory.of=fulcrums.case=F012-the-boot-budget-stays-at-4000.md) | the boot budget of the behaver role stays at 4000 | clean | two-way | open | 95% |
+| [F013](inventory.of=fulcrums.case=F013-the-flagged-reason-names-a-call-by-its-id.md) | the reason of `flagged?` names each owed call by its id, and the written description carries its title | clean | two-way | open | 80% |

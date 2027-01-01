@@ -162,7 +162,8 @@ const HELP_TEXT = `
       ├─ --into        target: @this (current repo) or owner/repo (required)
       ├─ --title       task title (required for new tasks)
       ├─ --description task description (required for new tasks; supports @stdin)
-      ├─ --from        a cascade file: its title, body, and repo are the push; task is written back
+      ├─ --from        a cascade file: its title, body, and repo are the push
+      │  └─ its task:   written back into the file once sent
       ├─ --exid        external id for updates
       ├─ --status      status: QUEUED, CLAIMED, DELIVERED
       ├─ --idem        idempotency: findsert or upsert
@@ -201,7 +202,7 @@ export const cliRadioTaskPush = async (): Promise<void> => {
       );
     if (!/(^|\/)C[LR]\d+-[^/]+\.md$/.test(fromPath))
       throw new ConstraintError(
-        `--from takes a cascade file, named CL<nnn>-<slug>.md or CR<nnn>-<slug>.md; ${fromPath} is not`,
+        `${fromPath} is no cascade file; --from takes one, named CL<nnn>-<slug>.md or CR<nnn>-<slug>.md`,
       );
     if (!existsSync(fromPath))
       throw new ConstraintError(

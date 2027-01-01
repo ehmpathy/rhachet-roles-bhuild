@@ -15,7 +15,7 @@ exports[`radio.task.push --from a cascade file given: [case1] a consumer repo wi
   "stderr": "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
    └─ ✋ blocked by constraints
 
-✋ ConstraintError: --from takes a cascade file, named CL<nnn>-<slug>.md or CR<nnn>-<slug>.md; .cascades/notes.md is not",
+✋ ConstraintError: .cascades/notes.md is no cascade file; --from takes one, named CL<nnn>-<slug>.md or CR<nnn>-<slug>.md",
   "stdout": "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push",
 }
 `;
