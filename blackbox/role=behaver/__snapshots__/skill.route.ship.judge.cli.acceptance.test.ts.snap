@@ -7,15 +7,19 @@ exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route 
 
 🌲 route.ship.judge --mechanism <flagged?|pull-approved?|dispatched?|fellable?> --route <route>
 
-   what: judge a ship stone, and refuse what is unsent or unnamed
-   where: a judges line of a guard, as \`rhx route.ship.judge --mechanism 'flagged?' --stone $stone --route $route\`
-
-   ├─ --mechanism   flagged? | pull-approved? | dispatched? | fellable?
-   ├─ --route       the route dir (as $route in a guard)
-   ├─ --stone       the stone of the guard (read by the guard, not by the judge)
-   └─ --help        this text
-
-   exit: 0 on a pass, 2 on a refusal; the verdict prints passed: then reason:",
+   ├─ what: judge a ship stone, and refuse what is unsent or unnamed
+   ├─ use: a judges line of a guard
+   │  └─ rhx route.ship.judge --mechanism 'flagged?' --stone $stone --route $route
+   ├─ flags
+   │  ├─ --mechanism   flagged? | pull-approved? | dispatched? | fellable?
+   │  ├─ --route       the route dir, as $route in a guard
+   │  ├─ --stone       the stone of the guard; the guard reads it, the judge does not
+   │  └─ --help, -h    this text
+   ├─ prints
+   │  └─ passed: then reason:, which the guard reads
+   └─ exit
+      ├─ 0: a pass
+      └─ 2: a refusal, or a constraint the caller fixes",
 }
 `;
 

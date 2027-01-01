@@ -10,3 +10,5 @@
 | [F006](inventory.of=fulcrums.case=F006-flagged-names-a-call-by-its-id-alone.md) | `flagged?` checks that the pull names a call by its id, and not by its confidence | clean | two-way | open | 80% |
 | [F007](inventory.of=fulcrums.case=F007-guard-lines-use-rhx.md) | the judge lines of the guards read `rhx route.ship.judge`, and not `$rhachet run --repo bhuild` | clean | two-way | open | 85% |
 | [F008](inventory.of=fulcrums.case=F008-send-lines-stay-whole-past-the-width.md) | the send lines of `dispatched?` stay one whole line each, though a real route's path runs past 100 columns | clean | two-way | open | 75% |
+| [F009](inventory.of=fulcrums.case=F009-the-lines-of-a-verdict-nest-under-its-reason.md) | the lines of a verdict nest under its reason, as children of the last branch | clean | two-way | open | 85% |
+| [F010](inventory.of=fulcrums.case=F010-the-tail-journey-stubs-the-ship-judges.md) | the tail journey stubs the ship judges, and the ship judge journey walks them live | clean | two-way | open | 80% |
