@@ -243,6 +243,9 @@ describe('skill.route.ship.judge cli', () => {
         expect(result.output).toContain(
           'commit what is owed and push the branch, then run this judge again',
         );
+        expect(result.stdout).toContain('passed: false');
+        expect(result.stdout).toContain('      └─ commit what is owed and push the branch');
+        expect(asSnappable(result)).toMatchSnapshot();
       });
     });
 
@@ -286,6 +289,55 @@ describe('skill.route.ship.judge cli', () => {
       then('pull-approved? refuses with a constraint that says so', () => {
         expect(result.exitCode).toEqual(2);
         expect(result.output).toContain('no pull found for this branch');
+        expect(asSnappable(result)).toMatchSnapshot();
+      });
+    });
+
+    when('[t13] gh faults on the read of the pull, with a stale login', () => {
+      const result = useBeforeAll(async () => {
+        scene.standIns.setPullFault();
+        return scene.runJudge(
+          `--mechanism 'flagged?' --stone 6.preship --route ${ROUTE}`,
+        );
+      });
+
+      then('flagged? refuses, names the fault, and sends no one to open a pull', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.output).toContain('the pull of this branch could not be read');
+        expect(result.output).not.toContain('open its pull');
+        expect(asSnappable(result)).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case2] a consumer dir that is no git worktree', () => {
+    const scene = useBeforeAll(async () => {
+      const consumer = await genConsumerRepo({ prefix: 'ship-judge-nogit-' });
+      fs.rmSync(path.join(consumer.repoDir, '.git'), {
+        recursive: true,
+        force: true,
+      });
+      fs.mkdirSync(path.join(consumer.repoDir, ROUTE), { recursive: true });
+      return { consumer };
+    });
+
+    when('[t0] a judge runs in it', () => {
+      const result = useBeforeAll(async () =>
+        runRhachetSkill({
+          repo: 'bhuild',
+          role: 'behaver',
+          skill: 'route.ship.judge',
+          args: `--mechanism 'fellable?' --stone 7.3.release --route ${ROUTE}`,
+          repoDir: scene.consumer.repoDir,
+          timeout: 60000,
+        }),
+      );
+
+      then('it refuses, and says to run it inside the worktree of the route', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.stderr).toContain(
+          'route.ship.judge runs inside the git worktree of the route; run it from there',
+        );
         expect(asSnappable(result)).toMatchSnapshot();
       });
     });

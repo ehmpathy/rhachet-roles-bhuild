@@ -19,6 +19,7 @@ export const genShipStandIns = (input: {
     reviews: { login: string; verdict: string; association: string }[],
   ) => void;
   setPullAbsent: () => void;
+  setPullFault: () => void;
   setRemote: () => void;
 } => {
   const standInDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ship-standins-'));
@@ -30,6 +31,7 @@ export const genShipStandIns = (input: {
     '#!/usr/bin/env bash',
     `FACTS="${factsDir}"`,
     'case "$*" in',
+    '  "pr view"*) [ -f "$FACTS/pull.fault" ] && { echo "HTTP 401: Bad credentials (https://api.github.com/graphql)" >&2; exit 1; } ;;&',
     '  "pr view"*) [ -f "$FACTS/pull.absent" ] && { echo \'no pull requests found for branch "feat-sample"\' >&2; exit 1; } ;;&',
     '  *"--json reviews"*) cat "$FACTS/reviews.json" ;;',
     '  "pr view"*) cat "$FACTS/pull.json" ;;',
@@ -73,6 +75,10 @@ export const genShipStandIns = (input: {
   const setPullAbsent = (): void =>
     fs.writeFileSync(path.join(factsDir, 'pull.absent'), '');
 
+  // a read of the pull that faults for a cause other than an absent pull: a stale login
+  const setPullFault = (): void =>
+    fs.writeFileSync(path.join(factsDir, 'pull.fault'), '');
+
   // a local bare remote, so a push is real
   const setRemote = (): void => {
     const remoteDir = path.join(standInDir, 'remote.git');
@@ -89,5 +95,12 @@ export const genShipStandIns = (input: {
 
   setPull({ body: 'a pull of the sample route' });
   setReviews([]);
-  return { standInDir, setPull, setReviews, setPullAbsent, setRemote };
+  return {
+    standInDir,
+    setPull,
+    setReviews,
+    setPullAbsent,
+    setPullFault,
+    setRemote,
+  };
 };

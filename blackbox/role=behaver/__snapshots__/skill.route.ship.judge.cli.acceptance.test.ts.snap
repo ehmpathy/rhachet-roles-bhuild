@@ -136,6 +136,28 @@ exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route 
 }
 `;
 
+exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route and stand-ins for gh when: [t9] the tree of the consumer has paths not committed then: fellable? refuses and names the fix 1`] = `
+{
+  "stderr": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+   └─ ✋ blocked by constraints",
+  "stdout": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+
+🦫 not yet...
+
+🌲 route.ship.judge --mechanism fellable?
+   ├─ passed: false
+   └─ reason: 6 path(s) uncommitted; the branch is not on origin yet; push it
+      ├─ ?? .agent/
+      ├─ ?? .behavior/
+      ├─ ?? .claude
+      ├─ ?? .gitignore
+      ├─ ?? package.json
+      ├─ ?? rhachet.use.ts
+      │
+      └─ commit what is owed and push the branch, then run this judge again",
+}
+`;
+
 exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route and stand-ins for gh when: [t10] the route names a dir that is absent then: it refuses, and names the route, rather than pass on no cascades 1`] = `
 {
   "stderr": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
@@ -158,5 +180,30 @@ exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route 
    ├─ passed: false
    └─ reason: no pull found for this branch
       └─ push the branch and open its pull",
+}
+`;
+
+exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route and stand-ins for gh when: [t13] gh faults on the read of the pull, with a stale login then: flagged? refuses, names the fault, and sends no one to open a pull 1`] = `
+{
+  "stderr": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+   └─ ✋ blocked by constraints",
+  "stdout": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+
+🦫 not yet...
+
+🌲 route.ship.judge --mechanism flagged?
+   ├─ passed: false
+   └─ reason: the pull of this branch could not be read
+      └─ run \`gh pr view\`, fix what it says (a stale login: \`gh auth login\`), then run the judge again",
+}
+`;
+
+exports[`skill.route.ship.judge cli given: [case2] a consumer dir that is no git worktree when: [t0] a judge runs in it then: it refuses, and says to run it inside the worktree of the route 1`] = `
+{
+  "stderr": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: route.ship.judge runs inside the git worktree of the route; run it from there",
+  "stdout": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge",
 }
 `;
