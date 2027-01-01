@@ -1,7 +1,7 @@
 ---
 from: enroll-impl-arch-defects/i004/nitpick.3
 repo: ehmpathy/rhachet-roles-bhuild
-task: null
+task: dropped. a lane that reads 139 lines harms no one, so a shorter file serves no word of the promise
 hazardous: no
 pointless: no
 bothersome: no

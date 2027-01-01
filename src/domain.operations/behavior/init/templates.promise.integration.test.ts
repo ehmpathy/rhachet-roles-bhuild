@@ -446,6 +446,29 @@ describe('templates.promise', () => {
     });
   });
 
+  given('[case11] the promise lane of the vision guards', () => {
+    ['1.vision.guard.light', '1.vision.guard.heavy'].forEach((name) => {
+      when(`[t0] ${name} is read`, () => {
+        const scene = useBeforeAll(async () => ({
+          run: getOneLaneRunRequired({
+            name,
+            text: getOneTemplateContentRequired({ name }),
+            slug: 'requirement-collapse',
+          }),
+        }));
+
+        then('it reads the yield alone, and refs the experience files', () => {
+          expect(scene.run).toContain(
+            "--paths-with '$route/1.vision.yield.md'",
+          );
+          expect(scene.run).toContain(
+            "--refs '$route/1.vision.experience*.md'",
+          );
+        });
+      });
+    });
+  });
+
   given('[case5] the behaver rules the lanes name', () => {
     const FILES = [
       'rule.require.requirement-collapse.md',

@@ -49,7 +49,7 @@ type GetOneReviewScope = (
     logDirRelative: string;
   },
   context: { cwd: string },
-) => Promise<{ targets: { files: string[] } }>;
+) => Promise<{ targets: { files: string[] }; refFiles: string[] }>;
 
 // note: an untyped require at a package boundary; the cast names the slice declared above.
 //       remove once bhrain exports the scope walk (a declared export would type itself)
@@ -58,6 +58,12 @@ const { getOneReviewScope } = require(
 ) as { getOneReviewScope: GetOneReviewScope };
 
 const GUARD_VARIANTS = ['light', 'heavy'] as const;
+
+/**
+ * .what = the lanes that grade the experience files; the promise lane reads the yield alone
+ */
+const getAllExperienceScopes = <T extends { slug: string }>(scopes: T[]): T[] =>
+  scopes.filter((scope) => scope.slug !== 'requirement-collapse');
 
 const ROUTE_REL = '.behavior/v2026_10_19.vision-scope';
 
@@ -195,6 +201,7 @@ describe('initBehaviorDir.visionScope', () => {
             return {
               slug: lane.slug,
               files: [...scope.targets.files].sort(),
+              refs: [...scope.refFiles].sort(),
             };
           }),
         );
@@ -202,15 +209,38 @@ describe('initBehaviorDir.visionScope', () => {
       });
 
       when('[t0] each vision peer lane scope is walked by bhrain', () => {
-        then('both experience lanes are present', () => {
+        then('both experience lanes and the promise lane are present', () => {
           expect(scene.scopes.map((scope) => scope.slug).sort()).toEqual([
             'dimensional-decomposition',
             'experience-coverage',
+            'requirement-collapse',
           ]);
         });
 
-        then('every lane holds the dimensions file and the inventory', () => {
-          scene.scopes.forEach((scope) => {
+        then('the promise lane reads the yield alone', () => {
+          const lane = scene.scopes.find(
+            (scope) => scope.slug === 'requirement-collapse',
+          );
+          expect(lane?.files).toEqual([`${ROUTE_REL}/1.vision.yield.md`]);
+        });
+
+        then('the promise lane refs the experience files', () => {
+          const lane = scene.scopes.find(
+            (scope) => scope.slug === 'requirement-collapse',
+          );
+          expect(lane?.refs).toContain(
+            `${ROUTE_REL}/1.vision.experience.dimensions.md`,
+          );
+          expect(lane?.refs).toContain(
+            `${ROUTE_REL}/1.vision.experience.case=_.md`,
+          );
+          expect(lane?.refs).toContain(
+            `${ROUTE_REL}/1.vision.experience.case=1.book-a-lesson.md`,
+          );
+        });
+
+        then('each experience lane reads dimensions and inventory', () => {
+          getAllExperienceScopes(scene.scopes).forEach((scope) => {
             expect(scope.files).toContain(
               `${ROUTE_REL}/1.vision.experience.dimensions.md`,
             );
@@ -220,8 +250,8 @@ describe('initBehaviorDir.visionScope', () => {
           });
         });
 
-        then('every lane holds the yield and each demo', () => {
-          scene.scopes.forEach((scope) => {
+        then('each experience lane reads the yield and each demo', () => {
+          getAllExperienceScopes(scene.scopes).forEach((scope) => {
             expect(scope.files).toContain(`${ROUTE_REL}/1.vision.yield.md`);
             expect(scope.files).toContain(
               `${ROUTE_REL}/1.vision.experience.case=1.book-a-lesson.md`,

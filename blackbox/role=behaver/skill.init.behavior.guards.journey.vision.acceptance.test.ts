@@ -115,7 +115,7 @@ describe('skill.init.behavior.guards.journey.vision', () => {
     });
 
     when('[t3] criteria pass attempted after promises', () => {
-      then('allowed (no judges)', () => {
+      then('allowed (one judge: reviewed?)', () => {
         expect(scene.criteriaPassAfterPromises.code).toEqual(0);
         const output = asStreamsOutput({ call: scene.criteriaPassAfterPromises });
         expect(asSnapshotStable(output)).toMatchSnapshot();
