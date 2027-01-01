@@ -45,10 +45,11 @@ export const HELP_TEXT: string = `
    ├─ flags
    │  ├─ --mechanism   flagged? | pull-approved? | dispatched? | fellable?
    │  ├─ --route       the route dir, as $route in a guard
-   │  ├─ --stone       the stone of the guard, which the judge ignores
+   │  ├─ --stone       the stone of the guard; taken so each judge line is the same, and not read
    │  └─ --help, -h    this text
    ├─ prints
-   │  └─ passed: then reason:, which the guard reads
+   │  ├─ passed:       true or false
+   │  └─ reason:       one line, which the guard reads
    └─ exit
       ├─ 0: a pass
       └─ 2: a refusal, or a constraint the caller fixes
@@ -82,7 +83,7 @@ export const cliRouteShipJudge = async (): Promise<void> => {
     );
   if (!named.route)
     throw new ConstraintError(
-      '--route is required; pass the route dir, as `--route $route` in a guard',
+      '--route is required. pass the route dir, as `--route $route` in a guard',
     );
   // the dir the judge runs from is the repo it judges: cwd is never overridden
   const repo = process.cwd();
@@ -104,7 +105,7 @@ export const cliRouteShipJudge = async (): Promise<void> => {
     );
   if (!existsSync(route))
     throw new ConstraintError(
-      `--route names a dir that is absent: ${named.route}; pass the route dir, as \`--route $route\` in a guard`,
+      `--route names a dir that is absent: ${named.route}. pass the route dir, as \`--route $route\` in a guard`,
     );
 
   let verdict: ShipVerdict;

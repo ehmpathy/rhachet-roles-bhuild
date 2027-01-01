@@ -10,7 +10,7 @@ import {
 } from 'node:fs';
 import { join, relative } from 'node:path';
 import { RADIO_QUEUE_EMPTY_LINE } from '../../radio/record/asRadioHeldOutput';
-import { asWrappedLines, type ShipVerdict } from './asShipVerdictOutput';
+import type { ShipVerdict } from './asShipVerdictOutput';
 import { getBhrainReaders } from './getBhrainReaders';
 import { getPullApproval, type PullReview } from './getPullApproval';
 
@@ -97,7 +97,7 @@ const getPullOfBranch = (input: { repo: string }): PullRead => {
   // so it never sends the driver to open a second pull
   if (!got.ok)
     throw new ConstraintError('the pull of this branch could not be read', {
-      fix: 'run `gh pr view`, fix what it says (a stale login: `gh auth login`), then run the judge again',
+      fix: 'run `gh pr view` and fix what it says, then run the judge again',
       detail: got.err,
     });
   // external boundary: the json of `gh` has no type here; the keys come from --json above
@@ -250,10 +250,9 @@ const judgeFlagged = async (input: {
     reason: `the pull does not name: ${absent.join(', ')}`,
     lines: [
       '',
-      ...asWrappedLines({
-        text: 'the description is written with the section in place. it replaces the whole body, so run this judge again just before the set, then check each call and set it:',
-        indent: '   ',
-      }),
+      'the description is written, with the section in place',
+      'it replaces the whole body, so run this judge again just before the set',
+      'check each call, then set the description',
       `rhx git.pull.description.set --which ${pull.number} --mode apply --from ${relOut}`,
     ],
   };
@@ -434,7 +433,7 @@ const judgeDispatched = async (input: {
       '',
       ...problems.flatMap((problem) => [`├─ ${problem}`]),
       ...(sendLines.length
-        ? ['', '   send each, one per line:', ...sendLines]
+        ? ['', 'send each, one per line', ...sendLines]
         : []),
     ],
   };
@@ -559,7 +558,11 @@ const judgeFellable = (input: {
       detail: unpushed.err,
     });
   const problems = [
-    ...(dirty.length ? [`${dirty.length} path(s) uncommitted`] : []),
+    ...(dirty.length
+      ? [
+          `${dirty.length} ${dirty.length === 1 ? 'path is' : 'paths are'} uncommitted`,
+        ]
+      : []),
     ...(unpushed.ok && unpushed.out ? ['a commit is unpushed'] : []),
     ...(!unpushed.ok ? [`the branch is not on ${remote} yet; push it`] : []),
     ...((input.readQueue ?? isRadioQueueNotEmpty)({ repo: input.repo })

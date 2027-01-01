@@ -25,7 +25,7 @@ exports[`radio.task.push --from a cascade file given: [case1] a consumer repo wi
   "stderr": "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
    └─ ✋ blocked by constraints
 
-✋ ConstraintError: --from names a file that is absent: .cascades/CL009-absent.md; name a cascade file under .cascades/",
+✋ ConstraintError: --from names a file that is absent: .cascades/CL009-absent.md. name a cascade file under .cascades/",
   "stdout": "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push",
 }
 `;
@@ -44,7 +44,10 @@ exports[`radio.task.push --from a cascade file given: [case1] a consumer repo wi
    ├─ pushedBy: test-fns
    ├─ pushedAt: <day>
    ├─ via: os.fileops
-   └─ recorded: .behavior/.radio/",
+   └─ recorded: .behavior/.radio/
+
+🎙️ radio.task.push --from .cascades/CL001-reminder-twice.md
+   └─ written: task: test-owner/test-repo-from-<run>#<exid>",
 }
 `;
 

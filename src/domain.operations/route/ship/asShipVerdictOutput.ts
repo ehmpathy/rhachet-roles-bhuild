@@ -32,6 +32,9 @@ export const asShipVerdictOutput = (input: {
  * .why = the reason is the last branch of the verdict, so its children sit one level in; only the
  *        last child closes with `└─`, at most one blank `│` sits in a sequence, and none sits at
  *        the end
+ * .note = a command (a line that opens with `rhx `) is a child of the branch before it, one level
+ *         deeper: a label owns its items, and a command sits under the act that asks for it. a
+ *         command that follows a blank, or opens the list, has no such branch, so it stays a peer
  */
 const asTreeLines = (input: { lines: string[] }): string[] => {
   const kept: string[] = [];
@@ -43,12 +46,26 @@ const asTreeLines = (input: { lines: string[] }): string[] => {
   }
   while (kept.length && kept[kept.length - 1] === '') kept.pop();
   if (!kept.length) return [];
-  const nested = kept.flatMap((line, index) => {
+  const isChildAt = (index: number): boolean =>
+    (kept[index]?.startsWith('rhx ') ?? false) && !!kept[index - 1];
+  return kept.flatMap((line, index) => {
     if (!line) return ['      │'];
-    const isLast = index === kept.length - 1;
+    if (isChildAt(index)) {
+      // the rail of the parent stays while a branch of the parent follows this group
+      const parentHasMore = kept
+        .slice(index + 1)
+        .some((later, at) => later && !isChildAt(index + 1 + at));
+      const closes = !isChildAt(index + 1);
+      return [
+        `      ${parentHasMore ? '│' : ' '}  ${closes ? '└' : '├'}─ ${line}`,
+      ];
+    }
+    // a top-level branch is the last one where no later top-level branch follows
+    const isLast = !kept
+      .slice(index + 1)
+      .some((later, at) => later && !isChildAt(index + 1 + at));
     return [`      ${isLast ? '└' : '├'}─ ${line}`];
   });
-  return nested;
 };
 
 /**

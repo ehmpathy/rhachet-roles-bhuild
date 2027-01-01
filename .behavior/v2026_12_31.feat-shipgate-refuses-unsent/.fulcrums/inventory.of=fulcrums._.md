@@ -16,3 +16,7 @@
 | [F012](inventory.of=fulcrums.case=F012-the-boot-budget-stays-at-4000.md) | the boot budget of the behaver role stays at 4000 | clean | two-way | open | 95% |
 | [F013](inventory.of=fulcrums.case=F013-the-flagged-reason-names-a-call-by-its-id.md) | the reason of `flagged?` names each owed call by its id, and the written description carries its title | clean | two-way | open | 80% |
 | [F014](inventory.of=fulcrums.case=F014-the-test-intent-nitpicks-ask-for-no-change.md) | three nitpicks of the test-intent lane ask for no change to this pull | clean | two-way | open | 85% |
+| [F015](inventory.of=fulcrums.case=F015-the-tail-locks-follow-the-wish.md) | the tail-stone locks follow the wish, and the record of each is the vision | clean | two-way | open | 85% |
+| [F016](inventory.of=fulcrums.case=F016-a-cascade-sent-over-fileops-is-off-the-path.md) | a cascade sent over os.fileops is off the path the judge prints | clean | two-way | open | 80% |
+| [F017](inventory.of=fulcrums.case=F017-the-nested-widths-of-the-tail-snapshots-are-the-drivers.md) | the nested widths of the tail snapshots are the driver's, and are left alone | clean | two-way | open | 90% |
+| [F018](inventory.of=fulcrums.case=F018-one-snapshot-of-a-render-covers-its-refusals.md) | a snapshot of the render covers each refusal the render prints | clean | two-way | open | 75% |

@@ -38,13 +38,17 @@ const asCascadeFile = (input: { repo: string; task: string }): string =>
     '',
   ].join('\n');
 
+/** masks the temp repo, whose path carries the run's own clock */
+const asMasked = (text: string): string =>
+  text.replace(/\/tmp\/\S*ship-judge-cli-\.\w+/g, '<repo>');
+
 /** each stream apart: rhachet frames each with its own banner */
 const asSnappable = (input: {
   stdout: string;
   stderr: string;
 }): { stdout: string; stderr: string } => ({
-  stdout: sanitizeOutput(input.stdout).trim(),
-  stderr: sanitizeOutput(input.stderr).trim(),
+  stdout: asMasked(sanitizeOutput(input.stdout).trim()),
+  stderr: asMasked(sanitizeOutput(input.stderr).trim()),
 });
 
 describe('skill.route.ship.judge cli', () => {
@@ -275,6 +279,7 @@ describe('skill.route.ship.judge cli', () => {
       then('it refuses, and says the route must sit inside the repo', () => {
         expect(result.exitCode).toEqual(2);
         expect(result.stderr).toContain('--route must name a dir inside');
+        expect(asSnappable(result)).toMatchSnapshot();
       });
     });
 

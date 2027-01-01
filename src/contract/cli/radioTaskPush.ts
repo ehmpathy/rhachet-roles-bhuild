@@ -206,7 +206,7 @@ export const cliRadioTaskPush = async (): Promise<void> => {
       );
     if (!existsSync(fromPath))
       throw new ConstraintError(
-        `--from names a file that is absent: ${fromPath}; name a cascade file under .cascades/`,
+        `--from names a file that is absent: ${fromPath}. name a cascade file under .cascades/`,
       );
     const text = readFileSync(fromPath, 'utf-8');
     const cascade = asPushFromCascadeFile({ text, path: fromPath });
@@ -355,6 +355,10 @@ export const cliRadioTaskPush = async (): Promise<void> => {
         text: readFileSync(fromPath, 'utf-8'),
         task: sent,
       }),
+    );
+    // say what changed: the file is tracked, and a caller would meet it first in `git status`
+    console.log(
+      `\n🎙️ radio.task.push --from ${fromPath}\n   └─ written: task: ${sent}`,
     );
   }
 

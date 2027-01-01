@@ -13,10 +13,11 @@ exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route 
    ├─ flags
    │  ├─ --mechanism   flagged? | pull-approved? | dispatched? | fellable?
    │  ├─ --route       the route dir, as $route in a guard
-   │  ├─ --stone       the stone of the guard, which the judge ignores
+   │  ├─ --stone       the stone of the guard; taken so each judge line is the same, and not read
    │  └─ --help, -h    this text
    ├─ prints
-   │  └─ passed: then reason:, which the guard reads
+   │  ├─ passed:       true or false
+   │  └─ reason:       one line, which the guard reads
    └─ exit
       ├─ 0: a pass
       └─ 2: a refusal, or a constraint the caller fixes",
@@ -38,7 +39,7 @@ exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route 
   "stderr": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
    └─ ✋ blocked by constraints
 
-✋ ConstraintError: --route is required; pass the route dir, as \`--route $route\` in a guard",
+✋ ConstraintError: --route is required. pass the route dir, as \`--route $route\` in a guard",
   "stdout": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge",
 }
 `;
@@ -57,9 +58,9 @@ exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route 
       ├─ CL001-reminder-twice: task is null; not sent
       ├─ CR002-board-count: task is null; not sent
       │
-      ├─ send each, one per line:
-      ├─ rhx radio.task.push --from .behavior/v2026_01_01.sample/.cascades/CL001-reminder-twice.md
-      └─ rhx radio.task.push --from .behavior/v2026_01_01.sample/.cascades/CR002-board-count.md",
+      └─ send each, one per line
+         ├─ rhx radio.task.push --from .behavior/v2026_01_01.sample/.cascades/CL001-reminder-twice.md
+         └─ rhx radio.task.push --from .behavior/v2026_01_01.sample/.cascades/CR002-board-count.md",
 }
 `;
 
@@ -117,9 +118,10 @@ exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route 
 🌲 route.ship.judge --mechanism flagged?
    ├─ passed: false
    └─ reason: the pull does not name: F012
-      ├─ the description is written with the section in place. it replaces the whole body, so run this
-      ├─ judge again just before the set, then check each call and set it:
-      └─ rhx git.pull.description.set --which 891 --mode apply --from .behavior/v2026_01_01.sample/.route/6.preship.description.md",
+      ├─ the description is written, with the section in place
+      ├─ it replaces the whole body, so run this judge again just before the set
+      └─ check each call, then set the description
+         └─ rhx git.pull.description.set --which 891 --mode apply --from .behavior/v2026_01_01.sample/.route/6.preship.description.md",
 }
 `;
 
@@ -146,7 +148,7 @@ exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route 
 
 🌲 route.ship.judge --mechanism fellable?
    ├─ passed: false
-   └─ reason: 6 path(s) uncommitted; the branch is not on origin yet; push it
+   └─ reason: 6 paths are uncommitted; the branch is not on origin yet; push it
       ├─ ?? .agent/
       ├─ ?? .behavior/
       ├─ ?? .claude
@@ -163,7 +165,17 @@ exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route 
   "stderr": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
    └─ ✋ blocked by constraints
 
-✋ ConstraintError: --route names a dir that is absent: .behavior/v2026_01_01.typo; pass the route dir, as \`--route $route\` in a guard",
+✋ ConstraintError: --route names a dir that is absent: .behavior/v2026_01_01.typo. pass the route dir, as \`--route $route\` in a guard",
+  "stdout": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge",
+}
+`;
+
+exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route and stand-ins for gh when: [t11] the route names a dir outside the repo then: it refuses, and says the route must sit inside the repo 1`] = `
+{
+  "stderr": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: --route must name a dir inside <repo>; ../elsewhere does not",
   "stdout": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge",
 }
 `;
@@ -209,7 +221,7 @@ exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route 
 🌲 route.ship.judge --mechanism flagged?
    ├─ passed: false
    └─ reason: the pull of this branch could not be read
-      └─ run \`gh pr view\`, fix what it says (a stale login: \`gh auth login\`), then run the judge again",
+      └─ run \`gh pr view\` and fix what it says, then run the judge again",
 }
 `;
 
