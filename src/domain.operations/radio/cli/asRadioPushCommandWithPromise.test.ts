@@ -63,6 +63,14 @@ const TEST_CASES: {
     expect: `rhx radio.task.push --via gh.issues --into sandpine/svc-lessons --title x --description y --auth 'as-robot:shx(echo "t")' --promise ${LITERAL}`,
   },
   {
+    description:
+      'a push from a cascade file names the file, and drops the flags the file says',
+    given: {
+      args: { from: '.cascades/CL001-reminder-twice.md' },
+    },
+    expect: `rhx radio.task.push --via gh.issues --from .cascades/CL001-reminder-twice.md --promise ${LITERAL}`,
+  },
+  {
     description: 'an inner single quote closes, escapes, and reopens',
     given: { args: { title: `it's wet`, description: 'y' } },
     expect: `rhx radio.task.push --via gh.issues --into sandpine/svc-lessons --title 'it'\\''s wet' --description y --promise ${LITERAL}`,
@@ -85,7 +93,7 @@ describe('asRadioPushCommandWithPromise', () => {
   );
 
   given(
-    '[case8] a body with a quote, a dollar, a backtick, and a newline',
+    '[case9] a body with a quote, a dollar, a backtick, and a newline',
     () => {
       when('[t0] the command is composed', () => {
         then('the body is one single-quoted word, every byte literal', () => {

@@ -18,6 +18,7 @@ export const genShipStandIns = (input: {
   setReviews: (
     reviews: { login: string; verdict: string; association: string }[],
   ) => void;
+  setPullAbsent: () => void;
   setRemote: () => void;
 } => {
   const standInDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ship-standins-'));
@@ -29,6 +30,7 @@ export const genShipStandIns = (input: {
     '#!/usr/bin/env bash',
     `FACTS="${factsDir}"`,
     'case "$*" in',
+    '  "pr view"*) [ -f "$FACTS/pull.absent" ] && { echo \'no pull requests found for branch "feat-sample"\' >&2; exit 1; } ;;&',
     '  *"--json reviews"*) cat "$FACTS/reviews.json" ;;',
     '  "pr view"*) cat "$FACTS/pull.json" ;;',
     '  "issue view"*) echo \'{"number":1}\' ;;',
@@ -67,7 +69,11 @@ export const genShipStandIns = (input: {
       }),
     );
 
-  // a local bare remote, so `@{u}` resolves and a push is real
+  // a branch with no pull: `gh pr view` says so on stderr, as the real one does
+  const setPullAbsent = (): void =>
+    fs.writeFileSync(path.join(factsDir, 'pull.absent'), '');
+
+  // a local bare remote, so a push is real
   const setRemote = (): void => {
     const remoteDir = path.join(standInDir, 'remote.git');
     execSync(`git init -q --bare "${remoteDir}"`, { stdio: 'pipe' });
@@ -83,5 +89,5 @@ export const genShipStandIns = (input: {
 
   setPull({ body: 'a pull of the sample route' });
   setReviews([]);
-  return { standInDir, setPull, setReviews, setRemote };
+  return { standInDir, setPull, setReviews, setPullAbsent, setRemote };
 };

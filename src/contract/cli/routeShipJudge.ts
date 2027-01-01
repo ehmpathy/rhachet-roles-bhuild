@@ -2,7 +2,8 @@ import { ConstraintError } from 'helpful-errors';
 import { z } from 'zod';
 
 import { spawnSync } from 'node:child_process';
-import { isAbsolute, join } from 'node:path';
+import { existsSync } from 'node:fs';
+import { isAbsolute, join, normalize, sep } from 'node:path';
 import {
   asShipVerdictOutput,
   type ShipVerdict,
@@ -70,16 +71,28 @@ export const cliRouteShipJudge = async (): Promise<void> => {
     throw new ConstraintError(
       '--route is required; pass the route dir, as `--route $route` in a guard',
     );
-  // the root of the worktree, so a run from a subdirectory reads the same paths
-  const top = spawnSync('git', ['rev-parse', '--show-toplevel'], {
-    cwd: process.cwd(),
+  // the dir the judge runs from is the repo it judges: cwd is never overridden
+  const repo = process.cwd();
+  const inside = spawnSync('git', ['rev-parse', '--is-inside-work-tree'], {
+    cwd: repo,
   });
-  if (top.status !== 0)
+  if (inside.status !== 0)
     throw new ConstraintError(
       'route.ship.judge runs inside the git worktree of the route; run it from there',
     );
-  const repo = top.stdout.toString().trim();
-  const route = isAbsolute(named.route) ? named.route : join(repo, named.route);
+
+  // the route is a dir of this repo: an absent one would read as a route with naught owed
+  const route = isAbsolute(named.route)
+    ? normalize(named.route)
+    : join(repo, named.route);
+  if (route !== repo && !route.startsWith(`${repo}${sep}`))
+    throw new ConstraintError(
+      `--route must name a dir inside ${repo}; ${named.route} does not`,
+    );
+  if (!existsSync(route))
+    throw new ConstraintError(
+      `--route names a dir that is absent: ${named.route}; pass the route dir, as \`--route $route\` in a guard`,
+    );
 
   let verdict: ShipVerdict;
   try {
