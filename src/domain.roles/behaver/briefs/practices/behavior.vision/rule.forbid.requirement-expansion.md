@@ -52,6 +52,10 @@ a blocker names three things, so the driver can act on it:
 - 2.1 criteria (heavy), 3.3.1 blueprint (light and heavy): a peer lane `requirement-expansion`
 - 5.1 execution: the `behavior-intent-coverage` lane, so a route with no criteria or blueprint stage refuses growth too
 
+## .the bound
+
+a helper, a test, or a refactor the promise's own words need is not growth: it serves a word already in the promise. the test is the same as for a requirement: name the word it serves. one that serves none goes, or is owned elsewhere.
+
 ## .enforcement
 
 - a requirement added after the vision that serves no words of the promise = **blocker**

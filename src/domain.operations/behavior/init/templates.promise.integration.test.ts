@@ -130,7 +130,11 @@ describe('templates.promise', () => {
           slug: 'requirement-expansion',
         });
         expect(run).toContain(`--rules ${RULE_EXPANSION_PATH}`);
+        expect(run).toContain("--refs '$route/0.wish.md'");
         expect(run).toContain("--refs '$route/1.vision.yield.md'");
+        expect(run).toContain(
+          "--paths-with '$route/2.1.criteria.blackbox.*.md'",
+        );
       });
 
       then('its judges section has the reviewed? judge', () => {
@@ -161,7 +165,22 @@ describe('templates.promise', () => {
             slug: 'requirement-expansion',
           });
           expect(run).toContain(`--rules ${RULE_EXPANSION_PATH}`);
-          expect(run).toContain("--paths-with '$route/2.*.md'");
+          expect(run).toContain("--refs '$route/0.wish.md'");
+          expect(run).toContain("--refs '$route/1.vision.yield.md'");
+          expect(run).toContain("--paths-with '$route/3.3.*.blueprint.*.md'");
+        });
+
+        then('its criteria reach matches the size of the route', () => {
+          const run = getOneLaneRunRequired({
+            name,
+            text: scene.text,
+            slug: 'requirement-expansion',
+          });
+
+          // a light route has no 2.1 guard, so this lane reads the criteria;
+          // a heavy route's 2.1 guard grades them, so they are not graded twice
+          const readsCriteria = run.includes("--paths-with '$route/2.*.md'");
+          expect(readsCriteria).toBe(name.endsWith('.light'));
         });
 
         then('its maintenance lane reads the architect globs', () => {
@@ -194,6 +213,8 @@ describe('templates.promise', () => {
             slug: 'behavior-intent-coverage',
           });
           expect(run).toContain(`--rules ${RULE_EXPANSION_PATH}`);
+          expect(run).toContain("--refs '$route/0.wish.md'");
+          expect(run).toContain("--refs '$route/1.vision.yield.md'");
         });
 
         then('its maintenance lane reads the architect globs', () => {
@@ -203,6 +224,70 @@ describe('templates.promise', () => {
             slug: 'arch-hazards-maintenance',
           });
           expect(run).toContain(`--rules ${RULE_ARCHITECT_GLOB}`);
+        });
+      });
+    });
+  });
+
+  given('[case6] the vision stone', () => {
+    when('[t0] 1.vision.stone is read', () => {
+      const scene = useBeforeAll(async () => ({
+        text: getOneTemplateContentRequired({ name: '1.vision.stone' }),
+      }));
+
+      then('it asks for the promise and the not-ours list', () => {
+        expect(scene.text).toContain('## promise');
+        expect(scene.text).toContain('## not ours');
+      });
+
+      then('it asks for them before the outcome world', () => {
+        expect(scene.text.indexOf('## promise')).toBeLessThan(
+          scene.text.indexOf('## the outcome world'),
+        );
+        expect(scene.text.indexOf('## not ours')).toBeLessThan(
+          scene.text.indexOf('## the outcome world'),
+        );
+      });
+    });
+  });
+
+  given('[case7] each behaver rule a lane names', () => {
+    const GUARDS = [
+      '1.vision.guard.light',
+      '1.vision.guard.heavy',
+      '2.1.criteria.blackbox.guard.heavy',
+      '3.3.1.blueprint.product.guard.light',
+      '3.3.1.blueprint.product.guard.heavy',
+      '5.1.execution.from_vision.guard',
+      '5.1.execution.phase0_to_phaseN.guard',
+    ] as const;
+    const PREFIX = '.agent/repo=bhuild/role=behaver/';
+    GUARDS.forEach((name) => {
+      when(`[t0] ${name} is read`, () => {
+        const scene = useBeforeAll(async () => {
+          const text = getOneTemplateContentRequired({ name });
+
+          // each quoted behaver path with no glob in it, as a path under src
+          const paths: string[] = [];
+          for (const match of text.matchAll(/--rules '([^']+)'/g)) {
+            const rule = match[1]!;
+            if (!rule.startsWith(PREFIX)) continue;
+            if (/[*{]/.test(rule)) continue;
+            paths.push(
+              path.join(
+                REPO_ROOT,
+                'src/domain.roles/behaver',
+                rule.slice(PREFIX.length),
+              ),
+            );
+          }
+          return { paths };
+        });
+
+        then('each behaver --rules path names a file that ships', () => {
+          expect(scene.paths.length).toBeGreaterThan(0);
+          const absent = scene.paths.filter((file) => !existsSync(file));
+          expect(absent).toEqual([]);
         });
       });
     });

@@ -22,6 +22,10 @@ evolution of the contract on discovery keeps the cheap-gap-detection promise ali
 
 ## .why each step
 
+- **is it ours? (step 0)** — a contract that grows at every stage grows past the promise it was walked
+  for. the question comes first: an experience outside the promise gets one "not ours" entry with its
+  owner and no cell, so the catalog stays the walked space of the promise and not of every concern
+  a later stage thinks of.
 - **add the axis or cell** — the new experience is a point in the space; to name the dimension it
   varies on (or the value that was absent) keeps the space walked.
 - **demo it if critipath** — a critipath owes a demonstration; an alterpath may stay itemized.

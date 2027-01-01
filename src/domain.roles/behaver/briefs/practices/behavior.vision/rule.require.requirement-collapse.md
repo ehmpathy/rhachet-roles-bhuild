@@ -62,8 +62,8 @@ a collapse never drops what the sponsor asked for. to cut a word of the wish, as
 
 ## .enforcement
 
-- a vision with no one-sentence promise = **blocker**
-- a vision with no "not ours" list, each with its owner = **blocker**
+- a vision with no one-sentence promise = **blocker**; the review names the fix: write the sentence, in the words of the wish
+- a vision with no "not ours" list, each with its owner = **blocker**; the review names the fix: add the list, and an owner for each entry
 - a requirement that names no words of the promise = **blocker**; the review quotes the requirement and the promise
 - a word of the wish dropped from the promise or the requirements with no word from the sponsor = **blocker**
 - support required where a refusal keeps the promise, with no word on why = **nitpick**

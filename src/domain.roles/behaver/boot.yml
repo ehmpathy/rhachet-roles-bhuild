@@ -3,7 +3,7 @@
 #   next 100. the boot-budget clamp turns red the moment the boot outgrows it.
 #   measure: `npx rhachet roles cost --what src/domain.roles/behaver/boot.yml`
 budget:
-  tokens: 4_500
+  tokens: 4_600
 
 always:
   briefs:
