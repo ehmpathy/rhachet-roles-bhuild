@@ -3,7 +3,7 @@ rework: clean
 revoke: two-way
 disputes: mech-external-contracts/i001/blocker.1, ergo-contract-snapshots/i001/nitpick.2, ergo-acceptance-journey-coverage/i001/nitpick.1
 confidence: 84%
-verdict: stands, ruled by the sponsor
+verdict: stands, ruled by the shepherd
 ---
 # F013 — the red radio suites wait on a credential only a human grants
 
