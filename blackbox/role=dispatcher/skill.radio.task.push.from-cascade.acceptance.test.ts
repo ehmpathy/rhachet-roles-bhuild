@@ -258,6 +258,7 @@ describe('radio.task.push --from a cascade file', () => {
           '--promise task-to-public-repo-is-anonymized',
         );
         expect(result.output).not.toContain('--into');
+        expect(result.output).not.toContain('--description');
         expect(asSnappable(result)).toMatchSnapshot();
       });
 

@@ -12,3 +12,5 @@
 | [F008](inventory.of=fulcrums.case=F008-send-lines-stay-whole-past-the-width.md) | the send lines of `dispatched?` stay one whole line each, though a real route's path runs past 100 columns | clean | two-way | open | 75% |
 | [F009](inventory.of=fulcrums.case=F009-the-lines-of-a-verdict-nest-under-its-reason.md) | the lines of a verdict nest under its reason, as children of the last branch | clean | two-way | open | 85% |
 | [F010](inventory.of=fulcrums.case=F010-the-tail-journey-stubs-the-ship-judges.md) | the tail journey stubs the ship judges, and the ship judge journey walks them live | clean | two-way | open | 80% |
+| [F011](inventory.of=fulcrums.case=F011-the-judge-journey-asserts-and-the-cli-snaps.md) | the judge journey asserts the gate, and the judge cli test snaps the text | clean | two-way | open | 70% |
+| [F012](inventory.of=fulcrums.case=F012-the-boot-budget-stays-at-4000.md) | the boot budget of the behaver role stays at 4000 | clean | two-way | open | 95% |

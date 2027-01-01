@@ -27,7 +27,9 @@ and in the cli acceptance test.
   that a temp repo cannot have.
 - rational: no. a stub of a judge here cannot hide a defect, since the judge is walked live in its own journey.
 - relevant: no. the rule exists to keep a suite inside its time budget; a judge is one call, so the cost it saves is nil.
-- orphaned: no. the judges are walked live in `skill.route.ship.judge.journey.acceptance.test.ts`.
+- baseless: no. the rule text names review rosters, and the judge journey and the judge cli test walk each judge live.
+- reckless: no. a test helper is cheap to put back, and a wrong dispute costs one clean rework.
+- orphaned: no. none, the rule is this repo's own and is left as it reads; the judges are walked live in `skill.route.ship.judge.journey.acceptance.test.ts`.
 
 ## rework, why
 

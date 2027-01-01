@@ -208,6 +208,35 @@ describe('asRadioPromiseNudgeOutput', () => {
     });
   });
 
+  given('[case8] a push from a cascade file, no promise', () => {
+    when('[t0] the nudge renders', () => {
+      const output = asRadioPromiseNudgeOutput({
+        record: genRecord({}),
+        recordPath,
+        args: {
+          ...argsCreate,
+          from: '.cascades/CL001-reminder-twice.md',
+          title: null,
+          description: null,
+        },
+        behind: 0,
+        deliverNeedsClaim: false,
+        backlogBranches: [],
+      });
+      then('the re-run keeps --from, and names no body and no repo', () => {
+        const last = output.split('\n').at(-1) ?? '';
+        expect(last).toContain('--from .cascades/CL001-reminder-twice.md');
+        expect(last).toContain(`--promise ${LITERAL}`);
+        expect(last).not.toContain('--description');
+        expect(last).not.toContain('--into');
+      });
+
+      then('it names no body carried from an earlier push', () => {
+        expect(output).not.toContain('a body from an earlier push');
+      });
+    });
+  });
+
   given('[case5] a nudge after a drain that carried a backlog', () => {
     when('[t0] the nudge renders', () => {
       const output = asRadioPromiseNudgeOutput({
