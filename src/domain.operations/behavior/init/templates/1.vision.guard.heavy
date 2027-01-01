@@ -236,7 +236,7 @@ reviews:
     # with owners, a requirement that serves no words of the promise, or a dropped word of the wish.
     # a self review cannot refuse; this peer lane's blocker stops the stone under `reviewed?`.
     - slug: requirement-collapse
-      run: $rhx review --repo bhrain --mode hard --rules '.agent/repo=bhuild/role=behaver/briefs/practices/behavior.vision/rule.require.requirement-collapse.md' --refs '$route/0.wish.md' --diffs since-main --paths-with '$route/1.vision.*.md' --join intersect --conversation $conversation --output "$output"
+      run: $rhx review --repo bhrain --mode hard --rules '.agent/repo=bhuild/role=behaver/briefs/practices/behavior.vision/rule.require.requirement-collapse.md' --refs '$route/0.wish.md' --refs '$route/1.vision.experience*.md' --diffs since-main --paths-with '$route/1.vision.yield.md' --join intersect --conversation $conversation --output "$output"
       budget: 3
       level: 1
 

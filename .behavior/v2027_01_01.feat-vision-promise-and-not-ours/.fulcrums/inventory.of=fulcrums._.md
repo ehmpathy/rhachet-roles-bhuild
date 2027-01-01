@@ -10,3 +10,5 @@
 | F006 | the architect glob matches no file until #1935 lands | clean | two-way | open | 88% |
 | F007 | a deterministic check of the promise is beyond the wish | clean | two-way | open | 85% |
 | F008 | the boot budget follows the linked render | clean | two-way | open | 86% |
+| F009 | the 5.1 guards merge the expansion rule into the intent lane | clean | two-way | open | 90% |
+| F010 | a light route refuses a bad criterion at 3.3.1, one stage late | clean | two-way | open | 88% |

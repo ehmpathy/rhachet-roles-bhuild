@@ -532,10 +532,10 @@ reviews:
       level: 1
 
     # requirement expansion — the refusal: a criterion or a component that serves no words of the vision's
-    # promise. the blocker quotes it and the promise. it reads the blueprint alone: the 2.1 guard of a
-    # heavy route already grades the criteria, so they are not graded twice.
+    # promise. the blocker quotes it and the promise. it reads the matrix and blueprint criteria (2.2, 2.3)
+    # and the blueprint: the 2.1 guard of a heavy route grades 2.1, so that file is not graded twice.
     - slug: requirement-expansion
-      run: $rhx review --repo bhrain --mode hard --rules '.agent/repo=bhuild/role=behaver/briefs/practices/behavior.vision/rule.forbid.requirement-expansion.md' --refs '$route/0.wish.md' --refs '$route/1.vision.yield.md' --diffs since-main --paths-with '$route/3.3.*.blueprint.*.md' --join intersect --conversation $conversation --output "$output"
+      run: $rhx review --repo bhrain --mode hard --rules '.agent/repo=bhuild/role=behaver/briefs/practices/behavior.vision/rule.forbid.requirement-expansion.md' --refs '$route/0.wish.md' --refs '$route/1.vision.yield.md' --diffs since-main --paths-with '$route/2.[23].*.md' --paths-with '$route/3.3.*.blueprint.*.md' --join intersect --conversation $conversation --output "$output"
       budget: 3
       level: 1
 

@@ -110,7 +110,7 @@ describe('templates.promise', () => {
           });
           expect(run).toContain(`--rules ${RULE_COLLAPSE_PATH}`);
           expect(run).toContain("--refs '$route/0.wish.md'");
-          expect(run).toContain("--paths-with '$route/1.vision.*.md'");
+          expect(run).toContain("--paths-with '$route/1.vision.yield.md'");
         });
       });
     });
@@ -177,10 +177,12 @@ describe('templates.promise', () => {
             slug: 'requirement-expansion',
           });
 
-          // a light route has no 2.1 guard, so this lane reads the criteria;
-          // a heavy route's 2.1 guard grades them, so they are not graded twice
-          const readsCriteria = run.includes("--paths-with '$route/2.*.md'");
-          expect(readsCriteria).toBe(name.endsWith('.light'));
+          // a light route has no 2.1 guard, so this lane reads all criteria;
+          // a heavy route's 2.1 guard grades 2.1, so this lane reads 2.2 and 2.3
+          const criteriaPath = name.endsWith('.light')
+            ? "--paths-with '$route/2.*.md'"
+            : "--paths-with '$route/2.[23].*.md'";
+          expect(run).toContain(criteriaPath);
         });
 
         then('its maintenance lane reads the architect globs', () => {
@@ -238,6 +240,10 @@ describe('templates.promise', () => {
       then('it asks for the promise and the not-ours list', () => {
         expect(scene.text).toContain('## promise');
         expect(scene.text).toContain('## not ours');
+      });
+
+      then('its table line is marked as an example', () => {
+        expect(scene.text).toContain('| example: ');
       });
 
       then('it asks for them before the outcome world', () => {
