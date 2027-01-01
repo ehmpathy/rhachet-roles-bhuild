@@ -61,7 +61,7 @@ const getOneLaneRunRequired = (input: {
 
   // bound the lane at the next slug, so a neighbor's run line never counts
   const next = lines.findIndex(
-    (line, index) => index > at && line.includes('- slug: '),
+    (line, index) => index > at && line.trim().startsWith('- slug: '),
   );
   const body = lines.slice(at + 1, next < 0 ? lines.length : next);
   const run = body.find((line) => line.includes('run:'));
@@ -72,6 +72,42 @@ const getOneLaneRunRequired = (input: {
       hint: 'a lane needs a `run:` line before the next slug',
     });
   return run;
+};
+
+/**
+ * .what = each behaver rule path a guard's lanes name with no glob in it, as a file path under src
+ * .why  = the walk reads single and double quotes alike, so a quote style never hides a path
+ */
+const getAllBehaverRulePaths = (input: { text: string }): string[] => {
+  const prefix = '.agent/repo=bhuild/role=behaver/';
+  const paths: string[] = [];
+  for (const match of input.text.matchAll(/--rules (['"])([^'"]+)\1/g)) {
+    const rule = match[2]!;
+    if (!rule.startsWith(prefix)) continue;
+    if (/[*{]/.test(rule)) continue;
+    paths.push(
+      path.join(
+        REPO_ROOT,
+        'src/domain.roles/behaver',
+        rule.slice(prefix.length),
+      ),
+    );
+  }
+  return paths;
+};
+
+/**
+ * .what = whether one section title comes before another in a text
+ * .why  = names the order claim, so a test reads as the claim and not as string positions
+ */
+const isSectionBefore = (input: {
+  text: string;
+  first: string;
+  second: string;
+}): boolean => {
+  const first = input.text.indexOf(input.first);
+  const second = input.text.indexOf(input.second);
+  return first >= 0 && second >= 0 && first < second;
 };
 
 /**
@@ -247,12 +283,21 @@ describe('templates.promise', () => {
       });
 
       then('it asks for them before the outcome world', () => {
-        expect(scene.text.indexOf('## promise')).toBeLessThan(
-          scene.text.indexOf('## the outcome world'),
-        );
-        expect(scene.text.indexOf('## not ours')).toBeLessThan(
-          scene.text.indexOf('## the outcome world'),
-        );
+        const world = '## the outcome world';
+        expect(
+          isSectionBefore({
+            text: scene.text,
+            first: '## promise',
+            second: world,
+          }),
+        ).toBe(true);
+        expect(
+          isSectionBefore({
+            text: scene.text,
+            first: '## not ours',
+            second: world,
+          }),
+        ).toBe(true);
       });
     });
   });
@@ -267,33 +312,48 @@ describe('templates.promise', () => {
       '5.1.execution.from_vision.guard',
       '5.1.execution.phase0_to_phaseN.guard',
     ] as const;
-    const PREFIX = '.agent/repo=bhuild/role=behaver/';
     GUARDS.forEach((name) => {
       when(`[t0] ${name} is read`, () => {
-        const scene = useBeforeAll(async () => {
-          const text = getOneTemplateContentRequired({ name });
-
-          // each quoted behaver path with no glob in it, as a path under src
-          const paths: string[] = [];
-          for (const match of text.matchAll(/--rules '([^']+)'/g)) {
-            const rule = match[1]!;
-            if (!rule.startsWith(PREFIX)) continue;
-            if (/[*{]/.test(rule)) continue;
-            paths.push(
-              path.join(
-                REPO_ROOT,
-                'src/domain.roles/behaver',
-                rule.slice(PREFIX.length),
-              ),
-            );
-          }
-          return { paths };
-        });
+        const scene = useBeforeAll(async () => ({
+          paths: getAllBehaverRulePaths({
+            text: getOneTemplateContentRequired({ name }),
+          }),
+        }));
 
         then('each behaver --rules path names a file that ships', () => {
           expect(scene.paths.length).toBeGreaterThan(0);
           const absent = scene.paths.filter((file) => !existsSync(file));
           expect(absent).toEqual([]);
+        });
+      });
+    });
+  });
+
+  given('[case8] the self-review questions that ask for the promise', () => {
+    const QUESTIONS = [
+      ['1.vision.guard.light', 'does the promise break without it?'],
+      ['1.vision.guard.heavy', 'does the promise break without it?'],
+      [
+        '2.1.criteria.blackbox.guard.heavy',
+        "which words of the vision's promise does this criterion serve?",
+      ],
+      [
+        '3.3.1.blueprint.product.guard.light',
+        "which words of the vision's promise does this component serve?",
+      ],
+      [
+        '3.3.1.blueprint.product.guard.heavy',
+        "which words of the vision's promise does this component serve?",
+      ],
+    ] as const;
+    QUESTIONS.forEach(([name, question]) => {
+      when(`[t0] ${name} is read`, () => {
+        const scene = useBeforeAll(async () => ({
+          text: getOneTemplateContentRequired({ name }),
+        }));
+
+        then('a self review asks the promise question', () => {
+          expect(scene.text).toContain(question);
         });
       });
     });
