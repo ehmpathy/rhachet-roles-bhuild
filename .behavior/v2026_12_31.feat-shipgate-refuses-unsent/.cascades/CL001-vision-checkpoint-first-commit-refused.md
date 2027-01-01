@@ -1,7 +1,7 @@
 ---
 from: self
 repo: ehmpathy/rhachet-roles-bhuild
-task: ehmpathy/rhachet-roles-bhuild#887
+task: dropped. ehmpathy/rhachet-roles-bhuild#887 already takes the whole checkpoint section out of the stones
 hazardous: no. the yield is intact on disk; only the remote copy waits
 pointless: no. the repair is a template edit plus its test, more than this stone's scope
 bothersome: no. the checkpoint text predates this route

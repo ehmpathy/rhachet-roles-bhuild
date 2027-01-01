@@ -1,7 +1,7 @@
 ---
 from: enroll-impl-arch-defects/r011/blocker.6
 repo: ehmpathy/rhachet-roles-bhuild
-task: null
+task: dropped. the draft sits in the route's own .route/, which the fellable judge passes over, so it is fine
 hazardous: no. the file is a draft under the own `.route/` of the route; no run reads it back
 pointless: no. a move of the write into the contract changes the sample the vision shows and its test
 bothersome: no. the approved vision names the write

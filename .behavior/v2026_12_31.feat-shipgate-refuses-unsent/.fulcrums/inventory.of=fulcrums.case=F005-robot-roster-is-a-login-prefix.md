@@ -1,17 +1,17 @@
 ---
 rework: clean
 revoke: two-way
-confidence: 70%
+confidence: 95%
 verdict: null
 ---
-# `pull-approved?` treats a login that opens with `seaturtle` as a robot
+# `pull-approved?` treats a login that ends in `seaturtle` as a robot
 
 ## the fork
 
 ehmpathy counts a reviewer only when the login is not on its seaturtle robot roster. that roster
 is read by an ehmpathy function that this package cannot call. two ways to stand in:
 
-- a. a login that opens with `seaturtle`, or has `[bot]`, is a robot
+- a. a login that ends in `seaturtle`, with or without `[bot]`, is a robot (`seaturtle[bot]`, `ehm-seaturtle`, `ehm-a-seaturtle`)
 - b. read the roster from ehmpathy's keyrack file, which ties this judge to its layout
 
 ## taken
@@ -26,10 +26,10 @@ clean: the one `robots` list is built in one place of `judgeShip.ts`. a swap is 
 
 two-way: naught is sent or stored; a wrong call refuses or passes one pull, and a rerun reads again.
 
-## confidence, why low
+## confidence, why not higher
 
-70%: a human reviewer whose login opens with `seaturtle` would not count, and a robot with another
-prefix would. neither has been seen, and the roster is short.
+95%: a human whose login ends in `seaturtle` would not count, and a robot with another suffix would.
+neither has been seen, the three real shapes are clamped in a test, and the roster is short.
 
 ## where
 

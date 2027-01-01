@@ -2,7 +2,7 @@
 rework: clean
 revoke: two-way
 confidence: 88%
-verdict: upheld by the shepherd of rhachet-briefs-ehmpathy#16, way b, as a reference link
+verdict: upheld by the shepherd of the plan, way b, as a reference link
 ---
 # F003: a fulcrum link is a blob url at the head sha
 

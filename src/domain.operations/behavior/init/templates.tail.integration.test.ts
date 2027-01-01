@@ -562,7 +562,7 @@ describe('templates.tail', () => {
 
       then('the cascades are sent only after the approval (S001)', () => {
         expect(scene.flat).toContain(
-          'send each file in `$BEHAVIOR_DIR_REL/.cascades/` still at `task: null`, via `rhx radio.task.push --via gh.issues`, and write its number at `task:`.',
+          'send each file in `$BEHAVIOR_DIR_REL/.cascades/` still at `task: null`, one per call, via `rhx radio.task.push --from <file>`.',
         );
       });
 
@@ -576,15 +576,16 @@ describe('templates.tail', () => {
       );
 
       then(
-        'the order is: approval, asks, cascades, fresh vision, pass, commit and push, release (S001, S008)',
+        'the order is: approval, asks, cascades, fresh vision, commit and push, pass, commit the pass, release (S001, S008)',
         () => {
           const steps = [
             'wait for the approval',
             'an approval may carry asks',
             'send each file',
             'make the pull whole for its reader again.',
-            'pass this stone.',
             'then commit all changes and push',
+            'pass this stone.',
+            'then commit what the pass wrote',
             'release it: `rhx git.release',
           ].map((step) => scene.flat.indexOf(step));
           expect(steps.every((index) => index >= 0)).toEqual(true);

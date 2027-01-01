@@ -2,7 +2,7 @@
 rework: clean
 revoke: two-way
 confidence: 80%
-verdict: upheld by the shepherd of rhachet-briefs-ehmpathy#16, way b
+verdict: upheld by the shepherd of the plan, way b
 ---
 # F001: read bhrain's readers by their dist path, in one adapter
 

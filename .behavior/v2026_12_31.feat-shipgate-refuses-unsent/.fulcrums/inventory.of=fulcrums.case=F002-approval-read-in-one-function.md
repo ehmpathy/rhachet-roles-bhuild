@@ -2,7 +2,7 @@
 rework: clean
 revoke: two-way
 confidence: 88%
-verdict: upheld by the shepherd of rhachet-briefs-ehmpathy#16, way b
+verdict: upheld by the shepherd of the plan, way b
 ---
 # F002: read the pull's reviews in one function, by ehmpathy's rule
 

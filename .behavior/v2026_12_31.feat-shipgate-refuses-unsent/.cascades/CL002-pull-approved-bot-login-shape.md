@@ -1,7 +1,7 @@
 ---
 from: enroll-impl-arch-defects/r011/blocker.5
 repo: ehmpathy/rhachet-roles-bhuild
-task: null
+task: dropped. cured in this pull: a login that ends in seaturtle is a robot, with both real shapes clamped in a test
 hazardous: no. a bot review that counts needs a bot to approve a pull, and a human still owns the merge
 pointless: no. the repair needs a real pull that carries a bot review, which does not exist yet on this route
 bothersome: no. the roster read belongs to `CR002`; this is its check
