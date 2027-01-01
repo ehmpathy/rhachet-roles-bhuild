@@ -7,3 +7,6 @@
 | F003 | `complexity-collapse` cited as the architect's peer rule | clean | two-way | ruled: stands | 90% |
 | F004 | 2.1 heavy gains a `reviewed?` judge so its lane can refuse | clean | two-way | ruled: stands | 95% |
 | F005 | the first checkpoint wears the pull title | clean | two-way | ruled: dropped | 85% |
+| F006 | the architect glob matches no file until #1935 lands | clean | two-way | open | 88% |
+| F007 | a deterministic check of the promise is beyond the wish | clean | two-way | open | 85% |
+| F008 | the boot budget follows the linked render | clean | two-way | open | 86% |
