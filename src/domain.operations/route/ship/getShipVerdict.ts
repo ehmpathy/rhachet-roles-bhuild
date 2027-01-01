@@ -9,6 +9,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join, relative } from 'node:path';
+import { RADIO_QUEUE_EMPTY_LINE } from '../../radio/record/asRadioHeldOutput';
 import { asWrappedLines, type ShipVerdict } from './asShipVerdictOutput';
 import { getBhrainReaders } from './getBhrainReaders';
 import { getPullApproval, type PullReview } from './getPullApproval';
@@ -40,7 +41,8 @@ const run = (input: { cmd: string; args: string[]; cwd: string }) => {
 
 /**
  * .what = whether the radio queue of the repo has a task that waits
- * .note = the queue says `naught` where it is empty; any other output names a task
+ * .note = the queue prints one whole line where it is empty; any other output names a task, and
+ *         a task titled with the same word must never read as an empty queue
  */
 const isRadioQueueNotEmpty = (input: { repo: string }): boolean => {
   const queue = run({
@@ -53,7 +55,9 @@ const isRadioQueueNotEmpty = (input: { repo: string }): boolean => {
       fix: 'run `rhx radio.task.queue get` and fix what it says, then run the judge again',
       detail: queue.err,
     });
-  return queue.out !== '' && !/naught/.test(queue.out);
+  return !queue.out
+    .split('\n')
+    .some((line) => line.trim() === RADIO_QUEUE_EMPTY_LINE);
 };
 
 /**
@@ -68,15 +72,29 @@ type PullRead = {
   state?: string;
 };
 
+/**
+ * .what = whether the stderr of a failed `gh pr view` says the branch has no pull
+ * .note = the text is captured from a real `gh` run, and clamped by a unit test
+ */
+export const asPullAbsentFromGhError = (input: { err: string }): boolean =>
+  /no pull requests found/i.test(input.err);
+
 const getPullOfBranch = (input: { repo: string }): PullRead => {
   const got = run({
     cmd: 'gh',
     args: ['pr', 'view', '--json', 'number,body,headRefOid,url,state'],
     cwd: input.repo,
   });
-  if (!got.ok)
+  if (!got.ok && asPullAbsentFromGhError({ err: got.err }))
     throw new ConstraintError('no pull found for this branch', {
       fix: 'push the branch and open its pull',
+      detail: got.err,
+    });
+  // any other fault of `gh` (a stale login, a network fault) is no proof that no pull exists,
+  // so it never sends the driver to open a second pull
+  if (!got.ok)
+    throw new ConstraintError('the pull of this branch could not be read', {
+      fix: 'run `gh pr view`, fix what it says (a stale login: `gh auth login`), then run the judge again',
       detail: got.err,
     });
   // external boundary: the json of `gh` has no type here; the keys come from --json above
@@ -88,6 +106,14 @@ const getPullOfBranch = (input: { repo: string }): PullRead => {
     });
   return pull;
 };
+
+/**
+ * .what = whether a login is a robot of the seaturtle family
+ * .why = real robots end in `seaturtle`, with or without `[bot]`: `seaturtle[bot]`,
+ *        `ehm-seaturtle` (a member), `ehm-a-seaturtle` (a contributor, no `[bot]` in its login)
+ */
+export const asLoginOfRobot = (input: { login: string }): boolean =>
+  /seaturtle(\[bot\])?$/i.test(input.login);
 
 /**
  * .what = the calls the pull must name: unsure disputes and unruled one-way calls
@@ -252,7 +278,7 @@ const judgeApproved = async (input: {
   const approval = getPullApproval({
     reviews,
     robots: reviews
-      .filter((review) => /^seaturtle/i.test(review.user!.login))
+      .filter((review) => asLoginOfRobot({ login: review.user!.login }))
       .map((review) => review.user!.login),
   });
   if (approval.approved)

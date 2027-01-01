@@ -197,6 +197,13 @@ const asFooterLine = (input: {
 };
 
 /**
+ * .what = the one line the queue list prints where no task waits
+ * .why = the ship judges read the queue by this line, whole; a task titled with the same word
+ *        must never read as an empty queue
+ */
+export const RADIO_QUEUE_EMPTY_LINE = '🦫 naught held for the radio';
+
+/**
  * .what = the held backlog, for a human who asks, or as a one-line stop reminder
  * .why = the clone reminds the human at stop: what waits, and how to free it.
  *        the reminder is one line (token-light) and naught when none is held
@@ -238,7 +245,7 @@ export const asRadioHeldOutput = (input: {
     return `🦫 ${count} ${noun} held, the radio is open · next push delivers ${them}`;
 
   // list: the whole backlog, one row per record with its state, then its lift or its fixes
-  if (count === 0) return '🦫 naught held for the radio';
+  if (count === 0) return RADIO_QUEUE_EMPTY_LINE;
   return [
     '🦫 held for the radio',
     ...asRadioTreeLines({
