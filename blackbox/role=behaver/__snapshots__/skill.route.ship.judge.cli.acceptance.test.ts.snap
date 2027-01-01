@@ -183,7 +183,22 @@ exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route 
 }
 `;
 
-exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route and stand-ins for gh when: [t13] gh faults on the read of the pull, with a stale login then: flagged? refuses, names the fault, and sends no one to open a pull 1`] = `
+exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route and stand-ins for gh when: [t13] a member asks for changes on the pull then: pull-approved? refuses, and names who asked for changes 1`] = `
+{
+  "stderr": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+   └─ ✋ blocked by constraints",
+  "stdout": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+
+🦫 not yet...
+
+🌲 route.ship.judge --mechanism pull-approved?
+   ├─ passed: false
+   └─ reason: changes are requested by bert
+      └─ answer each change asked for, ask for a second look, then run this judge again",
+}
+`;
+
+exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route and stand-ins for gh when: [t14] gh faults on the read of the pull, with a stale login then: flagged? refuses, names the fault, and sends no one to open a pull 1`] = `
 {
   "stderr": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
    └─ ✋ blocked by constraints",

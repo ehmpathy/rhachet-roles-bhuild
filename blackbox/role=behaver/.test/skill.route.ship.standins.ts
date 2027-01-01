@@ -43,7 +43,10 @@ export const genShipStandIns = (input: {
   ].join('\n');
   fs.writeFileSync(path.join(standInDir, 'gh'), gh, { mode: 0o755 });
 
-  const setPull = (pull: { body: string }): void =>
+  // a pull stands again after an absent or faulted read: the fact files are cleared
+  const setPull = (pull: { body: string }): void => {
+    fs.rmSync(path.join(factsDir, 'pull.absent'), { force: true });
+    fs.rmSync(path.join(factsDir, 'pull.fault'), { force: true });
     fs.writeFileSync(
       path.join(factsDir, 'pull.json'),
       JSON.stringify({
@@ -54,6 +57,7 @@ export const genShipStandIns = (input: {
         state: 'OPEN',
       }),
     );
+  };
   const setReviews = (
     reviews: { login: string; verdict: string; association: string }[],
   ): void =>

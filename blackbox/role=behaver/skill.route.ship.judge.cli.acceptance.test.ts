@@ -293,7 +293,25 @@ describe('skill.route.ship.judge cli', () => {
       });
     });
 
-    when('[t13] gh faults on the read of the pull, with a stale login', () => {
+    when('[t13] a member asks for changes on the pull', () => {
+      const result = useBeforeAll(async () => {
+        scene.standIns.setPull({ body: 'a pull of the sample route' });
+        scene.standIns.setReviews([
+          { login: 'bert', verdict: 'CHANGES_REQUESTED', association: 'MEMBER' },
+        ]);
+        return scene.runJudge(
+          `--mechanism 'pull-approved?' --stone 7.3.release --route ${ROUTE}`,
+        );
+      });
+
+      then('pull-approved? refuses, and names who asked for changes', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.output).toContain('changes are requested by bert');
+        expect(asSnappable(result)).toMatchSnapshot();
+      });
+    });
+
+    when('[t14] gh faults on the read of the pull, with a stale login', () => {
       const result = useBeforeAll(async () => {
         scene.standIns.setPullFault();
         return scene.runJudge(
