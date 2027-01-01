@@ -121,7 +121,7 @@ describe('templates.promise', () => {
           expect(run).toContain("--paths-with '$route/2.*.md'");
         });
 
-        then('its arch-hazards-maintenance lane reads the architect globs', () => {
+        then('its maintenance lane reads the architect globs', () => {
           const run = getOneLaneRunRequired({
             text: scene.text,
             slug: 'arch-hazards-maintenance',
@@ -143,7 +143,7 @@ describe('templates.promise', () => {
           text: getOneTemplateContentRequired({ name }),
         }));
 
-        then('its behavior-intent-coverage lane reads the expansion rule', () => {
+        then('its intent lane reads the expansion rule', () => {
           const run = getOneLaneRunRequired({
             text: scene.text,
             slug: 'behavior-intent-coverage',
@@ -151,7 +151,7 @@ describe('templates.promise', () => {
           expect(run).toContain(`--rules ${RULE_EXPANSION_PATH}`);
         });
 
-        then('its arch-hazards-maintenance lane reads the architect globs', () => {
+        then('its maintenance lane reads the architect globs', () => {
           const run = getOneLaneRunRequired({
             text: scene.text,
             slug: 'arch-hazards-maintenance',
