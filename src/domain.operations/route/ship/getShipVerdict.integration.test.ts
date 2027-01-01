@@ -221,6 +221,26 @@ describe('getShipVerdict', () => {
     });
   });
 
+  given('[case9] a pull whose reviews gh cannot read', () => {
+    const scene = genRepo({ withBhrain: true });
+
+    when('[t0] pull-approved? judges it', () => {
+      then('it fails closed, names the read, and does not pass', async () => {
+        const error = await getError(
+          getShipVerdict({
+            mechanism: 'pull-approved?',
+            readPull: () => ({ number: 891, body: '' }),
+            ...scene,
+          }),
+        );
+        expect(error).toBeInstanceOf(ConstraintError);
+        expect((error as Error).message).toContain(
+          'the reviews of the pull could not be read',
+        );
+      });
+    });
+  });
+
   given('[case5b] a tree with a commit its upstream lacks', () => {
     const scene = genRepo({ withBhrain: false });
     const remote = mkdtempSync(join(tmpdir(), 'ship-remote-'));
