@@ -3,7 +3,7 @@
 #   next 100. the boot-budget clamp turns red the moment the boot outgrows it.
 #   measure: `npx rhachet roles cost --what src/domain.roles/behaver/boot.yml`
 budget:
-  tokens: 3_900
+  tokens: 4_400
 
 always:
   briefs:
@@ -32,6 +32,10 @@ always:
 
       # cross-stage: a vision says what ships, now; a change that makes a line false rewrites it
       - briefs/practices/behavior.vision/rule.forbid.stale-visions.md
+
+      # a vision and a pull open with what we gain and why we care; no text leans on unread background
+      - briefs/practices/behavior.vision/rule.require.gain-and-care-at-head.md
+      - briefs/practices/behavior.vision/rule.forbid.implicit-background.md
 
     ref:
       # the argument behind the said catalog-evolution cue — fetched to dispute or teach it

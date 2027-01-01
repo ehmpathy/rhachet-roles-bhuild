@@ -1,0 +1,7 @@
+# rule.require.gain-and-care-at-head
+
+a vision and a pull description open with `## what we gain` (the benefit a reader gets), then `## why we care` (the cost today, or the case that showed it). first, above every other section, plain to a reader with zero context. never a list of parts, never a coined term.
+a wish that asks a vision to lead with another section yields: the two heads come first, and that section follows.
+test: hand both to a stranger; can they say what changes and why, with no question?
+blocker: neither, or one of the two, absent · nitpick: the two below other sections, or an old header (`what this builds`, `why we want <x>`) in their place · no concern: the two first, and `what this builds` below
+full: rule.require.gain-and-care-at-head.md

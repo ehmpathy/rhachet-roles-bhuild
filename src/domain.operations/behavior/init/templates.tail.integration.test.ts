@@ -330,6 +330,12 @@ describe('templates.tail', () => {
           '- its title and description say what we gain, why we care, and each call you were unsure of',
         );
         expect(scene.flat).toContain(
+          '- its description opens with `## what we gain`, then `## why we care`, in plain words',
+        );
+        expect(scene.flat).toContain(
+          'no line leans on a stone, a route, an id, or another pull the reader was never given',
+        );
+        expect(scene.flat).toContain(
           '- the vision, and each doc the work touched, is true of the work as it stands',
         );
         expect(scene.flat).toContain(

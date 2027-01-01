@@ -2,8 +2,8 @@
   "count": 0,
   "stone": null,
   "brain": {
-    "slug": "claude-opus-5-5[1m]",
+    "slug": "claude-sonnet-5-5[1m]",
     "effort": null,
-    "stone": "1.vision"
+    "stone": "5.1.execution.from_vision"
   }
 }

@@ -170,6 +170,17 @@ zero tolerance. zero exceptions. that's the price of trust.
 
 </brief.say>
 
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.forbid.implicit-background.md.min">
+# rule.forbid.implicit-background
+
+text a reader outside the work reads (vision, pull description, review reply, comment, report, dispatched task) must not lean on what that reader was never given. child of \`rule.forbid.riddles\` and \`rule.forbid.decode-friction\` (bhrain telepath, if enrolled). a vision here is its yield; an id is no defect where its own catalog defines it
+blocker: a sentence whose sense rests on an unread file, route, stone, conversation, or pull ("closes 5.1, per F004") · a bare id or code word undefined at first use (\`M2.3.2B\`, \`case=5\`)
+no defect: a citation for depth beside a sentence that already stands · an id beside its definition
+test: hand it to a stranger; can they say what changed, why, and what is asked, with no question?
+full: rule.forbid.implicit-background.md
+
+</brief.say>
+
 <brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.forbid.stale-visions.md.min">
 # rule.forbid.stale-visions
 
@@ -209,6 +220,17 @@ bound: outside the wish's scope → flag it to the wisher, never force-fit
 
 blocker: a new critipath absent from the inventory or undemoed as the stage passes · an experience demoed or tested outside the catalog · a critipath with no real test once verification passes
 nitpick: an alterpath left un-itemized
+
+</brief.say>
+
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.require.gain-and-care-at-head.md.min">
+# rule.require.gain-and-care-at-head
+
+a vision and a pull description open with \`## what we gain\` (the benefit a reader gets), then \`## why we care\` (the cost today, or the case that showed it). first, above every other section, plain to a reader with zero context. never a list of parts, never a coined term.
+a wish that asks a vision to lead with another section yields: the two heads come first, and that section follows.
+test: hand both to a stranger; can they say what changes and why, with no question?
+blocker: neither, or one of the two, absent · nitpick: the two below other sections, or an old header (\`what this builds\`, \`why we want <x>\`) in their place · no concern: the two first, and \`what this builds\` below
+full: rule.require.gain-and-care-at-head.md
 
 </brief.say>
 
@@ -296,9 +318,13 @@ exports[`roleArtifacts given: [case5] each declared boot, against the budget it 
 </brief.say>
 <brief.say path="src/domain.roles/behaver/briefs/practices/behavior.verification/philosophy.verification-strictness.md.min">
 </brief.say>
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.forbid.implicit-background.md.min">
+</brief.say>
 <brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.forbid.stale-visions.md.min">
 </brief.say>
 <brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.require.experience-catalog-evolution.md.min">
+</brief.say>
+<brief.say path="src/domain.roles/behaver/briefs/practices/behavior.vision/rule.require.gain-and-care-at-head.md.min">
 </brief.say>
 <briefs.ref base="src/domain.roles/behaver/briefs/practices/">
 behavior.blueprint/rule.require.criteria-satisfied.md
