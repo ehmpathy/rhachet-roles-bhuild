@@ -330,7 +330,7 @@ describe('templates.tail', () => {
           '- its title and description say what we gain, why we care, and each call you were unsure of',
         );
         expect(scene.flat).toContain(
-          '- its description opens with `## what we gain`, then `## why we care`, in plain words',
+          '- its description opens with `## what we gain`, then `## why we care`, each a tree of bullets in plain words, and no paragraph',
         );
         expect(scene.flat).toContain(
           'no line leans on a stone, a route, an id, or another pull the reader was never given',
@@ -404,10 +404,13 @@ describe('templates.tail', () => {
         () => {
           const flat = asProseFlat({ text: scene.guard });
           expect(flat).toContain(
-            'does the pull description open with `## what we gain` and `## why we care`, in plain words?',
+            'does the pull description open with `## what we gain` and `## why we care`, each a tree of bullets, in plain words?',
           );
           expect(flat).toContain(
             'does any line lean on a stone, a route, an id, or another pull the reader was never given?',
+          );
+          expect(flat).toContain(
+            'do the first two sections need a prior: a word only insiders know (route, stone, gate, blocker, driver, fulcrum), or a new word used before it is explained?',
           );
         },
       );
@@ -592,7 +595,7 @@ describe('templates.tail', () => {
         'the pull opens with the two heads and leans on naught the reader lacks (S008)',
         () => {
           expect(scene.flat).toContain(
-            'its description opens with `## what we gain`, then `## why we care`, in plain words, and leans on no stone, route, or id the reader was never given.',
+            'its description opens with `## what we gain`, then `## why we care`, each a tree of bullets in plain words and no paragraph, and leans on no stone, route, or id the reader was never given.',
           );
         },
       );
@@ -667,10 +670,13 @@ describe('templates.tail', () => {
         () => {
           const flat = asProseFlat({ text: scene.guard });
           expect(flat).toContain(
-            'does the pull description still open with `## what we gain` and `## why we care`, in plain words?',
+            'does the pull description still open with `## what we gain` and `## why we care`, each a tree of bullets, in plain words?',
           );
           expect(flat).toContain(
             'does any line lean on a stone, a route, an id, or another pull the reader was never given?',
+          );
+          expect(flat).toContain(
+            'do the first two sections need a prior: a word only insiders know (route, stone, gate, blocker, driver, fulcrum), or a new word used before it is explained?',
           );
         },
       );

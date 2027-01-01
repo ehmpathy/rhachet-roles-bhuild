@@ -15,7 +15,14 @@ a vision, a pull description, a review reply, a comment, a report, a dispatched 
 | a vision | the sections a stranger reads first: `## what we gain`, `## why we care`, and `## promise` once it is there |
 | a pull description, a reply, a comment, a report, a task | the whole text. each is short, and a stranger reads all of it |
 
-below those sections a vision cites files, pulls and terms as its evidence. a lean there is a nitpick at most. a word that the roles of the route define, and an id beside its own catalog entry (`case=N`, `[tn]`), is no defect at all.
+below those sections a vision cites files, pulls and terms as its evidence. a lean there is a nitpick at most. below them only, a word that the roles of the route define, and an id beside its own catalog entry (`case=N`, `[tn]`), is no defect at all. in those first sections a route word (`route`, `stone`, `gate`, `blocker`, `driver`, `fulcrum`) is an insider word, and `rule.forbid.insider-priors` grades it.
+
+## .its peer
+
+`rule.forbid.insider-priors` is the peer of this rule, and each links to the other. the two are related, and they are not the same:
+
+- this rule: the text leans on what its reader was never given. the cure is to give it
+- `rule.forbid.insider-priors`: the text needs a prior, even one its reader has. the cure is to need none
 
 ## .the forbidden shapes
 
@@ -43,7 +50,7 @@ hand the text to a reader with zero context. can they say what changed, why, and
 
 blocker: a sentence whose sense rests on an unread artifact · a bare id or code word, undefined at first use. in a vision, only in the sections named above.
 nitpick: the same lean, below those sections of a vision.
-false positive: a citation for depth · an id beside its definition · a word the roles of the route define.
+false positive: a citation for depth · an id beside its definition · below the first sections of a vision, a word the roles of the route define.
 
 ## .limit
 

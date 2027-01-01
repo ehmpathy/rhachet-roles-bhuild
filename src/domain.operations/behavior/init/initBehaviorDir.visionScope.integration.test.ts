@@ -261,7 +261,7 @@ describe('initBehaviorDir.visionScope', () => {
           });
         });
 
-        then('the gain-and-care lane grades both new rules', () => {
+        then('the gain-and-care lane grades the three new rules', () => {
           const endsWith = (suffix: string) => (file: string) =>
             file.endsWith(suffix);
           expect(
@@ -272,6 +272,11 @@ describe('initBehaviorDir.visionScope', () => {
           expect(
             scene.walkGain.rules.some(
               endsWith('/rule.forbid.implicit-background.md'),
+            ),
+          ).toBe(true);
+          expect(
+            scene.walkGain.rules.some(
+              endsWith('/rule.forbid.insider-priors.md'),
             ),
           ).toBe(true);
           expect(scene.walkGain.refs.some(endsWith('/0.wish.md'))).toBe(true);
@@ -302,9 +307,18 @@ describe('initBehaviorDir.visionScope', () => {
 
         then('its first lines are snapped', () => {
           expect(
-            scene.stone.split('\n').slice(0, 24).join('\n'),
+            scene.stone.split('\n').slice(0, 26).join('\n'),
           ).toMatchSnapshot();
         });
+
+        then(
+          'it asks for each of the two as a tree of bullets, and no paragraph',
+          () => {
+            expect(scene.stone.replace(/\s+/g, ' ')).toContain(
+              'each of the two is a tree of bullets, and no paragraph',
+            );
+          },
+        );
       });
 
       when('[t2] the rule of the two heads is read', () => {
@@ -329,6 +343,53 @@ describe('initBehaviorDir.visionScope', () => {
             '| an old header (`what this builds`, `why we want <x>`) in their place | nitpick |',
           );
         });
+
+        then(
+          'a prior in the opener of a vision is a blocker, and a peer links both ways',
+          () => {
+            const readBrief = (name: string) =>
+              fs
+                .readFileSync(
+                  path.join(
+                    __dirname,
+                    `../../../domain.roles/behaver/briefs/practices/behavior.vision/${name}`,
+                  ),
+                  'utf-8',
+                )
+                .replace(/\s+/g, ' ');
+            const insider = readBrief('rule.forbid.insider-priors.md');
+            const insiderMin = readBrief('rule.forbid.insider-priors.md.min');
+            const implicit = readBrief('rule.forbid.implicit-background.md');
+            const implicitMin = readBrief(
+              'rule.forbid.implicit-background.md.min',
+            );
+            expect(insider).toContain(
+              '| a prior in the opener of a vision or a pull description | blocker |',
+            );
+            expect(insider).toContain(
+              '`route`, `stone`, `gate`, `blocker`, `driver`, `fulcrum`',
+            );
+            expect(insider).toContain('`rule.forbid.implicit-background`');
+            expect(insiderMin).toContain('`rule.forbid.implicit-background`');
+            expect(implicit).toContain('`rule.forbid.insider-priors`');
+            expect(implicitMin).toContain('`rule.forbid.insider-priors`');
+            expect(implicit).toContain(
+              'below them only, a word that the roles of the route define',
+            );
+          },
+        );
+
+        then(
+          'a paragraph in place of the tree is a blocker, and a run-on bullet a nitpick',
+          () => {
+            expect(brief).toContain(
+              '| a paragraph in place of the tree of bullets, in either of the two | blocker |',
+            );
+            expect(brief).toContain(
+              '| a run-on bullet: one bullet with a second "and", "so" or "which" | nitpick |',
+            );
+          },
+        );
       });
     }),
   );

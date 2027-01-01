@@ -16,3 +16,4 @@
 | F012 | dispute: the credential tests fail for an absent key (contract-snapshot lane) | clean | two-way | open | 85% |
 | F013 | dispute: the credential tests fail for an absent key (external-contract lane) | clean | two-way | open | 85% |
 | F014 | dispute: a tally counts a blocker that the review text never raises | clean | two-way | open | 88% |
+| F015 | the behaver boot budget goes from 4,400 to 4,800, and the cuts came first | clean | two-way | open | 85% |

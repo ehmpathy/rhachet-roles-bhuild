@@ -552,7 +552,8 @@ ${STUB_REVIEW_OUTPUT}
     content: `#!/usr/bin/env bash
 # stub review skill for tests - outputs success with no blockers,
 # except the gain-and-care lane, which refuses a vision yield whose first
-# two heads are not '## what we gain' then '## why we care': the crude check of its rule
+# two heads are not '## what we gain' then '## why we care', or whose body under
+# them is not a tree of bullets, or uses a word only insiders know: the crude check of its rules
 OUTPUT=""
 RULES=""
 PATHS=""
@@ -570,6 +571,10 @@ if [[ "$RULES" == *gain-and-care-at-head* ]]; then
     if [[ -f "$FILE" ]]; then
       HEADS="$(grep '^## ' "$FILE" | head -2 | tr '\\n' '|')"
       if [[ "$HEADS" != '## what we gain|## why we care|' ]]; then BLOCKERS=1; fi
+      # a line under either head that is no bullet makes a paragraph
+      if awk '/^## /{n++; next} n>=1 && n<=2 && NF && $0 !~ /^ *- /{bad=1} END{exit !bad}' "$FILE"; then BLOCKERS=1; fi
+      # a word only insiders know, in either head, is a prior
+      if awk '/^## /{n++; next} n>=1 && n<=2 && tolower($0) ~ /(^|[^a-z])(route|stone|gate|blocker|driver|fulcrum)([^a-z]|$)/{bad=1} END{exit !bad}' "$FILE"; then BLOCKERS=1; fi
     fi
   done
 fi

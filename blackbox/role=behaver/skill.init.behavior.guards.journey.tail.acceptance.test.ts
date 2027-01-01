@@ -346,7 +346,7 @@ const setYieldStaged = (input: {
   const yieldPath = path.join(input.behaviorDir, `${input.stone}.yield.md`);
   fs.writeFileSync(
     yieldPath,
-    `# ${input.stone}\n\n## what we gain\n\ntest ${input.stone}.\n\n## why we care\n\ntest care.`,
+    `# ${input.stone}\n\n## what we gain\n\n- test ${input.stone}\n\n## why we care\n\n- test care`,
   );
   execSync(`git add -f "${yieldPath}"`, { cwd: input.repoDir, stdio: 'pipe' });
 };

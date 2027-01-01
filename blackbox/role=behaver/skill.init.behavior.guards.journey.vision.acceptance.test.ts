@@ -39,10 +39,11 @@ describe('skill.init.behavior.guards.journey.vision', () => {
         path.join(behavior.behaviorDir, '1.vision.md'),
         '# Vision\n\nTest vision.',
       );
-      // and a yield that opens with the two heads, which the gain-and-care lane reads
+      // and a yield that opens with the two heads, each a tree of bullets with a level below,
+      // which the gain-and-care lane reads
       fs.writeFileSync(
         path.join(behavior.behaviorDir, '1.vision.yield.md'),
-        '# Vision\n\n## what we gain\n\nTest gain.\n\n## why we care\n\nTest care.',
+        '# Vision\n\n## what we gain\n\n- test gain\n  - so it works\n\n## why we care\n\n- test care\n  - because it matters',
       );
       const visionPassWithoutPromises = setStoneAs({
         ...behavior,
@@ -188,6 +189,124 @@ describe('skill.init.behavior.guards.journey.vision', () => {
         expect(output).toContain('gain-and-care-at-head');
         expect(output).toContain('1 blocker');
         expect(output).not.toContain('passage = allowed');
+      });
+    });
+  });
+
+  given('[case3] a vision yield whose two heads are a paragraph', () => {
+    const scene = useBeforeAll(async () => {
+      const behavior = genGuardedBehaviorScene({
+        prefix: 'journey-vision-paragraph',
+        size: 'medi',
+      });
+
+      // both heads are first, but each is told as a run-on block, not a tree of bullets
+      fs.writeFileSync(
+        path.join(behavior.behaviorDir, '1.vision.yield.md'),
+        '# Vision\n\n## what we gain\n\nTest gain, so it works, and it is plain, which is good.\n\n## why we care\n\nTest care, because it matters, and it saves a round.',
+      );
+
+      // the first pass asks the self-review; promise each, then pass again
+      setStoneAs({ ...behavior, stone: '1.vision', as: 'passed' });
+      promiseAllReviewSelfs({ ...behavior, stone: '1.vision' });
+      const visionPassWithParagraph = setStoneAs({
+        ...behavior,
+        stone: '1.vision',
+        as: 'passed',
+      });
+
+      return { ...behavior, visionPassWithParagraph };
+    });
+
+    afterAll(() => scene.cleanup());
+
+    when('[t0] the vision pass is attempted after promises', () => {
+      then('the gain-and-care lane blocks the paragraph', () => {
+        expect(scene.visionPassWithParagraph.code).not.toEqual(0);
+        const output = asStreamsOutput({ call: scene.visionPassWithParagraph });
+        expect(asSnapshotStable(output)).toMatchSnapshot();
+        expect(output).toContain('gain-and-care-at-head');
+        expect(output).toContain('1 blocker');
+        expect(output).not.toContain('passage = allowed');
+      });
+    });
+  });
+
+  given('[case4] a vision opener that needs a word only insiders know', () => {
+    const scene = useBeforeAll(async () => {
+      const behavior = genGuardedBehaviorScene({
+        prefix: 'journey-vision-insider',
+        size: 'medi',
+      });
+
+      // both heads are first, and a tree, yet the opener leans on an insider word, and cites no file
+      fs.writeFileSync(
+        path.join(behavior.behaviorDir, '1.vision.yield.md'),
+        '# Vision\n\n## what we gain\n\n- a driver is stopped at the gate\n  - until each fulcrum is settled\n\n## why we care\n\n- a missed lesson wastes an instructor',
+      );
+
+      // the first pass asks the self-review; promise each, then pass again
+      setStoneAs({ ...behavior, stone: '1.vision', as: 'passed' });
+      promiseAllReviewSelfs({ ...behavior, stone: '1.vision' });
+      const visionPassWithInsiderWord = setStoneAs({
+        ...behavior,
+        stone: '1.vision',
+        as: 'passed',
+      });
+
+      return { ...behavior, visionPassWithInsiderWord };
+    });
+
+    afterAll(() => scene.cleanup());
+
+    when('[t0] the vision pass is attempted after promises', () => {
+      then('the gain-and-care lane blocks the insider word', () => {
+        expect(scene.visionPassWithInsiderWord.code).not.toEqual(0);
+        const output = asStreamsOutput({ call: scene.visionPassWithInsiderWord });
+        expect(asSnapshotStable(output)).toMatchSnapshot();
+        expect(output).toContain('gain-and-care-at-head');
+        expect(output).toContain('1 blocker');
+        expect(output).not.toContain('passage = allowed');
+      });
+    });
+  });
+
+  given('[case5] a vision opener that explains its one new word as it uses it', () => {
+    const scene = useBeforeAll(async () => {
+      const behavior = genGuardedBehaviorScene({
+        prefix: 'journey-vision-explained',
+        size: 'medi',
+      });
+
+      // a new word, "cancel window", is explained right there, before it is used
+      fs.writeFileSync(
+        path.join(behavior.behaviorDir, '1.vision.yield.md'),
+        '# Vision\n\n## what we gain\n\n- a surfer may cancel inside a "cancel window"\n  - that is the hours before a lesson when a cancel is free\n\n## why we care\n\n- a missed lesson wastes an instructor\n  - each miss is paid',
+      );
+
+      // promise every self-review, approve, then pass
+      setStoneAs({ ...behavior, stone: '1.vision', as: 'passed' });
+      promiseAllReviewSelfs({ ...behavior, stone: '1.vision' });
+      setStoneAs({ ...behavior, stone: '1.vision', as: 'approved' });
+      const visionPassWithExplainedWord = setStoneAs({
+        ...behavior,
+        stone: '1.vision',
+        as: 'passed',
+      });
+
+      return { ...behavior, visionPassWithExplainedWord };
+    });
+
+    afterAll(() => scene.cleanup());
+
+    when('[t0] the vision pass is attempted after promises and approval', () => {
+      then('the gain-and-care lane lets it through', () => {
+        expect(scene.visionPassWithExplainedWord.code).toEqual(0);
+        const output = asStreamsOutput({
+          call: scene.visionPassWithExplainedWord,
+        });
+        expect(asSnapshotStable(output)).toMatchSnapshot();
+        expect(output).toContain('passage = allowed');
       });
     });
   });
