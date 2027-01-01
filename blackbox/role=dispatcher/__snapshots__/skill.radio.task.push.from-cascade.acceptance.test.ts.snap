@@ -29,3 +29,31 @@ exports[`radio.task.push --from a cascade file given: [case1] a consumer repo wi
   "stdout": "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push",
 }
 `;
+
+exports[`radio.task.push --from a cascade file given: [case1] a consumer repo with radio allowed when: [t3] the cascade is sent then: it delivers a task made of the title and the body of the file 1`] = `
+{
+  "stderr": "",
+  "stdout": "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
+
+🦫 onto the pile!
+
+🎙️ created: the lesson reminder sends twice
+   ├─ exid: <exid>
+   ├─ status: QUEUED
+   ├─ repo: test-owner/test-repo-from-<run>
+   ├─ pushedBy: test-fns
+   ├─ pushedAt: <day>
+   ├─ via: os.fileops
+   └─ recorded: .behavior/.radio/",
+}
+`;
+
+exports[`radio.task.push --from a cascade file given: [case1] a consumer repo with radio allowed when: [t4] the same file is sent again then: it finds the first send, and sends no second task 1`] = `
+{
+  "stderr": "",
+  "stdout": "🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.push
+
+🎙️ radio.task.push --from .cascades/CL001-reminder-twice.md
+   └─ found: already sent as test-owner/test-repo-from-<run>#<exid>",
+}
+`;

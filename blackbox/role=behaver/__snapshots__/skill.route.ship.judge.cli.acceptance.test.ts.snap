@@ -101,3 +101,58 @@ exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route 
    └─ reason: approved by bert",
 }
 `;
+
+exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route and stand-ins for gh when: [t7] a one-way call is unruled, and the pull does not name it then: flagged? refuses, names the call, and prints the set command 1`] = `
+{
+  "stderr": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+   └─ ✋ blocked by constraints",
+  "stdout": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+
+🦫 not yet...
+
+🌲 route.ship.judge --mechanism flagged?
+   ├─ passed: false
+   └─ reason: the pull does not name: F012
+      ├─ the description is written with the section in place. it replaces the whole body, so run this
+      ├─ judge again just before the set, then check each call and set it:
+      └─ rhx git.pull.description.set --which 891 --mode apply --from .behavior/v2026_01_01.sample/.route/6.preship.description.md",
+}
+`;
+
+exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route and stand-ins for gh when: [t8] the pull names the call under calls to check then: flagged? passes 1`] = `
+{
+  "stderr": "",
+  "stdout": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+
+🦫 all square
+
+🌲 route.ship.judge --mechanism flagged?
+   ├─ passed: true
+   └─ reason: each owed call is named in the pull",
+}
+`;
+
+exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route and stand-ins for gh when: [t10] the route names a dir that is absent then: it refuses, and names the route, rather than pass on no cascades 1`] = `
+{
+  "stderr": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: --route names a dir that is absent: .behavior/v2026_01_01.typo; pass the route dir, as \`--route $route\` in a guard",
+  "stdout": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge",
+}
+`;
+
+exports[`skill.route.ship.judge cli given: [case1] a consumer repo with a route and stand-ins for gh when: [t12] the branch has no pull then: pull-approved? refuses with a constraint that says so 1`] = `
+{
+  "stderr": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+   └─ ✋ blocked by constraints",
+  "stdout": "🪨 run solid skill repo=bhuild/role=behaver/skill=route.ship.judge
+
+🦫 not yet...
+
+🌲 route.ship.judge --mechanism pull-approved?
+   ├─ passed: false
+   └─ reason: no pull found for this branch
+      └─ push the branch and open its pull",
+}
+`;

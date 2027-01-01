@@ -189,5 +189,105 @@ describe('skill.route.ship.judge cli', () => {
         expect(asSnappable(result)).toMatchSnapshot();
       });
     });
+
+    when('[t7] a one-way call is unruled, and the pull does not name it', () => {
+      const result = useBeforeAll(async () => {
+        const dir = path.join(scene.routeDir, '.fulcrums');
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(
+          path.join(dir, 'inventory.of=fulcrums.case=F012-reminder.md'),
+          '---\nrework: clean\nrevoke: one-way\nconfidence: 95%\nverdict: null\n---\n# send the reminder twice\n',
+        );
+        return scene.runJudge(
+          `--mechanism 'flagged?' --stone 6.preship --route ${ROUTE}`,
+        );
+      });
+
+      then('flagged? refuses, names the call, and prints the set command', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.output).toContain('the pull does not name: F012');
+        expect(result.output).toContain(
+          'rhx git.pull.description.set --which 891 --mode apply --from',
+        );
+        expect(asSnappable(result)).toMatchSnapshot();
+      });
+    });
+
+    when('[t8] the pull names the call under calls to check', () => {
+      const result = useBeforeAll(async () => {
+        scene.standIns.setPull({
+          body: '## calls to check\n\n- [F012] send the reminder twice\n',
+        });
+        return scene.runJudge(
+          `--mechanism 'flagged?' --stone 6.preship --route ${ROUTE}`,
+        );
+      });
+
+      then('flagged? passes', () => {
+        expect(result.exitCode).toEqual(0);
+        expect(result.stdout).toContain('passed: true');
+        expect(asSnappable(result)).toMatchSnapshot();
+      });
+    });
+
+    when('[t9] the tree of the consumer has paths not committed', () => {
+      const result = useBeforeAll(async () =>
+        scene.runJudge(
+          `--mechanism 'fellable?' --stone 7.3.release --route ${ROUTE}`,
+        ),
+      );
+
+      then('fellable? refuses and names the fix', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.output).toContain('uncommitted');
+        expect(result.output).toContain(
+          'commit what is owed and push the branch, then run this judge again',
+        );
+      });
+    });
+
+    when('[t10] the route names a dir that is absent', () => {
+      const result = useBeforeAll(async () =>
+        scene.runJudge(
+          `--mechanism 'dispatched?' --stone 7.3.release --route .behavior/v2026_01_01.typo`,
+        ),
+      );
+
+      then('it refuses, and names the route, rather than pass on no cascades', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.stderr).toContain(
+          '--route names a dir that is absent: .behavior/v2026_01_01.typo',
+        );
+        expect(asSnappable(result)).toMatchSnapshot();
+      });
+    });
+
+    when('[t11] the route names a dir outside the repo', () => {
+      const result = useBeforeAll(async () =>
+        scene.runJudge(
+          `--mechanism 'dispatched?' --stone 7.3.release --route ../elsewhere`,
+        ),
+      );
+
+      then('it refuses, and says the route must sit inside the repo', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.stderr).toContain('--route must name a dir inside');
+      });
+    });
+
+    when('[t12] the branch has no pull', () => {
+      const result = useBeforeAll(async () => {
+        scene.standIns.setPullAbsent();
+        return scene.runJudge(
+          `--mechanism 'pull-approved?' --stone 7.3.release --route ${ROUTE}`,
+        );
+      });
+
+      then('pull-approved? refuses with a constraint that says so', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.output).toContain('no pull found for this branch');
+        expect(asSnappable(result)).toMatchSnapshot();
+      });
+    });
   });
 });

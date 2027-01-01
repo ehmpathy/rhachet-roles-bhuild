@@ -51,6 +51,15 @@ export const HELP_TEXT: string = `
 `.trim();
 
 /**
+ * .what = the one line of a constraint that a verdict reads as its reason
+ * .why = the message of a helpful error carries its class header and the json of its metadata; the
+ *        guard reads `reason:` as one line, and the fix is printed apart, so only the first line
+ *        of the message, without the class header, is the reason
+ */
+const asReasonOfConstraint = (input: { message: string }): string =>
+  (input.message.split('\n')[0] ?? '').replace(/^✋ ConstraintError: /, '');
+
+/**
  * .what = judge a ship stone: flagged? | pull-approved? | dispatched? | fellable?
  * .why = a guard refuses what is unsent or unnamed; the verdict prints `passed:` then `reason:`
  */
@@ -110,7 +119,7 @@ export const cliRouteShipJudge = async (): Promise<void> => {
     );
     verdict = {
       passed: false,
-      reason: error.message,
+      reason: asReasonOfConstraint({ message: error.message }),
       lines: fix ? ['', fix] : [],
     };
   }

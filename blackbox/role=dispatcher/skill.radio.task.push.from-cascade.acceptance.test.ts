@@ -32,12 +32,20 @@ const asCascadeFile = (input: { repo: string; task: string }): string =>
     '',
   ].join('\n');
 
+/** masks what differs per run: the repo name, the exid, and the day */
+const asMasked = (text: string): string =>
+  text
+    .replace(/test-repo-from-\d+/g, 'test-repo-from-<run>')
+    .replace(/exid: [0-9a-f]{8}/g, 'exid: <exid>')
+    .replace(/#[0-9a-f]{8}\b/g, '#<exid>')
+    .replace(/pushedAt: \d{4}-\d{2}-\d{2}/g, 'pushedAt: <day>');
+
 const asSnappable = (input: {
   stdout: string;
   stderr: string;
 }): { stdout: string; stderr: string } => ({
-  stdout: sanitizeOutput(input.stdout).trim(),
-  stderr: sanitizeOutput(input.stderr).trim(),
+  stdout: asMasked(sanitizeOutput(input.stdout).trim()),
+  stderr: asMasked(sanitizeOutput(input.stderr).trim()),
 });
 
 describe('radio.task.push --from a cascade file', () => {
@@ -135,6 +143,7 @@ describe('radio.task.push --from a cascade file', () => {
 
       then('it delivers a task made of the title and the body of the file', async () => {
         expect(result.exitCode).toEqual(0);
+        expect(asSnappable(result)).toMatchSnapshot();
         const files = await fs.promises.readdir(scene.globalRadioDir);
         const taskFile = files.find(
           (name) => name.startsWith('task.') && name.endsWith('._.md'),
@@ -169,6 +178,7 @@ describe('radio.task.push --from a cascade file', () => {
       then('it finds the first send, and sends no second task', async () => {
         expect(result.exitCode).toEqual(0);
         expect(result.output).toContain('already sent as');
+        expect(asSnappable(result)).toMatchSnapshot();
         const files = await fs.promises.readdir(scene.globalRadioDir);
         const taskFiles = files.filter(
           (name) => name.startsWith('task.') && name.endsWith('._.md'),

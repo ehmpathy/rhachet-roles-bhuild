@@ -402,8 +402,10 @@ describe('templates.tail', () => {
         },
       );
 
+      // S003 kept the preship guard free of a judge, for no check then read a fact by command.
+      // #876 adds flagged?, a judge that reads the live pull; peer and artifact stay absent.
       then(
-        'it has no peer lane and no artifact, and one judge: flagged?',
+        'it has no peer lane and no artifact (S003), and one judge: flagged? (#876)',
         () => {
           expect(scene.guard).toContain('  peer: []');
           expect(scene.guard).not.toMatch(/^artifacts:/m);
@@ -650,7 +652,9 @@ describe('templates.tail', () => {
         },
       );
 
-      then('it has no peer lane and three judges', () => {
+      // before #876 the release guard carried no judge; it now carries the three that read a
+      // fact by command, and still no peer lane
+      then('it has no peer lane and three judges (#876)', () => {
         expect(scene.guard).toContain('  peer: []');
         for (const mechanism of ['pull-approved?', 'dispatched?', 'fellable?'])
           expect(scene.guard).toContain(

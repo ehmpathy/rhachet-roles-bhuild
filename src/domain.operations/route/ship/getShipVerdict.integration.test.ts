@@ -6,6 +6,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  rmSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
@@ -603,6 +604,101 @@ describe('getShipVerdict', () => {
         expect(pass).toContain('passed: true');
         expect(pass).toContain('the tree is committed and pushed');
         expect(pass).toMatchSnapshot();
+      });
+    });
+  });
+
+  given(
+    '[case19] a route with no owed call, and a cascade not yet sent',
+    () => {
+      const scene = genRepo({ withBhrain: true });
+      writeFileSync(
+        join(scene.route, '.cascades', 'CL001-reminder-twice.md'),
+        cascade({ repo: 'sandpine/svc-lessons', task: null }),
+      );
+
+      when('[t0] flagged? judges it, before the release', () => {
+        const verdict = useThen('it judges once', async () =>
+          getShipVerdict({
+            mechanism: 'flagged?',
+            ...scene,
+            readPull: () => ({ number: 891, body: '## what\n\nthe gain' }),
+          }),
+        );
+
+        then('it passes: no call is owed', () => {
+          expect(verdict.passed).toEqual(true);
+          expect(verdict.reason).toEqual('no unsure or one-way call is owed');
+        });
+
+        then('an unsent cascade blocks naught before the release', () => {
+          expect(asVerdictText(verdict)).not.toContain('CL001');
+        });
+      });
+    },
+  );
+
+  given('[case20] a route with no .cascades/ dir', () => {
+    const scene = genRepo({ withBhrain: true });
+    rmSync(join(scene.route, '.cascades'), { recursive: true });
+
+    when('[t0] dispatched? judges it', () => {
+      const verdict = useThen('it judges once', async () =>
+        getShipVerdict({
+          mechanism: 'dispatched?',
+          readQueue: () => false,
+          ...scene,
+        }),
+      );
+
+      then('it passes: no cascade is owed', () => {
+        expect(verdict.passed).toEqual(true);
+      });
+    });
+  });
+
+  given('[case21] a cascade dropped with no why', () => {
+    const scene = genRepo({ withBhrain: true });
+    writeFileSync(
+      join(scene.route, '.cascades', 'CL001-reminder-twice.md'),
+      cascade({ repo: 'sandpine/svc-lessons', task: 'dropped.' }),
+    );
+
+    when('[t0] dispatched? judges it', () => {
+      const verdict = useThen('it judges once', async () =>
+        getShipVerdict({
+          mechanism: 'dispatched?',
+          readQueue: () => false,
+          ...scene,
+        }),
+      );
+
+      then('it refuses and names the drop that lacks a why', () => {
+        expect(verdict.passed).toEqual(false);
+        expect(asVerdictText(verdict)).toContain(
+          'CL001-reminder-twice: dropped with no why',
+        );
+      });
+    });
+  });
+
+  given('[case22] a tree with a task that waits in the radio queue', () => {
+    const scene = genRepo({ withBhrain: false });
+    writeFileSync(join(scene.repo, 'a.txt'), 'x');
+
+    when('[t0] fellable? judges it', () => {
+      const verdict = useThen('it judges once', async () =>
+        getShipVerdict({
+          mechanism: 'fellable?',
+          readQueue: () => true,
+          ...scene,
+        }),
+      );
+
+      then('it names the queued task beside the dirt', () => {
+        expect(verdict.passed).toEqual(false);
+        expect(verdict.reason).toContain('a task waits in the radio queue');
+        expect(verdict.reason).toContain('uncommitted');
       });
     });
   });
