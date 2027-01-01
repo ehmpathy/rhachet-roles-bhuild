@@ -35,24 +35,62 @@ const getOneTemplateContentRequired = (input: { name: string }): string => {
     throw new MalfunctionError('template absent', {
       name: input.name,
       templatePath,
+      hint: 'the guard templates ship in templates/; was one renamed or removed?',
     });
   return readFileSync(templatePath, 'utf-8');
 };
 
 /**
  * .what = the `run:` line of the lane with a given slug
- * .why  = a pin on one lane must not pass by a match in a neighbor lane
+ * .why  = a pin on one lane must not pass by a match in a neighbor lane, so the lane is bound
+ *         at its own slug line and at the next slug line, and matched by the whole slug
  */
 const getOneLaneRunRequired = (input: {
+  name: string;
   text: string;
   slug: string;
 }): string => {
   const lines = input.text.split('\n');
-  const at = lines.findIndex((line) => line.includes(`- slug: ${input.slug}`));
-  if (at < 0) throw new MalfunctionError('lane absent', { slug: input.slug });
-  const run = lines.slice(at + 1, at + 4).find((line) => line.includes('run:'));
-  if (!run) throw new MalfunctionError('lane has no run', { slug: input.slug });
+  const at = lines.findIndex((line) => line.trim() === `- slug: ${input.slug}`);
+  if (at < 0)
+    throw new MalfunctionError('lane absent', {
+      name: input.name,
+      slug: input.slug,
+      hint: 'was the lane renamed or removed? its slug line must read `- slug: <slug>`',
+    });
+
+  // bound the lane at the next slug, so a neighbor's run line never counts
+  const next = lines.findIndex(
+    (line, index) => index > at && line.includes('- slug: '),
+  );
+  const body = lines.slice(at + 1, next < 0 ? lines.length : next);
+  const run = body.find((line) => line.includes('run:'));
+  if (!run)
+    throw new MalfunctionError('lane has no run', {
+      name: input.name,
+      slug: input.slug,
+      hint: 'a lane needs a `run:` line before the next slug',
+    });
   return run;
+};
+
+/**
+ * .what = the `judges:` section of a guard, from its line to the end of the file
+ * .why  = the judges gate the whole guard, so the `reviewed?` pin reads that section alone
+ *         and no lane or comment above it can satisfy the pin
+ */
+const getOneJudgesSectionRequired = (input: {
+  name: string;
+  text: string;
+}): string => {
+  const lines = input.text.split('\n');
+  const at = lines.findIndex((line) => line === 'judges:');
+  if (at < 0)
+    throw new MalfunctionError('judges section absent', {
+      name: input.name,
+      hint: 'a guard with peer lanes needs a top-level `judges:` section',
+    });
+  return lines.slice(at).join('\n');
 };
 
 describe('templates.promise', () => {
@@ -66,6 +104,7 @@ describe('templates.promise', () => {
 
         then('its requirement-collapse lane reads the collapse rule', () => {
           const run = getOneLaneRunRequired({
+            name,
             text: scene.text,
             slug: 'requirement-collapse',
           });
@@ -78,15 +117,15 @@ describe('templates.promise', () => {
   });
 
   given('[case2] the criteria guard', () => {
-    when('[t0] 2.1.criteria.blackbox.guard.heavy is read', () => {
+    const name = '2.1.criteria.blackbox.guard.heavy';
+    when(`[t0] ${name} is read`, () => {
       const scene = useBeforeAll(async () => ({
-        text: getOneTemplateContentRequired({
-          name: '2.1.criteria.blackbox.guard.heavy',
-        }),
+        text: getOneTemplateContentRequired({ name }),
       }));
 
       then('its requirement-expansion lane reads the expansion rule', () => {
         const run = getOneLaneRunRequired({
+          name,
           text: scene.text,
           slug: 'requirement-expansion',
         });
@@ -94,9 +133,12 @@ describe('templates.promise', () => {
         expect(run).toContain("--refs '$route/1.vision.yield.md'");
       });
 
-      then('its peer lane is gated by the reviewed? judge', () => {
-        expect(scene.text).toContain('judges:');
-        expect(scene.text).toContain('--mechanism reviewed?');
+      then('its judges section has the reviewed? judge', () => {
+        const judges = getOneJudgesSectionRequired({
+          name,
+          text: scene.text,
+        });
+        expect(judges).toContain('--mechanism reviewed?');
       });
     });
   });
@@ -114,6 +156,7 @@ describe('templates.promise', () => {
 
         then('its requirement-expansion lane reads the expansion rule', () => {
           const run = getOneLaneRunRequired({
+            name,
             text: scene.text,
             slug: 'requirement-expansion',
           });
@@ -123,6 +166,7 @@ describe('templates.promise', () => {
 
         then('its maintenance lane reads the architect globs', () => {
           const run = getOneLaneRunRequired({
+            name,
             text: scene.text,
             slug: 'arch-hazards-maintenance',
           });
@@ -145,6 +189,7 @@ describe('templates.promise', () => {
 
         then('its intent lane reads the expansion rule', () => {
           const run = getOneLaneRunRequired({
+            name,
             text: scene.text,
             slug: 'behavior-intent-coverage',
           });
@@ -153,6 +198,7 @@ describe('templates.promise', () => {
 
         then('its maintenance lane reads the architect globs', () => {
           const run = getOneLaneRunRequired({
+            name,
             text: scene.text,
             slug: 'arch-hazards-maintenance',
           });

@@ -6,8 +6,8 @@
 > build no part of it.**
 
 the contract = `1.vision.experience.dimensions.md` (axes) · `1.vision.experience.case=_.md`
-(inventory) · `1.vision.experience.case=N.$slug.md` (demos). later stages = criteria, blueprint,
-execution, verification, playtest.
+(inventory) · `1.vision.experience.case=N.$slug.md` (demos). later stages = criteria, review,
+blueprint, execution, verification, playtest.
 
 ## .on discovery
 
@@ -29,7 +29,7 @@ never bolt an experience on outside the contract, and never grow the contract pa
 | review — a concern describes a case the catalog lacks | is it ours? | same |
 | execution — a code path reveals an unlisted boundary | can the path go? | add dimension/value, itemize, demo if critipath |
 | verification — a test exercises an uncataloged experience | does the test belong? | itemize; demo if critipath |
-| playtest — a byhand walk hits a surprise | is it ours? | evolve all three |
+| playtest — a byhand walk hits a surprise | is it ours? | add cell, itemize, demo if critipath |
 
 🟡 **a catalog that grows at every stage is a cue, not a virtue.** the same theme added twice → stop,
 and ask whether the theme belongs at all.
