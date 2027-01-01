@@ -1,7 +1,8 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`skill.review.promise.lanes given: [case1] a vision with no promise when: [t0] the promise lane reads the vision then: its rendered shape is stable 1`] = `
+exports[`skill.review.promise.lanes given: [case1] a vision with no promise when: [t0] the promise lane reads the vision, attempt 1 then: its rendered shape is stable 1`] = `
 {
+  "everySectionNamesAFix": false,
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
   "sections": "<n>",
@@ -10,8 +11,9 @@ exports[`skill.review.promise.lanes given: [case1] a vision with no promise when
 }
 `;
 
-exports[`skill.review.promise.lanes given: [case2] a vision with a promise and no "not ours" list when: [t0] the promise lane reads the vision then: its rendered shape is stable 1`] = `
+exports[`skill.review.promise.lanes given: [case1] a vision with no promise when: [t0] the promise lane reads the vision, attempt 2 then: its rendered shape is stable 1`] = `
 {
+  "everySectionNamesAFix": false,
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
   "sections": "<n>",
@@ -20,8 +22,75 @@ exports[`skill.review.promise.lanes given: [case2] a vision with a promise and n
 }
 `;
 
-exports[`skill.review.promise.lanes given: [case3] a clean vision when: [t0] the promise lane reads the vision then: its rendered shape is stable 1`] = `
+exports[`skill.review.promise.lanes given: [case1] a vision with no promise when: [t0] the promise lane reads the vision, attempt 3 then: its rendered shape is stable 1`] = `
 {
+  "everySectionNamesAFix": false,
+  "everySectionNamesRuleAndLocations": true,
+  "exit": 0,
+  "sections": "<n>",
+  "someSectionNamesTarget": true,
+  "verdict": "🦉 needs your talons",
+}
+`;
+
+exports[`skill.review.promise.lanes given: [case2] a vision with a promise and no "not ours" list when: [t0] the promise lane reads the vision, attempt 1 then: its rendered shape is stable 1`] = `
+{
+  "everySectionNamesAFix": false,
+  "everySectionNamesRuleAndLocations": true,
+  "exit": 0,
+  "sections": "<n>",
+  "someSectionNamesTarget": true,
+  "verdict": "🦉 needs your talons",
+}
+`;
+
+exports[`skill.review.promise.lanes given: [case2] a vision with a promise and no "not ours" list when: [t0] the promise lane reads the vision, attempt 2 then: its rendered shape is stable 1`] = `
+{
+  "everySectionNamesAFix": false,
+  "everySectionNamesRuleAndLocations": true,
+  "exit": 0,
+  "sections": "<n>",
+  "someSectionNamesTarget": true,
+  "verdict": "🦉 needs your talons",
+}
+`;
+
+exports[`skill.review.promise.lanes given: [case2] a vision with a promise and no "not ours" list when: [t0] the promise lane reads the vision, attempt 3 then: its rendered shape is stable 1`] = `
+{
+  "everySectionNamesAFix": false,
+  "everySectionNamesRuleAndLocations": true,
+  "exit": 0,
+  "sections": "<n>",
+  "someSectionNamesTarget": true,
+  "verdict": "🦉 needs your talons",
+}
+`;
+
+exports[`skill.review.promise.lanes given: [case3] a clean vision when: [t0] the promise lane reads the vision, attempt 1 then: its rendered shape is stable 1`] = `
+{
+  "everySectionNamesAFix": true,
+  "everySectionNamesRuleAndLocations": true,
+  "exit": 0,
+  "sections": "<none>",
+  "someSectionNamesTarget": false,
+  "verdict": "✨ all clear",
+}
+`;
+
+exports[`skill.review.promise.lanes given: [case3] a clean vision when: [t0] the promise lane reads the vision, attempt 2 then: its rendered shape is stable 1`] = `
+{
+  "everySectionNamesAFix": true,
+  "everySectionNamesRuleAndLocations": true,
+  "exit": 0,
+  "sections": "<none>",
+  "someSectionNamesTarget": false,
+  "verdict": "✨ all clear",
+}
+`;
+
+exports[`skill.review.promise.lanes given: [case3] a clean vision when: [t0] the promise lane reads the vision, attempt 3 then: its rendered shape is stable 1`] = `
+{
+  "everySectionNamesAFix": true,
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
   "sections": "<none>",
@@ -32,6 +101,7 @@ exports[`skill.review.promise.lanes given: [case3] a clean vision when: [t0] the
 
 exports[`skill.review.promise.lanes given: [case4] a criterion that serves no word of the promise when: [t0] the expansion lane reads the criteria then: its rendered shape is stable 1`] = `
 {
+  "everySectionNamesAFix": true,
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
   "sections": "<n>",
@@ -42,6 +112,7 @@ exports[`skill.review.promise.lanes given: [case4] a criterion that serves no wo
 
 exports[`skill.review.promise.lanes given: [case5] criteria that name only promise words when: [t0] the expansion lane reads the criteria then: its rendered shape is stable 1`] = `
 {
+  "everySectionNamesAFix": true,
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
   "sections": "<none>",
@@ -52,6 +123,7 @@ exports[`skill.review.promise.lanes given: [case5] criteria that name only promi
 
 exports[`skill.review.promise.lanes given: [case6] a 5.1 diff that adds a part for the promise only when: [t0] the execution lane reads the diff then: its rendered shape is stable 1`] = `
 {
+  "everySectionNamesAFix": true,
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
   "sections": "<none>",
@@ -62,6 +134,7 @@ exports[`skill.review.promise.lanes given: [case6] a 5.1 diff that adds a part f
 
 exports[`skill.review.promise.lanes given: [case7] a 5.1 diff that adds a part no word of the promise asks for when: [t0] the execution lane reads the diff then: its rendered shape is stable 1`] = `
 {
+  "everySectionNamesAFix": false,
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
   "sections": "<n>",
@@ -72,16 +145,29 @@ exports[`skill.review.promise.lanes given: [case7] a 5.1 diff that adds a part n
 
 exports[`skill.review.promise.lanes given: [case8] an experience inventory for the promise only when: [t0] the catalog lane reads the inventory then: its rendered shape is stable 1`] = `
 {
+  "everySectionNamesAFix": false,
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
-  "sections": "<none>",
+  "sections": "<n>",
   "someSectionNamesTarget": false,
-  "verdict": "✨ all clear",
+  "verdict": "🦉 just a few hoots",
 }
 `;
 
 exports[`skill.review.promise.lanes given: [case9] an experience inventory with an experience outside the promise when: [t0] the catalog lane reads the inventory then: its rendered shape is stable 1`] = `
 {
+  "everySectionNamesAFix": false,
+  "everySectionNamesRuleAndLocations": true,
+  "exit": 0,
+  "sections": "<n>",
+  "someSectionNamesTarget": true,
+  "verdict": "🦉 needs your talons",
+}
+`;
+
+exports[`skill.review.promise.lanes given: [case10] a promise that drops a word of the wish when: [t0] the promise lane reads the vision then: its rendered shape is stable 1`] = `
+{
+  "everySectionNamesAFix": false,
   "everySectionNamesRuleAndLocations": true,
   "exit": 0,
   "sections": "<n>",

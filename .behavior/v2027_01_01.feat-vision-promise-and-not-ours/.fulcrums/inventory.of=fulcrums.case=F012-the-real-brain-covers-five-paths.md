@@ -2,7 +2,7 @@
 rework: clean
 revoke: two-way
 confidence: 78%
-verdict: null
+verdict: stands, ruled by the sponsor
 ---
 # F012 — the real-brain test covers the five paths of the wish, and the rest of CL002 waits
 

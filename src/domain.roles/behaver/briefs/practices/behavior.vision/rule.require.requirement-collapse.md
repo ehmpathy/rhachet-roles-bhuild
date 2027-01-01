@@ -1,5 +1,9 @@
 # rule.require.requirement-collapse
 
+## .first, the two sections
+
+look in the vision for two sections, by their titles: `## promise` and `## not ours`. either one absent is a blocker, whatever else the vision says. the line "none foreseen; the promise names every act" counts only where it stands under `## not ours`.
+
 ## .what
 
 before a behavior is designed, collapse what it must do: **one promise, and the fewest requirements that keep it.**

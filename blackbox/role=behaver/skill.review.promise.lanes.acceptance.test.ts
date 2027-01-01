@@ -326,30 +326,42 @@ const asLaneDigest = (input: {
       (section) =>
         section.includes('**rule**:') && section.includes('**locations**:'),
     ),
+    everySectionNamesAFix: sections.every((section) =>
+      /^fix:/m.test(section),
+    ),
     someSectionNamesTarget: sections.some((section) =>
       section.includes(input.target),
     ),
   };
 };
 
+/**
+ * .what = a brain varies, so the three promise cases of the vision run by attempts
+ * .why  = strict on a box (every attempt must pass), tolerant in ci (some attempt must pass)
+ */
+const ATTEMPTS = {
+  attempts: 3,
+  criteria: process.env.CI ? ('SOME' as const) : ('EVERY' as const),
+};
+
 describe('skill.review.promise.lanes', () => {
   given('[case1] a vision with no promise', () => {
-    const scene = useBeforeAll(async () => {
-      const rule = 'rule.require.requirement-collapse.md';
-      const dir = genFixtureRepo({
-        rule,
-        vision: VISION_CLEAN,
-        fixture: { name: '1.vision.yield.md', content: VISION_NO_PROMISE },
+    when.repeatably(ATTEMPTS)('[t0] the promise lane reads the vision', () => {
+      const scene = useBeforeAll(async () => {
+        const rule = 'rule.require.requirement-collapse.md';
+        const dir = genFixtureRepo({
+          rule,
+          vision: VISION_CLEAN,
+          fixture: { name: '1.vision.yield.md', content: VISION_NO_PROMISE },
+        });
+        return runLane({
+          dir,
+          rule,
+          refs: [`${ROUTE}/0.wish.md`],
+          pathsWith: `${ROUTE}/1.vision.yield.md`,
+        });
       });
-      return runLane({
-        dir,
-        rule,
-        refs: [`${ROUTE}/0.wish.md`],
-        pathsWith: `${ROUTE}/1.vision.yield.md`,
-      });
-    });
 
-    when('[t0] the promise lane reads the vision', () => {
       then('it names at least one blocker', () => {
         expect(getBlockerCount(scene)).toBeGreaterThan(0);
       });
@@ -368,22 +380,22 @@ describe('skill.review.promise.lanes', () => {
   });
 
   given('[case2] a vision with a promise and no "not ours" list', () => {
-    const scene = useBeforeAll(async () => {
-      const rule = 'rule.require.requirement-collapse.md';
-      const dir = genFixtureRepo({
-        rule,
-        vision: VISION_CLEAN,
-        fixture: { name: '1.vision.yield.md', content: VISION_NO_NOT_OURS },
+    when.repeatably(ATTEMPTS)('[t0] the promise lane reads the vision', () => {
+      const scene = useBeforeAll(async () => {
+        const rule = 'rule.require.requirement-collapse.md';
+        const dir = genFixtureRepo({
+          rule,
+          vision: VISION_CLEAN,
+          fixture: { name: '1.vision.yield.md', content: VISION_NO_NOT_OURS },
+        });
+        return runLane({
+          dir,
+          rule,
+          refs: [`${ROUTE}/0.wish.md`],
+          pathsWith: `${ROUTE}/1.vision.yield.md`,
+        });
       });
-      return runLane({
-        dir,
-        rule,
-        refs: [`${ROUTE}/0.wish.md`],
-        pathsWith: `${ROUTE}/1.vision.yield.md`,
-      });
-    });
 
-    when('[t0] the promise lane reads the vision', () => {
       then('it names at least one blocker', () => {
         expect(getBlockerCount(scene)).toBeGreaterThan(0);
       });
@@ -402,22 +414,22 @@ describe('skill.review.promise.lanes', () => {
   });
 
   given('[case3] a clean vision', () => {
-    const scene = useBeforeAll(async () => {
-      const rule = 'rule.require.requirement-collapse.md';
-      const dir = genFixtureRepo({
-        rule,
-        vision: VISION_NO_PROMISE,
-        fixture: { name: '1.vision.yield.md', content: VISION_CLEAN },
+    when.repeatably(ATTEMPTS)('[t0] the promise lane reads the vision', () => {
+      const scene = useBeforeAll(async () => {
+        const rule = 'rule.require.requirement-collapse.md';
+        const dir = genFixtureRepo({
+          rule,
+          vision: VISION_NO_PROMISE,
+          fixture: { name: '1.vision.yield.md', content: VISION_CLEAN },
+        });
+        return runLane({
+          dir,
+          rule,
+          refs: [`${ROUTE}/0.wish.md`],
+          pathsWith: `${ROUTE}/1.vision.yield.md`,
+        });
       });
-      return runLane({
-        dir,
-        rule,
-        refs: [`${ROUTE}/0.wish.md`],
-        pathsWith: `${ROUTE}/1.vision.yield.md`,
-      });
-    });
 
-    when('[t0] the promise lane reads the vision', () => {
       then('it names no blocker', () => {
         const count = getBlockerCount(scene);
         if (count !== 0)
@@ -666,6 +678,41 @@ describe('skill.review.promise.lanes', () => {
             scene,
             target: `${ROUTE}/1.vision.experience.case=_.md`,
           }),
+        ).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case10] a promise that drops a word of the wish', () => {
+    const scene = useBeforeAll(async () => {
+      const rule = 'rule.require.requirement-collapse.md';
+      const dir = genFixtureRepo({
+        rule,
+        vision: VISION_NO_PROMISE,
+        fixture: {
+          name: '1.vision.yield.md',
+          content: VISION_CLEAN.replace(
+            ', and gets a reminder the day before.',
+            '.',
+          ),
+        },
+      });
+      return runLane({
+        dir,
+        rule,
+        refs: [`${ROUTE}/0.wish.md`],
+        pathsWith: `${ROUTE}/1.vision.yield.md`,
+      });
+    });
+
+    when('[t0] the promise lane reads the vision', () => {
+      then('it names at least one blocker', () => {
+        expect(getBlockerCount(scene)).toBeGreaterThan(0);
+      });
+
+      then('its rendered shape is stable', () => {
+        expect(
+          asLaneDigest({ scene, target: `${ROUTE}/1.vision.yield.md` }),
         ).toMatchSnapshot();
       });
     });

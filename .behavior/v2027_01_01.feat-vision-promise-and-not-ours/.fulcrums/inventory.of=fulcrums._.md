@@ -13,5 +13,5 @@
 | F009 | the 5.1 guards merge the expansion rule into the intent lane | clean | two-way | ruled: stands | 90% |
 | F010 | a light route refuses a bad criterion at 3.3.1, one stage late | clean | two-way | ruled: stands | 88% |
 | F011 | the matrix, roadmap, and distill stones have no lane | clean | two-way | ruled: stands | 82% |
-| F012 | the real-brain test covers the five paths of the wish | clean | two-way | open | 78% |
-| F013 | the red radio suites wait on a credential only a human grants | clean | two-way | open | 84% |
+| F012 | the real-brain test covers the five paths of the wish | clean | two-way | ruled: stands | 78% |
+| F013 | the red radio suites wait on a credential only a human grants | clean | two-way | ruled: stands | 84% |

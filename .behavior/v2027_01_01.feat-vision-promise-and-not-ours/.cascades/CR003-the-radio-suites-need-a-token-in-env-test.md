@@ -1,7 +1,7 @@
 ---
 from: mech-external-contracts/i001/blocker.1
 repo: ehmpathy/rhachet-roles-bhuild
-task: null
+task: dropped. ci has the token and ran these seven green on d9bbb7bf; they are red on this box alone, so no human fills a key for this pull
 ---
 # what is owed
 
