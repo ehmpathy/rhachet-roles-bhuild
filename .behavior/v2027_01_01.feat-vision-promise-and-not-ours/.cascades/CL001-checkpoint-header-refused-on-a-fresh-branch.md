@@ -1,7 +1,7 @@
 ---
 from: self
 repo: ehmpathy/rhachet-roles-bhuild
-task: ehmpathy/rhachet-roles-bhuild#887
+task: dropped. not ours: #887 owns it, see CR001
 hazardous: yes
 pointless: no
 bothersome: no
