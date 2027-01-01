@@ -9,7 +9,7 @@ task: null
 
 ## what happened
 
-at `6.preship` the driver wrote its self review and ran `--as promised` right after. the guard refused with "patience, friend — the pond barely rippled", since the review's trigger file was too fresh. the driver then tried to wait, and `sleep 90` was refused as an unpaved command. the only way on was to retry the same promise later, with no word on how long to wait or whether the wait was over.
+at `6.preship` the driver wrote its self review and ran `--as promised` right after. the guard refused with "patience, friend — the pond barely rippled", since the review's trigger file was too fresh. the driver then tried to wait, and `sleep 90` was refused as an unpaved command. the only way on was to retry the same promise later, with no word on how long to wait or whether the wait was over. at `7.1.reflect` the same gate met a second shape: the driver committed its route files between the ask and the promise, and the promise was refused as "no ask on record"; a re-arrive asked again and restarted the wait.
 
 ## why, three times
 

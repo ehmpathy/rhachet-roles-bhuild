@@ -239,3 +239,8 @@
 {"stone":"7.1.reflect","status":"arrived","reason":"entered guard reviews"}
 {"stone":"7.1.reflect","status":"blocked","blocker":"review.self","reason":"review.self required: has-read-the-record-not-memory"}
 {"stone":"7.1.reflect","status":"promised","reason":"promised review.self: has-read-the-record-not-memory"}
+{"stone":"7.1.reflect","status":"arrived","reason":"entered guard reviews"}
+{"stone":"7.1.reflect","status":"blocked","blocker":"review.self","reason":"review.self required: has-diagnosed-not-solved"}
+{"stone":"7.1.reflect","status":"promised","reason":"promised review.self: has-diagnosed-not-solved"}
+{"stone":"7.1.reflect","status":"arrived","reason":"entered guard reviews"}
+{"stone":"7.1.reflect","status":"passed"}

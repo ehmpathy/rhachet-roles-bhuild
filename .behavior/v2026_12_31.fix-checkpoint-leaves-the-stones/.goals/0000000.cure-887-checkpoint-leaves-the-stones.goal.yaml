@@ -1,0 +1,14 @@
+slug: 'cure-887-checkpoint-leaves-the-stones'
+source: 'peer:human'
+status:
+  choice: 'inflight'
+  reason: 'at 7.1.reflect; pull green, awaits approval'
+why:
+  ask: 'drive the route: cut the checkpoint section from the stones, per the commander decision on 887'
+  purpose: 'a step of one moment belongs to that moment, not to every nudge of a stone'
+  benefit: 'stones end where their work ends; no early commit or push'
+what:
+  outcome: 'pull 894 cuts the section, retires its cases, adds the no-commit-before-preship case, green and approved'
+how:
+  task: 'drive each stone to the end; commit and push each yield; merge only on approval'
+  gate: 'pull 894 green, route at 7.3 with approval'
