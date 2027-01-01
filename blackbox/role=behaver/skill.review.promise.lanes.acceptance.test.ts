@@ -300,13 +300,10 @@ const getLaneEvidence = (input: { dir: string }): string => {
     const file = path.join(logRoot, latest, name);
     return fs.existsSync(file) ? fs.readFileSync(file).toString() : `no ${name}`;
   };
-  const prompt = read('input.prompt.md');
-  return [
-    `args: ${read('input.args.json').slice(0, 1500)}`,
-    `prompt.length: ${prompt.length}`,
-    `prompt.head: ${prompt.slice(0, 1200)}`,
-    `prompt.tail: ${prompt.slice(-1200)}`,
-  ].join('\n');
+  const realized = read('metrics.realized.json');
+  const provider = /"provider"\s*:\s*"([^"]*)"/.exec(realized)?.[1] ?? 'unread';
+  const output = /"output"\s*:\s*(\d+)/.exec(realized)?.[1] ?? 'unread';
+  return `host: ${provider}, tokens.output: ${output}`;
 };
 
 const getBlockerCount = (input: {
