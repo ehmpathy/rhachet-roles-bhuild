@@ -69,3 +69,23 @@ exports[`skill.review.promise.lanes given: [case7] a 5.1 diff that adds a part n
   "verdict": "🦉 needs your talons",
 }
 `;
+
+exports[`skill.review.promise.lanes given: [case8] an experience inventory for the promise only when: [t0] the catalog lane reads the inventory then: its rendered shape is stable 1`] = `
+{
+  "everySectionNamesRuleAndLocations": true,
+  "exit": 0,
+  "sections": "<none>",
+  "someSectionNamesTarget": false,
+  "verdict": "✨ all clear",
+}
+`;
+
+exports[`skill.review.promise.lanes given: [case9] an experience inventory with an experience outside the promise when: [t0] the catalog lane reads the inventory then: its rendered shape is stable 1`] = `
+{
+  "everySectionNamesRuleAndLocations": true,
+  "exit": 0,
+  "sections": "<n>",
+  "someSectionNamesTarget": true,
+  "verdict": "🦉 needs your talons",
+}
+`;

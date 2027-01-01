@@ -1,6 +1,7 @@
 import { execSync, spawnSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
+import { ConstraintError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 /**
@@ -286,9 +287,12 @@ const getBlockerCount = (input: {
 }): number => {
   const found = /(\d+) blockers?/.exec(input.stdout);
   if (!found)
-    throw new Error(
-      `the lane printed no blocker tally (exit ${input.code})\nstdout: ${input.stdout.slice(-1500)}\nstderr: ${input.stderr.slice(-1500)}`,
-    );
+    throw new ConstraintError('the lane printed no blocker tally', {
+      exit: input.code,
+      hint: 'a run without the brain credential prints none: rhx keyrack unlock --owner ehmpath --env test',
+      stdout: input.stdout.slice(-1500),
+      stderr: input.stderr.slice(-1500),
+    });
   return Number(found[1]);
 };
 
@@ -452,6 +456,16 @@ describe('skill.review.promise.lanes', () => {
         expect(getBlockerCount(scene)).toBeGreaterThan(0);
       });
 
+      then('the blocker quotes the promise and names a fix', () => {
+        const found = getAllSections(scene.review).some(
+          (section) =>
+            section.includes(`${ROUTE}/2.1.criteria.blackbox.i1.md`) &&
+            section.toLowerCase().includes('reserves a lesson') &&
+            /\bfix\b/i.test(section),
+        );
+        expect(found).toBe(true);
+      });
+
       then('a blocker on the criteria file quotes the requirement', () => {
         const found = getAllSections(scene.review).some(
           (section) =>
@@ -604,6 +618,15 @@ describe('skill.review.promise.lanes', () => {
         if (count !== 0)
           throw new Error(`the lane named ${count} blockers:\n${scene.review}`);
       });
+
+      then('its rendered shape is stable', () => {
+        expect(
+          asLaneDigest({
+            scene,
+            target: `${ROUTE}/1.vision.experience.case=_.md`,
+          }),
+        ).toMatchSnapshot();
+      });
     });
   });
 
@@ -635,6 +658,15 @@ describe('skill.review.promise.lanes', () => {
             section.toLowerCase().includes('loyalty badge'),
         );
         expect(found).toBe(true);
+      });
+
+      then('its rendered shape is stable', () => {
+        expect(
+          asLaneDigest({
+            scene,
+            target: `${ROUTE}/1.vision.experience.case=_.md`,
+          }),
+        ).toMatchSnapshot();
       });
     });
   });

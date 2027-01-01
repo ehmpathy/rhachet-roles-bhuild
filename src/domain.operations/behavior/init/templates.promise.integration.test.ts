@@ -301,7 +301,7 @@ describe('templates.promise', () => {
     });
   });
 
-  given('[case6] the vision stone', () => {
+  given('[case5] the vision stone', () => {
     when('[t0] 1.vision.stone is read', () => {
       const scene = useBeforeAll(async () => ({
         text: getOneTemplateContentRequired({ name: '1.vision.stone' }),
@@ -336,7 +336,7 @@ describe('templates.promise', () => {
     });
   });
 
-  given('[case7] each behaver rule a lane names', () => {
+  given('[case6] each behaver rule a lane names', () => {
     const GUARDS = [
       '1.vision.guard.light',
       '1.vision.guard.heavy',
@@ -363,7 +363,7 @@ describe('templates.promise', () => {
     });
   });
 
-  given('[case8] the self-review questions that ask for the promise', () => {
+  given('[case7] the self-review questions that ask for the promise', () => {
     const QUESTIONS = [
       ['1.vision.guard.light', 'does the promise break without it?'],
       ['1.vision.guard.heavy', 'does the promise break without it?'],
@@ -393,7 +393,7 @@ describe('templates.promise', () => {
     });
   });
 
-  given('[case9] the route globs of the lanes', () => {
+  given('[case8] the route globs of the lanes', () => {
     const LANES = [
       ['1.vision.guard.light', 'requirement-collapse'],
       ['1.vision.guard.heavy', 'requirement-collapse'],
@@ -428,7 +428,7 @@ describe('templates.promise', () => {
     });
   });
 
-  given('[case10] the 5.3 lane of the experience rules', () => {
+  given('[case9] the 5.3 lane of the experience rules', () => {
     when('[t0] 5.3.verification.guard is read', () => {
       const scene = useBeforeAll(async () => ({
         run: getOneLaneRunRequired({
@@ -446,7 +446,7 @@ describe('templates.promise', () => {
     });
   });
 
-  given('[case11] the promise lane of the vision guards', () => {
+  given('[case10] the promise lane of the vision guards', () => {
     ['1.vision.guard.light', '1.vision.guard.heavy'].forEach((name, index) => {
       when(`[t${index}] ${name} is read`, () => {
         const scene = useBeforeAll(async () => ({
@@ -469,7 +469,7 @@ describe('templates.promise', () => {
     });
   });
 
-  given('[case12] the behaver rules the lanes name', () => {
+  given('[case11] the behaver rules the lanes name', () => {
     const FILES = [
       'rule.require.requirement-collapse.md',
       'rule.require.requirement-collapse.md.min',
