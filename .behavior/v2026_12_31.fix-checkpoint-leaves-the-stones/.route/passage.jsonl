@@ -224,3 +224,8 @@
 {"stone":"5.3.verification","status":"absorbed","reason":"absorbed review.peer: mech-test-intent"}
 {"stone":"5.3.verification","status":"absorbed","reason":"absorbed review.peer: enroll-verif-test-intent"}
 {"stone":"5.3.verification","status":"absorbed","reason":"absorbed review.peer: enroll-verif-snapshot-coverage"}
+{"stone":"5.3.verification","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.3.verification","status":"blocked","blocker":"review.peer","reason":"blockers exceed threshold (2 > 0), after 14 nitpicks shed (0 disputed + 14 conceded better)"}
+{"stone":"5.3.verification","status":"conceded","reviewer":"enroll-verif-test-intent","about":"blocker.1","given":"5.3.verification._.review.i005.2a2f02b7036890fabe.r012._.given.by_peer.enroll-verif-test-intent.md","severity":"better","reason":"conceded review.peer: enroll-verif-test-intent blocker.1 (better)"}
+{"stone":"5.3.verification","status":"conceded","reviewer":"enroll-verif-test-intent","about":"blocker.2","given":"5.3.verification._.review.i005.2a2f02b7036890fabe.r012._.given.by_peer.enroll-verif-test-intent.md","severity":"better","reason":"conceded review.peer: enroll-verif-test-intent blocker.2 (better)"}
+{"stone":"5.3.verification","status":"absorbed","reason":"absorbed review.peer: enroll-verif-test-intent"}
