@@ -13,3 +13,6 @@
 | F009 | dispute: the dirty dependency files on disk are not in this pull (behavior-intent lane) | clean | two-way | open | 80% |
 | F010 | dispute: the dirty dependency files on disk are not in this pull (arch-defects lane) | clean | two-way | open | 75% |
 | F011 | dispute: a refusal proof needs a live reviewer brain | clean | two-way | open | 75% |
+| F012 | dispute: the credential tests fail for an absent key (contract-snapshot lane) | clean | two-way | open | 85% |
+| F013 | dispute: the credential tests fail for an absent key (external-contract lane) | clean | two-way | open | 85% |
+| F014 | dispute: a tally counts a blocker that the review text never raises | clean | two-way | open | 88% |

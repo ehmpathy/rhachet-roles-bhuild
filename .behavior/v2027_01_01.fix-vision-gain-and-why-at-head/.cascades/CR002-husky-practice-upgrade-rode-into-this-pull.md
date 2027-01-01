@@ -1,7 +1,7 @@
 ---
 from: self
 repo: ehmpathy/rhachet-roles-bhuild
-task: null
+task: dropped. the hooks are as on main
 ---
 # what is owed: the husky upgrade that rode into this pull
 

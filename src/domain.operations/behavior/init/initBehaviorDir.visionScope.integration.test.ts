@@ -299,6 +299,36 @@ describe('initBehaviorDir.visionScope', () => {
           expect(headings[1]).toEqual('## why we care');
           expect(headings).toContain('## the outcome world');
         });
+
+        then('its first lines are snapped', () => {
+          expect(
+            scene.stone.split('\n').slice(0, 24).join('\n'),
+          ).toMatchSnapshot();
+        });
+      });
+
+      when('[t2] the rule of the two heads is read', () => {
+        const brief = fs
+          .readFileSync(
+            path.join(
+              __dirname,
+              '../../../domain.roles/behaver/briefs/practices/behavior.vision/rule.require.gain-and-care-at-head.md',
+            ),
+            'utf-8',
+          )
+          .replace(/\s+/g, ' ');
+
+        then('a later `what this builds` section is no concern', () => {
+          expect(brief).toContain(
+            '| the two present first, and `what this builds` below | no concern |',
+          );
+        });
+
+        then('an old header in their place is a nitpick', () => {
+          expect(brief).toContain(
+            '| an old header (`what this builds`, `why we want <x>`) in their place | nitpick |',
+          );
+        });
       });
     }),
   );

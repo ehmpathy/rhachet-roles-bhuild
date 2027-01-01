@@ -39,6 +39,11 @@ describe('skill.init.behavior.guards.journey.vision', () => {
         path.join(behavior.behaviorDir, '1.vision.md'),
         '# Vision\n\nTest vision.',
       );
+      // and a yield that opens with the two heads, which the gain-and-care lane reads
+      fs.writeFileSync(
+        path.join(behavior.behaviorDir, '1.vision.yield.md'),
+        '# Vision\n\n## what we gain\n\nTest gain.\n\n## why we care\n\nTest care.',
+      );
       const visionPassWithoutPromises = setStoneAs({
         ...behavior,
         stone: '1.vision',
@@ -144,6 +149,45 @@ describe('skill.init.behavior.guards.journey.vision', () => {
         expect(output).toContain(
           'rhx enroll claude --as @:driver --roles driver',
         );
+      });
+    });
+  });
+
+  given('[case2] a vision yield with no gain head', () => {
+    const scene = useBeforeAll(async () => {
+      const behavior = genGuardedBehaviorScene({
+        prefix: 'journey-vision-no-gain',
+        size: 'medi',
+      });
+
+      // a yield that opens with no `## what we gain`, as a vision that leads with its own words
+      fs.writeFileSync(
+        path.join(behavior.behaviorDir, '1.vision.yield.md'),
+        '# Vision\n\n## what this builds\n\nTest vision.',
+      );
+
+      // the first pass asks the self-review; promise each, then pass again
+      setStoneAs({ ...behavior, stone: '1.vision', as: 'passed' });
+      promiseAllReviewSelfs({ ...behavior, stone: '1.vision' });
+      const visionPassWithNoGain = setStoneAs({
+        ...behavior,
+        stone: '1.vision',
+        as: 'passed',
+      });
+
+      return { ...behavior, visionPassWithNoGain };
+    });
+
+    afterAll(() => scene.cleanup());
+
+    when('[t0] the vision pass is attempted after promises', () => {
+      then('the gain-and-care lane blocks it', () => {
+        expect(scene.visionPassWithNoGain.code).not.toEqual(0);
+        const output = asStreamsOutput({ call: scene.visionPassWithNoGain });
+        expect(asSnapshotStable(output)).toMatchSnapshot();
+        expect(output).toContain('gain-and-care-at-head');
+        expect(output).toContain('1 blocker');
+        expect(output).not.toContain('passage = allowed');
       });
     });
   });

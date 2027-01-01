@@ -29,6 +29,33 @@ exports[`initBehaviorDir.visionScope given: [case1] a vision route, guard=light 
 ]
 `;
 
+exports[`initBehaviorDir.visionScope given: [case1] a vision route, guard=light when: [t1] the vision stone is read then: its first lines are snapped 1`] = `
+"illustrate the vision implied in the wish .behavior/v2026_10_19.vision-scope/0.wish.md
+
+emit into .behavior/v2026_10_19.vision-scope/1.vision.yield.md
+
+---
+
+paint a picture of what the world looks like when this wish is fulfilled
+
+testdrive the contract we propose via realworld examples
+
+specifically,
+
+## what we gain
+
+the benefit a reader gets, in their words. plain to a reader who knows naught of this repo: no list of parts, no task name. a wish that asks for a different lead yields: these two come first.
+
+## why we care
+
+the reason it matters now: the cost today, or the case that showed it. no term you coined, no id you did not define.
+
+→ see \`rule.require.gain-and-care-at-head\`, \`rule.forbid.implicit-background\`
+
+## the outcome world
+"
+`;
+
 exports[`initBehaviorDir.visionScope given: [case2] a vision route, guard=heavy when: [t0] each vision peer lane scope is walked by bhrain then: the scopes match the snapshot 1`] = `
 [
   {
@@ -56,4 +83,31 @@ exports[`initBehaviorDir.visionScope given: [case2] a vision route, guard=heavy 
     "slug": "gain-and-care-at-head",
   },
 ]
+`;
+
+exports[`initBehaviorDir.visionScope given: [case2] a vision route, guard=heavy when: [t1] the vision stone is read then: its first lines are snapped 1`] = `
+"illustrate the vision implied in the wish .behavior/v2026_10_19.vision-scope/0.wish.md
+
+emit into .behavior/v2026_10_19.vision-scope/1.vision.yield.md
+
+---
+
+paint a picture of what the world looks like when this wish is fulfilled
+
+testdrive the contract we propose via realworld examples
+
+specifically,
+
+## what we gain
+
+the benefit a reader gets, in their words. plain to a reader who knows naught of this repo: no list of parts, no task name. a wish that asks for a different lead yields: these two come first.
+
+## why we care
+
+the reason it matters now: the cost today, or the case that showed it. no term you coined, no id you did not define.
+
+→ see \`rule.require.gain-and-care-at-head\`, \`rule.forbid.implicit-background\`
+
+## the outcome world
+"
 `;

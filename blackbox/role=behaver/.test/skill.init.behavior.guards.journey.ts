@@ -550,19 +550,34 @@ ${STUB_REVIEW_OUTPUT}
     repoDir,
     relPath: '.agent/repo=bhrain/role=driver/skills/review.sh',
     content: `#!/usr/bin/env bash
-# stub review skill for tests - outputs success with no blockers
+# stub review skill for tests - outputs success with no blockers,
+# except the gain-and-care lane, which refuses a vision yield whose first
+# two heads are not '## what we gain' then '## why we care': the crude check of its rule
 OUTPUT=""
+RULES=""
+PATHS=""
 while [[ $# -gt 0 ]]; do
   case $1 in
     --output) OUTPUT="$2"; shift 2 ;;
+    --rules) RULES="$RULES $2"; shift 2 ;;
+    --paths-with) PATHS="$2"; shift 2 ;;
     *) shift ;;
   esac
 done
+BLOCKERS=0
+if [[ "$RULES" == *gain-and-care-at-head* ]]; then
+  for FILE in $PATHS; do
+    if [[ -f "$FILE" ]]; then
+      HEADS="$(grep '^## ' "$FILE" | head -2 | tr '\\n' '|')"
+      if [[ "$HEADS" != '## what we gain|## why we care|' ]]; then BLOCKERS=1; fi
+    fi
+  done
+fi
 if [[ -n "$OUTPUT" ]]; then
   mkdir -p "$(dirname "$OUTPUT")"
-  printf '# peer review (stub)\\n\\n0 blockers\\n0 nitpicks\\n' > "$OUTPUT"
+  printf '# peer review (stub)\\n\\n%s blockers\\n0 nitpicks\\n' "$BLOCKERS" > "$OUTPUT"
 fi
-echo "0 blockers"
+echo "$BLOCKERS blockers"
 echo "0 nitpicks"
 exit 0
 `,
