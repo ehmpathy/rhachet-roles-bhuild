@@ -1,7 +1,7 @@
 ---
 rework: clean
 revoke: two-way
-disputes: enroll-verif-snapshot-coverage/i004/blocker.1, enroll-verif-snapshot-coverage/i004/nitpick.1, enroll-verif-snapshot-coverage/i004/nitpick.2, enroll-verif-snapshot-blemishes/i004/blocker.2, enroll-verif-snapshot-blemishes/i004/nitpick.1, enroll-verif-snapshot-blemishes/i004/nitpick.2, enroll-verif-snapshot-blemishes/i004/nitpick.3
+disputes: enroll-verif-snapshot-coverage/i004/blocker.1, enroll-verif-snapshot-coverage/i004/nitpick.1, enroll-verif-snapshot-coverage/i004/nitpick.2, enroll-verif-snapshot-blemishes/i004/blocker.2, enroll-verif-snapshot-blemishes/i004/nitpick.1, enroll-verif-snapshot-blemishes/i004/nitpick.2, enroll-verif-snapshot-blemishes/i004/nitpick.3, enroll-verif-snapshot-coverage/i006/blocker.1, enroll-verif-snapshot-coverage/i006/blocker.2, enroll-verif-snapshot-coverage/i006/nitpick.1, enroll-verif-snapshot-coverage/i006/nitpick.2
 confidence: 78%
 verdict: null
 ---
@@ -23,4 +23,5 @@ verdict: null
 - reckless: no. a wrong call leaves the chain proved in pieces, and a later journey can be added with no edit of what exists
 - the fix line of cases 7, 9, and 10: rational: no. the brain varies it from run to run, so an assertion of it flakes; cases 1, 2, and 4 assert it where the wish's done check sits (`enroll-verif-snapshot-coverage/i005/nitpick.1`)
 
+- the journeys of the criteria-expansion lane, the 5.1 expansion lane, and the catalog lane (`enroll-verif-snapshot-coverage/i006/blocker.1` and `blocker.2`): rational: no. the vision journey proves the route of a guard through `route.stone.set` once; the other guards name their `--rules` and `--paths-with` in the same form, and the `templates.promise` clamp pins each flag of each lane, so a broken flag is a red clamp. a stub keyed per lane would copy the logic of each rule into the stub, and the stub would then check its own copy, not the lane
 - orphaned: no. none, because no leftover exists: each item is a part of the proof that already runs
