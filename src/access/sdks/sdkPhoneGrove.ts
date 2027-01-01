@@ -29,6 +29,10 @@ const schemaOfRegistry = z
  *        rides stdin, never the command, so its words are never parsed by a shell
  * .note = the tree is looked up where the crew verbs put trees on that grove, as
  *         `getOnePhoneTreeDir` does here; a tree two dirs answer to is refused, never guessed
+ * .note = the lookup holds no shell glob. ssh runs the command under the grove's login shell, and
+ *         zsh refuses a whole line when one glob on it matches naught (nomatch), where bash leaves
+ *         it literal; find answers the same under both. the tree name holds no glob char
+ *         (PATTERN_TREE), so it is safe inside the quotes
  */
 const asRemoteCommand = (input: {
   tree: string;
@@ -38,7 +42,7 @@ const asRemoteCommand = (input: {
     'root="${PHONE_GIT_ROOT:-${CREWWORK_GIT_ROOT:-$HOME/git}}"',
     'found=""',
     'count=0',
-    `for dir in "$root"/*/_worktrees/${input.tree} "$root"/*/${input.tree}; do`,
+    `for dir in $( { find -L "$root" -mindepth 2 -maxdepth 2 -name '${input.tree}'; find -L "$root" -mindepth 3 -maxdepth 3 \\( -path "$root/*/_worktrees/${input.tree}" -o -path "$root/*/_mirrors/${input.tree}" \\); } 2>/dev/null ); do`,
     '  if [ -e "$dir/.git" ]; then found="$dir"; count=$((count + 1)); fi',
     'done',
     `if [ "$count" -eq 0 ]; then echo '{"outcome":"NO_TREE"}'; exit 0; fi`,

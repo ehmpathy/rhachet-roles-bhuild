@@ -8,8 +8,8 @@ import { asPhoneTreeDirCandidates } from './asPhoneTreeDirCandidates';
 /**
  * .what = finds the dir a tree name names on this grove, or null if no tree answers
  * .why = a tree is named by its dir name alone, unique on its grove (A1); the phone looks it up
- *        where the crew verbs put trees: `<gitRoot>/<org>/_worktrees/<tree>`, or a main checkout
- *        at `<gitRoot>/<org>/<tree>`
+ *        where the crew verbs put trees: `<gitRoot>/<org>/_worktrees/<tree>`, a mirror at
+ *        `<gitRoot>/<org>/_mirrors/<tree>`, or a main checkout at `<gitRoot>/<org>/<tree>`
  *
  * .note = two dirs that answer one name are refused, never guessed: a text must reach one tree
  */
