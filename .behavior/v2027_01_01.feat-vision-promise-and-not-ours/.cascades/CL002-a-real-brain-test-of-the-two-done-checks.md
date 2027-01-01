@@ -8,16 +8,15 @@ bothersome: no
 ---
 # what is owed
 
-real-brain tests of the critipaths of the inventory, run through the guard lane with a fixture and a snapped stdout:
+the five done paths of the wish now run through a real brain (`blackbox/role=behaver/skill.review.promise.lanes.acceptance.test.ts`, 8 passed): no promise, no "not ours" list, a clean vision, a criterion that serves no word of the promise, and criteria of promise words. what stays open is the rest of the inventory, each run through the guard lane with a fixture:
 
-- the two done checks of the wish: a vision with no promise or no "not ours" list is refused by the stone's review, and a criterion that serves no word of the promise gets a blocker that quotes it. the same test shows whether a template example left as shipped passes the lane (F007)
-- false refusals on clean input: a clean vision (case 1), a criterion that names promise words (case 4 `[t0]`), and a clean 5.1 diff (case 7 `[t0]`, the bound for a test or an operation the promise needs) each return 0 blockers
-- the reach of the 5.1 lane: a large diff that fit before may cross the 75% overflow refusal now that the lane loads one more rule file; the run measures it
 - step 0 of the catalog rule: an experience outside the promise does not become a cell (case 5 `[t3]`)
-- the rendered blockers of cases 2, 3, 4, and 7, snapped from real lane output, so a reviewer sees that the blocker quotes the requirement and the promise
+- a clean 5.1 diff (case 7 `[t0]`, the bound for a test or an operation the promise needs) returns 0 blockers
+- the reach of the 5.1 lane: a large diff that fit before may cross the 75% overflow refusal now that the lane loads one more rule file; the run measures it
+- the rendered blockers of cases 2, 3, 4, and 7, so a reviewer sees that the blocker quotes the requirement and the promise
 
-where: the 5.3.verification stone of this route owns it, as acceptance tests.
+where: a later change to this repo; the fixture of a 5.1 lane is a diff of source files with the many rules of that lane, and the wish does not name it as a done check.
 
-why not here: the execution stone builds the rules and the lanes; a live review run needs the verification stone's keyrack and budget, and the rule of `experience-catalog-evolution` makes a real test per critipath a gate of 5.3.
+why not here: see F012. the wish names two done checks, and both run through a real brain now.
 
-the shape of the repair: one fixture per path, run the guard lane through the real brain, snap the stdout.
+the shape of the repair: one case per path in the acceptance test above, with the lane flags of the 5.1 guard.

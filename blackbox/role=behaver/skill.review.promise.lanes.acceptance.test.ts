@@ -213,11 +213,20 @@ const runLane = (input: {
     timeout: 240_000,
   });
   if (result.error) throw result.error;
+  const review = fs.existsSync(output) ? fs.readFileSync(output).toString() : '';
+
+  // keep the review in the gitignored log dir, so a reader of a run sees what the brain said
+  const logDir = path.join(REPO_ROOT, '.log/promise-lanes');
+  fs.mkdirSync(logDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(logDir, `${input.rule}.${path.basename(input.dir)}.md`),
+    review,
+  );
   return {
     code: result.status,
     stdout: result.stdout?.toString() ?? '',
     stderr: result.stderr?.toString() ?? '',
-    review: fs.existsSync(output) ? fs.readFileSync(output).toString() : '',
+    review,
   };
 };
 
