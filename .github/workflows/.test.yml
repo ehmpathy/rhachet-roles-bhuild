@@ -205,6 +205,11 @@ jobs:
           path: ./node_modules
           key: ${{ needs.install.outputs.node-modules-cache-key }}
 
+      # .why = the phone's grove lookup runs under a grove's login shell, often zsh; its clamp
+      #        (sdkPhoneGrove.integration.test.ts) runs it under real zsh, and the runner ships none
+      - name: install zsh
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends zsh
+
       # .why = build before prepare:rhachet so this repo's own role dist artifacts exist
       #        (e.g., dist/domain.roles/dispatcher/keyrack.yml) — the .agent keyrack symlinks
       #        that prepare:rhachet creates point at dist, and the firewall dereferences them
