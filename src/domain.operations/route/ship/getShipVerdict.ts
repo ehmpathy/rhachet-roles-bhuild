@@ -24,10 +24,13 @@ export type ShipMechanism =
  * .what = run one command, and report its exit, stdout, and stderr
  * .note = stdout keeps its lead space, since a porcelain line of ` M path` owns it
  * .note = a spawn fault (absent binary, timeout) reads as a failed run with its own text
+ * .note = the env is passed by name: a test runner hands its tests a copy of `process.env`, which a
+ *         spawn with no `env` does not see, so a `GH_TOKEN` set by the caller never reached `gh`
  */
 const run = (input: { cmd: string; args: string[]; cwd: string }) => {
   const result = spawnSync(input.cmd, input.args, {
     cwd: input.cwd,
+    env: process.env,
     timeout: 60_000,
   });
   return {
