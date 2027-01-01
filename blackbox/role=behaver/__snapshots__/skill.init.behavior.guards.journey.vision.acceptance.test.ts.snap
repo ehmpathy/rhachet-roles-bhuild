@@ -282,6 +282,6 @@ exports[`skill.init.behavior.guards.journey.vision given: [case1] a heavy-guard 
       ├─ fix: re-enroll the driver with a slug, then re-enter the stone
       │  └─ rhx enroll claude --as @:driver --roles driver
       │
-      └─ or: remove \`brain:\` from the stone's guard, and inherit the brain deliberately
+      └─ or remove \`brain:\` from the stone's guard, and inherit the brain deliberately
          └─ .behavior/v{DATE}.full-journey/1.vision.guard"
 `;
