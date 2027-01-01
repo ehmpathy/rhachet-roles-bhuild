@@ -247,3 +247,8 @@
 {"stone":"7.3.release","status":"inflight","reason":"inflight: the commander approval of pull 894; cicd is green at the newest commit"}
 {"stone":"7.3.release","status":"arrived","reason":"entered guard reviews"}
 {"stone":"7.3.release","status":"blocked","blocker":"review.self","reason":"review.self required: has-fresh-vision-and-pull"}
+{"stone":"7.3.release","status":"arrived","reason":"entered guard reviews"}
+{"stone":"7.3.release","status":"blocked","blocker":"review.self","reason":"review.self required: has-fresh-vision-and-pull"}
+{"stone":"7.3.release","status":"promised","reason":"promised review.self: has-fresh-vision-and-pull"}
+{"stone":"7.3.release","status":"arrived","reason":"entered guard reviews"}
+{"stone":"7.3.release","status":"passed"}
