@@ -14,7 +14,7 @@ blueprint, execution, verification, playtest.
 **0. is it ours?** does the vision's one-sentence promise break without it
 (`rule.require.requirement-collapse`)?
 
-- no → one line in the vision's "not ours" list, with the owner. stop here
+- no → one line in the vision's "not ours" list, with the owner, and a word to the sponsor in the yield. stop here
 - yes → can the experience be made unreachable? prefer that over a new cell. else go on:
 
 1. **add the axis or cell** to `dimensions` — name the dimension it varies on, or the absent value

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'fs';
+import { existsSync, readdirSync, readFileSync } from 'fs';
 import { MalfunctionError } from 'helpful-errors';
 import path from 'path';
 import { given, then, useBeforeAll, when } from 'test-fns';
@@ -94,6 +94,40 @@ const getAllBehaverRulePaths = (input: { text: string }): string[] => {
     );
   }
   return paths;
+};
+
+/**
+ * .what = each route glob one lane reads by `--paths-with`
+ * .why  = a route glob that matches no file a stone emits is dropped without error
+ */
+const getAllRoutePathGlobs = (input: { run: string }): string[] => {
+  const globs: string[] = [];
+  for (const match of input.run.matchAll(/--paths-with '\$route\/([^']+)'/g)) {
+    globs.push(match[1]!);
+  }
+  return globs;
+};
+
+/**
+ * .what = whether a route glob matches a file name
+ * .why  = the globs of the lanes use `*` and a `[23]` class, so a small regex reads them
+ */
+const isRouteGlobMatch = (input: { glob: string; name: string }): boolean => {
+  const source = input.glob.replace(/\./g, '\\.').replace(/\*/g, '[^/]*');
+  return new RegExp(`^${source}$`).test(input.name);
+};
+
+/**
+ * .what = the file name each stone template emits: the stone name, with its yield suffix
+ * .why  = the lanes read the yields, so a glob is checked against these names
+ */
+const getAllEmittedYieldNames = (): string[] => {
+  const names: string[] = [];
+  for (const file of readdirSync(TEMPLATES_DIR)) {
+    if (!file.endsWith('.stone')) continue;
+    names.push(file.replace(/\.stone$/, '.yield.md'));
+  }
+  return names;
 };
 
 /**
@@ -355,6 +389,59 @@ describe('templates.promise', () => {
         then('a self review asks the promise question', () => {
           expect(scene.text).toContain(question);
         });
+      });
+    });
+  });
+
+  given('[case9] the route globs of the lanes', () => {
+    const LANES = [
+      ['1.vision.guard.light', 'requirement-collapse'],
+      ['1.vision.guard.heavy', 'requirement-collapse'],
+      ['2.1.criteria.blackbox.guard.heavy', 'requirement-expansion'],
+      ['3.3.1.blueprint.product.guard.light', 'requirement-expansion'],
+      ['3.3.1.blueprint.product.guard.heavy', 'requirement-expansion'],
+    ] as const;
+    LANES.forEach(([name, slug]) => {
+      when(`[t0] the ${slug} lane of ${name} is read`, () => {
+        const scene = useBeforeAll(async () => ({
+          globs: getAllRoutePathGlobs({
+            run: getOneLaneRunRequired({
+              name,
+              text: getOneTemplateContentRequired({ name }),
+              slug,
+            }),
+          }),
+          names: getAllEmittedYieldNames(),
+        }));
+
+        then('each route glob matches a yield a stone emits', () => {
+          expect(scene.globs.length).toBeGreaterThan(0);
+          const dark = scene.globs.filter(
+            (glob) =>
+              !scene.names.some((file) =>
+                isRouteGlobMatch({ glob, name: file }),
+              ),
+          );
+          expect(dark).toEqual([]);
+        });
+      });
+    });
+  });
+
+  given('[case10] the 5.3 lane of the experience rules', () => {
+    when('[t0] 5.3.verification.guard is read', () => {
+      const scene = useBeforeAll(async () => ({
+        run: getOneLaneRunRequired({
+          name: '5.3.verification.guard',
+          text: getOneTemplateContentRequired({
+            name: '5.3.verification.guard',
+          }),
+          slug: 'behavior-experience-coverage',
+        }),
+      }));
+
+      then('it reads the vision yield, where the promise lives', () => {
+        expect(scene.run).toContain("--refs '$route/1.vision.yield.md'");
       });
     });
   });

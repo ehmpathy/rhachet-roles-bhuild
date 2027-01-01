@@ -12,3 +12,4 @@
 | F008 | the boot budget follows the linked render | clean | two-way | open | 86% |
 | F009 | the 5.1 guards merge the expansion rule into the intent lane | clean | two-way | open | 90% |
 | F010 | a light route refuses a bad criterion at 3.3.1, one stage late | clean | two-way | open | 88% |
+| F011 | the matrix, roadmap, and distill stones have no lane | clean | two-way | open | 82% |

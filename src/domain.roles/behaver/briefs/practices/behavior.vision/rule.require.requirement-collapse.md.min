@@ -3,5 +3,5 @@
 before design, collapse the ask: one promise in one sentence, and the fewest requirements that keep it. per requirement, stop at the first rung: 1. **disown** — the promise stands without it? "not ours", with its owner · 2. **eliminate** — say the promise so the case never arises · 3. **merge** — two that ask one outcome · 4. **refuse** — require a clear refusal, not the support · 5. **require**, and name the words of the promise it serves
 never drop a word of the wish without the sponsor
 the review quotes the requirement and the promise, and names the fix: write the sentence, add the owner
-blocker: a vision with no one-sentence promise, or no "not ours" list with owners (an empty owner, or a template example left as shipped, is no owner) · a requirement that serves no words of the promise · a word of the wish dropped with no word from the sponsor
+blocker: a vision with no one-sentence promise, or no "not ours" list with owners (an empty owner, or a template example left as shipped, is no owner; "none foreseen; the promise names every act" is a list) · a requirement that serves no words of the promise · a word of the wish dropped with no word from the sponsor
 nitpick: support required where a refusal keeps the promise, with no word on why

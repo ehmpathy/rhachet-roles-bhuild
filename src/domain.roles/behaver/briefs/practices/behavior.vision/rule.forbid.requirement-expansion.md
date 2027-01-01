@@ -49,8 +49,11 @@ a blocker names three things, so the driver can act on it:
 
 ## .where it is read
 
-- 2.1 criteria (heavy), 3.3.1 blueprint (light and heavy): a peer lane `requirement-expansion`
-- 5.1 execution: the `behavior-intent-coverage` lane, so a route with no criteria or blueprint stage refuses growth too
+at each stage that adds a requirement or a part: the criteria, the blueprint, and the execution. a route with no criteria or blueprint stage is still refused at execution.
+
+## .a vision with no promise
+
+a route whose vision predates the promise gives one blocker, and no grade of any requirement: the vision yield has no `## promise`. the fix it names: add the `## promise` and the "not ours" list to the vision yield, then arrive again.
 
 ## .the bound
 
@@ -61,6 +64,7 @@ a helper, a test, or a refactor the promise's own words need is not growth: it s
 - a requirement added after the vision that serves no words of the promise = **blocker**
 - a promise widened with no word from the sponsor = **blocker**
 - a review concern outside the promise answered with a requirement rather than an owner = **blocker**
+- a vision with no promise, graded requirement by requirement, in place of the one blocker = **blocker**
 
 ## .see also
 

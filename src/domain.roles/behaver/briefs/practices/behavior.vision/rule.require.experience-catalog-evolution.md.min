@@ -5,7 +5,7 @@
 the contract: `1.vision.experience.dimensions.md` (axes) · `…case=_.md` (inventory) · `…case=N.$slug.md` (demos)
 trigger: an experience the contract lacks, found at criteria (a bdd case), review (a concern), execution (an unlisted boundary), verification (a test), or playtest (a surprise)
 
-0. is it ours? no → "not ours", and stop. yes → can it be made unreachable? prefer that
+0. is it ours? no → "not ours", a word to the sponsor, and stop. yes → can it be made unreachable? prefer that
 1. add its axis or cell to `dimensions`
 2. itemize it in `case=_`: demoed / itemized / forbidden / impossible, and feel × care if real
 3. demo it in a `case=N` (narrative + bdd `[tn]`) only if critipath

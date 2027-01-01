@@ -179,6 +179,7 @@ test: did the promise change, or only our list? only the list → it serves word
 cure: the promise breaks without it → cover it · it stands → "not ours", with the owner, build no part of it · the promise seems too small → ask the sponsor
 the blocker quotes the requirement or part, and the promise, and names the fix
 bound: a helper, a test, or a refactor the promise's own words need is not growth; it serves a word already there
+no promise in the vision yield: one blocker that names the fix (add \`## promise\` and "not ours" to the vision); no requirement is graded
 blocker: a late requirement that serves no words of the promise · a promise widened with no word from the sponsor · a review concern outside the promise answered with a requirement
 
 </brief.say>
@@ -211,7 +212,7 @@ blocker: a vision that says other than what ships · a note on top in place of t
 the contract: \`1.vision.experience.dimensions.md\` (axes) · \`…case=_.md\` (inventory) · \`…case=N.$slug.md\` (demos)
 trigger: an experience the contract lacks, found at criteria (a bdd case), review (a concern), execution (an unlisted boundary), verification (a test), or playtest (a surprise)
 
-0. is it ours? no → "not ours", and stop. yes → can it be made unreachable? prefer that
+0. is it ours? no → "not ours", a word to the sponsor, and stop. yes → can it be made unreachable? prefer that
 1. add its axis or cell to \`dimensions\`
 2. itemize it in \`case=_\`: demoed / itemized / forbidden / impossible, and feel × care if real
 3. demo it in a \`case=N\` (narrative + bdd \`[tn]\`) only if critipath
@@ -232,7 +233,7 @@ nitpick: a discovered alterpath inside the promise left un-itemized
 before design, collapse the ask: one promise in one sentence, and the fewest requirements that keep it. per requirement, stop at the first rung: 1. **disown** — the promise stands without it? "not ours", with its owner · 2. **eliminate** — say the promise so the case never arises · 3. **merge** — two that ask one outcome · 4. **refuse** — require a clear refusal, not the support · 5. **require**, and name the words of the promise it serves
 never drop a word of the wish without the sponsor
 the review quotes the requirement and the promise, and names the fix: write the sentence, add the owner
-blocker: a vision with no one-sentence promise, or no "not ours" list with owners (an empty owner, or a template example left as shipped, is no owner) · a requirement that serves no words of the promise · a word of the wish dropped with no word from the sponsor
+blocker: a vision with no one-sentence promise, or no "not ours" list with owners (an empty owner, or a template example left as shipped, is no owner; "none foreseen; the promise names every act" is a list) · a requirement that serves no words of the promise · a word of the wish dropped with no word from the sponsor
 nitpick: support required where a refusal keeps the promise, with no word on why
 
 </brief.say>
