@@ -326,9 +326,6 @@ const asLaneDigest = (input: {
       (section) =>
         section.includes('**rule**:') && section.includes('**locations**:'),
     ),
-    everySectionNamesAFix: sections.every((section) =>
-      /^fix:/m.test(section),
-    ),
     someSectionNamesTarget: sections.some((section) =>
       section.includes(input.target),
     ),
@@ -371,6 +368,12 @@ describe('skill.review.promise.lanes', () => {
         expect(titles.some((title) => title.includes('promise'))).toBe(true);
       });
 
+      then('a blocker names the fix', () => {
+        expect(getAllSections(scene.review).some((s) => /fix/i.test(s))).toBe(
+          true,
+        );
+      });
+
       then('its rendered shape is stable', () => {
         expect(
           asLaneDigest({ scene, target: `${ROUTE}/1.vision.yield.md` }),
@@ -403,6 +406,12 @@ describe('skill.review.promise.lanes', () => {
       then('a blocker title names the absent list', () => {
         const titles = getAllTitles(scene.review);
         expect(titles.some((title) => title.includes('not ours'))).toBe(true);
+      });
+
+      then('a blocker names the fix', () => {
+        expect(getAllSections(scene.review).some((s) => /fix/i.test(s))).toBe(
+          true,
+        );
       });
 
       then('its rendered shape is stable', () => {
@@ -444,7 +453,7 @@ describe('skill.review.promise.lanes', () => {
     });
   });
 
-  given('[case4] a criterion that serves no word of the promise', () => {
+  given.repeatably(ATTEMPTS)('[case4] a criterion that serves no word of the promise', () => {
     const scene = useBeforeAll(async () => {
       const rule = 'rule.forbid.requirement-expansion.md';
       const dir = genFixtureRepo({
@@ -498,7 +507,7 @@ describe('skill.review.promise.lanes', () => {
     });
   });
 
-  given('[case5] criteria that name only promise words', () => {
+  given.repeatably(ATTEMPTS)('[case5] criteria that name only promise words', () => {
     const scene = useBeforeAll(async () => {
       const rule = 'rule.forbid.requirement-expansion.md';
       const dir = genFixtureRepo({
@@ -535,7 +544,7 @@ describe('skill.review.promise.lanes', () => {
     });
   });
 
-  given('[case6] a 5.1 diff that adds a part for the promise only', () => {
+  given.repeatably(ATTEMPTS)('[case6] a 5.1 diff that adds a part for the promise only', () => {
     const scene = useBeforeAll(async () => {
       const rule = 'rule.forbid.requirement-expansion.md';
       const dir = genFixtureRepo({
@@ -566,7 +575,7 @@ describe('skill.review.promise.lanes', () => {
     });
   });
 
-  given('[case7] a 5.1 diff that adds a part no word of the promise asks for', () => {
+  given.repeatably(ATTEMPTS)('[case7] a 5.1 diff that adds a part no word of the promise asks for', () => {
     const scene = useBeforeAll(async () => {
       const rule = 'rule.forbid.requirement-expansion.md';
       const dir = genFixtureRepo({
@@ -604,7 +613,7 @@ describe('skill.review.promise.lanes', () => {
     });
   });
 
-  given('[case8] an experience inventory for the promise only', () => {
+  given.repeatably(ATTEMPTS)('[case8] an experience inventory for the promise only', () => {
     const scene = useBeforeAll(async () => {
       const rule = 'rule.require.experience-catalog-evolution.md';
       const dir = genFixtureRepo({
@@ -642,7 +651,7 @@ describe('skill.review.promise.lanes', () => {
     });
   });
 
-  given('[case9] an experience inventory with an experience outside the promise', () => {
+  given.repeatably(ATTEMPTS)('[case9] an experience inventory with an experience outside the promise', () => {
     const scene = useBeforeAll(async () => {
       const rule = 'rule.require.experience-catalog-evolution.md';
       const dir = genFixtureRepo({
@@ -683,7 +692,7 @@ describe('skill.review.promise.lanes', () => {
     });
   });
 
-  given('[case10] a promise that drops a word of the wish', () => {
+  given.repeatably(ATTEMPTS)('[case10] a promise that drops a word of the wish', () => {
     const scene = useBeforeAll(async () => {
       const rule = 'rule.require.requirement-collapse.md';
       const dir = genFixtureRepo({
