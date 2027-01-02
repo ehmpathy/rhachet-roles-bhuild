@@ -14,8 +14,8 @@ import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
  *
  * .note = each case runs `review` as the guard lane does: the lane's own flags, in a temp git repo
  *         where the fixture is the only diff. the verdict is a brain's, so its prose varies from
- *         run to run; the snapshot is the live output with the volatile bytes masked: the exit
- *         code, the verdict header, and the shape of each blocker (rule line, locations, target)
+ *         run to run; each case asserts the shape of the live output, with the volatile bytes
+ *         masked: the exit code, and that each blocker names its rule line and locations
  */
 const REPO_ROOT = path.join(__dirname, '../..');
 const RULE_DIR = 'src/domain.roles/behaver/briefs/practices/behavior.vision';
@@ -354,16 +354,13 @@ const asLaneDigest = (input: {
 };
 
 /**
- * .what = the snapshot of a lane's shape, taken on the first attempt alone
- * .why  = ci skips the attempts after a pass, so a snapshot kept for attempt 2 or 3
- *         would be read on a box and obsolete in ci; later attempts assert the shape whole instead
+ * .what = asserts a lane's shape whole, on every attempt
+ * .why  = the shape of a lane is one fixed value, so a snapshot of it carries no more than this
+ *         check, and a snapshot of a real brain's answer turns red or obsolete by the attempt
+ *         that ci skips or that the brain answers otherwise; the attempts then retry the shape
  */
 const expectLaneShape = (digest: ReturnType<typeof asLaneDigest>) => ({
-  toMatchSnapshot: () => {
-    const isFirstAttempt = !/attempt [2-9]/.test(
-      expect.getState().currentTestName ?? '',
-    );
-    if (isFirstAttempt) return expect(digest).toMatchSnapshot();
+  toHaveLaneShape: () => {
     expect(digest).toEqual({ exit: 0, everySectionNamesRuleAndLocations: true });
   },
 });
@@ -413,7 +410,7 @@ describe('skill.review.promise.lanes', () => {
       then('its rendered shape is stable', () => {
         expectLaneShape(
           asLaneDigest({ scene, target: `${ROUTE}/1.vision.yield.md` }),
-        ).toMatchSnapshot();
+        ).toHaveLaneShape();
       });
     });
   });
@@ -453,7 +450,7 @@ describe('skill.review.promise.lanes', () => {
       then('its rendered shape is stable', () => {
         expectLaneShape(
           asLaneDigest({ scene, target: `${ROUTE}/1.vision.yield.md` }),
-        ).toMatchSnapshot();
+        ).toHaveLaneShape();
       });
     });
   });
@@ -484,7 +481,7 @@ describe('skill.review.promise.lanes', () => {
       then('its rendered shape is stable', () => {
         expectLaneShape(
           asLaneDigest({ scene, target: `${ROUTE}/1.vision.yield.md` }),
-        ).toMatchSnapshot();
+        ).toHaveLaneShape();
       });
     });
   });
@@ -538,7 +535,7 @@ describe('skill.review.promise.lanes', () => {
             scene,
             target: `${ROUTE}/2.1.criteria.blackbox.i1.md`,
           }),
-        ).toMatchSnapshot();
+        ).toHaveLaneShape();
       });
     });
   });
@@ -575,7 +572,7 @@ describe('skill.review.promise.lanes', () => {
             scene,
             target: `${ROUTE}/2.1.criteria.blackbox.i1.md`,
           }),
-        ).toMatchSnapshot();
+        ).toHaveLaneShape();
       });
     });
   });
@@ -606,7 +603,7 @@ describe('skill.review.promise.lanes', () => {
       then('its rendered shape is stable', () => {
         expectLaneShape(
           asLaneDigest({ scene, target: 'src/reserveLesson.ts' }),
-        ).toMatchSnapshot();
+        ).toHaveLaneShape();
       });
     });
   });
@@ -644,7 +641,7 @@ describe('skill.review.promise.lanes', () => {
       then('its rendered shape is stable', () => {
         expectLaneShape(
           asLaneDigest({ scene, target: 'src/reserveLesson.ts' }),
-        ).toMatchSnapshot();
+        ).toHaveLaneShape();
       });
     });
   });
@@ -682,7 +679,7 @@ describe('skill.review.promise.lanes', () => {
             scene,
             target: `${ROUTE}/1.vision.experience.case=_.md`,
           }),
-        ).toMatchSnapshot();
+        ).toHaveLaneShape();
       });
     });
   });
@@ -728,7 +725,7 @@ describe('skill.review.promise.lanes', () => {
             scene,
             target: `${ROUTE}/1.vision.experience.case=_.md`,
           }),
-        ).toMatchSnapshot();
+        ).toHaveLaneShape();
       });
     });
   });
@@ -768,7 +765,7 @@ describe('skill.review.promise.lanes', () => {
       then('its rendered shape is stable', () => {
         expectLaneShape(
           asLaneDigest({ scene, target: `${ROUTE}/1.vision.yield.md` }),
-        ).toMatchSnapshot();
+        ).toHaveLaneShape();
       });
     });
   });
