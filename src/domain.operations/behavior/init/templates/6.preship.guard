@@ -8,8 +8,11 @@ brain: claude-sonnet-5-5[1m]
 # guard for the preship stone
 #
 # one self review: whether the vision and the pull say what ships, which no command can read. every
-# other check here is one a command can read, so it has no review. no judges. the reviewer with no
-# brain comes in bhuild #881.
+# other check here is one a command can read, so it has no review. one judge: the pull must name each
+# unsure or one-way call under `## calls to check`. the reviewer with no brain comes in bhuild #881.
+judges:
+  - rhx route.ship.judge --mechanism 'flagged?' --stone $stone --route $route
+
 reviews:
   self:
     - slug: has-fresh-vision-and-pull

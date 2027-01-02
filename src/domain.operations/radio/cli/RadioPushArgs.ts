@@ -10,6 +10,7 @@ export interface RadioPushArgs {
   via: string;
   into: string;
   exid: string | null;
+  from: string | null;
   status: string | null;
   title: string | null;
   description: string | null;

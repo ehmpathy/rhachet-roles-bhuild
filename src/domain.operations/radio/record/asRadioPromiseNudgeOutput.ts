@@ -110,7 +110,11 @@ export const asRadioPromiseNudgeOutput = (input: {
   backlogBranches: RadioTreeBranch[];
 }): string => {
   const { record, args } = input;
-  const isInherited = args.description === null && record.description !== null;
+  // a push from a file takes its body from the file, so the record's body is that file's: none is inherited
+  const isInherited =
+    args.from === null &&
+    args.description === null &&
+    record.description !== null;
   const isStdin = args.description === '@stdin' || isInherited;
   // a claim or deliver that carries a note is blocked whole; its status alone needs no promise
   const isStatusWithText = args.status !== null && args.description !== null;

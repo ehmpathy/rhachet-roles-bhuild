@@ -301,10 +301,10 @@ exports[`skill.init.behavior.guards.journey.blueprint given: [case1] a heavy-gua
    │  ├─
    │  │
    │  │  🪨 run solid skill repo=bhrain/role=driver/skill=route.stone.judge
-   │  │  
+   │  │
    │  │  passed: false
    │  │  reason: wait for human approval
-   │  │  
+   │  │
    │  │  ✋ halted, human approval required
    │  │     ├─ please ask your human to
    │  │     │  └─ rhx route.stone.set --stone 3.3.1.blueprint.product --as approved
@@ -545,6 +545,6 @@ exports[`skill.init.behavior.guards.journey.blueprint given: [case1] a heavy-gua
       ├─ fix: re-enroll the driver with a slug, then re-enter the stone
       │  └─ rhx enroll claude --as @:driver --roles driver
       │
-      └─ or: remove \`brain:\` from the stone's guard, and inherit the brain deliberately
+      └─ or remove \`brain:\` from the stone's guard, and inherit the brain deliberately
          └─ .behavior/v{DATE}.full-journey/4.1.roadmap.guard"
 `;

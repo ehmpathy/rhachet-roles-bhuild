@@ -10,6 +10,7 @@ export const RADIO_PUSH_FLAGS_CARRIED = [
   'via',
   'into',
   'exid',
+  'from',
   'status',
   'title',
   'description',
@@ -44,6 +45,9 @@ export const asRadioPushCommandWithPromise = (input: {
   > = {
     ...input.args,
     promise: RADIO_PROMISE_PUBLIC_REPO,
+    // a push from a file takes its repo, title, and body from the file, so a flag beside --from
+    // would trip its own clash check: the reprint names the file and drops the flags it says
+    ...(input.args.from ? { into: null, exid: null } : {}),
   };
   const flags = RADIO_PUSH_FLAGS_CARRIED.flatMap((flag) => {
     const value = values[flag];

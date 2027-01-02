@@ -8,8 +8,13 @@ brain: claude-sonnet-5-5[1m]
 # guard for the release stone
 #
 # one self review: whether the vision and the pull say what ships, which no command can read. the
-# asks an approval carries change what ships, so it is read after they are met. its judges
-# (approved, cascades sent, tree clean) come later.
+# asks an approval carries change what ships, so it is read after they are met. three judges: the
+# pull is approved, each cascade is sent or dropped with a why, and the tree is committed and pushed.
+judges:
+  - rhx route.ship.judge --mechanism 'pull-approved?' --stone $stone --route $route
+  - rhx route.ship.judge --mechanism 'dispatched?' --stone $stone --route $route
+  - rhx route.ship.judge --mechanism 'fellable?' --stone $stone --route $route
+
 reviews:
   self:
     - slug: has-fresh-vision-and-pull

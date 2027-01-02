@@ -24,9 +24,13 @@ const isExecErrorShape = (
  * .why = the consumer's own node_modules/.bin leads PATH, exactly as npx would
  *        put it — so the stub `claude` there wins over any claude on the host
  */
-const getConsumerEnv = (input: { repoDir: string }): NodeJS.ProcessEnv => ({
+const getConsumerEnv = (input: {
+  repoDir: string;
+  standInDir?: string;
+}): NodeJS.ProcessEnv => ({
   ...getEnvOfUnenrolledSession(),
-  PATH: `${path.join(input.repoDir, 'node_modules', '.bin')}:${process.env.PATH ?? ''}`,
+  // a stand-in dir, where a scene has one, leads the consumer's own bin
+  PATH: `${input.standInDir ? `${input.standInDir}:` : ''}${path.join(input.repoDir, 'node_modules', '.bin')}:${process.env.PATH ?? ''}`,
 });
 
 /**
@@ -61,6 +65,7 @@ export const runSkill = (input: {
   skill: string;
   args?: string;
   cwd: string;
+  standInDir?: string;
 }): SkillCallResult => {
   const args = input.args ?? '';
   try {
@@ -68,7 +73,10 @@ export const runSkill = (input: {
       `${getRhachetBin({ repoDir: input.cwd })} run --repo ${input.repo} --skill ${input.skill} -- ${args}`,
       {
         cwd: input.cwd,
-        env: getConsumerEnv({ repoDir: input.cwd }),
+        env: getConsumerEnv({
+          repoDir: input.cwd,
+          standInDir: input.standInDir,
+        }),
         encoding: 'utf-8',
         stdio: ['pipe', 'pipe', 'pipe'],
       },
@@ -110,12 +118,14 @@ export const setStoneAs = (input: {
   routeRel: string;
   stone: string;
   as: 'passed' | 'approved';
+  standInDir?: string;
 }): SkillCallResult =>
   runSkill({
     repo: 'bhrain',
     skill: 'route.stone.set',
     args: `--stone ${input.stone} --route ${input.routeRel} --as ${input.as}`,
     cwd: input.repoDir,
+    standInDir: input.standInDir,
   });
 
 /**
@@ -402,7 +412,7 @@ const findsertBhrainConsumerTemplate = (): string => {
   // reuse the template for this build, if one is ready
   const templateDir = path.join(
     os.tmpdir(),
-    `rhachet-roles-bhuild.bhrain-consumer.${getDistStamp()}`,
+    `rhachet-roles-bhuild.bhrain-consumer.v2.${getDistStamp()}`,
   );
   const readyPath = path.join(templateDir, '.ready');
   const lockDir = `${templateDir}.lock`;
@@ -471,7 +481,7 @@ const setConsumerInstall = (input: { repoDir: string }): void => {
         version: '1.0.0',
         dependencies: {
           'rhachet-roles-bhuild': `file:${process.cwd()}`,
-          'rhachet-roles-bhrain': '0.39.2', // at the peer floor (>=0.39.0), so `brain:` is parsed for real
+          'rhachet-roles-bhrain': '0.46.0', // at the peer floor (>=0.46.0), so `brain:` and the route readers are real
           'rhachet-roles-ehmpathy': '>=1.34.0',
           rhachet: '^1.15.0',
         },
@@ -495,6 +505,8 @@ const setConsumerInstall = (input: { repoDir: string }): void => {
   // link roles
   for (const { repo, role } of [
     { repo: 'bhuild', role: 'behaver' },
+    // the ship judges read the radio queue, so the dispatcher links beside the behaver
+    { repo: 'bhuild', role: 'dispatcher' },
     { repo: 'bhrain', role: 'driver' },
     { repo: 'ehmpathy', role: 'architect' },
     { repo: 'ehmpathy', role: 'mechanic' },
@@ -626,6 +638,25 @@ export const asGuardWithSelfReviewsStubbed = (input: {
 };
 
 /**
+ * .what = a guard whose shipgate judges each pass at once
+ * .why = a shipgate judge reads the pull, the tree, and the radio queue of the repo it runs in;
+ *        a temp repo has no remote, no pull, and no radio, so a live judge could only refuse.
+ *        the guard text that names each judge is checked by templates.tail.integration.test.ts,
+ *        and each verdict by getShipVerdict.integration.test.ts
+ */
+export const asGuardWithShipJudgesStubbed = (input: {
+  content: string;
+}): string =>
+  input.content
+    .split('\n')
+    .flatMap((line) =>
+      line.includes('route.ship.judge')
+        ? ['  - echo "ship judge stubbed; its verdicts are read in isolation"']
+        : [line],
+    )
+    .join('\n');
+
+/**
  * .what = a consumer repo with a heavy-guard behavior initialized, ready to drive
  * .why = each stone's journey suite starts from this one scene, so the stones
  *        run as parallel suites rather than one serial chain
@@ -633,6 +664,8 @@ export const asGuardWithSelfReviewsStubbed = (input: {
 export const genGuardedBehaviorScene = (input: {
   prefix: string;
   size: 'nano' | 'medi';
+  /** `live` keeps each ship judge as the guard names it; the default stubs it to pass */
+  shipJudges?: 'stubbed' | 'live';
 }): {
   repoDir: string;
   behaviorDir: string;
@@ -683,11 +716,14 @@ export const genGuardedBehaviorScene = (input: {
     .readdirSync(behaviorDir)
     .filter((f) => f.endsWith('.guard'))) {
     const guardPath = path.join(behaviorDir, guardFile);
+    const selfStubbed = asGuardWithSelfReviewsStubbed({
+      content: fs.readFileSync(guardPath, 'utf-8'),
+    });
     fs.writeFileSync(
       guardPath,
-      asGuardWithSelfReviewsStubbed({
-        content: fs.readFileSync(guardPath, 'utf-8'),
-      }),
+      input.shipJudges === 'live'
+        ? selfStubbed
+        : asGuardWithShipJudgesStubbed({ content: selfStubbed }),
     );
   }
 

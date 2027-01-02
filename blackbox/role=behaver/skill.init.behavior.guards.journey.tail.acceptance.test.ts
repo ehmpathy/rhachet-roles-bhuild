@@ -23,9 +23,13 @@ import { asSnapshotStable } from './.test/skill.init.behavior.utils';
  *        not only by name order and template text
  *
  * .note = the self-review roster is stubbed to one slug per guard (genGuardedBehaviorScene), per
- *         rule.forbid.live-review-rosters-in-acceptance-journeys; `peer: []` and the absent
- *         `judges:` stay verbatim, since they are the shape under test. each tail stone holds a
- *         roster: 6.preship and 7.3.release one (has-fresh-vision-and-pull), 7.1.reflect two
+ *         rule.forbid.live-review-rosters-in-acceptance-journeys; `peer: []` stays verbatim,
+ *         since it is the shape under test. each tail stone has a roster: 6.preship and
+ *         7.3.release one (has-fresh-vision-and-pull), 7.1.reflect two
+ * .note = each shipgate judge on 6.preship and 7.3.release is stubbed to pass (a temp repo has no
+ *         pull, remote, or radio, so a live judge could only refuse); the guard line that names
+ *         each judge is checked by templates.tail.integration.test.ts, each verdict by
+ *         getShipVerdict.integration.test.ts
  * .note = the commit, push and release never run: a temp repo has no remote. the one
  *         `git commit` here is setup (the drop of `src/`). those acts are template text, held by
  *         templates.tail.integration.test.ts
@@ -162,7 +166,7 @@ describe('skill.init.behavior.guards.journey.tail', () => {
         expect(output).toContain('review.self required');
       });
 
-      then('[b] allowed after the promise: no peer round, no judge', () => {
+      then('[b] allowed after the promise: no peer round, the stubbed ship judges pass', () => {
         expect(scene.preshipPass.code).toEqual(0);
         const output = asStreamsOutput({ call: scene.preshipPass });
         expect(asSnapshotStable(output)).toMatchSnapshot();
@@ -222,7 +226,7 @@ describe('skill.init.behavior.guards.journey.tail', () => {
         expect(output).toContain('review.self required');
       });
 
-      then('[b] allowed after the promise: no peer round, no judge', () => {
+      then('[b] allowed after the promise: no peer round, the stubbed ship judges pass', () => {
         expect(scene.releasePass.code).toEqual(0);
         const output = asStreamsOutput({ call: scene.releasePass });
         expect(asSnapshotStable(output)).toMatchSnapshot();

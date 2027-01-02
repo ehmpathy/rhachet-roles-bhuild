@@ -523,7 +523,7 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case9] refu
 🪨 run solid skill repo=bhuild/role=dispatcher/skill=radio.task.queue
    └─ ✋ blocked by constraints
 
-✋ ConstraintError: --description is empty; pass the new body, e.g. --description "reminder: lesson at 9am", or pipe it via @stdin"
+✋ ConstraintError: --description is empty; pass the new body, e.g. --description "reminder: bring your board", or pipe it via @stdin"
 `;
 
 exports[`radio.task.push — the promise gate, via a stub gh given: [case9] refusals, help, and the stop line (stub: PUBLIC) when: [t4] both --help outputs then: each names the promise 1`] = `
@@ -560,6 +560,8 @@ exports[`radio.task.push — the promise gate, via a stub gh given: [case9] refu
       ├─ --into        target: @this (current repo) or owner/repo (required)
       ├─ --title       task title (required for new tasks)
       ├─ --description task description (required for new tasks; supports @stdin)
+      ├─ --from        a cascade file: its title, body, and repo are the push
+      │  └─ its task:   written back into the file once sent
       ├─ --exid        external id for updates
       ├─ --status      status: QUEUED, CLAIMED, DELIVERED
       ├─ --idem        idempotency: findsert or upsert

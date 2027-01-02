@@ -1,0 +1,15 @@
+slug: 'drive-shipgate-route'
+source: 'peer:human'
+status:
+  choice: 'blocked'
+  reason: '1.vision halted on human approval; peers 0/0; checkpoint commit refused (CL001)'
+updatedAt: '2026-12-31'
+why:
+  ask: 'hi, please drive'
+  purpose: 'deliver ehmpathy/rhachet-roles-bhuild#876: the shipgate refuses what is unsent or unnamed'
+  benefit: 'a route ends only with each cascade sent and each unsure call named before approval'
+what:
+  outcome: 'the route v2026_12_31.feat-shipgate-refuses-unsent driven stone by stone to its gates'
+how:
+  task: 'write 1.vision yield, arrive, then drive each next stone'
+  gate: 'route.drive reports each stone passed or halted on a human approval'

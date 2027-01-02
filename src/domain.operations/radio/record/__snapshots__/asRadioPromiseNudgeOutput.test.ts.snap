@@ -15,7 +15,7 @@ exports[`asRadioPromiseNudgeOutput given: [case1] a create into a public repo, n
 🌲 go on then, once it's safe to air
    └─ re-run the command below
 
-rhx radio.task.push --via gh.issues --into sandpine/svc-lessons --title 'lesson reminder flakes' --description 'the 9am reminder sends twice' --promise task-to-public-repo-is-anonymized"
+rhx radio.task.push --via gh.issues --into sandpine/svc-lessons --title 'lesson reminder flakes' --description 'the daily reminder sends twice' --promise task-to-public-repo-is-anonymized"
 `;
 
 exports[`asRadioPromiseNudgeOutput given: [case2] a multi-line body when: [t0] the nudge renders then: the command prints flush-left, no rail inside the body 1`] = `

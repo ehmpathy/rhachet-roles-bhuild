@@ -286,6 +286,6 @@ exports[`skill.init.behavior.guards.journey.execution given: [case1] a heavy-gua
       ├─ fix: re-enroll the driver with a slug, then re-enter the stone
       │  └─ rhx enroll claude --as @:driver --roles driver
       │
-      └─ or: remove \`brain:\` from the stone's guard, and inherit the brain deliberately
+      └─ or remove \`brain:\` from the stone's guard, and inherit the brain deliberately
          └─ .behavior/v{DATE}.full-journey/5.1.execution.phase0_to_phaseN.guard"
 `;

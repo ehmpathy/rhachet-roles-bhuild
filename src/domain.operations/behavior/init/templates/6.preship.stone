@@ -13,7 +13,8 @@ all of the work, says what it is for, and is proven by cicd.
    - no repo should ever commit it → have it ignored, in the standard gitignore, not only here
 3. push, and see that the pull is whole for its reader:
    - it has no conflict with main
-   - its title and description say what we gain, why we care, and each call you were unsure of
+   - its title and description say what we gain, why we care, and each call you were unsure of, each
+     under `## calls to check`. the guard's `flagged?` judge refuses while one is not named there
    - the vision, and each doc the work touched, is true of the work as it stands
    - each comment on it is answered, on its thread
 4. once no work is left, ask cicd to prove it; the push tells you how. red → repair the cause, and go again.

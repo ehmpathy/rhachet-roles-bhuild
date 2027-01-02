@@ -16,7 +16,8 @@ all of the work, says what it is for, and is proven by cicd.
    - no repo should ever commit it → have it ignored, in the standard gitignore, not only here
 3. push, and see that the pull is whole for its reader:
    - it has no conflict with main
-   - its title and description say what we gain, why we care, and each call you were unsure of
+   - its title and description say what we gain, why we care, and each call you were unsure of, each
+     under \`## calls to check\`. the guard's \`flagged?\` judge refuses while one is not named there
    - the vision, and each doc the work touched, is true of the work as it stands
    - each comment on it is answered, on its thread
 4. once no work is left, ask cicd to prove it; the push tells you how. red → repair the cause, and go again.
@@ -42,8 +43,11 @@ brain: claude-sonnet-5-5[1m]
 # guard for the preship stone
 #
 # one self review: whether the vision and the pull say what ships, which no command can read. every
-# other check here is one a command can read, so it has no review. no judges. the reviewer with no
-# brain comes in bhuild #881.
+# other check here is one a command can read, so it has no review. one judge: the pull must name each
+# unsure or one-way call under \`## calls to check\`. the reviewer with no brain comes in bhuild #881.
+judges:
+  - rhx route.ship.judge --mechanism 'flagged?' --stone $stone --route $route
+
 reviews:
   self:
     - slug: has-fresh-vision-and-pull
@@ -141,11 +145,13 @@ work goes to prod.
    on the pull.
    - one of them led to a call that is dirty or one-way, or the pull is now far from what was approved → ask for a
      second look in a comment on the pull, and wait
-3. send each file in \`$BEHAVIOR_DIR_REL/.cascades/\` still at \`task: null\`, via \`rhx radio.task.push --via gh.issues\`,
-   and write its number at \`task:\`.
-4. make the pull whole for its reader again. list each task in \`$BEHAVIOR_DIR_REL/7.3.release.yield.md\`, and pass
-   this stone. then commit all changes and push, so naught is left on this tree alone.
-5. release it: \`rhx git.release --into prod --mode apply --watch\`.
+3. send each file in \`$BEHAVIOR_DIR_REL/.cascades/\` still at \`task: null\`, one per call, via
+   \`rhx radio.task.push --from <file>\`. the title, the body and the repo come from the file, and its number is
+   written back at \`task:\`.
+4. make the pull whole for its reader again. list each task in \`$BEHAVIOR_DIR_REL/7.3.release.yield.md\`. then
+   commit all changes and push, so naught is left on this tree alone: the pass is judged on a committed, pushed tree.
+5. pass this stone. then commit what the pass wrote, and push.
+6. release it: \`rhx git.release --into prod --mode apply --watch\`.
    - a repo with no release by tag, or a sponsor who asked for main alone → \`--into main\`
 
 ## you are done when
@@ -165,8 +171,13 @@ brain: claude-sonnet-5-5[1m]
 # guard for the release stone
 #
 # one self review: whether the vision and the pull say what ships, which no command can read. the
-# asks an approval carries change what ships, so it is read after they are met. its judges
-# (approved, cascades sent, tree clean) come later.
+# asks an approval carries change what ships, so it is read after they are met. three judges: the
+# pull is approved, each cascade is sent or dropped with a why, and the tree is committed and pushed.
+judges:
+  - rhx route.ship.judge --mechanism 'pull-approved?' --stone $stone --route $route
+  - rhx route.ship.judge --mechanism 'dispatched?' --stone $stone --route $route
+  - rhx route.ship.judge --mechanism 'fellable?' --stone $stone --route $route
+
 reviews:
   self:
     - slug: has-fresh-vision-and-pull

@@ -21,7 +21,7 @@ const genRecord = (overrides: Partial<RadioTaskRecord>): RadioTaskRecord =>
     auth: null,
     idem: null,
     title: 'lesson reminder flakes',
-    description: 'the 9am reminder sends twice',
+    description: 'the daily reminder sends twice',
     exid: null,
     status: null,
     recordStatus: RadioTaskRecordStatus.DROPPED,
@@ -36,9 +36,10 @@ const argsCreate: RadioPushArgs = {
   via: 'gh.issues',
   into: 'sandpine/svc-lessons',
   exid: null,
+  from: null,
   status: null,
   title: 'lesson reminder flakes',
-  description: 'the 9am reminder sends twice',
+  description: 'the daily reminder sends twice',
   idem: null,
   auth: null,
 };
@@ -60,7 +61,7 @@ describe('asRadioPromiseNudgeOutput', () => {
         );
         expect(output).toContain('repo: sandpine/svc-lessons (public)');
         expect(output.split('\n').at(-1)).toEqual(
-          `rhx radio.task.push --via gh.issues --into sandpine/svc-lessons --title 'lesson reminder flakes' --description 'the 9am reminder sends twice' --promise ${LITERAL}`,
+          `rhx radio.task.push --via gh.issues --into sandpine/svc-lessons --title 'lesson reminder flakes' --description 'the daily reminder sends twice' --promise ${LITERAL}`,
         );
         expect(output).toMatchSnapshot();
       });
@@ -203,6 +204,35 @@ describe('asRadioPromiseNudgeOutput', () => {
       });
       then('it offers no status-only way out', () => {
         expect(output).not.toContain('to send status alone');
+      });
+    });
+  });
+
+  given('[case8] a push from a cascade file, no promise', () => {
+    when('[t0] the nudge renders', () => {
+      const output = asRadioPromiseNudgeOutput({
+        record: genRecord({}),
+        recordPath,
+        args: {
+          ...argsCreate,
+          from: '.cascades/CL001-reminder-twice.md',
+          title: null,
+          description: null,
+        },
+        behind: 0,
+        deliverNeedsClaim: false,
+        backlogBranches: [],
+      });
+      then('the re-run keeps --from, and names no body and no repo', () => {
+        const last = output.split('\n').at(-1) ?? '';
+        expect(last).toContain('--from .cascades/CL001-reminder-twice.md');
+        expect(last).toContain(`--promise ${LITERAL}`);
+        expect(last).not.toContain('--description');
+        expect(last).not.toContain('--into');
+      });
+
+      then('it names no body carried from an earlier push', () => {
+        expect(output).not.toContain('a body from an earlier push');
       });
     });
   });

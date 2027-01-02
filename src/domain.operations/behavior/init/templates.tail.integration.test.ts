@@ -402,11 +402,19 @@ describe('templates.tail', () => {
         },
       );
 
-      then('it has no peer lane, no judge, no artifact (S003)', () => {
-        expect(scene.guard).toContain('  peer: []');
-        expect(scene.guard).not.toMatch(/^judges:/m);
-        expect(scene.guard).not.toMatch(/^artifacts:/m);
-      });
+      // S003 kept the preship guard free of a judge, for no check then read a fact by command.
+      // #876 adds flagged?, a judge that reads the live pull; peer and artifact stay absent.
+      then(
+        'it has no peer lane and no artifact (S003), and one judge: flagged? (#876)',
+        () => {
+          expect(scene.guard).toContain('  peer: []');
+          expect(scene.guard).not.toMatch(/^artifacts:/m);
+          expect(scene.guard).toMatch(/^judges:/m);
+          expect(scene.guard).toContain(
+            "rhx route.ship.judge --mechanism 'flagged?' --stone $stone --route $route",
+          );
+        },
+      );
 
       then('the guard text is snapped', () => {
         expect(scene.guard).toMatchSnapshot();
@@ -556,7 +564,7 @@ describe('templates.tail', () => {
 
       then('the cascades are sent only after the approval (S001)', () => {
         expect(scene.flat).toContain(
-          'send each file in `$BEHAVIOR_DIR_REL/.cascades/` still at `task: null`, via `rhx radio.task.push --via gh.issues`, and write its number at `task:`.',
+          'send each file in `$BEHAVIOR_DIR_REL/.cascades/` still at `task: null`, one per call, via `rhx radio.task.push --from <file>`.',
         );
       });
 
@@ -570,15 +578,16 @@ describe('templates.tail', () => {
       );
 
       then(
-        'the order is: approval, asks, cascades, fresh vision, pass, commit and push, release (S001, S008)',
+        'the order is: approval, asks, cascades, fresh vision, commit and push, pass, commit the pass, release (S001, S008)',
         () => {
           const steps = [
             'wait for the approval',
             'an approval may carry asks',
             'send each file',
             'make the pull whole for its reader again.',
-            'pass this stone.',
             'then commit all changes and push',
+            'pass this stone.',
+            'then commit what the pass wrote',
             'release it: `rhx git.release',
           ].map((step) => scene.flat.indexOf(step));
           expect(steps.every((index) => index >= 0)).toEqual(true);
@@ -643,9 +652,14 @@ describe('templates.tail', () => {
         },
       );
 
-      then('it has no peer lane and no judge', () => {
+      // before #876 the release guard carried no judge; it now carries the three that read a
+      // fact by command, and still no peer lane
+      then('it has no peer lane and three judges (#876)', () => {
         expect(scene.guard).toContain('  peer: []');
-        expect(scene.guard).not.toMatch(/^judges:/m);
+        for (const mechanism of ['pull-approved?', 'dispatched?', 'fellable?'])
+          expect(scene.guard).toContain(
+            `rhx route.ship.judge --mechanism '${mechanism}' --stone $stone --route $route`,
+          );
       });
 
       then('the guard text is snapped', () => {
