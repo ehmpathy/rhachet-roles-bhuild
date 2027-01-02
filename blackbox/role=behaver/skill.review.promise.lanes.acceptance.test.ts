@@ -354,6 +354,21 @@ const asLaneDigest = (input: {
 };
 
 /**
+ * .what = the snapshot of a lane's shape, taken on the first attempt alone
+ * .why  = ci skips the attempts after a pass, so a snapshot kept for attempt 2 or 3
+ *         would be read on a box and obsolete in ci; later attempts assert the shape whole instead
+ */
+const expectLaneShape = (digest: ReturnType<typeof asLaneDigest>) => ({
+  toMatchSnapshot: () => {
+    const isFirstAttempt = !/attempt [2-9]/.test(
+      expect.getState().currentTestName ?? '',
+    );
+    if (isFirstAttempt) return expect(digest).toMatchSnapshot();
+    expect(digest).toEqual({ exit: 0, everySectionNamesRuleAndLocations: true });
+  },
+});
+
+/**
  * .what = a brain varies, so the three promise cases of the vision run by attempts
  * .why  = strict on a box (every attempt must pass), tolerant in ci (some attempt must pass)
  */
@@ -396,7 +411,7 @@ describe('skill.review.promise.lanes', () => {
       });
 
       then('its rendered shape is stable', () => {
-        expect(
+        expectLaneShape(
           asLaneDigest({ scene, target: `${ROUTE}/1.vision.yield.md` }),
         ).toMatchSnapshot();
       });
@@ -436,7 +451,7 @@ describe('skill.review.promise.lanes', () => {
       });
 
       then('its rendered shape is stable', () => {
-        expect(
+        expectLaneShape(
           asLaneDigest({ scene, target: `${ROUTE}/1.vision.yield.md` }),
         ).toMatchSnapshot();
       });
@@ -467,7 +482,7 @@ describe('skill.review.promise.lanes', () => {
       });
 
       then('its rendered shape is stable', () => {
-        expect(
+        expectLaneShape(
           asLaneDigest({ scene, target: `${ROUTE}/1.vision.yield.md` }),
         ).toMatchSnapshot();
       });
@@ -518,7 +533,7 @@ describe('skill.review.promise.lanes', () => {
       });
 
       then('its rendered shape is stable', () => {
-        expect(
+        expectLaneShape(
           asLaneDigest({
             scene,
             target: `${ROUTE}/2.1.criteria.blackbox.i1.md`,
@@ -555,7 +570,7 @@ describe('skill.review.promise.lanes', () => {
       });
 
       then('its rendered shape is stable', () => {
-        expect(
+        expectLaneShape(
           asLaneDigest({
             scene,
             target: `${ROUTE}/2.1.criteria.blackbox.i1.md`,
@@ -589,7 +604,7 @@ describe('skill.review.promise.lanes', () => {
       });
 
       then('its rendered shape is stable', () => {
-        expect(
+        expectLaneShape(
           asLaneDigest({ scene, target: 'src/reserveLesson.ts' }),
         ).toMatchSnapshot();
       });
@@ -627,7 +642,7 @@ describe('skill.review.promise.lanes', () => {
       });
 
       then('its rendered shape is stable', () => {
-        expect(
+        expectLaneShape(
           asLaneDigest({ scene, target: 'src/reserveLesson.ts' }),
         ).toMatchSnapshot();
       });
@@ -662,7 +677,7 @@ describe('skill.review.promise.lanes', () => {
       });
 
       then('its rendered shape is stable', () => {
-        expect(
+        expectLaneShape(
           asLaneDigest({
             scene,
             target: `${ROUTE}/1.vision.experience.case=_.md`,
@@ -708,7 +723,7 @@ describe('skill.review.promise.lanes', () => {
       });
 
       then('its rendered shape is stable', () => {
-        expect(
+        expectLaneShape(
           asLaneDigest({
             scene,
             target: `${ROUTE}/1.vision.experience.case=_.md`,
@@ -751,7 +766,7 @@ describe('skill.review.promise.lanes', () => {
       });
 
       then('its rendered shape is stable', () => {
-        expect(
+        expectLaneShape(
           asLaneDigest({ scene, target: `${ROUTE}/1.vision.yield.md` }),
         ).toMatchSnapshot();
       });
