@@ -20,6 +20,8 @@ reviews:
         - what if we removed this criterion — what would break?
         - is this criterion scope too large or too small?
         - could we test the same behavior more simply?
+        - which words of the vision's promise does this criterion serve? none → cut it, and add a "not ours" entry with its owner
+        - what did this stage add that the vision did not ask for?
 
         challenge each criterion and justify why it belongs.
 
@@ -59,4 +61,14 @@ reviews:
 
         ensure we understand the root needs these criteria serve.
 
-  peer: []
+  peer:
+    # requirement expansion — the refusal: a criterion that serves no words of the vision's promise.
+    # the blocker quotes the criterion and the promise. a self review cannot refuse, so this is a lane.
+    - slug: requirement-expansion
+      run: $rhx review --repo bhrain --mode hard --rules '.agent/repo=bhuild/role=behaver/briefs/practices/behavior.vision/rule.forbid.requirement-expansion.md' --refs '$route/0.wish.md' --refs '$route/1.vision.yield.md' --diffs since-main --paths-with '$route/2.1.criteria.blackbox.*.md' --join intersect --conversation $conversation --output "$output"
+      budget: 3
+      level: 1
+
+judges:
+  # bhrain refuses a guard with peer reviews and no judges; the lane above can refuse only under this one
+  - $rhachet run --repo bhrain --skill route.stone.judge --mechanism reviewed? --stone $stone --route $route --allow-blockers 0 --allow-nitpicks 7

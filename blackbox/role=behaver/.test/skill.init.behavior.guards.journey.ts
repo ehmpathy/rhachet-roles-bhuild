@@ -551,18 +551,32 @@ ${STUB_REVIEW_OUTPUT}
     relPath: '.agent/repo=bhrain/role=driver/skills/review.sh',
     content: `#!/usr/bin/env bash
 # stub review skill for tests - outputs success with no blockers
+# .note = one lane is judged without a brain: the promise lane reads the vision the guard names,
+#         and refuses it when it lacks the title of the promise or of the list of what is not ours.
+#         so a broken --rules name or --paths-with path of the guard shows as a refusal here
 OUTPUT=""
+RULES=""
+PATHS_WITH=""
 while [[ $# -gt 0 ]]; do
   case $1 in
     --output) OUTPUT="$2"; shift 2 ;;
+    --rules) RULES="$2"; shift 2 ;;
+    --paths-with) PATHS_WITH="$2"; shift 2 ;;
     *) shift ;;
   esac
 done
+BLOCKERS=0
+if [[ "$RULES" == *rule.require.requirement-collapse.md ]]; then
+  BLOCKERS=1
+  if [[ -f "$PATHS_WITH" ]] && grep -q '^## promise' "$PATHS_WITH" && grep -q '^## not ours' "$PATHS_WITH"; then
+    BLOCKERS=0
+  fi
+fi
 if [[ -n "$OUTPUT" ]]; then
   mkdir -p "$(dirname "$OUTPUT")"
-  printf '# peer review (stub)\\n\\n0 blockers\\n0 nitpicks\\n' > "$OUTPUT"
+  printf '# peer review (stub)\\n\\n%s blockers\\n0 nitpicks\\n' "$BLOCKERS" > "$OUTPUT"
 fi
-echo "0 blockers"
+echo "$BLOCKERS blockers"
 echo "0 nitpicks"
 exit 0
 `,

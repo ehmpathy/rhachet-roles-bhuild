@@ -1,0 +1,10 @@
+# rule.forbid.requirement-expansion
+
+never widen what a behavior must do after its vision, unless the sponsor says so. real is not the same as ours
+smell: "while we are here" · the behavior starts to watch, track, remind, or decide for someone else · one theme gains a case in two rounds back to back
+test: did the promise change, or only our list? only the list → it serves words already in the promise, or it goes
+cure: the promise breaks without it → cover it · it stands → "not ours", with the owner, build no part of it · the promise seems too small → ask the sponsor
+the blocker quotes the requirement or part, and the promise, and names the fix
+bound: a helper, a test, or a refactor the promise's own words need is not growth; it serves a word already there
+no promise in the vision yield: one blocker that names the fix (add `## promise` and "not ours" to the vision); no requirement is graded
+blocker: a late requirement that serves no words of the promise · a promise widened with no word from the sponsor · a review concern outside the promise answered with a requirement

@@ -417,6 +417,7 @@ const asManifestsOfFitBoots = (input: {
 const CUE_CLAIMS_BEHAVER = [
   'you must evolve the contract to hold it before that stage passes',
   'grow the contract; never bolt an experience on outside it.',
+  'first ask "is it ours?": does the promise break without it?',
 ];
 
 /**

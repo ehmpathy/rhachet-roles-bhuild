@@ -128,6 +128,8 @@ reviews:
         - did we add abstraction "for future flexibility"?
         - did we add features "while we're here"?
         - did we optimize before we knew it was needed?
+        - which words of the vision's promise does this component serve? a component that makes the behavior do more than the promise says goes, with a "not ours" entry
+        - what did this stage add that the vision did not ask for?
 
         if a component was not requested, delete it or flag it as an open question
         for the wisher to decide.
@@ -477,6 +479,14 @@ reviews:
       budget: 3
       level: 1
 
+    # requirement expansion — the refusal: a criterion or a component that serves no words of the vision's
+    # promise. the blocker quotes it and the promise. it reads the criteria too, since a light route has no
+    # guard on 2.1, so this lane is where such a criterion meets its first refusal.
+    - slug: requirement-expansion
+      run: $rhx review --repo bhrain --mode hard --rules '.agent/repo=bhuild/role=behaver/briefs/practices/behavior.vision/rule.forbid.requirement-expansion.md' --refs '$route/0.wish.md' --refs '$route/1.vision.yield.md' --diffs since-main --paths-with '$route/2.*.md' --paths-with '$route/3.3.*.blueprint.*.md' --join intersect --conversation $conversation --output "$output"
+      budget: 3
+      level: 1
+
     - slug: mech-failhides
       run: $rhx review --repo bhrain --mode hard --rules '.agent/repo=ehmpathy/role=mechanic/briefs/practices/code.{prod,test}/pitofsuccess.errors/rule.*.md' --diffs since-main --paths-with '$route/3.3.*.blueprint.*.md' --join intersect --conversation $conversation --output "$output"
       budget: 3
@@ -500,7 +510,7 @@ reviews:
       level: 1
 
     - slug: arch-hazards-maintenance
-      run: $rhx review --repo bhrain --mode hard --rules '.agent/repo=bhuild/role=behaver/briefs/practices/behavior.execution/architect/rule.forbid.maintenance-hazards.md' --refs '.agent/repo=ehmpathy/role=architect/briefs/practices/rule.require.solve-at-cause.md' --refs '.agent/repo=ehmpathy/role=mechanic/briefs/practices/code.prod/pitofsuccess.errors/*.md.min' --refs '.agent/repo=ehmpathy/role=mechanic/briefs/practices/code.prod/pitofsuccess.procedures/*.md.min' --refs '.agent/repo=ehmpathy/role=mechanic/briefs/practices/code.prod/pitofsuccess.typedefs/*.md.min' --refs '.agent/repo=ehmpathy/role=mechanic/briefs/practices/code.prod/readable.narrative/*.md.min' --refs '.agent/repo=ehmpathy/role=mechanic/briefs/practices/code.prod/readable.comments/*.md.min' --diffs since-main --paths-with '$route/3.3.*.blueprint.*.md' --join intersect --conversation $conversation --output "$output"
+      run: $rhx review --repo bhrain --mode hard --rules '.agent/repo=bhuild/role=behaver/briefs/practices/behavior.execution/architect/rule.forbid.maintenance-hazards.md' --rules '.agent/repo=ehmpathy/role=architect/briefs/practices/**/rule.{require.complexity-collapse,forbid.complexity-expansion}.md' --refs '.agent/repo=ehmpathy/role=architect/briefs/practices/rule.require.solve-at-cause.md' --refs '.agent/repo=ehmpathy/role=mechanic/briefs/practices/code.prod/pitofsuccess.errors/*.md.min' --refs '.agent/repo=ehmpathy/role=mechanic/briefs/practices/code.prod/pitofsuccess.procedures/*.md.min' --refs '.agent/repo=ehmpathy/role=mechanic/briefs/practices/code.prod/pitofsuccess.typedefs/*.md.min' --refs '.agent/repo=ehmpathy/role=mechanic/briefs/practices/code.prod/readable.narrative/*.md.min' --refs '.agent/repo=ehmpathy/role=mechanic/briefs/practices/code.prod/readable.comments/*.md.min' --diffs since-main --paths-with '$route/3.3.*.blueprint.*.md' --join intersect --conversation $conversation --output "$output"
       budget: 3
       level: 1
 

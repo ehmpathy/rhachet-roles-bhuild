@@ -1,0 +1,11 @@
+---
+from: self
+repo: ehmpathy/rhachet-roles-bhuild
+task: ehmpathy/rhachet-roles-bhuild#887
+---
+# what is owed
+
+the `.checkpoint` section of `templates/1.vision.stone` and `templates/3.3.1.blueprint.product.stone` prescribes a `docs(behavior): …` header, "never behavioral". on a fresh branch, `rhx git.commit.set` refuses it: "first commit must be fix(<scope>): or feat(<scope>):". so every vision checkpoint on a new branch is refused.
+
+- owner: #887. it takes the whole `.checkpoint` section out of both stones, and does the commit by a command that works on a fresh branch
+- why not here: two crews on the same lines would collide. the section stays as main has it in this pull

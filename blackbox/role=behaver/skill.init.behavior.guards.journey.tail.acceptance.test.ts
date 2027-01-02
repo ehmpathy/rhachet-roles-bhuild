@@ -344,7 +344,11 @@ const setYieldStaged = (input: {
   stone: string;
 }): void => {
   const yieldPath = path.join(input.behaviorDir, `${input.stone}.yield.md`);
-  fs.writeFileSync(yieldPath, `# ${input.stone}\n\ntest ${input.stone}.`);
+  // the two sections the promise lane of the vision stone looks for
+  fs.writeFileSync(
+    yieldPath,
+    `# ${input.stone}\n\n## promise\n\ntest ${input.stone}.\n\n## not ours\n\nnone foreseen; the promise names every act.\n`,
+  );
   execSync(`git add -f "${yieldPath}"`, { cwd: input.repoDir, stdio: 'pipe' });
 };
 

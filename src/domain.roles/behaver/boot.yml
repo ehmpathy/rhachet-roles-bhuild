@@ -3,7 +3,7 @@
 #   next 100. the boot-budget clamp turns red the moment the boot outgrows it.
 #   measure: `npx rhachet roles cost --what src/domain.roles/behaver/boot.yml`
 budget:
-  tokens: 3_900
+  tokens: 4_600
 
 always:
   briefs:
@@ -26,6 +26,10 @@ always:
 
       # philosophy
       - briefs/practices/behavior.verification/philosophy.verification-strictness.md
+
+      # the edge of a behavior: one promise and a not-ours list before design, and only the sponsor grows it after
+      - briefs/practices/behavior.vision/rule.require.requirement-collapse.md
+      - briefs/practices/behavior.vision/rule.forbid.requirement-expansion.md
 
       # cross-stage: keep the experience coverage contract current at every stage
       - briefs/practices/behavior.vision/rule.require.experience-catalog-evolution.md

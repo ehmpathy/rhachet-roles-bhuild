@@ -1,18 +1,19 @@
 # rule.require.experience-catalog-evolution
 
-> **the experience artifacts are a durable coverage contract, not a one-time vision deliverable. when a new experience surfaces at any later stage, you must evolve the contract to hold it before that stage passes.**
+> **the experience artifacts are a durable coverage contract, not a one-time vision deliverable. when a new experience surfaces at any later stage, first ask "is it ours?": does the promise break without it? inside the promise, you must evolve the contract to hold it before that stage passes. outside it: one "not ours" entry with its owner, and build no part of it.**
 
 the contract: `1.vision.experience.dimensions.md` (axes) · `…case=_.md` (inventory) · `…case=N.$slug.md` (demos)
-trigger: a real experience the contract lacks, found at criteria (a bdd case), execution (an unlisted boundary), verification (a test), or playtest (a surprise)
+trigger: an experience the contract lacks, found at criteria (a bdd case), review (a concern), execution (an unlisted boundary), verification (a test), or playtest (a surprise)
 
+0. is it ours? no → "not ours", a word to the sponsor, and stop. yes → can it be made unreachable? prefer that
 1. add its axis or cell to `dimensions`
 2. itemize it in `case=_`: demoed / itemized / forbidden / impossible, and feel × care if real
 3. demo it in a `case=N` (narrative + bdd `[tn]`) only if critipath
 
 grow the contract; never bolt an experience on outside it.
+never grow it past the promise. the same theme added twice → ask whether it belongs at all.
 
-by the time verification passes: every critipath in `case=_` has a real test, and every experience a test reveals is in the inventory
-bound: outside the wish's scope → flag it to the wisher, never force-fit
+by the time verification passes: every critipath in `case=_` has a real test, and every experience a test reveals is in the inventory, or cut as not ours
 
-blocker: a new critipath absent from the inventory or undemoed as the stage passes · an experience demoed or tested outside the catalog · a critipath with no real test once verification passes
-nitpick: an alterpath left un-itemized
+blocker: a new critipath inside the promise, absent from the inventory or undemoed as the stage passes · an experience outside the promise added to the catalog, criteria, or design · an experience demoed or tested outside the catalog · a critipath with no real test once verification passes
+nitpick: a discovered alterpath inside the promise left un-itemized
